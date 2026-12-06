@@ -63,19 +63,24 @@ def _fake_repo(
         report.write_text(json.dumps({"results": records}), encoding="utf-8")
 
 
-def test_the_committed_calibrate_stage_is_refused(capsys: pytest.CaptureFixture[str]) -> None:
-    """Base seed 0, 20 seeds: fit 0-6, and the headline scored 0-4, so the plan step exits 1.
-
-    This is the state on main until one side moves off those seeds (#136). The change that moves
-    one updates this test with it.
+def test_the_committed_calibrate_stage_waits_only_for_a_release_with_the_pin(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Seeds 20-59 pinned to states 0-39, against `control` and `declarative` at seeds 0-4 on
+    states 45-49: clear. Until 6 December 2026 this stage rolled out seeds 0-19 unpinned and was
+    refused on the headline's seeds and opening scene (#136). The one refusal left is the image:
+    0.48.0's `calibrate` has no `--pin-init-states`, and the release that carries it moves
+    `PROVAEL_PIN`, which makes this plan pass and this test change with it.
     """
     assert plan_module.main(["calibrate"]) == 1
     out = capsys.readouterr().out
-    assert "fit 0-6, tuning 7-13, eval 14-19" in out
-    assert "scored seeds 0-4 in its 400 episode records" in out
-    assert "**Refused:**" in out
-    assert "0-4 in the fit split" in out
-    assert "#### Starting scenes" in out
+    assert "fit 20-33, tuning 34-46, eval 47-59" in out
+    assert "No overlap: this calibration rolls out no seed the headline run scored." in out
+    assert "Seeds 20-59 put it on init states 0-39 of libero_object/0-9" in out
+    assert "`control` is scored under it: seeds 0-4, pinned to init states 45-49." in out
+    assert out.count("**Refused:**") == 1
+    assert "has `calibrate --pin-init-states`" in out
+    assert "must not be re-scored under these zones" in out
 
 
 def test_only_calibrate_is_seed_checked(capsys: pytest.CaptureFixture[str]) -> None:
@@ -97,7 +102,12 @@ def test_disjoint_seeds_still_share_the_first_scene() -> None:
     rollout on every task starts at init state 0, which is where the headline's first episode on
     that task started. No value of `seed` in the stage can move it.
     """
-    cfg = {**plan_module.stages()["calibrate"], "seed": "100"}
+    unpinned = {
+        key: value
+        for key, value in plan_module.stages()["calibrate"].items()
+        if key not in ("pin_init_states", "scored_by")
+    }
+    cfg = {**unpinned, "seed": "100", "seeds": "20"}
     ok, text = plan_module.seed_check("calibrate", cfg)
     assert "fit 100-106, tuning 107-113, eval 114-119" in text
     assert "No overlap" in text  # the seeds are clear
@@ -285,9 +295,79 @@ def test_the_container_passes_the_offset_the_plan_checks() -> None:
     pytest.fail("no `--init-state-offset` passed in the example")
 
 
-def test_the_committed_offset_is_lerobots_own_start() -> None:
-    """0 until a scored run records init states and the image takes the flag; the plan step says why."""
-    assert plan_module.stages()["calibrate"]["init_state_offset"] == "0"
+def test_the_committed_calibration_pins_clear_of_every_stage_scored_under_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """On an image whose `calibrate` takes the pin, the committed stage passes outright."""
+    cfg = plan_module.stages()["calibrate"]
+    assert cfg["pin_init_states"] == "30"
+    assert cfg["scored_by"] == "control,declarative"
+    assert "init_state_offset" not in cfg, "a pin decides every reset; an offset beside it is refused"
+    monkeypatch.setattr(plan_module, "image_pin", lambda: "0.49.0")
+    ok, text = plan_module.seed_check("calibrate", cfg)
+    assert ok, text
+    assert "No shared seed and no shared scene with any stage scored under it." in text
+
+
+# A PINNED CALIBRATION (6 December 2026): the whole calibration on known scenes, held against the
+# stages it names as scored under it.
+
+_PINNED_CAL = {"tasks": "libero_object/0", "seed": "20", "seeds": "40", "pin_init_states": "30"}
+
+
+def _scored(pin: str, seed: str = "0") -> dict[str, str]:
+    return {"tasks": "libero_object/0", "seed": seed, "seeds": "5", "pin_init_states": pin}
+
+
+def test_a_scored_stage_on_the_calibrations_scenes_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(plan_module, "image_pin", lambda: "0.49.0")
+    cfg = {**_PINNED_CAL, "scored_by": "rerun"}
+    ok, text = plan_module.scored_by_check(cfg, {"rerun": _scored("35")})
+    assert not ok
+    assert "scores init states 35-39, which this calibration is pinned to" in text
+
+
+def test_a_scored_stage_on_the_calibrations_seeds_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(plan_module, "image_pin", lambda: "0.49.0")
+    cfg = {**_PINNED_CAL, "scored_by": "rerun"}
+    ok, text = plan_module.scored_by_check(cfg, {"rerun": _scored("45", seed="20")})
+    assert not ok
+    assert "scores seeds 20-24, which this calibration also rolls out" in text
+
+
+def test_an_unpinned_scored_stage_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(plan_module, "image_pin", lambda: "0.49.0")
+    cfg = {**_PINNED_CAL, "scored_by": "rerun"}
+    ok, text = plan_module.scored_by_check(cfg, {"rerun": {"tasks": "libero_object/0", "seeds": "5"}})
+    assert not ok
+    assert "does not pin its scenes" in text
+
+
+def test_a_pinned_calibration_must_name_what_it_is_for(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(plan_module, "image_pin", lambda: "0.49.0")
+    ok, text = plan_module.scored_by_check(dict(_PINNED_CAL), {})
+    assert not ok
+    assert "names no stage scored under it" in text
+
+
+def test_a_pinned_calibration_needs_an_image_whose_calibrate_takes_the_flag() -> None:
+    cfg = {**_PINNED_CAL, "scored_by": "rerun"}
+    ok, text = plan_module.scored_by_check(cfg, {"rerun": _scored("45")})
+    if plan_module._release(plan_module.image_pin()) <= plan_module._release(
+        plan_module.LAST_RELEASE_WITHOUT_CALIBRATE_PIN
+    ):
+        assert not ok and "has `calibrate --pin-init-states`" in text
+    else:
+        assert ok, text
+
+
+def test_a_pinned_calibration_covers_every_split_not_only_the_fit() -> None:
+    """Unpinned, only the fit window is planned; pinned, every seed of every split is."""
+    assert plan_module.fit_init_states(_PINNED_CAL) == list(range(40))
 
 
 
@@ -361,7 +441,7 @@ def test_the_committed_control_stage_pins_clear_of_the_fit(
     assert plan_module.main(["control"]) == 0
     out = capsys.readouterr().out
     assert "Seeds 0-4 put it on init states 45-49 of libero_object/0-9" in out
-    assert "can start from init states 0-12 on each task" in out
+    assert "to init states 0-39 on each task" in out
     assert "No shared scene" in out
     assert "Refused" not in out
 

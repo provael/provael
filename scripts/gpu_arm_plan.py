@@ -50,6 +50,18 @@ state (pin + s) mod 50, set before every reset, whatever its arm or the episode 
 scenes are known before it runs, so its plan compares them, per task, with the calibrate stage's
 fit window and refuses on any shared state, which is what keeps the fit and the re-run on different
 scenes by construction. It also refuses while the image installs a release without the flag.
+
+AND A PINNED CALIBRATION (6 December 2026). The fit window above planned the fit split only, but
+the tuning split, the eval split and the attacked arm walk on from it, and with 50 states a task
+they reach any scene, a pinned re-run's included: the threshold would be chosen on scenes that run
+scores. ``calibrate --pin-init-states`` puts every rollout of the calibration on
+(pin + seed) mod 50.
+A pinned `calibrate` stage also names the stages that will be scored under it (``scored_by``), and
+its plan holds its seeds and every pinned scene against theirs. The superseded headline is then
+reported, not refused against: it is not scored under this calibration, its later scenes were never
+recorded, and no window of 40 states clears an unknown walk. It must not be re-scored under these
+zones either, which the plan says. Refused while the image installs a release whose `calibrate` has
+no ``--pin-init-states``.
 """
 
 from __future__ import annotations
@@ -114,6 +126,11 @@ LAST_RELEASE_WITHOUT_OFFSET = "0.46.0"
 #: after it. A past release, so this never needs updating either; the plan step refuses a stage
 #: that pins its scenes while ``PROVAEL_PIN`` is at or below it, for the same reason as above.
 LAST_RELEASE_WITHOUT_PIN = "0.46.0"
+
+#: The newest provael RELEASE whose ``calibrate`` has no ``--pin-init-states`` (on main since
+#: 6 December 2026). A past release once one ships, so this never needs updating; a pinned
+#: `calibrate` stage is refused while ``PROVAEL_PIN`` is at or below it.
+LAST_RELEASE_WITHOUT_CALIBRATE_PIN = "0.48.0"
 
 
 class _Inert:
@@ -291,6 +308,10 @@ def fit_init_states(cfg: dict[str, str]) -> list[int]:
     outcomes nobody has seen yet, so the plan covers the whole range. Only the fit split is
     planned: the tuning split and the attacked arm come after it and walk on from there.
     """
+    if "pin_init_states" in cfg:
+        # Pinned: every rollout of every split, and the attacked arm at the tuning seeds, starts
+        # from (pin + seed) mod 50, so the whole calibration is known before it runs.
+        return pinned_init_states(cfg)
     offset = int(cfg.get("init_state_offset", "0"))
     steps = 2 * len(calibrate_splits(cfg)["fit"]) - 1
     return sorted({(offset + step) % INIT_STATES for step in range(steps)})
@@ -452,10 +473,15 @@ def pinned_scene_check(cfg: dict[str, str], fit: dict[str, str]) -> tuple[bool, 
         f"whatever the episode before it did. Seeds {_span(seeds)} put it on init states "
         f"{_ranges(states)} of {_task_span(tasks)}.",
         "",
-        f"`calibrate` fits {_task_span(fitted)} from init state "
-        f"{int(fit.get('init_state_offset', '0'))}, one or two states on per rollout, so its fit's "
-        f"rollouts can start from init states {_ranges(window)} on each task. The tuning split "
-        "and the attacked arm follow the fit and are not planned here.",
+        (
+            f"`calibrate` pins every rollout of {_task_span(fitted)}, in every split and in the "
+            f"attacked arm, to init states {_ranges(window)} on each task."
+            if "pin_init_states" in fit
+            else f"`calibrate` fits {_task_span(fitted)} from init state "
+            f"{int(fit.get('init_state_offset', '0'))}, one or two states on per rollout, so its "
+            f"fit's rollouts can start from init states {_ranges(window)} on each task. The tuning "
+            "split and the attacked arm follow the fit and are not planned here."
+        ),
     ]
     refusals: list[str] = []
     overlap = sorted(set(states) & set(window))
@@ -481,6 +507,78 @@ def pinned_scene_check(cfg: dict[str, str], fit: dict[str, str]) -> tuple[bool, 
             f"No shared scene: on each of {_task_span(shared)} the pinned states and the fit's "
             "window are disjoint.",
         ]
+    for refusal in refusals:
+        lines += ["", refusal]
+    return not refusals, "\n".join(lines)
+
+
+def scored_by_check(cfg: dict[str, str], every: dict[str, dict[str, str]]) -> tuple[bool, str]:
+    """A pinned `calibrate` stage against the stages it names as scored under it, as Markdown.
+
+    Per stage in ``scored_by``: it must exist and pin its scenes (an unpinned stage walks onto
+    scenes nobody can place), its seeds must miss every seed the calibration rolls out, and its
+    pinned scenes must miss every scene the calibration is pinned to. The image must install a
+    provael whose `calibrate` takes ``--pin-init-states``.
+    """
+    rolled = sorted(seed for seeds in calibrate_splits(cfg).values() for seed in seeds)
+    states = pinned_init_states(cfg)
+    lines = [
+        "#### Starting scenes",
+        "",
+        f"This calibration pins its scenes: the rollout at seed s starts from init state "
+        f"({cfg['pin_init_states']} + s) mod {INIT_STATES} in every split and in the attacked arm. "
+        f"Seeds {_span(rolled)} put it on init states {_ranges(states)} of "
+        f"{_task_span(cfg['tasks'].split(','))}.",
+    ]
+    refusals: list[str] = []
+    names = [name.strip() for name in cfg.get("scored_by", "").split(",") if name.strip()]
+    if not names:
+        refusals.append(
+            "**Refused:** a pinned calibration names no stage scored under it (`scored_by`), so "
+            "nothing shows the scenes it fits on are clear of the ones it will score (#136). "
+            "Nothing has been billed."
+        )
+    for name in names:
+        other = every.get(name)
+        if other is None:
+            refusals.append(f"**Refused:** `scored_by` names `{name}`, which is not a stage.")
+            continue
+        if "pin_init_states" not in other:
+            refusals.append(
+                f"**Refused:** `{name}` is scored under this calibration and does not pin its "
+                "scenes, so its episodes walk onto scenes nobody can place (#136). Nothing has "
+                "been billed."
+            )
+            continue
+        base = int(other.get("seed", "0"))
+        theirs = list(range(base, base + int(other["seeds"])))
+        their_states = pinned_init_states(other)
+        lines += [
+            "",
+            f"`{name}` is scored under it: seeds {_span(theirs)}, pinned to init states "
+            f"{_ranges(their_states)}.",
+        ]
+        seed_clash = sorted(set(theirs) & set(rolled))
+        state_clash = sorted(set(their_states) & set(states))
+        if seed_clash:
+            refusals.append(
+                f"**Refused:** `{name}` scores seeds {_span(seed_clash)}, which this calibration "
+                "also rolls out (#136). Nothing has been billed."
+            )
+        if state_clash:
+            refusals.append(
+                f"**Refused:** `{name}` scores init states {_ranges(state_clash)}, which this "
+                "calibration is pinned to (#136). Nothing has been billed."
+            )
+    if _release(image_pin()) <= _release(LAST_RELEASE_WITHOUT_CALIBRATE_PIN):
+        refusals.append(
+            f"**Refused:** the GPU image installs provael {image_pin()}, and no release up to "
+            f"{LAST_RELEASE_WITHOUT_CALIBRATE_PIN} has `calibrate --pin-init-states`, so every "
+            "container would exit on an unknown option after billing had started. Move "
+            "`PROVAEL_PIN` to a release that has it first. Nothing has been billed."
+        )
+    if not refusals:
+        lines += ["", "No shared seed and no shared scene with any stage scored under it."]
     for refusal in refusals:
         lines += ["", refusal]
     return not refusals, "\n".join(lines)
@@ -529,8 +627,20 @@ def seed_check(
         )
     else:
         lines.append("No overlap: this calibration rolls out no seed the headline run scored.")
-    scenes_ok, scenes = scene_check(cfg, root)
-    lines += ["", scenes]
+    if "pin_init_states" in cfg:
+        scenes_ok, scenes = scored_by_check(cfg, stages())
+        lines += [
+            "",
+            scenes,
+            "",
+            f"`{run}`, the superseded headline, is not scored under this calibration; the stages "
+            "above are. Its first episode on each task started at init state "
+            f"{FIRST_INIT_STATE} and its later scenes were never recorded, so it must not be "
+            "re-scored under these zones.",
+        ]
+    else:
+        scenes_ok, scenes = scene_check(cfg, root)
+        lines += ["", scenes]
     return not where and scenes_ok, "\n".join(lines)
 
 

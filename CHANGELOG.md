@@ -34,6 +34,31 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ## [Unreleased]
 
+### Added
+
+- **`provael calibrate --pin-init-states`.** The rollout at seed s starts from fixed initial state
+  (pin + s) mod N in every split and in the attacked arm, as `attack --pin-init-states` already did.
+  Why: unpinned, LIBERO's reset counter walks on from the fit through the tuning split, the eval
+  split and the attacked arm, and with 50 states a task it reaches the scenes a pinned re-run
+  scores, so the threshold could be chosen on scenes that run then scores (#136). Exclusive with a
+  non-zero `--init-state-offset`; refused on a suite with no fixed initial states.
+
+### Changed
+
+- **The GPU arm's `calibrate` stage pins forty seeds and names the runs it is for.** Seeds 20-59 on
+  scenes 0-39, against `control` and `declarative` at seeds 0-4 on scenes 45-49. A pinned stage
+  lists them under `scored_by`, and `scripts/gpu_arm_plan.py` holds its seeds and every pinned
+  scene against theirs instead of against the superseded headline, which is reported and must not
+  be re-scored under these zones. Forty because twenty split 7/7/6 and 0/60 pooled eval episodes
+  leave a Wilson upper bound near 6%; forty give 130 and about 3%. Proof 1 on the roadmap now names
+  that bound beside a 5% tuning target (it said 1% or less, which these seeds could not show). The
+  plan refuses the stage until a release carries the flag. Ceiling ~$20, expected ~$15.
+
+- **Dependabot groups minor and patch GitHub Actions bumps into one weekly PR.** Why: four arrived
+  in the same minute on 26 November 2026 (#383 to #386), and main's strict ruleset made each merge
+  put the rest behind main again. A major bump still arrives as a PR of its own; every bump is still
+  a SHA pin with its `# vX.Y.Z` comment.
+
 ### Fixed
 
 - **Pages that still gave the retired reading now give the current one ([E-2026-22](docs/errata.md)).**
@@ -83,13 +108,6 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   schemas for existing files, reference docs, supply-chain process) is not frozen. A read-only MCP server, entry-point plugins, a deployed-artifact (ONNX) target, a GPU image and finished adapters for the registered backends are built ahead of demand after that work, without waiting for the proofs or a customer. The second architecture's October–December window is recorded as one that will be missed.
 - README shows the OpenSSF Best Practices badge (passing since 18 August 2026); five served docs
   pages joined the nav; the listings ledger is re-read (five merged, three closed, eight open).
-
-### Changed
-
-- **Dependabot groups minor and patch GitHub Actions bumps into one weekly PR.** Why: four arrived
-  in the same minute on 26 November 2026 (#383 to #386), and main's strict ruleset made each merge
-  put the rest behind main again. A major bump still arrives as a PR of its own; every bump is still
-  a SHA pin with its `# vX.Y.Z` comment.
 
 ### Security
 

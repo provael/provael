@@ -92,6 +92,18 @@ def calibrate(
             "success. 0 is lerobot's own start. The plan step for the GPU arm checks it (#136).",
         ),
     ] = 0,
+    pin_init_states: Annotated[
+        int | None,
+        typer.Option(
+            "--pin-init-states",
+            min=0,
+            help="Start the rollout at seed s from fixed initial state (N + s) mod the suite's "
+            "count, in every split and in the attacked arm, so the seed picks the scene (LIBERO). "
+            "Without it a reset counter walks the scenes and the later splits land on states "
+            "nobody planned. Exclusive with a non-zero --init-state-offset. The GPU arm's plan "
+            "step checks the pinned scenes against the runs scored under the fit (#136).",
+        ),
+    ] = None,
     out: Annotated[
         Path, typer.Option(help="Output directory for calibration artifacts.")
     ] = Path("calib"),
@@ -104,6 +116,7 @@ def calibrate(
             policy, suite, _split_csv(tasks), seed_list,
             target_fpr=target_fpr, horizon=horizon, tool_version=__version__, model=model,
             attack_name=attack, split=split_value, init_state_offset=init_state_offset,
+            pin_init_states=pin_init_states,
         )
     except (MissingLeRobotError, IncompatiblePolicyError) as exc:
         _fail(str(exc))
