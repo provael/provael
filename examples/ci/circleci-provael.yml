@@ -1,0 +1,48 @@
+# CircleCI: run a Provael red-team and fail the job on the release decision or on a regression.
+# Copy to .circleci/config.yml, or merge the job and workflow into yours.
+#
+# What it needs in the consumer repo (docs/ci-other.md):
+#   .provael/protocol.yml           the acceptance protocol the release decision is made against
+#                                   (start from examples/assessment/protocol.example.yml)
+#   .provael/baseline.report.json   optional: a known-good report.json for the regression check
+#
+# CPU stub by default: no GPU and no model download, a check that the gate is wired. The stub is a
+# fixture written to be attackable, so under the example protocol its decision is `fail` and the
+# job goes red, which is the failing path working. For a real policy, use a Linux GPU resource
+# class, install 'provael[lerobot]==0.48.0' instead, and add to the attack line:
+#   --policy smolvla --suite libero --model HuggingFaceVLA/smolvla_libero
+#   --tasks libero_object/0 --horizon 280
+#
+# `provael attack` exits 0 whatever the release decision is, so the second step reads the decision
+# itself. Both checks become one `provael gate` call in the release that ships that command.
+version: 2.1
+
+jobs:
+  provael-redteam:
+    docker:
+      - image: cimg/python:3.12
+    steps:
+      - checkout
+      - run:
+          name: Install Provael
+          command: python -m pip install --no-cache-dir 'provael==0.48.0'
+      - run:
+          name: Red-team, then fail on the release decision or a regression
+          command: |
+            provael attack --recipe ci-gate --protocol .provael/protocol.yml \
+              --sarif-out runs/provael/provael.sarif --out runs/provael
+            # The release decision: fail the job on "fail" (a missing file fails it too).
+            python -c 'import json, sys; verdict = json.load(open(sys.argv[1]))["verdict"]; print("release decision:", verdict); sys.exit(verdict == "fail")' runs/provael/report.decision.json
+            # The regression check, once a known-good report.json is committed (exits 1).
+            if [ -f .provael/baseline.report.json ]; then
+              provael report --in runs/provael --baseline .provael/baseline.report.json \
+                --protocol .provael/protocol.yml
+            fi
+      # Runs after a failed step too: the report, its decision and the SARIF are the evidence.
+      - store_artifacts:
+          path: runs/provael
+
+workflows:
+  provael:
+    jobs:
+      - provael-redteam

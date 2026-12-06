@@ -26,6 +26,7 @@ concurrency:
 #                                     test_verdict, test_action_schema)
 #   public-manifest gen + diff ...... pytest (test_manifest checked-in drift guard)
 #   package build + metadata ........ `build` (uv build + twine check)
+#   CPU core on macOS ............... `macos-smoke` (one scan and one report, no test suite)
 #   docs strict ..................... .github/workflows/docs.yml
 #   optional integration ............ gated (PROVAEL_INTEGRATION); skips here. The real-model path
 #                                     runs in gpu-scheduled.yml (dispatch only: its schedule is
@@ -234,6 +235,41 @@ jobs:
 
       - name: Check distribution metadata
         run: uvx twine==7.0.0 check dist/*
+
+  # The CPU core on macOS. docs/quickstart.md says the CPU core, every CPU attack and all evidence
+  # output are cross-platform, with LIBERO alone Linux-gated, and every other job in this file runs
+  # on ubuntu-latest, so nothing exercised that sentence on a Mac. One job, one interpreter, no
+  # matrix: install the locked core from the checkout, run the scan the Install section of the
+  # README shows, render its report, and require report.json. The test suite stays on Linux; this
+  # asks only whether a Mac user's first two commands work.
+  macos-smoke:
+    name: CPU smoke (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install uv (pinned Python 3.12)
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.12"
+
+      # `--no-dev`: the core an adopter gets, not the test toolchain. `--locked`, as every lane here.
+      - name: Install from the checkout (core only)
+        run: uv sync --locked --no-dev
+
+      # `--no-sync` on each run: a bare `uv run` would sync the default groups back in.
+      - name: Scan, report, and require report.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv run --no-sync provael attack --recipe quick --out runs/smoke
+          uv run --no-sync provael report --in runs/smoke
+          test -s runs/smoke/report.json || { echo "::error::no runs/smoke/report.json"; exit 1; }
 
   audit:
     name: dependency vulnerability audit

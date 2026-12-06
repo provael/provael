@@ -172,6 +172,15 @@ Codex, Cursor, Gemini and other agents: `npx skills add provael/provael`. Permis
 to paste into your own `AGENTS.md`: [docs/agents.md](docs/agents.md). Contributors' agents read
 [AGENTS.md](AGENTS.md).
 
+The defaults run the CPU stub, which is what this repository's CI exercises. A real policy also
+needs a Linux GPU runner, `install-spec` naming the `[lerobot]` extra, and the run settings
+`provael attack` takes (`model: HuggingFaceVLA/smolvla_libero` and `horizon: "280"` for SmolVLA on
+LIBERO; also `tasks`, `recipe`, `calib`, `termination`, `accelerator`, `pin-init-states`,
+`competence-check`), each passed only when set. Those inputs are on main and not yet in a release;
+no real-policy run of the Action has been made
+([the job](docs/quickstart.md#a-real-policy-the-run-settings)). Jenkins, CircleCI, Buildkite and
+plain-container templates: [docs/ci-other.md](docs/ci-other.md).
+
 ## Evidence outputs
 
 `report.json` (byte-deterministic) and `report.md` · `--format scorecard | sarif | oscal |
