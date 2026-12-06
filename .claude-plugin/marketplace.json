@@ -1,0 +1,14 @@
+{
+  "name": "provael",
+  "description": "Official Provael skills for coding agents: run a VLA red-team scan, read its evidence without overstating it, and gate CI on it.",
+  "owner": {
+    "name": "Provael"
+  },
+  "plugins": [
+    {
+      "name": "provael",
+      "source": "./plugins/provael",
+      "description": "Four skills: provael (start here), provael-triage (read results), provael-ci (gate CI) and provael-attack (real-policy GPU runs, explicit use only)."
+    }
+  ]
+}

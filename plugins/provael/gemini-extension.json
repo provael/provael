@@ -1,0 +1,5 @@
+{
+  "name": "provael",
+  "version": "0.48.0",
+  "description": "Provael skills: run a VLA red-team scan, read its evidence without overstating it, and gate CI on it."
+}

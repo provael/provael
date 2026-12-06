@@ -33,6 +33,7 @@ nav:
   - Quickstart: quickstart.md
   - First run, timed: first-run-transcript.md
   - Examples gallery: examples.md
+  - Use from a coding agent: agents.md
   - Attack catalog: attacks.md
   - Measurement protocol: protocol.md
   - Defenses: defenses.md
@@ -69,6 +70,7 @@ nav:
       - What "last measured" means: standards/last-measured.md
       - Listings & PRs: standards/listings.md
   - Python API: python-api.md
+  - CLI reference: cli.md
   - Glossary: glossary.md
   - Migration (schema v2): migration-v2.md
   - vs. LLM red-team tools: comparison.md
@@ -167,3 +169,11 @@ plugins:
         'MEASURE-2-7.md': 'measure-2-7.md'
         'maintainers/HOSTED_PRODUCTION_REQUIREMENTS.md': 'maintainers/hosted-production-requirements.md'
         'maintainers/GITHUB_SECURITY_SETTINGS.md': 'maintainers/github-security-settings.md'
+
+# /llms.txt and /llms-full.txt (https://llmstxt.org/), written after every build by an in-repo hook
+# rather than the mkdocs-llmstxt plugin, whose dependencies would have downgraded a runtime package
+# in uv.lock; the hook's docstring says which and why. Its section list and page order live in the
+# hook. scripts/gen_root_stubs.py copies the pair to the site root, and docs.yml probes
+# /dev/llms.txt. It lives in scripts/ because MkDocs publishes every non-Markdown file in docs/.
+hooks:
+  - scripts/mkdocs_llmstxt.py

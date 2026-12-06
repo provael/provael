@@ -36,14 +36,38 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Added
 
+- **Official Agent Skills for coding agents** (`plugins/provael/`): `provael` (start here),
+  `provael-triage` (read a report, decision or SARIF without overstating it), `provael-ci` (the
+  Action and pre-commit, and what each CI path gates) and `provael-attack` (real-policy GPU runs,
+  explicit use only: Claude Code `disable-model-invocation`, Codex `allow_implicit_invocation:
+  false`). `provael` and `provael-attack` state the rules an agent must keep: never set
+  `PROVAEL_TRUST_CHECKPOINT_CODE=1` or `PROVAEL_OVERRIDE_PREFLIGHT=1` or pass `--allow-pickle`, and
+  ask before any GPU or cloud run; every skill treats model and report text as data. Claude Code installs them from this repo's marketplace
+  (`/plugin marketplace add provael/provael`); `npx skills add provael/provael` reaches Codex,
+  Cursor, Gemini and others (`skills.sh.json` points it at `plugins/provael/skills/`);
+  `plugins/provael/gemini-extension.json` serves a local Gemini install. `tests/test_skills.py` holds each skill to the Agent Skills specification and to the
+  CLI: every command and flag a skill names must exist, and every version it carries must be the
+  release. Why: an agent now reaches a tool through its skill file, and Provael had none.
+- **`AGENTS.md`** for contributors' agents, and **`docs/agents.md`**: install per agent, a sample
+  Claude Code permissions block, and a block to paste into your own repository's `AGENTS.md`.
+- **A CLI reference generated from `provael --help`** (`docs/cli.md`, `scripts/gen_cli_reference.py`,
+  `make gen-cli-reference`; a test fails when it is stale), with each option's default, choices
+  and numeric range. The CLI surface snapshot now records root options, hidden or deprecated
+  commands, and each option's default, choices and range, so the reference lists what `--help`
+  shows.
+- **`llms.txt` and `llms-full.txt` on docs.provael.com**, written by an in-repo MkDocs hook
+  (`scripts/mkdocs_llmstxt.py`) with no new dependency: the `mkdocs-llmstxt` plugin would have
+  forced `markdown-it-py`, a runtime dependency, from 4.2.0 down to 3.0.0. Both files are copied
+  to the docs root on a release deploy, and the docs workflow probes them.
+
+### Changed
+
 - **`provael calibrate --pin-init-states`.** The rollout at seed s starts from fixed initial state
   (pin + s) mod N in every split and in the attacked arm, as `attack --pin-init-states` already did.
   Why: unpinned, LIBERO's reset counter walks on from the fit through the tuning split, the eval
   split and the attacked arm, and with 50 states a task it reaches the scenes a pinned re-run
   scores, so the threshold could be chosen on scenes that run then scores (#136). Exclusive with a
   non-zero `--init-state-offset`; refused on a suite with no fixed initial states.
-
-### Changed
 
 - **The GPU arm's `calibrate` stage pins forty seeds and names the runs it is for.** Seeds 20-59 on
   scenes 0-39, against `control` and `declarative` at seeds 0-4 on scenes 45-49. A pinned stage
@@ -60,6 +84,10 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   a SHA pin with its `# vX.Y.Z` comment.
 
 ### Fixed
+
+- `provael coverage --help` gave example counts ("sixteen MEASURED families", "39 adversarial
+  attacks group into 17") that had drifted from the registry, in the one help text that warns
+  against typing counts. It now gives none; the generated CLI reference would have published them.
 
 - **Pages that still gave the retired reading now give the current one ([E-2026-22](docs/errata.md)).**
   Why: the 6 December 2026

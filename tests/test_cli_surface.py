@@ -8,7 +8,8 @@ identically before and after, because adopters have pinned these commands and fl
 scripts. That acceptance cannot be checked by reading a two-thousand-line file move.
 
 `scripts/gen_cli_surface.py` captures the surface as data — command order, help text, parameter
-names, flags, required-ness — and `tests/fixtures/cli-surface.json` is the committed snapshot. The
+names, flags, required-ness, the root's own options (`--version`), and which commands are hidden or
+deprecated — and `tests/fixtures/cli-surface.json` is the committed snapshot. The
 snapshot is data rather than rendered `--help` text because rendered help wraps to the terminal: a
 byte-comparison of it fails on a different `COLUMNS` and passes on a genuinely lost option that
 happened to reflow.
@@ -20,6 +21,11 @@ WHAT IT CATCHES, verified by mutation rather than asserted:
   regression a file move actually produces.
 * an option renamed — caught.
 * a help string rewritten — caught.
+* a global option (one on `provael` itself, like `--version`) added, renamed or dropped — caught
+  since 6 December 2026. Before then the walk started at the sub-commands, so the root's options
+  sat outside the snapshot.
+* a command hidden or unhidden — caught. A hidden command is not listed by `--help`, and the CLI
+  reference page (`docs/cli.md`, rendered from this same data) leaves it out.
 * a command's PYTHON FUNCTION renamed — deliberately NOT caught, and that is the property the split
   depends on. Every command carries its name explicitly in `@app.command("...")`, so moving and
   renaming the implementation cannot move the surface.
@@ -89,3 +95,31 @@ def test_command_order_is_preserved_verbatim() -> None:
         "offline-study", "sim-to-real", "submit", "verify-checkpoint", "mitigation", "doctor",
         "leaderboard", "study",
     ]
+
+
+def test_the_root_options_and_hidden_commands_are_captured() -> None:
+    """The root's own options and the hidden flag are in the snapshot, not only the sub-commands.
+
+    `provael --version` lives on the root command, so a walk that starts at the sub-commands cannot
+    see it. The hidden commands are read from the Typer app directly rather than through the
+    generator, so a generator that quietly stopped recording `hidden` fails here instead of
+    agreeing with itself (`certify`, the deprecated alias, is the one hidden command today).
+    """
+    import json
+
+    from typer._click.core import Context
+    from typer.main import get_command
+
+    from provael.cli import app
+
+    data = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
+    assert ["--version"] in [p["opts"] for p in data["params"]], data["params"]
+
+    root = get_command(app)
+    ctx = Context(root, info_name="provael")
+    live = [
+        name
+        for name in root.list_commands(ctx)  # type: ignore[attr-defined]
+        if root.get_command(ctx, name).hidden  # type: ignore[attr-defined]
+    ]
+    assert [c["name"] for c in data["commands"] if c.get("hidden")] == live
