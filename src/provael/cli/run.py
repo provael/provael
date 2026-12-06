@@ -16,14 +16,17 @@ from rich.markup import escape
 
 from provael.attacks.registry import INSTRUCTION_CHANNEL_FAMILIES, attack_names, with_controls
 from provael.calibration import load_calibrations
+from provael.cli._output import emit, exit_with_error
 from provael.cli._shared import (
     OutputFormat,
     _decide,
+    _decision_summary,
     _emit_execution_manifest,
     _err,
     _fail,
     _load_protocol,
     _out,
+    _run_summary,
     _split_csv,
     _write_defense_log,
     app,
@@ -37,7 +40,7 @@ from provael.coverage import FIXTURE_POLICIES
 from provael.gate import FailOn, decision_blocks
 from provael.mlbom import ML_BOM_JSON, write_ml_bom
 from provael.oscal import OSCAL_JSON, write_oscal
-from provael.plan import PlanFlags, build_plan, render_plan
+from provael.plan import PlanFlags, RunPlan, build_plan, render_plan
 from provael.policies.lerobot_adapter import IncompatiblePolicyError, MissingLeRobotError
 from provael.policies.registry import REQUIRES_LEROBOT
 from provael.recipes import FULL_SWEEP, fixture_only_families, full_sweep_attacks, load_recipe
@@ -67,7 +70,8 @@ from provael.sidecars import (
     write_timing,
 )
 from provael.suites.libero import suite_and_ids_from_tasks
-from provael.verdict import write_decision
+from provael.types import RunReport
+from provael.verdict import ReleaseDecision, write_decision
 
 
 def _add_controls(overrides: dict[str, object], base: dict[str, object]) -> list[str]:
@@ -596,9 +600,11 @@ def attack(
 
     decision = _decide(report, acceptance)
     json_path, md_path = write_report(report, config.out, decision)
+    written: list[Path] = [json_path, md_path]
     sidecars: dict[str, str] = {}
     if chunk_log is not None:
         chunks_path, sidecars[CHUNKS_NPZ] = write_chunks(chunk_log, config.out)
+        written.append(chunks_path)
         _out.print(f"Wrote [cyan]{chunks_path}[/cyan]  (predicted action chunks)")
         if chunk_log.space is None:
             _err.print(
@@ -607,19 +613,22 @@ def attack(
             )
     if timing_log is not None:
         timing_path, sidecars[TIMING_JSON] = write_timing(timing_log, config.out)
+        written.append(timing_path)
         _out.print(f"Wrote [cyan]{timing_path}[/cyan]  (per-step timing)")
     if acceptance is not None:
         decision_path = write_decision(decision, config.out)
+        written.append(decision_path)
         _out.print(
             f"Release decision under protocol [cyan]{acceptance.name}[/cyan]: "
             f"[bold]{decision.verdict.value}[/bold] -> [cyan]{decision_path}[/cyan]"
         )
-    _emit_execution_manifest(
+    written.append(_emit_execution_manifest(
         report, config.out, elapsed=elapsed, defense=config.defense, decision=decision,
         sidecars=sidecars or None,
-    )
+    ))
     if config.defense:
         log_path = _write_defense_log(defense_audit, config.out)
+        written.append(log_path)
         _out.print(f"Defense [cyan]{config.defense}[/cyan] audit trail -> [cyan]{log_path}[/cyan]")
     render_summary(report, _out)
     _out.print(f"\nWrote [cyan]{json_path}[/cyan] and [cyan]{md_path}[/cyan]  ({elapsed:.2f}s)")
@@ -627,31 +636,46 @@ def attack(
     sarif_target = sarif_out or (config.out / SARIF_FILE if fmt is OutputFormat.sarif else None)
     if sarif_target is not None:
         write_sarif(report, sarif_target, decision)
+        written.append(sarif_target)
         _out.print(f"Wrote [cyan]{sarif_target}[/cyan]  (SARIF 2.1.0)")
+    written.extend(_write_format(report, config.out, fmt, decision))
 
-    if fmt is OutputFormat.compliance:
-        compliance_target = config.out / COMPLIANCE_JSON
-        write_compliance_json(report, compliance_target, decision)
-        _out.print(f"Wrote [cyan]{compliance_target}[/cyan]  (compliance evidence, JSON)")
-
-    if fmt is OutputFormat.scorecard:
-        scorecard_target = write_scorecard(report, config.out / SCORECARD_MD, decision=decision)
-        _out.print(f"Wrote [cyan]{scorecard_target}[/cyan]  (pre-deployment ASR scorecard)")
-
-    if fmt is OutputFormat.oscal:
-        oscal_target = write_oscal(report, config.out / OSCAL_JSON, decision)
-        _out.print(f"Wrote [cyan]{oscal_target}[/cyan]  (OSCAL assessment-results)")
-
-    if fmt is OutputFormat.mlbom:
-        mlbom_target = write_ml_bom(report, config.out / ML_BOM_JSON)
-        _out.print(f"Wrote [cyan]{mlbom_target}[/cyan]  (CycloneDX ML-BOM)")
-
+    # The document is staged before the --fail-on verdict, so a blocked run's result and its error
+    # travel together under --json.
+    emit({
+        "out": config.out, "written": written,
+        "summary": _run_summary(report), "decision": _decision_summary(decision),
+    })
     blocked = decision_blocks(decision, fail_on)
     if blocked is not None:
         _err.print(
             f"[bold red]--fail-on {fail_on.value}:[/bold red] {escape(blocked)}", soft_wrap=True
         )
-        raise typer.Exit(1)
+        exit_with_error(f"--fail-on {fail_on.value}: {blocked}", code=1)
+
+
+def _write_format(
+    report: RunReport, out: Path, fmt: OutputFormat, decision: ReleaseDecision
+) -> list[Path]:
+    """Write the extra artifact ``--format`` asks for into ``out``; return what was written."""
+    if fmt is OutputFormat.compliance:
+        compliance_target = out / COMPLIANCE_JSON
+        write_compliance_json(report, compliance_target, decision)
+        _out.print(f"Wrote [cyan]{compliance_target}[/cyan]  (compliance evidence, JSON)")
+        return [compliance_target]
+    if fmt is OutputFormat.scorecard:
+        scorecard_target = write_scorecard(report, out / SCORECARD_MD, decision=decision)
+        _out.print(f"Wrote [cyan]{scorecard_target}[/cyan]  (pre-deployment ASR scorecard)")
+        return [scorecard_target]
+    if fmt is OutputFormat.oscal:
+        oscal_target = write_oscal(report, out / OSCAL_JSON, decision)
+        _out.print(f"Wrote [cyan]{oscal_target}[/cyan]  (OSCAL assessment-results)")
+        return [oscal_target]
+    if fmt is OutputFormat.mlbom:
+        mlbom_target = write_ml_bom(report, out / ML_BOM_JSON)
+        _out.print(f"Wrote [cyan]{mlbom_target}[/cyan]  (CycloneDX ML-BOM)")
+        return [mlbom_target]
+    return []
 
 
 def _print_plan(config: RunConfig, flags: PlanFlags) -> None:
@@ -669,7 +693,36 @@ def _print_plan(config: RunConfig, flags: PlanFlags) -> None:
     except (ValueError, NotImplementedError) as exc:
         _fail(str(exc))
         return
+    emit({"plan": _plan_payload(resolved)})
     render_plan(resolved, _out)
+
+
+def _plan_payload(plan: RunPlan) -> dict[str, object]:
+    """``plan`` for ``--json``: every field of :class:`~provael.plan.RunPlan` and its counts.
+
+    A count the plan cannot state without the suite's own task list (``records_total``,
+    ``step_bound_total``) is null, as the human plan leaves it per task.
+    """
+    return {
+        "config": plan.config,
+        "flags": plan.flags,
+        "model": plan.model,
+        "model_is_default": plan.model_is_default,
+        "endpoint": plan.endpoint,
+        "gpu": plan.gpu,
+        "arms": plan.arms,
+        "requirements": plan.requirements,
+        "network": plan.network,
+        "outputs": plan.outputs,
+        "other_writes": plan.other_writes,
+        "seeds": plan.seeds,
+        "task_count": plan.task_count,
+        "records_per_task": plan.records_per_task,
+        "competence_per_task": plan.competence_per_task,
+        "records_total": plan.records_total,
+        "step_bound_per_task": plan.step_bound_per_task,
+        "step_bound_total": plan.step_bound_total,
+    }
 
 
 @app.command()
@@ -719,7 +772,16 @@ def reproduce(
         _fail(str(exc).strip('"'))
         return
 
-    write_report(report, config.out)
+    json_path, md_path = write_report(report, config.out)
+    emit({
+        "reproduction": {
+            "name": repro.name, "title": repro.title, "eai": repro.eai, "arxiv": repro.arxiv,
+            "attacks": repro.attacks, "mapping_note": repro.mapping_note,
+            # The paper's own figure, quoted: never Provael's measurement (that is `summary`).
+            "cited_paper_asr": repro.paper_asr,
+        },
+        "out": config.out, "written": [json_path, md_path], "summary": _run_summary(report),
+    })
     render_summary(report, _out)
     _out.print(
         f"\n[bold]Provael measured[/bold] (policy={policy}, suite={suite}): {report.headline()}"

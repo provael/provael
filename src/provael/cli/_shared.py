@@ -38,6 +38,7 @@ from rich.table import Table
 from provael import __version__
 from provael.attacks.baseline import FAMILY as BASELINE_FAMILY
 from provael.calibration import transfer_test
+from provael.cli._output import ProvaelGroup, emit, record_error
 from provael.crosswalk import (
     ATLAS_TARGET,
     CROSSWALK_TARGET,
@@ -45,6 +46,7 @@ from provael.crosswalk import (
     SAFEVLA_TARGET,
     VLA_ARENA_TARGET,
 )
+from provael.evidence import evidence_state_of
 from provael.leaderboard import (
     THIRD_PARTY_SUBMISSION,
     Leaderboard,
@@ -61,13 +63,21 @@ from provael.regression import (
     SliceDelta,
     build_regression_attestation,
     diff_reports,
+    to_diff_dict,
     write_diff_json,
     write_diff_markdown,
     write_regression_attestation,
     write_regression_sarif,
 )
-from provael.report import load_report
-from provael.scoring.asr import by_family
+from provael.report import (
+    REPORT_JSON,
+    REPORT_MD,
+    load_report,
+    summary_rows,
+    termination_counts,
+    unjudged_count,
+)
+from provael.scoring.asr import benign_control, by_family, report_rates
 from provael.sidecars import DEFENSE_LOG_JSONL
 from provael.types import RunReport, TransferTest
 from provael.verdict import (
@@ -118,6 +128,8 @@ app = typer.Typer(
     name="provael",
     help="Provael — red-team open Vision-Language-Action (VLA) robot policies in simulation.",
     no_args_is_help=True,
+    # `--json` on every command, and the JSON-mode invocation: see provael.cli._output.
+    cls=ProvaelGroup,
     # Shell completion: `provael --show-completion <shell>` prints the script and
     # `provael --install-completion <shell>` adds it to that shell's startup file.
     add_completion=True,
@@ -143,8 +155,10 @@ def _fail(message: str, code: int = 2) -> None:
     """Print a clean error line to stderr and exit with ``code``.
 
     The message is Rich-escaped so substrings like ``[lerobot]`` are printed
-    literally instead of being parsed as console markup.
+    literally instead of being parsed as console markup. Under ``--json`` the same message (not
+    escaped) also becomes the document's ``error`` (provael.cli._output); the exit code is the same.
     """
+    record_error(code, message)
     _err.print(f"[bold red]Error:[/bold red] {escape(message)}")
     raise typer.Exit(code)
 
@@ -306,12 +320,12 @@ def _emit_execution_manifest(
     defense: str | None = None,
     decision: ReleaseDecision | None = None,
     sidecars: dict[str, str] | None = None,
-) -> None:
+) -> Path:
     """Write execution-manifest.json (runtime provenance) beside the deterministic report.json.
 
     The manifest carries the wall-clock, OS/Python, commit, and (redacted) environment that must
     NOT enter report.json; it is bound to the report by the report's canonical digest, and to any
-    opt-in sidecar (``sidecars``: file name -> sha256) by that file's digest.
+    opt-in sidecar (``sidecars``: file name -> sha256) by that file's digest. Returns its path.
     """
     from datetime import timedelta
 
@@ -351,9 +365,9 @@ def _emit_execution_manifest(
     # drift between the two halves makes every future measurement invisible to it.
     from provael.watch import EXECUTION_MANIFEST
 
-    (out_dir / EXECUTION_MANIFEST).write_text(
-        to_execution_manifest_json(manifest), encoding="utf-8"
-    )
+    path = out_dir / EXECUTION_MANIFEST
+    path.write_text(to_execution_manifest_json(manifest), encoding="utf-8")
+    return path
 
 
 def _defense_from_manifest(run_dir: Path) -> str | None:
@@ -388,11 +402,83 @@ def _write_defense_log(rows: list[dict[str, str]], out_dir: Path) -> Path:
     return path
 
 
+def _run_summary(report: RunReport) -> dict[str, object]:
+    """What ``render_summary`` shows a human, as data for ``--json``: copied, never recomputed.
+
+    The two headline rates come from the same :meth:`~provael.types.RunReport.adversarial_headline`
+    and stored counts the headline line prints, and each is ``None`` where that line says N/A (no
+    episode in its denominator): unmeasured is null, never 0. The benign control and ``rates`` come
+    from the resolvers every emitter uses (:func:`~provael.scoring.asr.benign_control`,
+    :func:`~provael.scoring.asr.report_rates`), which rebuild an older report's counts, so a floor
+    never travels as a bare rate; ``evidence_state`` is read through
+    :func:`~provael.evidence.evidence_state_of`, so a pre-ladder report says ``legacy-unverified``.
+    """
+    rate, successes, attempts = report.adversarial_headline()
+    return {
+        "policy": report.policy,
+        "suite": report.suite,
+        "tool_version": report.tool_version,
+        "evidence_state": evidence_state_of(report).value,
+        "preliminary": report.preliminary,
+        "calibrated": report.calibrated,
+        "adversarial_asr": {
+            "rate": rate if attempts else None, "successes": successes, "attempts": attempts,
+        },
+        "all_episodes": {
+            "rate": report.asr if report.attempts else None,
+            "successes": report.successes,
+            "attempts": report.attempts,
+        },
+        "benign_control": _benign_control_summary(report),
+        "clean_task_success_rate": report.clean_task_success_rate,
+        "unjudged": unjudged_count(report) if report.schema_version >= 9 else None,
+        "termination": termination_counts(report) if report.schema_version >= 9 else None,
+        "rates": report_rates(report),
+        "rows": summary_rows(report),
+    }
+
+
+def _benign_control_summary(report: RunReport) -> dict[str, object] | None:
+    """The benign control as the human line prints it: rate, counts and Wilson interval.
+
+    ``None`` when no benign arm ran. A trimmed report keeps its rate but not the episodes behind
+    it, and then ``successes``, ``trials`` and ``ci95`` are ``None`` (the human line says "counts
+    not retained"), never ``0``: 0/5 and 0/500 are different floors.
+    """
+    control = benign_control(report)
+    if control is None:
+        return None
+    known = control.attempts > 0
+    return {
+        "rate": control.rate,
+        "successes": control.successes if known else None,
+        "trials": control.attempts if known else None,
+        "ci95": list(control.ci95) if control.ci95 is not None else None,
+    }
+
+
+def _decision_summary(decision: ReleaseDecision | None) -> dict[str, object] | None:
+    """The release decision's verdict, whether it was assessed, and under which protocol."""
+    if decision is None:
+        return None
+    return {
+        "verdict": decision.verdict.value,
+        "assessed": decision.assessed,
+        "protocol": decision.protocol,
+    }
+
+
+def _report_files(out_dir: Path) -> list[Path]:
+    """The two files :func:`provael.report.write_report` writes into ``out_dir``."""
+    return [out_dir / REPORT_JSON, out_dir / REPORT_MD]
+
+
 
 
 def _version_flag(value: bool) -> None:
     """Eager ``--version`` callback: print and exit before any subcommand is resolved."""
     if value:
+        emit({"version": __version__})
         _out.print(f"provael (provael) {__version__}")
         raise typer.Exit()
 
@@ -587,17 +673,27 @@ def _report_baseline(
             table.add_row(f"critical: {name}", "n/a", "n/a", "n/a", "not measured")
     _out.print(table)
 
+    written: list[Path] = []
     if out is not None:
         if out.suffix.lower() == ".md":
             write_diff_markdown(diff, out)
         else:
             write_diff_json(diff, out)
+        written.append(out)
         _out.print(f"Wrote [cyan]{out}[/cyan]  (regression diff)")
     if sarif_out is not None:
         write_regression_sarif(diff, candidate_report, sarif_out)
+        written.append(sarif_out)
         _out.print(f"Wrote [cyan]{sarif_out}[/cyan]  (regression SARIF)")
     if attest_out is not None:
         _emit_regression_attestation(diff, candidate_report, attest_out, key, no_sign)
+        written.append(attest_out)
+    # Before the verdict below: a regression exits through _fail, and under --json the diff and
+    # the error then travel in one document.
+    emit({
+        "regression": to_diff_dict(diff), "written": written,
+        "summary": _run_summary(candidate_report), "baseline": _run_summary(baseline_report),
+    })
 
     if diff.regressed:
         critical = (

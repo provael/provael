@@ -14,16 +14,19 @@ from rich.markup import escape
 from rich.table import Table
 
 from provael.avid import to_avid_json, write_avid
+from provael.cli._output import emit, emit_artifact, exit_with_error
 from provael.cli._shared import (
     ExportFormat,
     OutputFormat,
     _critical_attacks,
     _decision_for,
+    _decision_summary,
     _err,
     _fail,
     _family_transfer_tests,
     _out,
     _report_baseline,
+    _run_summary,
     app,
 )
 from provael.compliance import (
@@ -31,16 +34,17 @@ from provael.compliance import (
     write_compliance_json,
     write_compliance_markdown,
 )
-from provael.gate import DEFAULT_THRESHOLD, evaluate, inputs_from_run
+from provael.gate import DEFAULT_THRESHOLD, GateInputs, evaluate, inputs_from_run
 from provael.mlbom import to_ml_bom_json, write_ml_bom
 from provael.oscal import to_oscal_json, write_oscal
-from provael.regression import DEFAULT_TOLERANCE, diff_reports
+from provael.regression import DEFAULT_TOLERANCE, RegressionDiff, diff_reports
 from provael.report import (
     load_report,
     render_summary,
 )
 from provael.sarif import to_sarif_json, write_sarif
 from provael.scorecard import to_scorecard_markdown, write_scorecard
+from provael.types import RunReport
 
 
 @app.command()
@@ -138,16 +142,23 @@ def report(
             critical_attacks=_critical_attacks(protocol),
         )
         return
+    if fmt is OutputFormat.table:
+        emit({"summary": _run_summary(loaded), "decision": _decision_summary(decision)})
+        render_summary(loaded, _out)
+        return
+    if out is not None:
+        # Every format written to a file: the document names the file, and only the file.
+        emit({"format": fmt.value, "written": [out]})
     if fmt is OutputFormat.sarif:
         if out is not None:
             write_sarif(loaded, out, decision)
             _out.print(f"Wrote [cyan]{out}[/cyan]  (SARIF 2.1.0)")
         else:
-            print(to_sarif_json(loaded, decision))  # machine-readable SARIF to stdout
+            emit_artifact(to_sarif_json(loaded, decision))  # machine-readable SARIF to stdout
         return
     if fmt is OutputFormat.compliance:
         if out is None:
-            print(to_compliance_json(loaded, decision))  # machine-readable evidence JSON
+            emit_artifact(to_compliance_json(loaded, decision))  # machine-readable evidence JSON
         elif out.suffix.lower() == ".md":
             write_compliance_markdown(loaded, out, decision)
             _out.print(f"Wrote [cyan]{out}[/cyan]  (compliance evidence, Markdown)")
@@ -160,14 +171,14 @@ def report(
             write_scorecard(loaded, out, threshold, decision)
             _out.print(f"Wrote [cyan]{out}[/cyan]  (pre-deployment ASR scorecard)")
         else:
-            print(to_scorecard_markdown(loaded, threshold, decision))  # one-page Markdown
+            _print_markdown(fmt, to_scorecard_markdown(loaded, threshold, decision))
         return
     if fmt is OutputFormat.oscal:
         if out is not None:
             write_oscal(loaded, out, decision)
             _out.print(f"Wrote [cyan]{out}[/cyan]  (OSCAL assessment-results)")
         else:
-            print(to_oscal_json(loaded, decision))  # machine-readable OSCAL to stdout
+            emit_artifact(to_oscal_json(loaded, decision))  # machine-readable OSCAL to stdout
         return
     if fmt is OutputFormat.test_report:
         from provael.test_report import load_manifest, to_test_report_markdown, write_test_report
@@ -180,16 +191,19 @@ def report(
                 f"Wrote [cyan]{out}[/cyan]  (clause-7.8-shaped test report, {note} manifest)"
             )
         else:
-            print(to_test_report_markdown(loaded, manifest, decision))
+            _print_markdown(fmt, to_test_report_markdown(loaded, manifest, decision))
         return
-    if fmt is OutputFormat.mlbom:
-        if out is not None:
-            write_ml_bom(loaded, out)
-            _out.print(f"Wrote [cyan]{out}[/cyan]  (CycloneDX ML-BOM)")
-        else:
-            print(to_ml_bom_json(loaded))  # machine-readable ML-BOM to stdout
-        return
-    render_summary(loaded, _out)
+    if out is not None:  # fmt is OutputFormat.mlbom
+        write_ml_bom(loaded, out)
+        _out.print(f"Wrote [cyan]{out}[/cyan]  (CycloneDX ML-BOM)")
+    else:
+        emit_artifact(to_ml_bom_json(loaded))  # machine-readable ML-BOM to stdout
+
+
+def _print_markdown(fmt: OutputFormat, text: str) -> None:
+    """Print a Markdown artifact; under ``--json`` it is the ``content`` of the envelope."""
+    emit({"format": fmt.value, "content": text})
+    print(text)
 
 
 @app.command()
@@ -256,6 +270,7 @@ def gate(
         _fail(f"{in_dir} is not a valid Provael run (report.json did not validate)")
         return
     diff = None
+    base: RunReport | None = None
     if baseline is not None:
         try:
             base = load_report(baseline)
@@ -268,19 +283,45 @@ def gate(
         diff = diff_reports(
             loaded, base, regression_tolerance, critical_attacks=_critical_attacks(protocol)
         )
-    outcome = evaluate(
-        inputs_from_run(
-            in_dir, loaded, threshold=threshold, diff=diff,
-            fail_on_regression=fail_on_regression, release_mode=release_mode,
-        )
+    inputs = inputs_from_run(
+        in_dir, loaded, threshold=threshold, diff=diff,
+        fail_on_regression=fail_on_regression, release_mode=release_mode,
     )
+    outcome = evaluate(inputs)
+    emit({
+        "passed": outcome.passed, "errors": outcome.errors, "notes": outcome.notes,
+        "inputs": _gate_inputs(inputs, diff),
+        "summary": _run_summary(loaded),
+        "baseline": _run_summary(base) if base is not None else None,
+    })
     # soft_wrap: one message per line, unbroken, so a CI log or an agent can grep it.
     for note in outcome.notes:
         _out.print(escape(note), soft_wrap=True)
     for error in outcome.errors:
         _err.print(f"[bold red]gate:[/bold red] {escape(error)}", soft_wrap=True)
     if not outcome.passed:
-        raise typer.Exit(1)
+        exit_with_error("gate failed: " + "; ".join(outcome.errors), code=1)
+
+
+def _gate_inputs(inputs: GateInputs, diff: RegressionDiff | None) -> dict[str, object]:
+    """What the gate read, typed for a machine: the human messages keep the text forms.
+
+    ``asr_delta`` is the regression diff's own number (``None`` without a baseline, or where the
+    overall slice has no rate on one side), never the ``"+5.0%"`` / ``"n/a"`` text the Action
+    prints; ``verdict``, ``protocol`` are ``None`` when the run was not assessed under a protocol,
+    where :class:`~provael.gate.GateInputs` carries ``""``.
+    """
+    return {
+        "asr": inputs.asr,
+        "threshold": inputs.threshold,
+        "regressed": inputs.regressed,
+        "asr_delta": diff.overall.delta if diff is not None else None,
+        "fail_on_regression": inputs.fail_on_regression,
+        "verdict": inputs.verdict or None,
+        "protocol": inputs.protocol or None,
+        "release_mode": inputs.release_mode,
+        "reasons": inputs.reasons,
+    }
 
 
 @app.command("transfer-test")
@@ -307,17 +348,21 @@ def transfer_test_cmd(
         return
 
     tests = _family_transfer_tests(loaded)
+    payload = {
+        "policy": loaded.policy,
+        "suite": loaded.suite,
+        "tool_version": loaded.tool_version,
+        "transfer_tests": [json.loads(t.model_dump_json()) for t in tests],
+    }
     if out is not None:
-        payload = {
-            "policy": loaded.policy,
-            "suite": loaded.suite,
-            "tool_version": loaded.tool_version,
-            "transfer_tests": [json.loads(t.model_dump_json()) for t in tests],
-        }
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        emit({"written": [out], "summary": _run_summary(loaded)})
         _out.print(f"Wrote [cyan]{out}[/cyan]  (transfer-test evidence, JSON)")
         return
+    # The same object --out writes, and the run's labels (evidence state, calibration, preliminary)
+    # that tell a reader how far the rates in it can be taken.
+    emit({**payload, "summary": _run_summary(loaded)})
 
     table = Table(title=f"Transfer-test  ({loaded.policy} x {loaded.suite})")
     table.add_column("family", style="cyan", no_wrap=True)
@@ -396,15 +441,19 @@ def export(
         manifest = load_manifest(in_dir)
         if out is not None:
             write_eval_results(loaded, dataset, out, manifest=manifest, source_url=source_url)
+            emit({"format": fmt.value, "written": [out]})
             _out.print(f"Wrote [cyan]{out}[/cyan]  (Hugging Face .eval_results entries)")
         else:
-            print(to_eval_results_yaml(loaded, dataset, manifest=manifest, source_url=source_url))
+            text = to_eval_results_yaml(loaded, dataset, manifest=manifest, source_url=source_url)
+            emit({"format": fmt.value, "content": text})  # YAML: inside the envelope
+            print(text)
         return
     if out is not None:
         write_avid(loaded, out)
+        emit({"format": fmt.value, "written": [out]})
         _out.print(f"Wrote [cyan]{out}[/cyan]  (AVID record)")
     else:
-        print(to_avid_json(loaded))
+        emit_artifact(to_avid_json(loaded))
 
 
 @app.command("compose-video")
@@ -428,4 +477,5 @@ def compose_video(
     except (FileNotFoundError, ValueError, ImportError) as exc:
         _fail(str(exc))
         return
+    emit({"written": [out], "frames": frames})
     _out.print(f"Wrote [cyan]{out}[/cyan]  ({frames} frames)")

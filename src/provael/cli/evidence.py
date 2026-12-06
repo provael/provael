@@ -30,14 +30,17 @@ from provael.calibration import (
     load_calibrations,
     wilson_ci,
 )
+from provael.cli._output import emit
 from provael.cli._shared import (
     _decide,
     _decision_for,
+    _decision_summary,
     _err,
     _fail,
     _git_commit,
     _load_protocol,
     _out,
+    _run_summary,
     _split_csv,
     app,
 )
@@ -102,6 +105,7 @@ def evidence_manifest(
     )
 
     source_reports: list[dict[str, str]] | None = None
+    shards_seen: dict[str, int] | None = None
     if is_sharded(in_dir):
         shards = load_shards(in_dir)
         try:
@@ -110,6 +114,7 @@ def evidence_manifest(
             _fail(str(exc))
             return
         source_reports = shard_digests(shards, root=in_dir)
+        shards_seen = {"reports": len(shards), "tasks": len(report.tasks)}
         _out.print(
             f"[cyan]sharded run[/cyan]: combining {len(shards)} report(s) across "
             f"{len(report.tasks)} task(s); every shard digest is recorded"
@@ -131,6 +136,8 @@ def evidence_manifest(
         return
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8")
+    # The manifest goes to --out, never stdout, so the document names it rather than carrying it.
+    emit({"written": [out], "shards": shards_seen})
     _out.print(f"[green]wrote[/green] evidence manifest -> {out}")
 
 
@@ -261,6 +268,13 @@ def attest(
         for reason in result.reasons:
             _out.print(f"  - {reason}")
         code = verify_exit_code(result, integrity_only=integrity_only)
+        emit({
+            "verification": result, "code": code, "integrity_only": integrity_only,
+            "status": (
+                "failed" if code != EXIT_OK
+                else "integrity-only-ok" if integrity_only else "strict-ok"
+            ),
+        })
         if code == EXIT_OK and integrity_only:
             _out.print(
                 "[yellow]attestation INTEGRITY-ONLY OK[/yellow] — payload intact; signer identity "
@@ -278,6 +292,7 @@ def attest(
     # -- issuance mode -----------------------------------------------------------------------
     # The bundle binds report.json's bytes, so it is built from the file as read (`artifact`),
     # never from a report re-serialised after loading.
+    written: list[Path] = []
     if in_dir is not None:
         try:
             artifact = ReportArtifact.read(in_dir)
@@ -305,7 +320,7 @@ def attest(
             _fail(str(exc).strip('"'))
             return
         decision = _decide(report, acceptance)
-        write_report(report, out, decision)
+        written.extend(write_report(report, out, decision))
         artifact = ReportArtifact.read(out)  # what is on disk is what gets bound
 
     issued_at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -329,11 +344,27 @@ def attest(
     bundle_path = write_bundle(bundle, out / ATTESTATION_JSON)
     # The human-readable evidence travels with the bundle, under the same decision.
     write_compliance_markdown(report, out / "report.compliance.md", decision)
+    written.extend([bundle_path, out / "report.compliance.md"])
     pub_path: Path | None = None
     if pub_pem is not None and key is None:
         # Ephemeral key: publish the public half so the bundle stays offline-verifiable.
         pub_path = out / ATTESTATION_PUB
         pub_path.write_bytes(pub_pem)
+        written.append(pub_path)
+    verify_hint = f"provael attest --verify {bundle_path}"
+    if pub_path is not None:
+        verify_hint += f" --pubkey {pub_path}"
+    emit({
+        "written": written, "issued_at": issued_at, "commit": stamp,
+        "report_sha256": artifact.sha256,
+        "signature": {
+            "signed": bundle.signed,
+            "keyid": bundle.signatures[0].keyid if bundle.signed else None,
+            "ephemeral": bundle.signed and key is None,
+        },
+        "summary": _run_summary(report), "decision": _decision_summary(decision),
+        "verify_command": verify_hint,
+    })
 
     render_summary(report, _out)
     # The signed payload's evidence is the ADVERSARIAL headline (`compliance._evidence` reads
@@ -368,7 +399,4 @@ def attest(
     if report.policy == "stub" or report.suite == "stub":
         _err.print("[yellow]note:[/yellow] stub numbers are properties of the deterministic "
                    "fixture, not a real VLA. Attest a real run for a transfer measurement.")
-    verify_hint = f"provael attest --verify {bundle_path}"
-    if pub_path is not None:
-        verify_hint += f" --pubkey {pub_path}"
     _out.print(f"Verify offline: [bold]{verify_hint}[/bold]")

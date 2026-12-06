@@ -1,0 +1,7 @@
+{
+  "command": "version",
+  "provael_json": 1,
+  "result": {
+    "version": "<version>"
+  }
+}

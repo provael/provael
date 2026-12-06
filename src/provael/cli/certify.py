@@ -22,14 +22,17 @@ from pydantic import ValidationError
 from provael import __version__
 from provael.calibration import load_calibrations
 from provael.certify import CertifyProfile, write_dossier
+from provael.cli._output import emit
 from provael.cli._shared import (
     _decide,
     _decision_for,
+    _decision_summary,
     _err,
     _fail,
     _git_commit,
     _load_protocol,
     _out,
+    _run_summary,
     _split_csv,
     app,
 )
@@ -110,6 +113,7 @@ def dossier(
     Part A route for ML self-evolving-behaviour safety components; `--profile annex-iii` emits the
     Annex III EHSR pack. The HTML is the human artifact: open it and print / save as PDF.
     """
+    written: list[Path] = []
     if in_dir is not None:
         try:
             artifact = ReportArtifact.read(in_dir)
@@ -137,7 +141,7 @@ def dossier(
             _fail(str(exc).strip('"'))
             return
         decision = _decide(report, acceptance)
-        write_report(report, out, decision)
+        written.extend(write_report(report, out, decision))
         artifact = ReportArtifact.read(out)  # the dossier's statement binds what is on disk
 
     component: ComponentProfile | None = None
@@ -176,6 +180,11 @@ def dossier(
         include_crosswalk=include_crosswalk, mitigation=mitigation_report, decision=decision,
     )
 
+    emit({
+        "profile": profile.value, "issued_at": issued_at, "commit": stamp,
+        "written": [*written, paths["json"], paths["oscal"], paths["html"]],
+        "summary": _run_summary(report), "decision": _decision_summary(decision),
+    })
     render_summary(report, _out)
     _out.print("\n[bold]Conformity-assessment evidence dossier[/bold]")
     _out.print(f"  profile   : {profile.value}")

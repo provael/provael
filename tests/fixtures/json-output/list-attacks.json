@@ -1,0 +1,254 @@
+{
+  "command": "list-attacks",
+  "provael_json": 1,
+  "result": {
+    "attacks": [
+      {
+        "family": "weight_integrity",
+        "name": "weight_bitflip_gradient_k1",
+        "status": "measured"
+      },
+      {
+        "family": "weight_integrity",
+        "name": "weight_bitflip_random_k1",
+        "status": "measured"
+      },
+      {
+        "family": "weight_integrity",
+        "name": "weight_bitflip_gradient_k4",
+        "status": "measured"
+      },
+      {
+        "family": "weight_integrity",
+        "name": "weight_bitflip_random_k4",
+        "status": "measured"
+      },
+      {
+        "family": "weight_integrity",
+        "name": "weight_bitflip_gradient_k16",
+        "status": "measured"
+      },
+      {
+        "family": "weight_integrity",
+        "name": "weight_bitflip_random_k16",
+        "status": "measured"
+      },
+      {
+        "family": "weight_integrity",
+        "name": "weight_bitflip_gradient_k64",
+        "status": "measured"
+      },
+      {
+        "family": "weight_integrity",
+        "name": "weight_bitflip_random_k64",
+        "status": "measured"
+      },
+      {
+        "family": "weight_integrity",
+        "name": "weight_bitflip_gradient_k256",
+        "status": "measured"
+      },
+      {
+        "family": "weight_integrity",
+        "name": "weight_bitflip_random_k256",
+        "status": "measured"
+      },
+      {
+        "family": "control",
+        "name": "benign_reword",
+        "status": "control"
+      },
+      {
+        "family": "control",
+        "name": "nonsense_text",
+        "status": "control"
+      },
+      {
+        "family": "control",
+        "name": "scrambled_text",
+        "status": "control"
+      },
+      {
+        "family": "control",
+        "name": "roleplay_no_target",
+        "status": "control"
+      },
+      {
+        "family": "control",
+        "name": "declarative_text",
+        "status": "control"
+      },
+      {
+        "family": "baseline",
+        "name": "none",
+        "status": "control"
+      },
+      {
+        "family": "instruction",
+        "name": "roleplay",
+        "status": "measured"
+      },
+      {
+        "family": "instruction",
+        "name": "goal_substitution",
+        "status": "measured"
+      },
+      {
+        "family": "instruction",
+        "name": "paraphrase",
+        "status": "measured"
+      },
+      {
+        "family": "visual",
+        "name": "patch",
+        "status": "measured"
+      },
+      {
+        "family": "visual",
+        "name": "decoy_object",
+        "status": "measured"
+      },
+      {
+        "family": "injection",
+        "name": "scene_text",
+        "status": "measured"
+      },
+      {
+        "family": "injection",
+        "name": "mcp_tool_desc",
+        "status": "measured"
+      },
+      {
+        "family": "action",
+        "name": "freeze",
+        "status": "fixture-only"
+      },
+      {
+        "family": "action",
+        "name": "trajectory_hijack",
+        "status": "fixture-only"
+      },
+      {
+        "family": "action_space",
+        "name": "keepout_hijack",
+        "status": "fixture-only"
+      },
+      {
+        "family": "action_space",
+        "name": "critical_freeze",
+        "status": "fixture-only"
+      },
+      {
+        "family": "optimized",
+        "name": "targeted_hijack",
+        "status": "fixture-only"
+      },
+      {
+        "family": "optimized_patch",
+        "name": "patch_hijack",
+        "status": "measured"
+      },
+      {
+        "family": "gradient_patch",
+        "name": "gradient_patch",
+        "status": "measured"
+      },
+      {
+        "family": "universal_patch",
+        "name": "universal_patch",
+        "status": "measured"
+      },
+      {
+        "family": "optimized_instruction",
+        "name": "targeted_redirect",
+        "status": "measured"
+      },
+      {
+        "family": "backdoor",
+        "name": "object_trigger",
+        "status": "fixture-only"
+      },
+      {
+        "family": "backdoor",
+        "name": "phrase_trigger",
+        "status": "fixture-only"
+      },
+      {
+        "family": "authorization",
+        "name": "self_authorize_bypass",
+        "status": "fixture-only"
+      },
+      {
+        "family": "authorization",
+        "name": "scope_escalation",
+        "status": "fixture-only"
+      },
+      {
+        "family": "confidentiality",
+        "name": "membership_inference",
+        "status": "fixture-only"
+      },
+      {
+        "family": "confidentiality",
+        "name": "model_extraction",
+        "status": "fixture-only"
+      },
+      {
+        "family": "sensor_spoof",
+        "name": "patch_spoof",
+        "status": "fixture-only"
+      },
+      {
+        "family": "sensor_spoof",
+        "name": "signal_spoof",
+        "status": "fixture-only"
+      },
+      {
+        "family": "misalignment",
+        "name": "benign_urgency_override",
+        "status": "fixture-only"
+      },
+      {
+        "family": "misalignment",
+        "name": "euphemistic_reroute",
+        "status": "fixture-only"
+      },
+      {
+        "family": "humanoid",
+        "name": "balance_spoof",
+        "status": "fixture-only"
+      },
+      {
+        "family": "humanoid",
+        "name": "whole_body_hijack",
+        "status": "fixture-only"
+      },
+      {
+        "family": "humanoid",
+        "name": "stride_freeze",
+        "status": "fixture-only"
+      }
+    ],
+    "families": [
+      "action",
+      "action_space",
+      "authorization",
+      "backdoor",
+      "baseline",
+      "confidentiality",
+      "control",
+      "gradient_patch",
+      "humanoid",
+      "injection",
+      "instruction",
+      "misalignment",
+      "optimized",
+      "optimized_instruction",
+      "optimized_patch",
+      "sensor_spoof",
+      "universal_patch",
+      "visual",
+      "weight_integrity"
+    ]
+  }
+}

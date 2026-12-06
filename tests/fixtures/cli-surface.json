@@ -4,7 +4,18 @@
   {
    "help": "Print the Provael / provael version.",
    "name": "version",
-   "params": [],
+   "params": [
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
+    }
+   ],
    "short_help": null
   },
   {
@@ -50,6 +61,16 @@
      ],
      "required": false,
      "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
     }
    ],
    "short_help": null
@@ -57,37 +78,103 @@
   {
    "help": "List registered policies, whether they can run here, and whether they have ever been run.",
    "name": "list-policies",
-   "params": [],
+   "params": [
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
+    }
+   ],
    "short_help": null
   },
   {
    "help": "List registered suites, marking CPU fixtures apart from real simulators.",
    "name": "list-suites",
-   "params": [],
+   "params": [
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
+    }
+   ],
    "short_help": null
   },
   {
    "help": "List registered attacks and attack families.",
    "name": "list-attacks",
-   "params": [],
+   "params": [
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
+    }
+   ],
    "short_help": null
   },
   {
    "help": "List built-in run recipes (named RunConfig presets for `attack --recipe`).",
    "name": "list-recipes",
-   "params": [],
+   "params": [
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
+    }
+   ],
    "short_help": null
   },
   {
    "help": "List published-attack reproductions (`reproduce <name>`).",
    "name": "list-reproductions",
-   "params": [],
+   "params": [
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
+    }
+   ],
    "short_help": null
   },
   {
    "help": "List registered defenses (mitigations measured under the docs/defenses.md protocol).",
    "name": "list-defenses",
-   "params": [],
+   "params": [
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
+    }
+   ],
    "short_help": null
   },
   {
@@ -463,6 +550,16 @@
      ],
      "required": false,
      "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
     }
    ],
    "short_help": null
@@ -547,6 +644,16 @@
      "name": "out",
      "opts": [
       "--out"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
      ],
      "required": false,
      "secondary_opts": []
@@ -667,6 +774,16 @@
      ],
      "required": false,
      "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
     }
    ],
    "short_help": null
@@ -746,6 +863,16 @@
      ],
      "required": false,
      "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
     }
    ],
    "short_help": null
@@ -770,6 +897,16 @@
      "name": "out",
      "opts": [
       "--out"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
      ],
      "required": false,
      "secondary_opts": []
@@ -830,6 +967,16 @@
      ],
      "required": false,
      "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
     }
    ],
    "short_help": null
@@ -866,6 +1013,16 @@
       "--out"
      ],
      "required": true,
+     "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
      "secondary_opts": []
     }
    ],
@@ -1011,6 +1168,16 @@
      "name": "protocol",
      "opts": [
       "--protocol"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
      ],
      "required": false,
      "secondary_opts": []
@@ -1161,6 +1328,16 @@
      ],
      "required": false,
      "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
     }
    ],
    "short_help": null
@@ -1195,6 +1372,16 @@
      "name": "allow_remote",
      "opts": [
       "--allow-remote"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
      ],
      "required": false,
      "secondary_opts": []
@@ -1253,6 +1440,16 @@
      "name": "protocol",
      "opts": [
       "--protocol"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
      ],
      "required": false,
      "secondary_opts": []
@@ -1444,6 +1641,16 @@
      ],
      "required": false,
      "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
     }
    ],
    "short_help": null
@@ -1571,6 +1778,16 @@
      ],
      "required": false,
      "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
     }
    ],
    "short_help": null
@@ -1649,6 +1866,16 @@
      "name": "commit",
      "opts": [
       "--commit"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
      ],
      "required": false,
      "secondary_opts": []
@@ -1751,6 +1978,16 @@
      ],
      "required": false,
      "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
     }
    ],
    "short_help": null
@@ -1777,6 +2014,16 @@
      "name": "out",
      "opts": [
       "--out"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
      ],
      "required": false,
      "secondary_opts": []
@@ -1846,6 +2093,16 @@
      "name": "dry_run",
      "opts": [
       "--dry-run"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
      ],
      "required": false,
      "secondary_opts": []
@@ -1920,6 +2177,16 @@
      ],
      "required": false,
      "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
     }
    ],
    "short_help": null
@@ -1967,6 +2234,16 @@
      ],
      "required": false,
      "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
     }
    ],
    "short_help": null
@@ -1981,6 +2258,16 @@
      "name": "offline",
      "opts": [
       "--offline"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
      ],
      "required": false,
      "secondary_opts": []
@@ -2063,6 +2350,16 @@
        ],
        "required": false,
        "secondary_opts": []
+      },
+      {
+       "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+       "is_flag": true,
+       "name": "json",
+       "opts": [
+        "--json"
+       ],
+       "required": false,
+       "secondary_opts": []
       }
      ],
      "short_help": null
@@ -2090,6 +2387,16 @@
        ],
        "required": true,
        "secondary_opts": []
+      },
+      {
+       "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+       "is_flag": true,
+       "name": "json",
+       "opts": [
+        "--json"
+       ],
+       "required": false,
+       "secondary_opts": []
       }
      ],
      "short_help": null
@@ -2097,7 +2404,18 @@
    ],
    "help": "Aggregate run reports into a ranked ASR leaderboard.",
    "name": "leaderboard",
-   "params": [],
+   "params": [
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
+    }
+   ],
    "short_help": null
   },
   {
@@ -2132,6 +2450,16 @@
        "name": "out",
        "opts": [
         "--out"
+       ],
+       "required": false,
+       "secondary_opts": []
+      },
+      {
+       "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+       "is_flag": true,
+       "name": "json",
+       "opts": [
+        "--json"
        ],
        "required": false,
        "secondary_opts": []
@@ -2172,6 +2500,16 @@
        ],
        "required": false,
        "secondary_opts": []
+      },
+      {
+       "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+       "is_flag": true,
+       "name": "json",
+       "opts": [
+        "--json"
+       ],
+       "required": false,
+       "secondary_opts": []
       }
      ],
      "short_help": null
@@ -2179,7 +2517,18 @@
    ],
    "help": "Reproducible red-team studies (sim-only; CPU-stub deterministic, real paths gated).",
    "name": "study",
-   "params": [],
+   "params": [
+    {
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
+    }
+   ],
    "short_help": null
   }
  ],

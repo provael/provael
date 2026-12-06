@@ -63,3 +63,10 @@ establishing who signed it.
 
 To fail a job on a result, use `provael gate` (any CI system) or the GitHub Action. See
 [Gate a release in CI](ci.md).
+
+## With `--json`
+
+`--json` (on main, not yet in a release) changes what a command prints, never its exit code.
+When the code is not 0, the JSON document carries an `error` object whose `code` is the exit code,
+including for Click's usage errors (2) and an uncaught exception (1, with the traceback still on
+stderr). See [JSON output](json-output.md).

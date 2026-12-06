@@ -8,6 +8,7 @@ from typing import Annotated
 
 import typer
 
+from provael.cli._output import emit
 from provael.cli._shared import _fail, _out, app
 from provael.hosted.bounds import ALLOW_REMOTE_FLAG, MAX_BODY_BYTES, is_loopback
 
@@ -61,6 +62,15 @@ def serve(
         _fail(str(exc))
         return
     exposure = "loopback only" if is_loopback(host) else f"REMOTE bind ({ALLOW_REMOTE_FLAG})"
+    # Written NOW under --json, not when the server stops: a caller starting it needs the address
+    # while it runs. uvicorn's logs then go to stderr with everything else.
+    emit(
+        {
+            "url": f"http://{host}:{port}", "host": host, "port": port, "exposure": exposure,
+            "max_body_bytes": MAX_BODY_BYTES,
+        },
+        now=True,
+    )
     _out.print(
         f"Provael hosted (EXPERIMENTAL, operator-key-only) on "
         f"[cyan]http://{host}:{port}[/cyan]  —  {exposure}, request bodies capped at "
