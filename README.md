@@ -78,7 +78,7 @@ was named. Timed on a clean container: **20 s** from `pip install` to a written 
 
 `libero_object` is a **task filter, not a suite**: the suite is `libero`, the ten Object tasks are
 `--tasks libero_object/0,…,9`. The real rows need a GPU, Linux and `[lerobot]`. Every other registered
-adapter (`pi0`, `pi0fast`, `groot`, `openvla`, `openpi`, and `remote`, on main and not yet in a release) and suite (Meta-World, `ai2_bridge`, `vla_arena`)
+adapter (`pi0`, `pi0fast`, `groot`, `openvla`, `openpi`, and `remote` and `onnx`, on main and not yet in a release) and suite (Meta-World, `ai2_bridge`, `vla_arena`)
 is **scaffolding** or has **no run committed here** — `provael list-policies` / `list-suites` print each status.
 
 ## The measured result
@@ -198,6 +198,9 @@ it is **evidence, not certification**.
   the [policy server protocol](docs/policy-server-protocol.md) (`--policy remote` and
   `provael check-server`; on main, not yet in a release, and `remote` is scaffolding) and the JSON
   outputs with their schemas.
+- **A policy you ship as an ONNX file:** [docs/deployed-artifact.md](docs/deployed-artifact.md) —
+  `--policy onnx` runs the exported `.onnx` graph on the CPU with a sidecar mapping observations
+  onto its inputs (`provael[onnx]`; on main, not yet in a release, and `onnx` is scaffolding).
 - **The Embodied AI Security Top 10:** [docs/top10.md](docs/top10.md) — an independent community
   risk list (CC-BY-SA 4.0) that Provael's attacks map to; the [RFC process](docs/top10-rfc.md).
 - **Commercial:** open core, forever ([the promise](docs/open-core-promise.md)). The operated work —

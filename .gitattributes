@@ -8,3 +8,6 @@ tests/fixtures/attestation_v1/** -text
 # message, and every digest in vector.json is over these files as committed.
 tests/vectors/** -text
 tests/vectors/attestation/signature.bin binary
+# The ONNX test graphs and their sidecars are byte-bound too: scripts/gen_onnx_fixtures.py --check
+# compares them byte for byte, and the onnx policy records the sha256 of the files it loaded.
+tests/fixtures/onnx/** -text

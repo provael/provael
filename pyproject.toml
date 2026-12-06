@@ -129,6 +129,17 @@ openpi = ["openpi-client>=0.1.2"]
 # it; the client is Provael's own, so no openpi package is needed. 15.0 is the first websockets
 # whose threading client takes `ping_interval`, which the client turns off (see remote.py).
 remote = ["msgpack>=1.0.5", "websockets>=15.0"]
+# A policy exported to ONNX, run in this process on the CPU through ONNX Runtime (`--policy onnx`,
+# docs/deployed-artifact.md): the artifact a team ships rather than its training checkpoint. No
+# torch. onnxruntime (MIT) runs the graph; protobuf (BSD-3-Clause, already an onnxruntime
+# dependency, named because the adapter imports it) reads the graph's tensors first, so an
+# external-data path that leaves the model's directory is refused before ONNX Runtime opens
+# anything. The `onnx` package is deliberately not used: every release of it without open
+# advisories (1.22 on) needs numpy>=2.1 on Python 3.13, which [openpi]'s numpy<2 cannot share a
+# lock with. The onnxruntime floor is the version the adapter was tested on, not a known minimum;
+# protobuf's is onnxruntime's own. onnxruntime publishes macOS wheels for arm64 only, so an Intel
+# Mac cannot install this extra.
+onnx = ["onnxruntime>=1.32", "protobuf>=4.25.8"]
 # Cryptographic signing/verification for `provael attest`. Kept OUT of the default install so the
 # free core stays 6 light deps; `attest` prints a clear install hint when it is missing. The dev
 # group also pulls it so CI exercises the real Ed25519 sign/verify path (pure CPU, deterministic).
@@ -168,6 +179,11 @@ dev = [
     # registers, and asserts they are exactly the read-only allow-list, needs the real SDK. End
     # users get it via the `mcp` optional extra, not the base install.
     "mcp>=2.3",
+    # The same arrangement for the `onnx` extra: CI runs `--policy onnx` on the tiny graphs under
+    # tests/fixtures/onnx/ through the real ONNX Runtime, instead of skipping. End users get it via
+    # `provael[onnx]`; protobuf arrives with onnxruntime. The marker keeps `uv sync` working on an
+    # Intel Mac, where onnxruntime has no wheel; the ONNX tests skip there.
+    "onnxruntime>=1.32; sys_platform != 'darwin' or platform_machine == 'arm64'",
 ]
 # Docs site tooling — NOT installed by the default `uv sync` / CPU CI. Build with
 # `uv run --group docs mkdocs build --strict`.
@@ -296,6 +312,9 @@ module = [
     # The [remote] extra, imported lazily by provael.policies.remote*. msgpack ships no type
     # information; websockets does, and is checked wherever it is installed (the dev group has it).
     "msgpack", "websockets.*",
+    # The [onnx] extra, imported lazily by provael.policies.onnx_adapter. Neither onnxruntime nor
+    # protobuf ships type information (protobuf's stubs are the separate types-protobuf).
+    "onnxruntime.*", "google.protobuf.*",
     # Episode video (provael.video) writes MP4 through imageio's ffmpeg plugin, lazily; both ship
     # with the [lerobot] extra and neither with the CPU core.
     "imageio.*",

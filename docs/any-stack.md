@@ -1,5 +1,5 @@
 ---
-description: "Using Provael when your policy is written in Go, Rust, C++ or anything other than Python: the container image, the policy server protocol, the JSON outputs and their schemas, and what is not provided."
+description: "Using Provael when your policy is written in Go, Rust, C++ or anything other than Python: the container image, the policy server protocol, an exported ONNX graph, the JSON outputs and their schemas, and what is not provided."
 ---
 
 # Provael from any stack
@@ -68,7 +68,17 @@ main frame) and a 3-value state (the end-effector position). It cannot yet feed 
 the 8-value state openpi's LIBERO example sends, so a server that declares either stops the run at
 the first step ([what LIBERO can feed today](policy-server-protocol.md#provaels-client-policy-remote)).
 
-## 3. Read the JSON outputs
+## 3. Run the exported ONNX graph
+
+If the policy you ship is an ONNX file, whatever framework trained it, Provael can run that file
+itself, on the CPU through ONNX Runtime, with no server: `--policy onnx --model policy.onnx`, and a
+small sidecar JSON beside it mapping observations onto the graph's inputs. Frames and state vectors
+are supported; a tokenizer is not, so an instruction can only be a fixed tensor and instruction
+attacks cannot reach the graph. It needs `provael[onnx]` (on main, not yet in a release) and is
+**declared scaffolding**, run only on tiny test graphs.
+[Red-teaming a deployed artifact](deployed-artifact.md) has the sidecar format and what is refused.
+
+## 4. Read the JSON outputs
 
 Every run writes plain files any language can read, and the ones a downstream tool parses have
 published, versioned JSON Schemas under
@@ -101,4 +111,9 @@ pre-commit hook) run the same CLI, whatever language the repository they run in 
   committed under `results/`.
 - **No authentication, no seed and no episode boundary in protocol version 1.** Each remote episode
   is one draw, recorded as `policy_seed: null`.
+- **No measured result through `onnx`**, which is scaffolding for the same reason, and no ONNX
+  Runtime in the container image.
+- **No client for a ZeroMQ inference server**, of the kind vla.cpp-style C++ runtimes expose. A
+  policy served from another process speaks the policy server protocol (section 2), or is exported
+  and run as an ONNX graph (section 3).
 - **No GPU stack or real simulator in the container image.**

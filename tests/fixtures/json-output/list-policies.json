@@ -74,6 +74,14 @@
         "ready_here": "<depends on installed extras>",
         "scaffolding_note": "scaffolding: a client for docs/policy-server-protocol.md, tested against the stub server in examples/remote-policy; never run against a server serving a real policy",
         "status": "scaffolding — no checkpoint ever run"
+      },
+      {
+        "extra": "onnx",
+        "measured_evidence": null,
+        "name": "onnx",
+        "ready_here": "<depends on installed extras>",
+        "scaffolding_note": "scaffolding: runs an exported .onnx graph on the CPU, tested on tiny graphs built for the stub suite; no exported real policy has been run through it",
+        "status": "scaffolding — no checkpoint ever run"
       }
     ]
   }
