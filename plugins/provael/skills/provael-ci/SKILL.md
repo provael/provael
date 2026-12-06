@@ -10,7 +10,7 @@ compatibility: >-
   GitHub Actions for the gate. The default stub run needs a CPU runner only; a real policy needs a
   GPU runner and the [lerobot] extra.
 metadata:
-  provael-version: "0.48.0"
+  provael-version: "0.49.0"
   source: https://github.com/provael/provael
 ---
 
@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: provael/provael@v0.48.0
+      - uses: provael/provael@v0.49.0
         with:
           attacks: none,instruction,visual,injection   # keep `none`: the benign control
           asr-threshold: "0.5"
@@ -79,7 +79,7 @@ Keep the version in `uses:` pinned to a release tag.
 ```yaml
 repos:
   - repo: https://github.com/provael/provael
-    rev: v0.48.0
+    rev: v0.49.0
     hooks:
       - id: provael
         # default: a fast CPU stub smoke run (wiring check, not a real-policy gate)

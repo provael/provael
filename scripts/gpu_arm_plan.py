@@ -127,9 +127,9 @@ LAST_RELEASE_WITHOUT_OFFSET = "0.46.0"
 #: that pins its scenes while ``PROVAEL_PIN`` is at or below it, for the same reason as above.
 LAST_RELEASE_WITHOUT_PIN = "0.46.0"
 
-#: The newest provael RELEASE whose ``calibrate`` has no ``--pin-init-states`` (on main since
-#: 6 December 2026). A past release once one ships, so this never needs updating; a pinned
-#: `calibrate` stage is refused while ``PROVAEL_PIN`` is at or below it.
+#: The newest provael RELEASE whose ``calibrate`` has no ``--pin-init-states`` (0.49.0 has it). A
+#: past release, so this never needs updating; a pinned `calibrate` stage is refused while
+#: ``PROVAEL_PIN`` is at or below it.
 LAST_RELEASE_WITHOUT_CALIBRATE_PIN = "0.48.0"
 
 

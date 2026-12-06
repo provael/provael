@@ -11,8 +11,8 @@ serving a real policy.
 
 ## Run it
 
-`[remote]` (msgpack and websockets, CPU-only) is on main, not yet in a release, so run from a
-checkout:
+`[remote]` (msgpack and websockets, CPU-only) is new in 0.49.0. The server is a file in this
+repository, so run it from a checkout:
 
 ```bash
 uv sync --extra remote

@@ -8,7 +8,7 @@ description: "The INA226 servo-bus power logger for the SO-101 sim-to-real trial
     Written 6 December 2026. The logger below has been tested against a fake serial port and
     nothing else: no INA226 has been wired to it, no trace has been recorded from a device, and no
     trial has run. Every tolerance on this page is a stated choice that no check has yet exercised.
-    The `provael power-trace` command is not yet in a release.
+    The `provael power-trace` command ships in 0.49.0.
 
 ## Why the trace exists
 

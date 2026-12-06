@@ -4,8 +4,8 @@ Every evidence file Provael writes or reads, apart from the files listed under
 [Not covered](#not-covered), has a published JSON Schema (draft 2020-12) under
 [`schemas/`](https://github.com/provael/provael/tree/main/schemas), and
 `provael validate` checks files against them. `report.json` and `leaderboard.json` have had
-schemas since well before this page; the other sixteen, and the `validate` command, are on main,
-not yet in a release.
+schemas since well before this page; the other sixteen, and the `validate` command, are new in
+0.49.0.
 
 A schema checks a file's shape: which keys it has and what types they hold. It does not check
 that the numbers in it are right, that a run happened, or that anyone should trust it. For that,

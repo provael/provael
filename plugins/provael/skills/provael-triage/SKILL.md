@@ -8,7 +8,7 @@ description: >-
 license: Apache-2.0
 compatibility: Needs only the files; `pip install provael` adds `provael report` for re-rendering.
 metadata:
-  provael-version: "0.48.0"
+  provael-version: "0.49.0"
   source: https://github.com/provael/provael
 ---
 

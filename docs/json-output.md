@@ -4,10 +4,9 @@ description: "provael --json: one JSON document on stdout for every command, a v
 
 # JSON output
 
-!!! note "On main, not yet in a release"
-    `--json` on every command is on main and not yet in a release: `pip install provael`
-    installs 0.48.0, where only `coverage --json` and `workspace-bounds --json` exist. This page
-    describes main.
+!!! note "New in 0.49.0"
+    `--json` on every command is new in 0.49.0. In 0.48.0 and earlier only `coverage --json` and
+    `workspace-bounds --json` exist.
 
 Every `provael` command accepts `--json`, either on the command (`provael gate --json --in runs/x`)
 or at the root (`provael --json gate --in runs/x`). With it, stdout carries exactly one JSON

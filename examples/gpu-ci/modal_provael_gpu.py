@@ -150,8 +150,10 @@ REPOSITORY = "provael/provael"
 #: and to 0.47.0 on 7 November 2026, still paused and 0/80 banked, so it resumes under the release
 #: whose LIBERO episodes record the init state their reset loaded (report schema 8); and to 0.48.0
 #: on 12 November 2026, still paused and 0/80 banked, so it resumes under the release that records
-#: report schema 9 (the policy's runtime identity, each episode's scene, ending and inputs).
-PROVAEL_PIN = "0.48.0"
+#: report schema 9 (the policy's runtime identity, each episode's scene, ending and inputs); and to
+#: 0.49.0 on 7 December 2026, still paused and 0/80 banked, so both lanes stay on one build now that
+#: the arm lane's `calibrate` stage needs the release whose `calibrate` takes `--pin-init-states`.
+PROVAEL_PIN = "0.49.0"
 
 #: The newest release whose `attack` neither adds the controls by itself nor takes `--no-controls`
 #: (examples/gpu-ci/modal_libero_suite.py keeps the same constant). From 0.48.0 an
@@ -163,7 +165,7 @@ LAST_RELEASE_WITHOUT_NO_CONTROLS = "0.47.0"
 
 
 def _release(version: str) -> tuple[int, ...]:
-    """``0.48.0`` as ``(0, 48, 0)``; the pin is an exact release (tests/test_gpu_image_pin.py)."""
+    """``0.49.0`` as ``(0, 49, 0)``; the pin is an exact release (tests/test_gpu_image_pin.py)."""
     return tuple(int(part) for part in version.split("."))
 PROVAEL = f"provael[lerobot]=={PROVAEL_PIN}"
 

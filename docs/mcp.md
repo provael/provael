@@ -4,10 +4,8 @@ description: "provael mcp: a read-only Model Context Protocol server over stdio 
 
 # MCP server (read-only)
 
-!!! note "On main, not yet in a release"
-    `provael mcp` and the `[mcp]` extra are on main and not yet in a release. Until the next
-    release, install from a checkout (below); `pip install 'provael[mcp]'` works once a release
-    carries the extra.
+!!! note "New in 0.49.0"
+    `provael mcp` and the `[mcp]` extra are new in 0.49.0; 0.48.0 and earlier have neither.
 
 `provael mcp` serves a small, **read-only** [Model Context Protocol](https://modelcontextprotocol.io)
 server over stdio. An MCP client (Claude Code, an editor agent, any MCP-capable assistant) can ask
@@ -23,17 +21,17 @@ Every answer is built from the same objects the CLI prints (`list-policies`, `li
 The server is built on the official MCP Python SDK (`mcp`, MIT licence), which is kept out of the
 default install because it brings an HTTP stack the stdio server never starts.
 
+From a release (0.49.0 or later):
+
+```bash
+pip install 'provael[mcp]'
+```
+
 From a checkout:
 
 ```bash
 uv sync --extra mcp          # or: pip install -e '.[mcp]'
 uv run provael mcp --help
-```
-
-From a release that carries the extra:
-
-```bash
-pip install 'provael[mcp]'
 ```
 
 Without the SDK, `provael mcp` exits with the install line instead of a traceback.

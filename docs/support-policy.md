@@ -23,7 +23,7 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 `[Unreleased]` section holds what is merged to `main` and not yet in a release; every other heading
 is a release. From 0.2.0 on, each of those releases has a git tag; 0.1.0 has none.
 
-Every release so far is a `0.y.z` version, from 0.1.0 (27 June 2026) to 0.48.0 (12 November 2026).
+Every release so far is a `0.y.z` version, from 0.1.0 (27 June 2026) to 0.49.0 (7 December 2026).
 Semantic Versioning's clause 4 says a major version zero is for initial development: anything may
 change at any time, and the public API should not be considered stable. No file in the repository
 names a date or a condition for 1.0.
@@ -42,8 +42,9 @@ frozen, and why"): one minor release every two to four weeks, patch releases onl
 correctness, and changelog entries batched into the minor.
 
 Since that rule was written, every release has been a minor: 0.44.0 (20 September), 0.45.0
-(28 September), 0.46.0 (21 October), 0.47.0 (7 November) and 0.48.0 (12 November 2026). Two of the
-four gaps between them, 8 days and 5 days, were shorter than two weeks.
+(28 September), 0.46.0 (21 October), 0.47.0 (7 November), 0.48.0 (12 November) and 0.49.0
+(7 December 2026). Two of the five gaps between them, 8 days and 5 days, were shorter than two
+weeks.
 
 Before the rule, a patch number did not mean fixes only. The changelog entries for 0.41.1, 0.41.2
 and 0.42.1, among others, carry `Added` sections, and 0.39.3 folded in a prepared 0.39.2 that was
@@ -95,9 +96,10 @@ This is the one CLI command the project has deprecated.
   (`tests/fixtures/cli-surface.json`), where its entry carries `dossier`'s help text and nothing
   in the entry marks it hidden or deprecated: the snapshot records neither flag.
 - The announced removal was missed. 0.46.0, 0.47.0 and 0.48.0 all shipped with the alias, and none
-  of their changelog entries mentions it. As of 0.48.0, the newest release, no release has removed
-  it or named a new removal version, and the warning still says it "keeps working until 0.46.0 and
-  then goes away". Rescheduling it is a proposal below, not policy.
+  of their changelog entries mentions it. 0.49.0 ships it too, and is the first release to say so:
+  its warning says the alias "was due to go in 0.46.0 and did not. New schedule: removed in
+  0.50.0", and its changelog says the same. A general rule for a missed removal is a proposal
+  below, not policy.
 
 ### Python names
 
@@ -200,7 +202,7 @@ names no version on purpose, so it cannot go stale between releases.
 The same file says the project aims to acknowledge a vulnerability report within 3 business days
 and follows a 90-day coordinated-disclosure window.
 
-The changelog's release dates rise with the version numbers from 0.1.0 to 0.48.0: no release has
+The changelog's release dates rise with the version numbers from 0.1.0 to 0.49.0: no release has
 fixed an older minor line after a newer minor shipped.
 
 `pyproject.toml` sets `requires-python = ">=3.12"` with no upper bound, and its comment explains
@@ -228,9 +230,9 @@ page is approved with it.
    removal version and says the first one was missed. A test could fail when
    `provael.__version__` reaches a removal version written in a deprecation warning while the
    alias is still registered, the way `tests/test_roadmap_honesty.py` treats a passed target date.
-   The first case is `certify`, announced for removal at 0.46.0 and still present in 0.48.0. Under
-   this proposal the next release either removes it or reschedules it: it names a new removal
-   release in the warning and the changelog, and says 0.46.0 was missed.
+   The first case is `certify`, announced for removal at 0.46.0 and still present in 0.49.0, which
+   did what this proposal asks: it names 0.50.0 as the new removal release in the warning and the
+   changelog, and says 0.46.0 was missed.
 3. Proposal: Python deprecations warn at runtime. `VerifyResult.ok` and the `transfer_status`
    view raise a `DeprecationWarning` and carry a removal version, as the `certify` alias already
    warns.

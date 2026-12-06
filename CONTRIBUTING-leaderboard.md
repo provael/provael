@@ -76,7 +76,7 @@ check-jsonschema --schemafile \
   runs/repro/report.json
 ```
 
-On main (not yet in a release), `provael validate runs/repro/report.json` checks the file through
+From 0.49.0, `provael validate runs/repro/report.json` checks the file through
 the model the schema is generated from, without a second tool; [docs/schemas.md](docs/schemas.md)
 says how that differs from a JSON Schema validator and lists the schema for every other evidence
 file.
@@ -125,8 +125,8 @@ draws cannot support the comparison it exists for. Two ways to satisfy it:
 and neither protocol carries a seed field (openpi's, or version 1 of the
 [policy server protocol](docs/policy-server-protocol.md)), so `PolicyAdapter.seed()` returns `null`
 there **with that reason recorded in the adapter**. Those episodes really are one draw, and a
-submission of them will be refused until the protocol can carry a seed. `onnx` (on main, not yet
-in a release) returns `null` too: a graph with no sampling op is deterministic and is not asked
+submission of them will be refused until the protocol can carry a seed. `onnx` (new in 0.49.0)
+returns `null` too: a graph with no sampling op is deterministic and is not asked
 for a seed, and one with a sampling op is one draw per run, refused the same way.
 
 Reports predating schema 5 — including every result committed in this repository — are **accepted

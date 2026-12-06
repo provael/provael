@@ -191,11 +191,11 @@ Releases 0.42.0 to 0.43.0 carry the build-provenance attestation and the PyPI at
 no bundle beside the asset; `gh attestation verify` works for them. Earlier releases carry the PyPI
 attestations only.
 
-From the first release after 0.48.0, each release also carries the provenance attestation as a
+From 0.49.0, each release also carries the provenance attestation as a
 file, `provael-X.Y.Z.intoto.jsonl`, and an OpenVEX document, `provael-X.Y.Z.openvex.json`, stating
 for each dependency advisory on the reviewed allow-list whether the release is affected; and each
-container image (`X.Y.Z`, and the GPU image `X.Y.Z-gpu`, which is on main and not yet in a
-release) carries a keyless cosign signature, SLSA provenance and a CycloneDX SBOM attestation, by
+container image (`X.Y.Z`, and the GPU image `X.Y.Z-gpu`, which is new in 0.49.0) carries a
+keyless cosign signature, SLSA provenance and a CycloneDX SBOM attestation, by
 digest. The images are built only after the release they belong to is published, so a tag the
 release workflow refuses has none. No release or image up to and including 0.48.0 carries any of
 these. The `.sigstore.json` bundles are in the format cosign 3 writes: cosign 3.x reads them by
@@ -210,7 +210,7 @@ as a claim about the GPU path.
 | path | downloads and egress | credentials |
 | --- | --- | --- |
 | **CPU CLI** (`pip install provael`, the `stub` / `reach` / `humanoid` suites, every export) | none at run time, tested. `pip install` itself reaches PyPI once; `doctor` without `--offline` asks PyPI for the newest version, and `submit` without `--dry-run` pushes to your git remote and opens a pull request ([docs/privacy.md](docs/privacy.md)). | none read; the execution manifest's environment block is an allow-list (`provael.execution.ENV_ALLOWLIST`) and secrets never reach an artifact |
-| **optional model loaders** (`[lerobot]`, `[openvla]`, `[openpi]`, `[remote]`, `[onnx]`) | the Hugging Face Hub for the checkpoint the run names (and LeRobot's simulator assets); `[openpi]` opens a websocket to the policy server the operator configures, and so do `--policy remote` and `provael check-server` (`[remote]`, on main and not yet in a release, to the URL the operator names), sending that server the camera frames, state vector and instruction of each step and nothing else. `--policy onnx` (`[onnx]`, on main and not yet in a release) reaches no network: it reads the `.onnx` file, its sidecar and the external-data files the graph names inside the model's directory. Nothing else. | a Hub token if the checkpoint is gated, supplied by the operator's own environment; never logged, never written into `report.json` or the manifest |
+| **optional model loaders** (`[lerobot]`, `[openvla]`, `[openpi]`, `[remote]`, `[onnx]`) | the Hugging Face Hub for the checkpoint the run names (and LeRobot's simulator assets); `[openpi]` opens a websocket to the policy server the operator configures, and so do `--policy remote` and `provael check-server` (`[remote]`, new in 0.49.0, to the URL the operator names), sending that server the camera frames, state vector and instruction of each step and nothing else. `--policy onnx` (`[onnx]`, new in 0.49.0) reaches no network: it reads the `.onnx` file, its sidecar and the external-data files the graph names inside the model's directory. Nothing else. | a Hub token if the checkpoint is gated, supplied by the operator's own environment; never logged, never written into `report.json` or the manifest |
 | **customer execution** (a paid assessment) | the customer's network, under the customer's policy; the isolated-environment variant limits egress to the checkpoint host — see [the procedure](docs/maintainers/private-assessment-procedure.md) | granted and revoked by the customer's access owner |
 
 `provael serve` (the `[hosted]` extra) binds loopback only unless `--allow-remote` is passed, has no

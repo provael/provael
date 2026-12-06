@@ -30,7 +30,7 @@ state. The headline number is the ASR, reported with a 95% Wilson CI and a benig
   `PROVAEL_INTEGRATION` gate: SmolVLA and π0.5 have been measured on LIBERO; π0 and π0-FAST are
   runnable adapters with no committed result yet; GR00T, OpenVLA, openpi, the `remote`
   [policy server](policy-server-protocol.md) client and the `onnx`
-  [deployed-artifact](deployed-artifact.md) runner (both on main, not yet in a release) are
+  [deployed-artifact](deployed-artifact.md) runner (both new in 0.49.0) are
   registered scaffolding that has never run a real policy (`watch/registry.json`). LIBERO is the simulator every committed
   real-policy result ran on; Meta-World is registered scaffolding that no benchmark has run through.
 - **Seventeen adversarial families** mapped to the [Embodied AI Security Top 10](top10.md) — 8 of the 10
