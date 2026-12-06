@@ -161,11 +161,13 @@ work is a customer protocol agreed before a paid run).
   counts them: **8 of 17**); this arm is the powered version of that probe, and no rate is stated
   here before its result is committed under `results/`.
 - **Policies:** `stub` (CPU); `smolvla`, `pi0`, `pi05`, `pi0fast`, `groot` (LeRobot); `openvla`
-  (HF transformers); `openpi` (websocket client to a π0 policy *server*). Bring-your-own via the
-  `PolicyAdapter` ABC. **`groot`, `openvla` and `openpi` are registered scaffolding** — no
-  checkpoint has been loaded through any of them here, and `provael list-policies` says so per
-  backend. `smolvla` (the ten-task suite) and `pi05` (a three-seed preliminary leg on the same
-  tasks, 18 September 2026) have committed real-model results.
+  (HF transformers); `openpi` (websocket client to a π0 policy *server*); `remote` (a client for
+  any policy served over the [policy server protocol](policy-server-protocol.md), on main and not
+  yet in a release). Bring-your-own via the `PolicyAdapter` ABC. **`groot`, `openvla`, `openpi`
+  and `remote` are registered scaffolding** — no real policy has been run through any of them
+  here, and `provael list-policies` says so per backend. `smolvla` (the ten-task suite) and
+  `pi05` (a three-seed preliminary leg on the same tasks, 18 September 2026) have committed
+  real-model results.
 - **Suites:** `stub` (scalar, CPU), `reach` (spatial, CPU), `humanoid` (whole-body, CPU),
   `libero` (real simulator, gated); `metaworld` (real simulator, gated — **registered scaffolding**:
   no benchmark has been run through it, and from the CLI it raises at reset); `vla_arena`

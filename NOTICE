@@ -29,6 +29,18 @@ they are listed here because a Provael run that uses them produces results the p
   openpi-client (Physical Intelligence) Apache License 2.0
     https://github.com/Physical-Intelligence/openpi
     Installed by the [openpi] extra. Websocket client to an openpi policy server.
+    The [remote] extra installs none of it. The policy server protocol uses the array encoding
+    of its openpi_client/msgpack_numpy.py so that an openpi policy server can serve it, and
+    tests/test_remote_protocol.py and tests/test_remote_policy.py carry short transcriptions of
+    that file and of image_tools.resize_with_pad, attributed in place, as test references.
+
+  msgpack                               Apache License 2.0
+    https://github.com/msgpack/msgpack-python
+    Installed by the [remote] extra. The policy server protocol's wire encoding.
+
+  websockets                            BSD 3-Clause License
+    https://github.com/python-websockets/websockets
+    Installed by the [remote] extra. The policy server protocol's transport.
 
 One third-party file is checked into this repository outside the Python package:
 

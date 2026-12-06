@@ -1853,6 +1853,43 @@
    "short_help": null
   },
   {
+   "help": "Check a running policy server against the policy server protocol, version 1.\n\nReads the server's metadata, sends one request per declared camera and state input, checks\neach response's shape and dtype against the declaration, and checks that a request with no\ninputs is refused with an error frame. Exit 0: conformant as far as these checks reach. 1:\nreachable and not conformant. 2: unreachable, or bad input. The round-trip times it prints are\ninformational and never a claim about the server. Needs the optional remote extra (msgpack and\nwebsockets). The protocol is docs/policy-server-protocol.md.",
+   "name": "check-server",
+   "params": [
+    {
+     "help": "The policy server's ws:// or wss:// address, e.g. ws://127.0.0.1:8000.",
+     "is_flag": false,
+     "name": "url",
+     "opts": [
+      "--url"
+     ],
+     "required": true,
+     "secondary_opts": []
+    },
+    {
+     "help": "Seconds to wait for the connection and the WebSocket handshake.",
+     "is_flag": false,
+     "name": "connect_timeout",
+     "opts": [
+      "--connect-timeout"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "Seconds to wait for each reply: the metadata and every response.",
+     "is_flag": false,
+     "name": "timeout",
+     "opts": [
+      "--timeout"
+     ],
+     "required": false,
+     "secondary_opts": []
+    }
+   ],
+   "short_help": null
+  },
+  {
    "help": "Measure a defense: pre/post ASR per family under the docs/defenses.md protocol.\n\nExits non-zero on `rejected-benign-cost` so it is usable as a CI gate \u2014 a defense that lowers\nASR by breaking the benign task must fail a pipeline, not be reported and ignored.",
    "name": "mitigation",
    "params": [

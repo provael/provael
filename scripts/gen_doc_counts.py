@@ -102,7 +102,9 @@ def rendered() -> dict[str, str]:
             f"control): " + "/".join(families())
         ),
         "policies": (
-            f"{n['policies']} policies — 1 CPU (stub), {n['policies'] - 1} need a GPU extra, "
+            # "an optional extra", not "a GPU extra": [remote] is a CPU client whose policy runs in
+            # the operator's own server, so "GPU" would be false of one of them.
+            f"{n['policies']} policies — 1 CPU (stub), {n['policies'] - 1} need an optional extra, "
             f"of which {n['policies_scaffolding']} are registered scaffolding; "
             f"{n['policies_measured']} have a committed real-model result "
             f"({', '.join(coverage().real_policy_names)})"

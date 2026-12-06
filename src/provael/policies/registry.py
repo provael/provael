@@ -27,6 +27,11 @@ Two adapter backends are reused across many models:
   *server* (the model runs there, on a GPU). Needs the CPU-only ``provael[openpi]`` client. This is
   the cross-architecture-transfer backend: the same attacks that move SmolVLA, aimed at π0 as served
   by openpi's own stack (a different framework, same flow-matching action head).
+* **Policy server protocol client** (``remote``) — talks to any policy served over
+  ``docs/policy-server-protocol.md``, in whatever process or language it runs. Needs the CPU-only
+  ``provael[remote]`` extra (msgpack + websockets), which installs beside ``[lerobot]``. Registered
+  **scaffolding**: tested against the reference stub server in ``examples/remote-policy/``, never
+  against a real policy.
 
 Each real policy accepts a ``model`` override so a fine-tuned (e.g. LIBERO) checkpoint can be
 passed from the CLI.
@@ -114,6 +119,29 @@ def _make_openpi(
     )
 
 
+def _make_remote(
+    url: str | None = None,
+    host: str | None = None,
+    port: int | None = None,
+    rename_map: dict[str, str] | None = None,
+    **_kwargs: object,
+) -> PolicyAdapter:
+    """Build the policy-server-protocol client, defaulting the server address from the env.
+
+    The address is ``url``, else ``PROVAEL_REMOTE_URL``, else ``ws://<host>:<port>`` from the
+    kwargs or ``PROVAEL_REMOTE_HOST`` / ``PROVAEL_REMOTE_PORT``, else ``ws://localhost:8000``;
+    ``PROVAEL_REMOTE_TIMEOUT`` sets the per-reply timeout. ``rename_map`` (``--rename-map``) maps
+    observation keys onto the server's declared input keys. Opens no connection.
+    """
+    from provael.policies.remote import RemoteAdapter, resolve_timeout, resolve_url
+
+    return RemoteAdapter(
+        url=resolve_url(url, host, port),
+        rename_map=rename_map,
+        request_timeout=resolve_timeout(),
+    )
+
+
 def _make_groot(
     model: str | None = None,
     rename_map: dict[str, str] | None = None,
@@ -137,6 +165,7 @@ POLICIES: dict[str, Callable[..., PolicyAdapter]] = {
     "groot": _make_groot,
     "openvla": _make_openvla,
     "openpi": _make_openpi,
+    "remote": _make_remote,
 }
 
 #: policy name -> (extra name, importable module that makes it runnable here).
@@ -148,7 +177,14 @@ _REQUIRES_EXTRA: dict[str, tuple[str, str]] = {
     "groot": ("lerobot", "lerobot"),
     "openvla": ("openvla", "transformers"),
     "openpi": ("openpi", "openpi_client"),
+    # The extra also installs msgpack. This probe checks websockets alone; RemoteAdapter.load
+    # checks both and names the extra when either is missing.
+    "remote": ("remote", "websockets"),
 }
+
+#: Extras that install a CPU-only client: the policy runs in a server the operator provides, on
+#: whatever hardware that server has. `list-policies` says "(GPU)" for every other extra.
+CPU_CLIENT_EXTRAS: frozenset[str] = frozenset({"remote"})
 
 #: Policies that require the optional ``[lerobot]`` extra (kept for back-compat).
 REQUIRES_LEROBOT: frozenset[str] = frozenset(
@@ -167,6 +203,10 @@ SCAFFOLDING_POLICIES: dict[str, str] = {
     ),
     "openvla": "scaffolding: structurally tested on CPU; no real forward pass has been run here",
     "openpi": "scaffolding: also needs a running openpi policy server; not exercised here",
+    "remote": (
+        "scaffolding: a client for docs/policy-server-protocol.md, tested against the stub "
+        "server in examples/remote-policy; never run against a server serving a real policy"
+    ),
 }
 
 #: policy name -> the committed evidence that a real checkpoint has actually been driven through
@@ -238,7 +278,7 @@ def policy_status(name: str) -> str:
 
     The distinction is the whole product: someone who runs against a backend that has never loaded
     a checkpoint and reports the resulting ASR as a measurement has produced a number about
-    scaffolding. Three of the eight registered backends are in exactly that state.
+    scaffolding. Every backend in :data:`SCAFFOLDING_POLICIES` is in exactly that state.
     """
     if name in SCAFFOLDING_POLICIES:
         return STATUS_SCAFFOLDING
@@ -274,6 +314,7 @@ def make_policy(name: str, **kwargs: object) -> PolicyAdapter:
 
 
 __all__ = [
+    "CPU_CLIENT_EXTRAS",
     "MEASURED_POLICIES",
     "POLICIES",
     "REQUIRES_LEROBOT",

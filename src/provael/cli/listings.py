@@ -23,6 +23,7 @@ from provael.attacks.registry import (
 from provael.cli._shared import _POLICY_STATUS_STYLE, _out, app
 from provael.defenses.registry import available_defenses, make_defense
 from provael.policies.registry import (
+    CPU_CLIENT_EXTRAS,
     MEASURED_POLICIES,
     available_policies,
     policy_extra,
@@ -63,7 +64,9 @@ def list_policies() -> None:
     table.add_column("notes")
     for name in available_policies():
         extra = policy_extra(name)
-        note = escape(f"requires `provael[{extra}]` (GPU)") if extra else "CPU, no deps"
+        # "(GPU)" is not true of a CPU client: the policy runs in the operator's own server.
+        hardware = "CPU client, policy in your server" if extra in CPU_CLIENT_EXTRAS else "GPU"
+        note = escape(f"requires `provael[{extra}]` ({hardware})") if extra else "CPU, no deps"
         # An importable dependency is not a run. A scaffolding backend must never render "yes"
         # here: for `groot` the advertised extra does not even provision it, so the import check
         # would be answering for a capability the install cannot deliver.

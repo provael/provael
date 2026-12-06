@@ -64,8 +64,48 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   them and the page's `jq` and `openssl` recipe runs as written (skipped, not passed, where those
   tools are missing). Why: a signature that only one implementation can check is one nobody else
   can audit.
+- **The policy server protocol, version 1, and a `remote` policy that speaks it.** A policy that
+  runs in another process or language is served over a WebSocket, and `--policy remote` sends it
+  each step's camera frames, state vector and instruction, then executes the first row of the
+  action chunk it returns. `docs/policy-server-protocol.md` states the messages, the encoding,
+  errors, timeouts and versioning; `schemas/policy-server-{metadata,request,response,error}.v1.schema.json`
+  describe the decoded messages. The encoding is openpi's msgpack-numpy convention, and a test holds
+  the encoder to a transcription of openpi's codec byte for byte, so an openpi policy server given
+  version 1 metadata can serve it. The new `[remote]` extra (msgpack, websockets, CPU-only) installs
+  beside `[lerobot]`, which `[openpi]` cannot. `remote` is declared scaffolding: tested against the
+  reference stub server and never against a real policy, so it records `policy_seed: null`,
+  `stochastic: true` and no `deployed_policy`, and `watch/registry.json` goes from 8 registered
+  policies and 3 scaffolding to 9 and 4, with `runnablePolicies` unchanged. Why: a policy had to be
+  a Python adapter in Provael's own environment, which shut out a team whose policy runs in Go,
+  Rust or C++, or in a Python stack that cannot share an environment with `[lerobot]`.
+- **`provael check-server --url ws://…`** checks a running policy server against version 1: the
+  handshake and metadata; one request per declared camera and state input, each response's shape,
+  row count, dtype and finiteness against the declaration; and that a request with no inputs is
+  refused with an error frame. Exit 0 conformant, 1 not, 2 unreachable or bad input. It prints
+  round-trip times for the operator and writes them nowhere. Why: a server ported to another
+  language is easy to get almost right (an array map's keys are msgpack bin, not str), and the port
+  needs checking before a run is pointed at it.
+- **`examples/remote-policy/stub_server.py`**, the reference server: version 1's server side in one
+  file, serving the CPU stub policy, with its own codec rather than Provael's. Tests start it on a
+  localhost port and run `check-server` and `provael attack --policy remote --suite stub` against
+  it; for the instruction family the remote run matches `--policy stub` episode for episode and
+  action for action. The dev group installs msgpack and websockets so CI runs these tests rather
+  than skipping them, and the extras audit exports `[remote]` with the others. Why: a protocol with
+  no server on the other end is a description, and the equivalence is what shows nothing is lost
+  on the wire.
+- **`docs/any-stack.md`**: what a team on Go, Rust, C++ or anything else can use today (the container
+  image, the protocol, the JSON outputs and their schemas) and what is not provided, which includes
+  any SDK in another language. The Dockerfile installs `[remote]`, so an image built from main can
+  reach a policy server; images are published from release tags, so none has it yet. Why: "can we
+  use this if our policy is not in Python" had no written answer.
 
 ### Changed
+
+- **`list-policies` says "CPU client" for `remote` where every other extra says "(GPU)", and the
+  generated `list-policies` line says "need an optional extra" instead of "need a GPU extra".**
+  `attack` and `reproduce` refuse a remote failure (no server, bad metadata, an error frame) with
+  one line and exit 2 instead of a traceback. Why: "GPU" is false of a CPU client, and a run that
+  cannot reach its server should say so in a sentence.
 
 - **Dependabot groups minor and patch GitHub Actions bumps into one weekly PR.** Why: four arrived
   in the same minute on 26 November 2026 (#383 to #386), and main's strict ruleset made each merge

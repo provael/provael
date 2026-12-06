@@ -1,0 +1,69 @@
+{
+  "$defs": {
+    "ndarray": {
+      "additionalProperties": false,
+      "description": "An n-dimensional array in openpi's msgpack-numpy convention. On the wire the four keys are msgpack bin values, not str; this projection shows them as text.",
+      "properties": {
+        "__ndarray__": {
+          "const": true
+        },
+        "data": {
+          "contentEncoding": "base64",
+          "description": "The elements in C (row-major) order with no padding, as msgpack bin; exactly itemsize x the product of shape bytes.",
+          "type": "string"
+        },
+        "dtype": {
+          "description": "numpy's type string with its byte-order mark: |u1 is uint8, <f4 is float32, <f8 is float64. Little-endian bool, integer and float only.",
+          "pattern": "^[<|][biuf][0-9]+$",
+          "type": "string"
+        },
+        "shape": {
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 8,
+          "type": "array"
+        }
+      },
+      "required": [
+        "__ndarray__",
+        "data",
+        "dtype",
+        "shape"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://raw.githubusercontent.com/provael/provael/main/schemas/policy-server-request.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": {
+    "oneOf": [
+      {
+        "allOf": [
+          {
+            "$ref": "#/$defs/ndarray"
+          },
+          {
+            "properties": {
+              "dtype": {
+                "enum": [
+                  "|u1",
+                  "<f4",
+                  "<f8"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "string"
+      }
+    ]
+  },
+  "description": "One observation request, as a binary frame. It carries exactly the keys the server's metadata declares and no other: each declared camera and the declared state as an array at its declared shape and dtype, and the prompt key as a string holding the instruction (which may be adversarial). Which keys, shapes and dtypes is set per server by its metadata, so this schema checks the form and the protocol states the rest. Validates the message as decoded from msgpack and projected to JSON the way docs/policy-server-protocol.md states: a msgpack bin map key becomes its UTF-8 text, a bin value becomes its base64 text, and every other msgpack value maps to JSON as it decoded.",
+  "minProperties": 2,
+  "title": "Policy server protocol, version 1: observation request (client to server)",
+  "type": "object"
+}
