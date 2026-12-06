@@ -2,7 +2,8 @@ name: Release
 
 # Tag-triggered release: build sdist + wheel, publish to PyPI via OIDC TRUSTED
 # PUBLISHING (no API token stored anywhere), then cut a GitHub Release from the
-# CHANGELOG.
+# CHANGELOG, then build, push and sign the container image (docker-publish.yml, called
+# as the last job, so a tag refused here gets no image).
 #
 # CADENCE (decided 20 September 2026, docs/roadmap.md "The freeze"): one minor every two to four
 # weeks, patch releases only for correctness. Fifty-seven releases in fourteen weeks made every
@@ -306,9 +307,12 @@ jobs:
 
           `SHA256SUMS` is signed the same way; `sha256sum -c SHA256SUMS` then checks the rest.
           `provael-X.Y.Z.openvex.json` states, in OpenVEX, whether this release is affected by each
-          dependency advisory on the project's reviewed allow-list. The container image is signed
-          and attested by `docker-publish.yml`; https://docs.provael.com/latest/verify-release/
-          has those commands.
+          dependency advisory on the project's reviewed allow-list.
+
+          The container image, `ghcr.io/provael/provael:X.Y.Z` (the CPU core, amd64 and arm64), is
+          built once this release exists, by `docker-publish.yml`, which this workflow calls as its
+          last job, and is signed and attested by digest.
+          https://docs.provael.com/latest/verify-release/ has the commands.
           EOF
       - name: Create release
         env:
@@ -320,3 +324,23 @@ jobs:
           gh release create "${GITHUB_REF_NAME}" dist/* \
             --title "${GITHUB_REF_NAME}" \
             --notes-file release-notes.md
+
+  # THE CONTAINER IMAGE, LAST, AND ONLY FOR A TAG THIS WORKFLOW CUT. docker-publish.yml used to run
+  # on the tag push itself, beside this workflow, so a tag the changelog gate or the test suite
+  # refused still got an image built, pushed and signed. It is now a reusable workflow called from
+  # here, after github-release, so an image exists only for a release that does. Its header says why
+  # `workflow_call` rather than `release: published` (which GITHUB_TOKEN's release never fires) or
+  # `workflow_run` (main's context, so the certificate would stop naming the tag).
+  #
+  # These four scopes are a ceiling, not a grant: each job in docker-publish.yml declares its own
+  # permissions, and only its `sign` job holds id-token or attestations. No `secrets: inherit`;
+  # the called workflow gets GITHUB_TOKEN on its own, and needs nothing else.
+  image:
+    name: Container image (docker-publish.yml)
+    needs: github-release
+    permissions:
+      contents: read       # check out the tagged tree; read back the release just created
+      packages: write      # push the image, its signature and attestations to GHCR
+      id-token: write      # keyless signing in docker-publish.yml's `sign` job only
+      attestations: write  # the image's attestations, in GitHub's store
+    uses: ./.github/workflows/docker-publish.yml
