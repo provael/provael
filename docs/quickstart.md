@@ -146,7 +146,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: provael/provael@v0.48.0
         with:
-          attacks: instruction,visual,injection
+          attacks: none,instruction,visual,injection   # keep `none`: the benign control
           episodes: "10"
           asr-threshold: "0.5"
           baseline: .provael/baseline.report.json          # the per-checkpoint regression gate
@@ -155,8 +155,11 @@ jobs:
           signing-key: ${{ secrets.PROVAEL_SIGNING_KEY }}   # empty -> ephemeral key
 ```
 
-The stub policy/suite run on a CPU runner (a fast wiring smoke); a real policy (`policy: smolvla`,
-`suite: libero`) needs a GPU runner + the `[lerobot]` extra.
+The stub policy and suite run on a CPU runner: a fast check of the wiring. The Action cannot run
+a real policy on LIBERO yet: it has no input for the checkpoint or the episode length, so
+`policy: smolvla` would load the base model, which Provael refuses on LIBERO, with 8-step episodes.
+For a real policy, run `provael attack --model <checkpoint> --horizon 280` in your own GPU step and
+gate on the run with `provael gate` ([Gate a release in CI](ci.md)).
 
 **Self-maintaining.** Copy the reference workflow `.github/workflows/checkpoint-security-gate.yml`: it
 persists the baseline in the Actions cache and promotes each *passing* checkpoint to the next
@@ -422,9 +425,11 @@ empty-ASR branch of the gate already enforces. `not-credited` is reported, not g
 measured result.
 
 The default `stub` policy + suite run on a **CPU** runner — no GPU, no model download — a fast
-smoke test of the gate wiring. Red-teaming a **real** policy (`policy: smolvla`,
-`suite: libero`) needs a **GPU runner** plus the `[lerobot]` extra; see the commented job in
-[examples/ci/github-actions.yml](https://github.com/provael/provael/blob/main/examples/ci/github-actions.yml).
+smoke test of the gate wiring. The Action cannot red-team a **real** policy on LIBERO yet (it has
+no checkpoint or episode-length input); the commented job in
+[examples/ci/github-actions.yml](https://github.com/provael/provael/blob/main/examples/ci/github-actions.yml)
+runs the CLI on a **GPU runner** with the `[lerobot]` extra and gates on the run with
+`provael gate`.
 
 ## Per-checkpoint regression gate
 

@@ -1,0 +1,65 @@
+---
+description: "Every environment variable Provael reads, what it does, and which ones a run records in its execution manifest."
+---
+
+# Environment variables
+
+Every variable Provael reads. `tests/test_environment_doc.py` fails when the code names a
+`PROVAEL_*` variable this page does not list, or this page lists one the code no longer names.
+
+A run records some of them in its execution manifest (`execution-manifest.json`, the `env`
+field), so a reader can tell, for example, a run that passed every pre-load check from one that
+overrode a refusal. The "Recorded" column says which. A recorded value that looks like a secret is
+redacted.
+
+## Safety overrides
+
+Set these only when you have read why Provael refused, and never let an agent set them for you.
+
+| Variable | What it does | Recorded |
+| --- | --- | --- |
+| `PROVAEL_TRUST_CHECKPOINT_CODE` | `1` loads a LeRobot checkpoint the pre-load check refused because its configuration could run code from outside lerobot. That accepts code the checkpoint's author chose. | yes |
+| `PROVAEL_OVERRIDE_PREFLIGHT` | `1` loads a policy its load-time preflight refused. | yes |
+
+## Measurement
+
+| Variable | What it does | Recorded |
+| --- | --- | --- |
+| `PROVAEL_REQUIRE_CALIBRATED` | Any value other than empty or `0` makes scoring against an uncalibrated keep-out zone an error instead of a warning. | yes |
+| `PROVAEL_INTEGRATION` | `1` runs the real-model integration tests where the extra is installed, lets the GR00T adapter load a real model, and lets `study cross-arch` run its real-policy arms. | yes |
+| `PROVAEL_REQUIRE_REAL_INTEGRATION` | `1` is the release context: the OpenVLA adapter refuses an unpinned `trust_remote_code` load, the GR00T adapter may load a real model, and `scripts/run_real.sh` fails instead of skipping on a machine with no GPU. | yes |
+| `PROVAEL_SMOLVLA_LIBERO_CKPT` | The LIBERO-fine-tuned SmolVLA checkpoint the integration tests load (default `HuggingFaceVLA/smolvla_libero`). Read by the tests, not the CLI. | yes |
+
+## Provenance
+
+These fill fields of the execution manifest when the run cannot read them from a git checkout,
+for example in a container.
+
+| Variable | What it does | Recorded |
+| --- | --- | --- |
+| `PROVAEL_COMMIT` | The commit SHA that ran, if hex-shaped; otherwise the checkout's. The experimental hosted server also uses it as its build label. | no |
+| `PROVAEL_REPOSITORY` | `owner/name` of the code that ran; otherwise the git origin. | no |
+| `PROVAEL_DEP_LOCK_DIGEST` | A `<source>:sha256:<hex>` digest of the dependency set, taken as given after a shape check; otherwise the lock file's digest, or a digest of the installed packages. | no |
+
+## Signing
+
+| Variable | What it does | Recorded |
+| --- | --- | --- |
+| `PROVAEL_SIGNING_KEY` | An Ed25519 private key (PEM) for the regression attestation `report --baseline --attest-out` writes when no `--key` is given, and for the experimental hosted server. Keep it in a CI secret. | no |
+
+## The experimental hosted server
+
+Off by default, and not the paid tier.
+
+| Variable | What it does | Recorded |
+| --- | --- | --- |
+| `PROVAEL_ENABLE_EXPERIMENTAL_HOSTED` | `1`, `true`, `yes` or `on` enables the experimental reference server. | yes |
+| `PROVAEL_HOSTED_LICENSE` | Any non-empty value enables its assurance-report draft endpoint on this machine. A local feature flag, not authentication. | no |
+
+## Other variables Provael reads
+
+| Variable | What it does | Recorded |
+| --- | --- | --- |
+| `OPENPI_HOST`, `OPENPI_PORT` | Where the openpi policy client connects when `--host` / `--port` are not given (default `localhost:8000`). | no |
+| `LIBERO_CONFIG_PATH` | LIBERO's configuration directory (default `~/.libero`). | no |
+| `MUJOCO_GL`, `PYOPENGL_PLATFORM` | Read by MuJoCo, not by Provael; recorded because the rendering backend can change what a simulator produces. | yes |

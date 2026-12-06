@@ -88,7 +88,9 @@ def test_command_order_is_preserved_verbatim() -> None:
         "version", "crosswalk",
         "list-policies", "list-suites", "list-attacks", "list-recipes", "list-reproductions",
         "list-defenses",
-        "attack", "reproduce", "report", "transfer-test", "export", "compose-video", "dossier",
+        "attack", "reproduce", "report",
+        "gate",  # the Action's release gate for any CI (provael.gate)
+        "transfer-test", "export", "compose-video", "dossier",
         "certify",  # hidden, deprecated alias of dossier; due out in 0.46.0, missed, now 0.50.0
         "serve",
         "evidence-manifest", "attest", "calibrate", "workspace-bounds", "coverage", "watch",

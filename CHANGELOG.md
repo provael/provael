@@ -36,6 +36,25 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Added
 
+- **`provael gate`: the GitHub Action's pass/fail rule, for any CI system.** It fails (exit 1) when
+  nothing adversarial was measured, when the pooled adversarial ASR is above `--threshold` (default
+  0.5, as in the Action), on a regression against `--baseline` (delta beyond the tolerance and the
+  95% Wilson intervals disjoint), or on a `fail` release decision; `--release-mode` also fails
+  `incomplete` and a run with no protocol. Every reason is reported, one per line. The rule is one
+  module, `provael.gate`; the Action keeps its standard-library copy (an older `install-spec` could
+  not import the module), and `tests/test_gate.py` runs every case the Action's tests cover through
+  both and requires the same outcome and the same messages. Why: `provael attack` exits 0 on a
+  `fail` decision, so on GitLab, Azure or Jenkins nothing failed the job.
+- **`provael attack --fail-on fail|incomplete`.** Exits 1 on the release decision after writing
+  every output. The default stays `never` (exit 0 whenever the run completes) until 1.0.
+- **`docs/ci.md`, `docs/exit-codes.md`, `docs/environment.md`.** The gate rule and how to apply it
+  anywhere; every exit code, command by command, including the two that mean more than one thing
+  (1 is also an uncaught error; 2 is also the failed check of `verify-checkpoint`, `mitigation` and
+  `submit`); every environment variable Provael reads and which ones a run records. The codes are
+  named in `provael.exit_codes`, not renumbered. `tests/test_exit_codes.py` and
+  `tests/test_environment_doc.py` hold both pages to the code.
+- **Shell completion** (`provael --install-completion`, `provael --show-completion`).
+
 - **Official Agent Skills for coding agents** (`plugins/provael/`): `provael` (start here),
   `provael-triage` (read a report, decision or SARIF without overstating it), `provael-ci` (the
   Action and pre-commit, and what each CI path gates) and `provael-attack` (real-policy GPU runs,
@@ -84,6 +103,21 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   a SHA pin with its `# vX.Y.Z` comment.
 
 ### Fixed
+
+- **The docs said the Action could red-team a real policy with `policy: smolvla`, `suite: libero`
+  on a GPU runner.** It cannot: it has no input for the checkpoint or the episode length, so it
+  would load `lerobot/smolvla_base`, which Provael refuses on LIBERO, with 8-step episodes. The
+  quickstart, the checkpoint-integrity page, the Actions example and the reference workflow's
+  input description now say so, and the example's real-policy job runs the CLI with `--model` and
+  `--horizon 280` and gates with `provael gate`. The quickstart's Action example also keeps the
+  `none` benign control.
+
+- **`provael calibrate --pin-init-states`.** The rollout at seed s starts from fixed initial state
+  (pin + s) mod N in every split and in the attacked arm, as `attack --pin-init-states` already did.
+  Why: unpinned, LIBERO's reset counter walks on from the fit through the tuning split, the eval
+  split and the attacked arm, and with 50 states a task it reaches the scenes a pinned re-run
+  scores, so the threshold could be chosen on scenes that run then scores (#136). Exclusive with a
+  non-zero `--init-state-offset`; refused on a suite with no fixed initial states.
 
 - `provael coverage --help` gave example counts ("sixteen MEASURED families", "39 adversarial
   attacks group into 17") that had drifted from the registry, in the one help text that warns
