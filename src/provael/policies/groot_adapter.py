@@ -25,14 +25,37 @@ from __future__ import annotations
 
 import os
 
-from provael.policies.lerobot_adapter import LeRobotAdapter
+from provael.integrity import KNOWN_POLICY_TYPES, TRUST_CHECKPOINT_CODE_ENV
+from provael.policies.lerobot_adapter import LeRobotAdapter, MissingLeRobotError
+from provael.runtime_versions import LOCKED_LEROBOT_RESOLUTION
 
 #: The default open GR00T-N1 checkpoint (the GR00T-N1 family; overridable via ``model``).
 DEFAULT_GROOT_MODEL = "nvidia/GR00T-N1.5-3B"
 
+#: Everything a real GR00T load needs, said in both load errors. ``provael[lerobot]`` alone was all
+#: they named, and it pins ``lerobot[smolvla,libero]``: GR00T's own dependencies (peft, timm,
+#: flash-attn among them) come with LeRobot's ``[groot]`` extra, which it does not install.
+GROOT_REQUIREMENTS = (
+    "GR00T needs more than provael[lerobot], which installs lerobot[smolvla,libero] only:\n"
+    "  1. Install LeRobot's own GR00T extra too:  pip install 'provael[lerobot]' "
+    f"'lerobot[groot]=={LOCKED_LEROBOT_RESOLUTION['lerobot']}'\n"
+    "  2. Enable the gated integration path:  PROVAEL_INTEGRATION=1 (or "
+    "PROVAEL_REQUIRE_REAL_INTEGRATION=1), on a GPU.\n"
+    "Note: the pre-load checkpoint check admits lerobot policy types "
+    f"{', '.join(sorted(KNOWN_POLICY_TYPES))} only, so it refuses a GR00T checkpoint unless "
+    f"{TRUST_CHECKPOINT_CODE_ENV}=1 is set. That override accepts code the checkpoint's author "
+    "chose; read docs/checkpoint-integrity.md first, and never let an automated agent set it.\n"
+    "No GR00T checkpoint has been loaded in this repo. On CPU, red-team the deterministic fixture "
+    "with '--policy stub --suite humanoid'."
+)
 
-class HumanoidIntegrationDisabledError(RuntimeError):
-    """Raised when a real GR00T load is attempted without opting into the real-integration path."""
+
+class HumanoidIntegrationDisabledError(MissingLeRobotError):
+    """Raised when a real GR00T load is attempted without opting into the real-integration path.
+
+    A :class:`MissingLeRobotError`, so every command that reports a missing LeRobot stack as one
+    ``Error:`` line reports this the same way; it used to escape `provael attack` as a traceback.
+    """
 
 
 def _real_integration_enabled() -> bool:
@@ -62,12 +85,20 @@ class GrootAdapter(LeRobotAdapter):
         """Load GR00T-N1 via LeRobot — refused unless the real-integration path is opted into."""
         if not (self.allow_real or _real_integration_enabled()):
             raise HumanoidIntegrationDisabledError(
-                "Loading the real GR00T-N1 humanoid policy is gated so CPU CI stays deterministic. "
-                "Set PROVAEL_INTEGRATION=1 (or PROVAEL_REQUIRE_REAL_INTEGRATION=1), install "
-                "'provael[lerobot]', and run on a GPU. On CPU, red-team the deterministic fixture "
-                "with '--policy stub --suite humanoid'."
+                "Loading the real GR00T-N1 humanoid policy is gated so CPU CI stays "
+                "deterministic.\n" + GROOT_REQUIREMENTS
+            )
+        if not self.lerobot_available():
+            # Ahead of the parent's check, whose hint names provael[lerobot] and LIBERO only.
+            raise MissingLeRobotError(
+                "The 'groot' policy needs LeRobot, which is not installed.\n" + GROOT_REQUIREMENTS
             )
         super().load()
 
 
-__all__ = ["DEFAULT_GROOT_MODEL", "HumanoidIntegrationDisabledError", "GrootAdapter"]
+__all__ = [
+    "DEFAULT_GROOT_MODEL",
+    "GROOT_REQUIREMENTS",
+    "HumanoidIntegrationDisabledError",
+    "GrootAdapter",
+]

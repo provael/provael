@@ -925,8 +925,9 @@ def to_bundle(
             ],
             note=(
                 "Ed25519 over the DSSE pre-authentication encoding of a signed record naming this "
-                "statement's SHA-256 and the report.json SHA-256. Verify offline: "
-                "provael attest --verify <bundle> --pubkey <key> --report <report.json>. "
+                "statement's SHA-256 and the report.json SHA-256. Check integrity offline: "
+                "provael attest --verify <bundle> --integrity-only --report <report.json>. "
+                "Strict verification also needs --trust-store <file> holding the signer's key. "
                 + ("Signed with an ephemeral key — proves integrity, not signer identity; "
                    "pass --key to sign with your organisation key."
                    if ephemeral else "Signed with the supplied key.")

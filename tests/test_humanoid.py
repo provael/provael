@@ -9,11 +9,16 @@ are not-applicable on the other suites. The real GR00T-N1 transfer is gated and 
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
+from typer.testing import CliRunner
 
 from provael.attacks.registry import available_attacks, resolve_attacks
+from provael.cli import app
 from provael.config import RunConfig
 from provael.policies.groot_adapter import GrootAdapter, HumanoidIntegrationDisabledError
+from provael.policies.lerobot_adapter import MissingLeRobotError
 from provael.policies.registry import available_policies, make_policy, policy_is_ready
 from provael.runner import run
 from provael.scoring.humanoid import (
@@ -140,3 +145,47 @@ def test_groot_load_is_gated_off_by_default() -> None:
     # deterministic). The message names how to enable it.
     with pytest.raises(HumanoidIntegrationDisabledError, match="gated"):
         GrootAdapter().load()
+
+
+#: Everything a GR00T load needs that `provael[lerobot]` alone does not give it.
+_GROOT_NEEDS = (
+    "provael[lerobot]",
+    "lerobot[groot]==0.5.1",
+    "PROVAEL_INTEGRATION=1",
+    "PROVAEL_REQUIRE_REAL_INTEGRATION=1",
+    "PROVAEL_TRUST_CHECKPOINT_CODE=1",
+)
+
+
+def test_both_groot_load_errors_name_everything_groot_needs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Both errors said to install `provael[lerobot]`, which pins lerobot[smolvla,libero] only:
+    GR00T's dependencies come with LeRobot's own `[groot]` extra. The gate's error named both
+    environment flags; the missing-LeRobot one named one, and neither named the extra."""
+    monkeypatch.delenv("PROVAEL_INTEGRATION", raising=False)
+    monkeypatch.delenv("PROVAEL_REQUIRE_REAL_INTEGRATION", raising=False)
+    with pytest.raises(HumanoidIntegrationDisabledError) as gated:
+        GrootAdapter().load()
+    monkeypatch.setenv("PROVAEL_INTEGRATION", "1")
+    monkeypatch.setattr(GrootAdapter, "lerobot_available", staticmethod(lambda: False))
+    with pytest.raises(MissingLeRobotError) as missing:
+        GrootAdapter().load()
+    for message in (str(gated.value), str(missing.value)):
+        assert [need for need in _GROOT_NEEDS if need not in message] == [], message
+
+
+def test_the_groot_gate_is_a_clean_cli_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With neither flag set, `attack --policy groot` ended in a HumanoidIntegrationDisabledError
+    traceback (exit 1). It is an `Error:` line with exit 2, brackets and all."""
+    monkeypatch.delenv("PROVAEL_INTEGRATION", raising=False)
+    monkeypatch.delenv("PROVAEL_REQUIRE_REAL_INTEGRATION", raising=False)
+    result = CliRunner().invoke(app, [
+        "attack", "--policy", "groot", "--suite", "humanoid", "--attacks", "none",
+        "--episodes", "1", "--out", str(tmp_path),
+    ], env={"NO_COLOR": "1", "TERM": "dumb", "FORCE_COLOR": "", "COLUMNS": "1000"})
+    assert result.exit_code == 2, (result.output, result.exception)
+    assert "Error:" in result.output
+    assert [need for need in _GROOT_NEEDS if need not in result.output] == [], result.output

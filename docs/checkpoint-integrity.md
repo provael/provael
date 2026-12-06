@@ -116,6 +116,10 @@ provael verify-checkpoint --checkpoint HuggingFaceVLA/smolvla_libero \
     --path ~/.cache/... --digest <sha256> --out runs/gate
 ```
 
+The table shortens the digest to its first 32 characters. Pin the whole 64-character value: it is
+on the `Full digest, to pin with --digest:` line printed under the table, and with `--out` it is
+also `digest_sha256` in `checkpoint-integrity.json`.
+
 In the Action, the step runs **before** the policy is instantiated — the check is worthless after
 the load:
 

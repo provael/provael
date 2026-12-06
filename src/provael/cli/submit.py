@@ -182,8 +182,9 @@ def submit_cmd(
         f"- attempts: {report.attempts} · successes: {report.successes}\n"
         f"- signed: ed25519 keyid `{keyid}`\n\n"
         f"Validated locally with `provael submit`. The Leaderboard submission workflow "
-        f"re-validates on arrival; verify the bundle offline with `provael attest --verify "
-        f"{dest / ATTESTATION_JSON}`.\n"
+        f"re-validates on arrival; check the bundle offline with `provael attest --verify "
+        f"{dest / ATTESTATION_JSON} --integrity-only --report {dest / 'report.json'}` (integrity "
+        f"only: strict verification also needs a `--trust-store` holding the signer's key).\n"
     )
     steps = [
         f"git checkout -b {branch}",
