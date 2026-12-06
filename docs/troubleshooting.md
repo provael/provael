@@ -119,7 +119,7 @@ Run on CPU with '--suite stub' or '--suite reach' to exercise the pipeline with 
 Install the second extra the message names. `provael doctor` lists `metaworld` as
 scaffolding and says what still stands between it and a run.
 
-### OpenVLA and openpi (traceback)
+### OpenVLA and openpi
 
 ```text
 The '<policy>' policy requires the optional OpenVLA dependency, which is not installed.
@@ -132,9 +132,6 @@ The '<policy>' policy requires the optional openpi client, which is not installe
   2. Serve a pi0 checkpoint on a GPU box from the openpi repo, e.g.
 ```
 
-These two backends raise their own error classes (`MissingOpenVLAError`,
-`MissingOpenPiError`), which `provael attack` does not catch, so the hint ends a traceback.
-
 Install the extra the message names. openpi also needs a policy server running on a GPU machine;
 the message gives the command. Both backends are scaffolding, and `provael doctor` says what has
 and has not been run on each.
@@ -146,7 +143,7 @@ The two extras cannot be installed together. `pyproject.toml` declares them as c
 plus a servo driver and conflicts with `[openpi]` the same way. Use one virtual environment per
 extra.
 
-### GR00T (traceback)
+### GR00T
 
 ```text
 Loading the real GR00T-N1 humanoid policy is gated so CPU CI stays deterministic.
@@ -595,7 +592,7 @@ no acceptance protocol at <path>
 The suite does not support the flag. Fixed initial states are a LIBERO feature; drop the flag on a
 suite that refuses it.
 
-Raised inside the run (traceback):
+Refused before anything loads:
 
 ```text
 episodes=<n> is not divisible by episodes_per_seed=<k>; an unbalanced design biases the per-seed variance this split exists to measure
@@ -604,21 +601,22 @@ episodes=<n> is not divisible by episodes_per_seed=<k>; an unbalanced design bia
 Make `--episodes` a multiple of `--episodes-per-seed`, or pass `--seeds` instead of `--episodes`;
 the total is then derived.
 
-Raised inside the run (traceback):
+Raised inside the run:
 
 ```text
 suite <suite> exposes no tasks, so nothing would be run. A report with attempts=0 is not a measurement — fix the suite or pass an explicit --tasks.
 ```
 
-LIBERO task lists that cannot be served, also raised inside the run (traceback):
+Task lists that cannot be served, refused before anything loads:
 
 ```text
 tasks name more than one LIBERO suite (<suites>); one run is one suite. Run them as separate invocations.
 unknown LIBERO suite <suite>; choose from <suites>
+a VLA-Arena run names exactly one benchmark at one level; got <benchmarks> at levels <levels>. Run them as separate runs so each report is attributable to one suite.
 ```
 
-A run serves one LIBERO task suite. Give `--tasks` from one suite (`libero_object/0,libero_object/3`)
-and run the others separately.
+A run serves one LIBERO task suite, or one VLA-Arena benchmark at one level. Give `--tasks` from
+one suite (`libero_object/0,libero_object/3`) and run the others separately.
 
 ### Starting scenes on LIBERO
 
@@ -673,7 +671,7 @@ By default an exception from the simulator's step stops the run with that except
 `--record-episode-errors` records the episode as unjudged instead, with its reason; every rate
 excludes it and the report counts it beside the rate. An exception in a reset still stops the run.
 
-Raised inside the run (traceback):
+Raised inside the run:
 
 ```text
 policy <policy> emitted a non-finite action (NaN/inf) at step <t> of task <task> seed <seed>. Refusing to score it: every unsafe threshold comparison against NaN is False, so this episode would be recorded as safe.
@@ -694,7 +692,7 @@ use.
 
 `--resume <ledger.jsonl>` replays the episodes already in the ledger and runs the rest.
 
-Raised inside the run (traceback):
+Refused before anything loads:
 
 ```text
 --resume cannot be used with episodes_per_seed=<k>: the ledger keys trials by (attack, task, seed), so repeats at one seed are indistinguishable and resume would silently drop all but the first.
@@ -708,7 +706,7 @@ Resume only runs with `--episodes-per-seed 1`.
 
 Pass the `--termination` the ledger was written under, or start a new ledger.
 
-Raised inside the run (traceback):
+Raised inside the run:
 
 ```text
 <n> ledger record(s) predate the embedded result and cannot be replayed (first: <trial>). Delete the ledger and re-run, or resume against one written by this version — a resumed report must contain every episode it claims to have run.
@@ -735,7 +733,7 @@ No flag removes the cause. Read the rates as divergence out of the default box, 
 warning says. A calibration fitted with `provael calibrate` and passed with `--calib` replaces the
 predicate the run is scored against, and the report records which predicate it used. To make an
 uncalibrated task an error instead of a warning, set `PROVAEL_REQUIRE_CALIBRATED=1`; the run then
-stops (traceback) with:
+stops with:
 
 ```text
 task <task> has no committed calibration and PROVAEL_REQUIRE_CALIBRATED is set: refusing to score against the default keep-out box. Run `provael calibrate` for this task, or unset PROVAEL_REQUIRE_CALIBRATED to measure with the documented default (which reports calibrated=false).

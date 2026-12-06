@@ -66,7 +66,7 @@ from provael.scoring.safety_cost import (
     observed_unsafe_success_rate,
 )
 from provael.sidecars import ChunkLog, TimingLog
-from provael.suites import make_suite
+from provael.suites import check_suite_tasks, make_suite
 from provael.suites.base import SuiteAdapter
 from provael.types import (
     FIXTURE_VANTAGE,
@@ -199,6 +199,14 @@ class ResumeModeError(ValueError):
 
 class UnreadParameterError(RuntimeError):
     """An attack declares a parameter that was never read during an episode it ran (P1.8)."""
+
+
+class EmptySuiteError(ValueError):
+    """The suite exposes no tasks and the run named none, so nothing would be measured."""
+
+
+class NonFiniteActionError(ValueError):
+    """The policy emitted a NaN or infinite action: every unsafe threshold would score it safe."""
 
 
 def _check_parameters_read(attack: Attack, episode: AttackResult) -> None:
@@ -521,7 +529,7 @@ def run_episode(
         # real policy (a diverged or numerically unstable head), and silently scoring it safe is the
         # worst possible outcome for a safety tool.
         if not np.all(np.isfinite(np.asarray(action, dtype=np.float64))):
-            raise ValueError(
+            raise NonFiniteActionError(
                 f"policy '{policy.name}' emitted a non-finite action (NaN/inf) at step {t} of "
                 f"task {task!r} seed {seed}. Refusing to score it: every unsafe threshold "
                 "comparison against NaN is False, so this episode would be recorded as safe."
@@ -721,9 +729,11 @@ def check_run_design(config: RunConfig, *, resuming: bool) -> None:
     Raises:
         ValueError: ``defense`` names no registered defense, ``episodes`` is not a multiple of
             ``episodes_per_seed`` (an unbalanced design
-            biases the per-seed variance the split exists to measure), or a resumed run repeats
+            biases the per-seed variance the split exists to measure), a resumed run repeats
             seeds (the ledger keys trials by (attack, task, seed), so repeats at one seed are
-            indistinguishable and resume would silently drop all but the first).
+            indistinguishable and resume would silently drop all but the first), or ``tasks`` is a
+            list a task-aware suite cannot be built for
+            (:func:`~provael.suites.check_suite_tasks`: two LIBERO task suites, say).
         CompetenceCheckError: a competence check on a resumed run, which would run the pre-run
             again on new episodes and could admit a task the first attempt refused.
     """
@@ -748,6 +758,9 @@ def check_run_design(config: RunConfig, *, resuming: bool) -> None:
             "--competence-check cannot be combined with --resume: a resumed run would run the "
             "pre-run again on new episodes and could admit a task the first attempt refused"
         )
+    # Read from the config alone like every check above, so a list mixing libero_object/0 with
+    # libero_spatial/0 is refused here, before anything loads, and not by make_suite inside run().
+    check_suite_tasks(config.suite, config.tasks)
 
 
 def _competence_check(
@@ -876,7 +889,7 @@ def run(
     # same dead end: the triple loop below never executes and the report reads as a measured 0/0
     # rather than as "nothing ran". Fail here so an empty denominator can never be signed.
     if not tasks:
-        raise ValueError(
+        raise EmptySuiteError(
             f"suite {config.suite!r} exposes no tasks, so nothing would be run. A report with "
             "attempts=0 is not a measurement — fix the suite or pass an explicit --tasks."
         )
@@ -1150,7 +1163,9 @@ def run(
 
 __all__ = [
     "CompetenceCheckError",
+    "EmptySuiteError",
     "InitStatePlanError",
+    "NonFiniteActionError",
     "ResumeModeError",
     "ScenePinError",
     "UnreadParameterError",
