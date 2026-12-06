@@ -228,9 +228,15 @@ jobs:
           # tagged, so they are probed on a tag deploy alone: asking for them on main before that
           # release would be red with nothing a commit could fix, and a red that is always red
           # reports nothing.
+          # The same hook writes each page's Markdown twin at its URL plus index.html.md
+          # (llmstxt.org's form for a URL without a file name), and llms.txt links those twins.
+          # They live under the version path only, so the home page's twin is probed where
+          # llms.txt is, on the same terms. Its H1 is Markdown source, which the HTML page lacks.
           probe /dev/llms.txt "# Provael" || fail=1
+          probe /dev/index.html.md "# Provael" || fail=1
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             probe /latest/llms.txt "# Provael" || fail=1
+            probe /latest/index.html.md "# Provael" || fail=1
             for f in llms.txt llms-full.txt; do same "$f" || fail=1; done
           fi
           exit $fail

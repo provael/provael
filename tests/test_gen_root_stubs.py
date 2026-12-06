@@ -234,3 +234,19 @@ def test_an_alias_from_before_the_llms_plugin_is_not_an_error(tmp_path: Path) ->
     assert main(["--root", str(root)]) == 0
     assert not (root / "llms.txt").exists()
     assert main(["--root", str(root), "--check"]) == 0
+
+
+def test_markdown_twins_stay_under_the_alias(tmp_path: Path) -> None:
+    """Each page's Markdown twin (`latest/top10/index.html.md`, from scripts/mkdocs_llmstxt.py).
+
+    No root twin URL was ever published, and llms.txt names every twin by its /latest/ URL, so a
+    twin is neither a page to stub nor a file to copy: the root gets the page's stub and no twin.
+    """
+    root = _crawl(_pages(tmp_path))
+    _tree(root, ["latest/index.html.md", "latest/top10/index.html.md"])
+    assert set(plan(root, "latest")) == {"top10/", "compliance/", "crosswalk/halos-integrator/"}
+    assert main(["--root", str(root)]) == 0
+    assert (root / "top10" / "index.html").is_file()
+    assert not (root / "top10" / "index.html.md").exists()
+    assert not (root / "index.html.md").exists()
+    assert main(["--root", str(root), "--check"]) == 0

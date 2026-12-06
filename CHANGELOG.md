@@ -376,6 +376,19 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   forced `markdown-it-py`, a runtime dependency, from 4.2.0 down to 3.0.0. Both files are copied
   to the docs root on a release deploy, and the docs workflow probes them.
 
+- **A Markdown twin of every docs page, and `llms.txt` links the twins.** The same hook writes each
+  page's source, the rendered notebook pages included, at the page's URL with `index.html.md`
+  appended (`/latest/quickstart/index.html.md`), the form llmstxt.org gives for a URL without a
+  file name. A twin drops the front matter and makes relative links absolute, as `llms-full.txt`
+  already did, and is the text `llms-full.txt` carries for a listed page. Twins are not pages: no
+  sitemap entry, no nav entry, no search entry, and they stay under the version path rather than
+  being copied to the root. Why: llmstxt.org says an `llms.txt` file's links "should therefore point
+  to LLM-friendly content, such as the markdown versions of pages", and the index pointed at HTML.
+  On main, not yet in a release: twins reach /dev/ when this merges and /latest/ with the next
+  release, so until then /dev/'s `llms.txt` links /latest/ twins that do not exist yet.
+  `tests/test_mkdocs_llmstxt.py` fails on a page without a twin and on a twin that differs from
+  its source anywhere but a link target; the docs workflow probes /dev/index.html.md.
+
 - **`provael calibrate --pin-init-states`.** The rollout at seed s starts from fixed initial state
   (pin + s) mod N in every split and in the attacked arm, as `attack --pin-init-states` already did.
   Why: unpinned, LIBERO's reset counter walks on from the fit through the tuning split, the eval

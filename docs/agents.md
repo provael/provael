@@ -97,4 +97,8 @@ This repository red-teams its VLA policy with Provael (https://docs.provael.com)
 
 The [CLI reference](cli.md) is generated from `provael --help`, with each option's default, choices
 and range, so it matches the release the docs were built from. These docs also publish
-`llms.txt` and `llms-full.txt` for agents that read a site's index first.
+`llms.txt` and `llms-full.txt` for agents that read a site's index first, and a Markdown copy of
+every page at the page's URL with `index.html.md` appended (`quickstart/index.html.md` for the
+quickstart); the links in `llms.txt` point at those copies. A copy is the page's source with its
+links made absolute, so the API reference's copy holds the directives that render it, not the
+rendered reference.
