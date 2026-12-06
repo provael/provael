@@ -133,8 +133,10 @@ the per-episode clips `attack --video-dir` writes into the directory you named.
 | `dossier` | | `commit`, `decision`, `issued_at`, `profile`, `summary`, `written` |
 | `certify` | | `commit`, `decision`, `issued_at`, `profile`, `summary`, `written` |
 | `serve` | | `exposure`, `host`, `max_body_bytes`, `port`, `url` |
+| `mcp` | | none: refused, see below |
 | `evidence-manifest` | | `shards`, `written` |
-| `attest` | | `commit`, `decision`, `issued_at`, `report_sha256`, `signature`, `summary`, `verify_command`, `written` |
+| `attest` | | `commit`, `decision`, `issued_at`, `report_sha256`, `signature`, `summary`, `verify_command`, `verify_command_checks`, `written` |
+| `validate` | | `files` |
 | `attest` | `--verify` | `code`, `integrity_only`, `status`, `verification` |
 | `calibrate` | | `calibrations`, `written` |
 | `workspace-bounds` | | the artifact, as is |
@@ -144,6 +146,7 @@ the per-episode clips `attack --video-dir` writes into the directory you named.
 | `sim-to-real` | | `dry_run`, `ended_at`, `out`, `started_at`, `summary`, `written` |
 | `submit` | | `dry_run`, `keyid`, `opened`, `out`, `pr`, `steps`, `written` |
 | `verify-checkpoint` | | `record`, `written` |
+| `check-server` | | `checks`, `conformant`, `round_trips_ms`, `url` |
 | `mitigation` | | `baseline`, `mitigation`, `summary`, `written` |
 | `doctor` | | `checks` |
 | `leaderboard build` | | `independent_submitters`, `inputs_digest`, `is_demo`, `rows`, `signature`, `submitters`, `written` |
@@ -182,6 +185,16 @@ Notes on some of them:
 - **`serve`** writes its document when it starts, not when it stops, because a caller needs the
   address while it runs. Its request log goes to stderr. The document is written just before the
   server binds its port, so if the bind then fails, only the exit status and stderr say so.
+- **`mcp`** refuses `--json` (exit 2, the error envelope): on stdio its stdout carries the Model
+  Context Protocol, and a JSON document there would corrupt the session.
+- **`validate`**: one entry per file in `files`, each with `path`, `status` (`ok`, `invalid`,
+  `unknown` or `unreadable`, as the printed line says), `kind` and `version` (`null` when no kind was
+  found), every schema error in `errors`, and `reason` for a file that could not be checked.
+- **`check-server`**: `checks` holds each check's `name`, `passed` and `detail`. `round_trips_ms`
+  was measured on this machine and network at that moment; it is informational and says nothing
+  about the server. An unreachable server is the error envelope (exit 2), with no `result`.
+- **`attest`**: `verify_command` checks integrity only, as `verify_command_checks` says; signer
+  identity and trust need `--trust-store`.
 - **`watch`**, **`attest`**, **`dossier`**, **`certify`**, **`mitigation`** and **`sim-to-real`**
   carry wall-clock values (`age_days`, `issued_at`, `mitigation.issued_at`, `started_at`,
   `ended_at`), because a time is what they state, and `doctor`'s `last measured` check says how

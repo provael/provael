@@ -16,10 +16,11 @@ was read but does not parse as JSON (or YAML) is invalid, not unreadable.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 
+from provael.cli._output import emit
 from provael.cli._shared import _fail, app
 from provael.evidence_schemas import (
     KINDS,
@@ -45,8 +46,19 @@ def _no_kind_reason(path: Path) -> str:
     return f"no evidence kind for this file name; pass --kind (one of: {_KIND_NAMES})"
 
 
-def _check_one(path: Path, forced: EvidenceKind | None) -> int:
-    """Validate one file, print its line (and any errors), and return its exit code.
+def _record(path: Path, status: str, kind: EvidenceKind | None = None,
+            errors: list[str] | None = None, reason: str | None = None) -> dict[str, Any]:
+    """One file's entry in the ``--json`` result: the same facts as its printed line."""
+    return {
+        "path": path, "status": status,
+        "kind": kind.name if kind is not None else None,
+        "version": kind.version if kind is not None else None,
+        "errors": errors or [], "reason": reason,
+    }
+
+
+def _check_one(path: Path, forced: EvidenceKind | None) -> tuple[int, dict[str, Any]]:
+    """Validate one file, print its line (and any errors), and return its exit code and record.
 
     The file is read before its kind is looked up, so a missing ``report.json`` and a missing
     ``notes.json`` both say unreadable rather than one of them saying unknown.
@@ -54,22 +66,24 @@ def _check_one(path: Path, forced: EvidenceKind | None) -> int:
     try:
         data = path.read_bytes()
     except OSError as exc:
-        typer.echo(f"unreadable: {path} ({exc.strerror or exc})")
-        return EXIT_UNCHECKED
+        reason = str(exc.strerror or exc)
+        typer.echo(f"unreadable: {path} ({reason})")
+        return EXIT_UNCHECKED, _record(path, "unreadable", reason=reason)
     kind = forced or detect_kind(path)
     if kind is None:
-        typer.echo(f"unknown: {path} ({_no_kind_reason(path)})")
-        return EXIT_UNCHECKED
+        reason = _no_kind_reason(path)
+        typer.echo(f"unknown: {path} ({reason})")
+        return EXIT_UNCHECKED, _record(path, "unknown", reason=reason)
     label = f"{kind.name} v{kind.version}"
     errors = validate_bytes(kind, data, path.suffix)
     if not errors:
         typer.echo(f"ok: {path} [{label}]")
-        return EXIT_VALID
+        return EXIT_VALID, _record(path, "ok", kind)
     more = f" (and {len(errors) - 1} more)" if len(errors) > 1 else ""
     typer.echo(f"invalid: {path} [{label}] {errors[0]}{more}")
     for line in summarise(errors[1:]):
         typer.echo(f"    {line}", err=True)
-    return EXIT_INVALID
+    return EXIT_INVALID, _record(path, "invalid", kind, errors=errors)
 
 
 @app.command("validate")
@@ -101,7 +115,9 @@ def validate_cmd(
         forced = kind_named(kind)
         if forced is None:
             _fail(f"unknown --kind {kind!r}; one of: {_KIND_NAMES}", EXIT_UNCHECKED)
-    codes = [_check_one(path, forced) for path in files]
+    checked = [_check_one(path, forced) for path in files]
+    emit({"files": [record for _, record in checked]})
+    codes = [code for code, _ in checked]
     if EXIT_UNCHECKED in codes:
         raise typer.Exit(EXIT_UNCHECKED)
     if EXIT_INVALID in codes:

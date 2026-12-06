@@ -9,6 +9,7 @@ from typing import Annotated
 
 import typer
 
+from provael.cli._output import json_mode
 from provael.cli._shared import _err, _fail, app
 
 
@@ -32,6 +33,11 @@ def mcp_cmd(
     confined to --root (default: the working directory). Stdout carries the protocol; notes go to
     stderr.
     """
+    if json_mode():
+        # On stdio, stdout IS the protocol: a JSON document there would corrupt the session.
+        _fail("provael mcp speaks the Model Context Protocol on stdout; --json does not apply",
+              code=2)
+        return
     base = (root if root is not None else Path.cwd()).resolve()
     if not base.is_dir():
         _fail(f"--root {base} is not a directory")

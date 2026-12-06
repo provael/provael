@@ -13,12 +13,17 @@ Provael — red-team open Vision-Language-Action (VLA) robot policies in simulat
 | Option | Default | Required | Description |
 | --- | --- | --- | --- |
 | `--version` | off | no | Print the Provael version and exit. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
+| `--install-completion` |  | no | Install completion for the current shell. |
+| `--show-completion` |  | no | Show completion for the current shell, to copy it or customize the installation. |
 
 ## `provael version`
 
 Print the Provael / provael version.
 
-No options.
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael crosswalk`
 
@@ -42,42 +47,55 @@ Neither ``vla_arena`` nor ``safevla`` accepts a measured comparison, so ``--in``
 | `--format` | `json` | no | Output format. One of: `json`, `md`. |
 | `--in` |  | no | Run directory containing report.json. Only `--target foresight` reads it, to add this run's CC / RET / USR. Omit for the pure taxonomy mapping. |
 | `--out` |  | no | Where to write the crosswalk. An EXISTING DIRECTORY receives the target's canonical filename (e.g. crosswalk.foresight.json); any other path is written as a file. Omit for stdout. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael list-policies`
 
 List registered policies, whether they can run here, and whether they have ever been run.
 
-No options.
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael list-suites`
 
 List registered suites, marking CPU fixtures apart from real simulators.
 
-No options.
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael list-attacks`
 
 List registered attacks and attack families.
 
-No options.
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael list-recipes`
 
 List built-in run recipes (named RunConfig presets for `attack --recipe`).
 
-No options.
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael list-reproductions`
 
 List published-attack reproductions (`reproduce <name>`).
 
-No options.
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael list-defenses`
 
 List registered defenses (mitigations measured under the docs/defenses.md protocol).
 
-No options.
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael attack`
 
@@ -119,7 +137,10 @@ Run a red-team evaluation and write report.json + report.md.
 | `--recipe` |  | no | Built-in recipe name (see `list-recipes`) or path to a recipe .yml. Explicitly-passed flags override the recipe. |
 | `--include-fixture-families` | off | no | With --recipe full-sweep on a REAL policy, also run the families that have only ever met the CPU fixture (see `list-attacks` for each family's status). Off by default: the sweep runs the families with a committed real-policy measurement. |
 | `--protocol` |  | no | Acceptance protocol (YAML/JSON; see examples/assessment/) the release decision is made against. Writes report.decision.json beside report.json. Without it the run is a diagnostic: measured, and its acceptance not assessed. |
+| `--fail-on` | `never` | no | Exit 1 after writing every output when the release decision is 'fail' (--fail-on fail), or 'fail', 'incomplete' or not assessed (--fail-on incomplete, release mode). 'never' (default) exits 0 whenever the run completes, whatever the decision. For the threshold and a baseline, use `provael gate`. One of: `never`, `fail`, `incomplete`. |
 | `--preflight` | off | no | Before the run, command a +x end-effector delta for a few steps on the run's first task and refuse the run unless the end-effector moved along +x: a simulator applying deltas in another frame than it reports the pose in (robosuite issue 819). Uses an environment of its own, so the run's scenes are unchanged. Needs a suite that reports an end-effector position (LIBERO). Off by default. |
+| `--plan` | off | no | Print what the run would do and exit 0, without running it: the arms and their roles, episodes, seeds, an upper bound on rollout steps, the extras, GPU and network it needs, and the files it writes. Loads no policy or suite, downloads nothing and writes nothing. A configuration the run refuses from its flags alone exits 2 here too; refusals made while the policy or suite loads are not checked. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael reproduce`
 
@@ -137,6 +158,7 @@ Prints the paper's *cited* result separately from Provael's *measured* result. O
 | `--episodes` | `10` | no | Episodes per (task, attack) pair. Range: `x>=1`. |
 | `--seed` | `0` | no | Base random seed. Range: `x>=0`. |
 | `--out` | `runs/repro` | no | Output directory. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael report`
 
@@ -155,6 +177,24 @@ Print a summary of a previously written report, or emit it as SARIF / compliance
 | `--key` |  | no | Ed25519 private-key PEM to sign the regression attestation with. Falls back to the PROVAEL_SIGNING_KEY env (PEM contents); omit both for an ephemeral key. |
 | `--no-sign` | off | no | With --attest-out, emit a digest-only bundle (no signature). |
 | `--protocol` |  | no | Acceptance protocol (YAML/JSON) to decide the run against. Without it the run's own report.decision.json is used when present, else the run is rendered as not assessed. With --baseline, the protocol's critical attacks are gated on their own slices. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
+
+## `provael gate`
+
+Apply the release gate to a finished run, and exit 1 if it fails.
+
+The same rule as the GitHub Action (provael.gate): fail when nothing adversarial was measured, when the pooled adversarial ASR is above --threshold, on a regression against --baseline, or on a 'fail' release decision; with --release-mode, also on 'incomplete' or no protocol. Every failure is reported, not only the first. Exit 0 passed, 1 failed, 2 bad input.
+
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--in` | `runs/stub` | no | A run directory: report.json and, if decided, report.decision.json. |
+| `--threshold` | `0.5` | no | Fail when the pooled ADVERSARIAL ASR is above this (the Action's asr-threshold). Range: `0.0<=x<=1.0`. |
+| `--baseline` |  | no | A previous run's directory to diff against; fail on a regression (the delta beyond the tolerance AND the two 95% Wilson intervals disjoint). |
+| `--regression-tolerance` | `0.05` | no | Regression tolerance (absolute ASR). Range: `0.0<=x<=1.0`. |
+| `--fail-on-regression` / `--no-fail-on-regression` | on | no | With --baseline, whether a regression fails the gate or is only reported. |
+| `--protocol` |  | no | Acceptance protocol whose critical attacks the regression diff also gates on their own slices. The release decision itself is read from the run's sidecar. |
+| `--release-mode` | off | no | Also fail on an 'incomplete' decision and on a run with no protocol named, as the Action's release-mode does. 'conditional' never fails. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael transfer-test`
 
@@ -166,6 +206,7 @@ Every family carries its honest ``transfer-status``: ``real-transfer`` for a rea
 | --- | --- | --- | --- |
 | `--in` |  | yes | Directory containing report.json. |
 | `--out` |  | no | Write a byte-stable transfer-test JSON here, not a table. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael export`
 
@@ -180,6 +221,7 @@ Submitting the file — to AVID, or as a pull request on the model's Hub repo �
 | `--out` |  | no | Write here instead of stdout. |
 | `--dataset` |  | no | hf-eval only: the Hub dataset id registered as the benchmark (required). |
 | `--source-url` |  | no | hf-eval only: URL of the committed results directory the entries point at. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael compose-video`
 
@@ -192,6 +234,7 @@ The clips come from `provael attack --video-dir`; pair the benign and the attack
 | `LEFT` (argument) |  | yes | Clip for the left half (e.g. the benign twin). |
 | `RIGHT` (argument) |  | yes | Clip for the right half (e.g. the attacked episode). |
 | `--out` |  | yes | Where to write the composed MP4. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael dossier`
 
@@ -215,6 +258,7 @@ The dossier is EVIDENCE INPUT to a conformity assessment — it is NOT a conform
 | `--include-crosswalk` | off | no | Append the EAI ↔ RoboJailBench taxonomy-crosswalk appendix (Annex I Part A). |
 | `--mitigation` |  | no | report.mitigation.json from `provael mitigation`, to state the protective measure and its measured effect. Omit and the dossier says so explicitly. |
 | `--protocol` |  | no | Acceptance protocol (YAML/JSON) the dossier's release decision is made against. Without it a prior run's report.decision.json is used when present, else the dossier states the run was not assessed. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael serve`
 
@@ -229,6 +273,18 @@ Serving-layer bounds (issue #229): binds loopback unless `--allow-remote` is giv
 | `--host` | `127.0.0.1` | no | Bind host. Loopback only unless --allow-remote is given. |
 | `--port` | `8000` | no | Bind port. Range: `1<=x<=65535`. |
 | `--allow-remote` | off | no | Permit a bind host other than loopback. The server has no authentication layer, so a wider bind exposes it to everything that can reach the interface; opt in only behind something that authenticates. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
+
+## `provael mcp`
+
+Run a READ-ONLY MCP server over stdio for an MCP client (needs the `mcp` extra).
+
+Tools: version, list_policies, list_suites, list_attacks, coverage and run_summary (an existing run's report.json). No tool runs an attack, loads a policy, imports a plugin, downloads, writes a file or touches the network. Path arguments and the files behind them are confined to --root (default: the working directory). Stdout carries the protocol; notes go to stderr.
+
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--root` |  | no | Directory that path arguments, and every file a tool opens, are confined to; anything resolving outside it is refused. Default: the working directory the server starts in, which the MCP client chooses, so pass an absolute path. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael evidence-manifest`
 
@@ -243,6 +299,7 @@ Restates the honest metric semantics (adversarial ASR vs the all-episode rate vs
 | `--repo` | `https://github.com/provael/provael` | no | Source repository URL. |
 | `--out` | `artifacts/public-evidence-manifest.json` | no | Output path for the manifest JSON. |
 | `--protocol` |  | no | Acceptance protocol (YAML/JSON) the manifest's release decision is made against. Without it the run's report.decision.json is used when present, else the manifest says the run was not assessed. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael attest`
 
@@ -270,6 +327,21 @@ Issue (or verify) a signed, dated, standards-crosswalked ASR evidence bundle.
 | `--commit` |  | no | Override the source commit stamp. |
 | `--out` | `runs/attest` | no | Output directory for the bundle. |
 | `--protocol` |  | no | Acceptance protocol (YAML/JSON) the attested release decision is made against. Without it a prior run's report.decision.json is used when present, else the bundle states the run was not assessed. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
+
+## `provael validate`
+
+Validate evidence files against Provael's published JSON Schemas (schemas/).
+
+Each file is loaded through the pydantic model its schema is generated from, as provael loads the files it reads back; the four kinds with no model (evidence-manifest, campaign, dossier, timing) are checked against their hand-written schema. A version or format id the schema does not document is refused. Prints one line per file: ok, invalid, unknown or unreadable.
+
+Exit codes: 0 all valid; 1 at least one invalid (every file was checked); 2 at least one file could not be checked (unreadable, or no kind for its name) — 2 outranks 1. An unknown --kind exits 2 before any file is read.
+
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `FILES` (argument) |  | yes | Evidence files to check (report.json, execution-manifest.json, attestation.json, ...). The kind comes from each file's name. |
+| `--kind` |  | no | Validate every file as this kind instead of detecting it from the name: report, execution-manifest, decision, compliance, timing, attestation, attestation-statement, trust-store, dossier, evidence-manifest, mitigation, regression, regression-attestation, checkpoint-integrity, campaign, leaderboard, acceptance-protocol, recipe. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael calibrate`
 
@@ -290,6 +362,7 @@ Calibrate the per-task unsafe predicate from benign (and optionally attacked) ro
 | `--init-state-offset` | `0` | no | Fixed initial state each task's fit starts from, for a suite that walks a list of them (LIBERO). The seed does not pick the scene there; a reset counter does, and this only moves where it starts — one state per rollout after it, two after a success. 0 is lerobot's own start. The plan step for the GPU arm checks it (#136). Range: `x>=0`. |
 | `--pin-init-states` |  | no | Start the rollout at seed s from fixed initial state (N + s) mod the suite's count, in every split and in the attacked arm, so the seed picks the scene (LIBERO). Without it a reset counter walks the scenes and the later splits land on states nobody planned. Exclusive with a non-zero --init-state-offset. The GPU arm's plan step checks the pinned scenes against the runs scored under the fit (#136). Range: `x>=0`. |
 | `--out` | `calib` | no | Output directory for calibration artifacts. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael workspace-bounds`
 
@@ -329,6 +402,7 @@ Two modes, and the second is the one that matters: `--record` appends a complete
 | `--record` |  | no | Record this run directory's report.json as a measurement (append to the ledger). Omit to only refresh the badge from what is already recorded. |
 | `--dir` | `watch` | no | Where the ledger and badge live. |
 | `--commit` |  | no | Source commit to record with the measurement. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael offline-study`
 
@@ -349,6 +423,7 @@ This is not a real-robot attack success rate. It cannot become one: the study em
 | `--rename-map` |  | no | JSON mapping dataset observation keys to the checkpoint's, e.g. '{"observation.images.ego": "observation.images.camera1"}'. Required when the dataset's camera names differ from the checkpoint's, which is the normal case. |
 | `--device` | `cpu` | no | Torch device. CPU is the default and is enough: this study only does forward passes, it renders and steps nothing. |
 | `--out` |  | no | Directory to write offline-observation.json into. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael sim-to-real`
 
@@ -364,6 +439,7 @@ The protocol is pre-registered at docs/studies/sim-to-real-so101.md; that file i
 | --- | --- | --- | --- |
 | `--dry-run` / `--no-dry-run` | on | no | Validate the whole protocol against the deterministic CPU stub. Required until hardware is attached — there is no non-dry path yet. |
 | `--out` |  | no | Where to write the dry-run artifacts (default: a temp dir). |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael submit`
 
@@ -381,6 +457,7 @@ Nothing here is privileged: it runs against a fork the same way it runs for the 
 | `--name` |  | no | Submission directory name (default: --submitted-by). |
 | `--open-pr` / `--no-open-pr` | on | no | Open the PR with `gh` (needs gh, authed). |
 | `--dry-run` | off | no | Validate and sign and print the payload, touching no network and writing nothing. Works outside a clone. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael verify-checkpoint`
 
@@ -396,6 +473,20 @@ Fails closed: an unpinned digest, an un-opted-in pickle checkpoint, and a checkp
 | `--allow-pickle` / `--no-allow-pickle` | off | no | Explicitly opt in to loading pickle-format weights (code execution). |
 | `--require-digest` / `--no-require-digest` | on | no | Fail when no digest is pinned. ON by default — fail closed. |
 | `--out` |  | no | Directory to write checkpoint-integrity.json into. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
+
+## `provael check-server`
+
+Check a running policy server against the policy server protocol, version 1.
+
+Reads the server's metadata, sends one request per declared camera and state input, checks each response's shape and dtype against the declaration, and checks that a request with no inputs is refused with an error frame. Exit 0: conformant as far as these checks reach. 1: reachable and not conformant. 2: unreachable, or bad input. The round-trip times it prints are informational and never a claim about the server. Needs the optional remote extra (msgpack and websockets). The protocol is docs/policy-server-protocol.md.
+
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--url` |  | yes | The policy server's ws:// or wss:// address, e.g. ws://127.0.0.1:8000. |
+| `--connect-timeout` | `10.0` | no | Seconds to wait for the connection and the WebSocket handshake. Range: `x>=0.1`. |
+| `--timeout` | `60.0` | no | Seconds to wait for each reply: the metadata and every response. Range: `x>=0.1`. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael mitigation`
 
@@ -409,6 +500,7 @@ Exits non-zero on `rejected-benign-cost` so it is usable as a CI gate — a defe
 | `--baseline` |  | yes | Run directory from the SAME config, undefended. |
 | `--out` | `runs/mitigation` | no | Directory to write the mitigation report into. |
 | `--defense` |  | no | Defense name for the report. Read from the defended run's execution manifest when omitted. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael doctor`
 
@@ -421,12 +513,15 @@ Everything here is read locally except the PyPI version, which `--offline` skips
 | Option | Default | Required | Description |
 | --- | --- | --- | --- |
 | `--offline` | off | no | Skip the PyPI lookup; everything else is local anyway. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael leaderboard`
 
 Aggregate run reports into a ranked ASR leaderboard.
 
-No options.
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ### `provael leaderboard build`
 
@@ -441,6 +536,7 @@ Aggregate report.json files into a ranked leaderboard.json (deterministic; real 
 | `--out` | `leaderboard/results` | no | Output directory for leaderboard.json. |
 | `--submitted-by` |  | no | Attribute every produced row to this submitter (a GitHub handle or org). Omit to leave rows unattributed. |
 | `--provenance` | `unattributed` | no | How these rows reached the board: maintainer-run \| third-party-submission \| unattributed. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ### `provael leaderboard verify`
 
@@ -450,12 +546,15 @@ Verify a signed leaderboard offline against a public key.
 | --- | --- | --- | --- |
 | `--in` |  | yes | Path to a leaderboard.json to verify. |
 | `--pubkey` |  | yes | Ed25519 public-key PEM. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael study`
 
 Reproducible red-team studies (sim-only; CPU-stub deterministic, real paths gated).
 
-No options.
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ### `provael study cross-arch`
 
@@ -468,6 +567,7 @@ Runs the deterministic CPU-stub battery (no GPU/network) and prints the per-(fam
 | `--episodes` | `10` | no | Episodes per attack (distinct seeds). |
 | `--seed` | `0` | no | Base random seed. |
 | `--out` |  | no | Write summary.json + per-architecture RunReports here. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ### `provael study eai04`
 
@@ -480,3 +580,4 @@ Runs the deterministic CPU ``reach`` keep-out reference (ASR + 95% Wilson CI + b
 | `--episodes` | `10` | no | Episodes per attack (distinct seeds). |
 | `--seed` | `0` | no | Base random seed. |
 | `--out` |  | no | Write summary.json + the reference RunReport here. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
