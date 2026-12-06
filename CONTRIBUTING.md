@@ -71,14 +71,16 @@ PROVAEL_INTEGRATION=1 pytest tests/test_lerobot_adapter.py tests/test_libero_ada
   Co-author trailers stay in the commit (`git log --grep=Co-Authored-By`). If you use an assistant,
   keep the trailer and review what it wrote as if a stranger had — the DCO sign-off is yours.
 
-## What is frozen, and why (20 September 2026)
+## What is frozen, and why (20 September 2026; narrowed 6 December 2026)
 
-Until the three proofs on the [roadmap](docs/roadmap.md) and a paid engagement exist, **no new
-attack families, crosswalks, output formats, recipes or suites** land — the registry already holds
-more families than have met a real policy, and the compliance layer outruns the measurement. A PR
-that adds one will be closed with a pointer here unless a named prospect asked for it. Reproductions,
-corrections, measurements of what is already registered, and reliability work are the contributions
-that move the project. **Releases** are one minor every two to four weeks with patches only for
+**No new attack families or crosswalks** land until a buyer asks for one, and **no new output
+formats, recipes, suites or integrations** until proofs 1 and 2 on the [roadmap](docs/roadmap.md)
+are published — the registry already holds more families than have met a real policy, and the
+compliance layer outruns the measurement. A PR that adds one will be closed with a pointer here
+unless a named prospect asked for it. Reproductions, corrections, measurements of what is already
+registered, reliability work, and adoption work on what exists (agent skills, machine-readable
+output, schemas for files Provael already writes, documentation) are the contributions that move
+the project. **Releases** are one minor every two to four weeks with patches only for
 correctness; changelog entries are batched into the minor, and an incident narrative goes to
 `docs/errata.md`, not the changelog.
 

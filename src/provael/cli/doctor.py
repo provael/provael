@@ -45,7 +45,7 @@ def doctor(
     WHY THIS EXISTS. There were twenty-six top-level commands and not one of them answered "why did
     that not work on my machine". The first-run transcript shows the cold path is twenty seconds, so
     the install is not the problem — the SECOND run is, when someone reaches for `--policy smolvla`
-    without the `[lerobot]` extra, or for the keep-out suite without a calibration, and gets an
+    without the `\\[lerobot]` extra, or for the keep-out suite without a calibration, and gets an
     import error or a silent default instead of a diagnosis.
 
     Everything here is read locally except the PyPI version, which `--offline` skips. Nothing is

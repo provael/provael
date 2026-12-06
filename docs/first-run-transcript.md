@@ -77,7 +77,7 @@ unreproduced, which is a case the census's framework does not distinguish.
 
 The barrier is one step later, and it is not a documentation defect:
 
-> Reproducing the **headline SmolVLA result** — the 44/50 figure the README leads with — takes ten
+> Reproducing the **headline SmolVLA result** — the 42/50 figure the README leads with — takes ten
 > containers, roughly 2 hours wall clock, **15.4 GPU-hours, and about $12 on an L4**. That is
 > stated, with the exact command, in
 > [`results/smolvla_libero_object_suite/README.md`](https://github.com/provael/provael/blob/main/results/smolvla_libero_object_suite/README.md).

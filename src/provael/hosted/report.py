@@ -76,7 +76,7 @@ CONFORMITY_MAPPING: tuple[dict[str, str], ...] = (
         "instrument": "Regulation (EU) 2023/1230 (Machinery Regulation), Annex I Part A "
         "(via Art. 6(1) -> Art. 25(2))",
         **_date("eu-machinery"),
-        "provael_evidence": "The `provael certify --profile annex-i-part-a` dossier: per-family "
+        "provael_evidence": "The `provael dossier --profile annex-i-part-a` dossier: per-family "
         "adversarial evidence with the honest real-policy transfer statement, as the "
         "adversarial-robustness input a notified body reviews. Routing determination is the "
         "manufacturer's, not Provael's.",

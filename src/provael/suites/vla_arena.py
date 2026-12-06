@@ -103,12 +103,9 @@ VLA_ARENA_MAX_STEPS = 300
 
 _INSTALL_HINT = (
     "The 'vla_arena' suite needs the VLA-Arena package (PKU-Alignment/VLA-Arena, Apache-2.0), "
-    "which pins Python 3.11, robosuite==1.5.1 and numpy==1.26.4 and cannot share an environment "
-    "with the [lerobot] extra's pins. Create its own venv:\n"
-    "  uv venv --python 3.11 ~/data/venvs/vla-arena && source ~/data/venvs/vla-arena/bin/activate\n"
-    "  git clone https://github.com/PKU-Alignment/VLA-Arena && uv pip install -e VLA-Arena\n"
-    "  uv pip install 'provael[lerobot]'   # resolved against VLA-Arena's pins; docs/examples.md\n"
-    "and download its assets (~850 MB) as its README describes."
+    "which pins Python 3.11, robosuite==1.5.1 and numpy==1.26.4. Provael needs Python 3.12 or "
+    "later, so the two cannot share one environment today, and this suite is declared "
+    "scaffolding: no run has been made through it. `provael list-suites` prints its status."
 )
 
 

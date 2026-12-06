@@ -252,7 +252,7 @@ def attack(
             "--video-dir",
             help="Write one MP4 per episode here: the frames the policy actually saw, "
                  "red-bordered from the first unsafe step. Off by default; never changes the "
-                 "report. Needs imageio + imageio-ffmpeg (both ship with provael[lerobot]). "
+                 "report. Needs imageio + imageio-ffmpeg (both ship with provael\\[lerobot]). "
                  "Episodes replayed from a --resume ledger have no clip.",
         ),
     ] = None,

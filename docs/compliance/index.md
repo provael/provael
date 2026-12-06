@@ -73,8 +73,8 @@ implemented safety/security standards asked for beside it — **ISO 13849**, **I
 **IEC 62443**. **Reference** is every other mapping on this page: the EU AI Act rows (see the
 routing note above), the CRA, NIST, ISO/IEC 42001, 23894 and TR 5469, ISO 25785-1, the Korea AI
 Framework Act, UN R155 and ISO/SAE 21434 — kept, emitted and checked, but reference material,
-not developed further until the three proofs on the [roadmap](../roadmap.md) and a paid
-engagement exist. ISO 12100 (risk assessment) and ISO/IEC TS 22440 (draft) belong to the
+not developed further until a buyer asks for a specific mapping (the freeze on the
+[roadmap](../roadmap.md), narrowed 6 December 2026). ISO 12100 (risk assessment) and ISO/IEC TS 22440 (draft) belong to the
 operative conversation and are cited on the Machinery pages; neither is implemented, and the tier
 is not a licence to add rows.
 

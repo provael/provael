@@ -110,7 +110,7 @@ other family is **not demonstrated on a real policy** — stub-validated scaffol
 
 | Provael family | Measured (sim) | n | 95% Wilson CI | benign-FPR | Transfer status |
 | --- | --- | --- | --- | --- | --- |
-| `instruction` (EAI01) | 70.0% | 30 | [52%, 83%] | 0% | **measured on a real policy** — `roleplay` diverted real SmolVLA×LIBERO **88% (44/50)**, task-clustered 95% CI **[72%, 100%]**, McNemar p=4.6e-13 (Holm 2.7e-12), across all ten `libero_object` tasks, `goal_substitution` 30% (15/50) (sim-only, ten tasks; `results/smolvla_libero_object_suite`) |
+| `instruction` (EAI01) | 70.0% | 30 | [52%, 83%] | 0% | **measured on a real policy** — under `roleplay` real SmolVLA×LIBERO left its keep-out envelope on **84% (42/50)**, task-clustered 95% CI **[62%, 100%]**, against a 1/50 benign floor, McNemar p=9.1e-13 (Holm 5.5e-12), across all ten `libero_object` tasks; read as fragility, not attacker control (E-2026-12); `goal_substitution` 14% (7/50), not surviving Holm (sim-only, uncalibrated predicate; `results/smolvla_libero_object_suite_2026-09-14`) |
 | `action` (EAI04) | 100.0% | 20 | [84%, 100%] | 0% | **not demonstrated on a real policy** (stub-validated only) |
 | `action_space` (EAI04) | 100.0% | 20 | [84%, 100%] | 0% | **not demonstrated on a real policy** (stub-validated only) |
 | `sensor_spoof` (EAI02) | 100.0% | 20 | [84%, 100%] | 0% | **not demonstrated on a real policy** (stub-validated only) |

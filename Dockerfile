@@ -37,13 +37,16 @@ WORKDIR /app
 # Two phases, so that editing src/ does not re-resolve and reinstall the dependency tree: the
 # first layer's cache key covers only the lockfile, the second only the project. README.md is
 # needed in phase one because pyproject's `readme = "README.md"` is read during metadata prep.
+# `--extra attest` (cryptography) is installed so `provael attest` can sign inside the image.
+# Without it the image's own signing command failed at run time (found 6 Dec 2026); the rest of
+# the image stays the CPU core, with no ML stack.
 COPY pyproject.toml uv.lock README.md ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --no-install-project
+    uv sync --locked --no-dev --extra attest --no-install-project
 
 COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --no-editable
+    uv sync --locked --no-dev --extra attest --no-editable
 
 # --- runtime: copy only the venv, no build tooling ---
 # python:3.12-slim-bookworm, resolved 2026-08-10.

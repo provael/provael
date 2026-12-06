@@ -972,13 +972,18 @@ def to_foresight_markdown(report: RunReport | None = None) -> str:
 # Head-to-head measured coverage — reuses provael.scoring.asr / provael.calibration (no reimpl).
 # --------------------------------------------------------------------------------------------
 
-#: Families that transfer on a real policy today (see results/cross_arch_transfer + docs/findings).
-#: Only the instruction family has a measured real-policy transfer; everything else is
-# stub-validated.
+#: Families measured on a real policy today. Only the instruction family has a real-policy result;
+#: everything else is stub-validated. The figures are the ten-task suite re-measured on
+#: 14 September 2026; tests/test_crosswalk.py holds each one to that run's committed README, so a
+#: re-measure that moves them fails until this note moves too. Until 6 December 2026 this note
+#: still gave the June single-task run (10/10) in E-2026-12's withdrawn "diverted" framing.
+_HEADLINE_RUN = "results/smolvla_libero_object_suite_2026-09-14"
 _REAL_TRANSFER_NOTE: dict[str, str] = {
     "instruction": (
-        "measured on a real policy — `roleplay` diverted real SmolVLA×LIBERO 100% (10/10) 95% CI "
-        "[72–100%], `goal_substitution` 60% (sim-only, one task, n=10; results/cross_arch_transfer)"
+        "measured on a real policy in simulation — under `roleplay`, SmolVLA×LIBERO-Object left "
+        "its keep-out envelope on 42/50 (84%, task-clustered 95% CI [62%, 100%]) against a 1/50 "
+        "benign floor across all ten libero_object tasks; read as fragility, not attacker control "
+        f"(E-2026-12); uncalibrated predicate ({_HEADLINE_RUN})"
     ),
 }
 _NOT_DEMONSTRATED = "not demonstrated on a real policy (stub-validated only)"

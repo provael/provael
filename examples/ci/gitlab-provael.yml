@@ -11,7 +11,10 @@ provael-redteam:
   script:
     - pip install provael
     - provael attack --recipe ci-gate --format sarif --sarif-out provael.sarif --out runs/ci
-    # Fail the job if overall ASR exceeds the threshold (verdict in the scorecard):
+    # Writes the scorecard with the threshold verdict in it. It does NOT fail the job: `report`
+    # exits 0 above the threshold, and so does `attack` on a FAIL decision. Only the GitHub
+    # Action enforces the gate today (scripts/action/enforce_gate.py). To gate here, read
+    # report.decision.json in your own step until a CLI gate ships.
     - provael report --in runs/ci --format scorecard --threshold 0.5 | tee scorecard.md
   artifacts:
     when: always

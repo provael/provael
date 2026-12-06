@@ -19,10 +19,13 @@ steps:
   - script: pip install provael
     displayName: Install Provael
 
+  # This step writes the SARIF and the scorecard but does NOT fail the pipeline: `report` exits 0
+  # above the threshold, and so does `attack` on a FAIL decision. Only the GitHub Action enforces
+  # the gate today (scripts/action/enforce_gate.py); read report.decision.json to gate here.
   - script: |
       provael attack --recipe ci-gate --format sarif --sarif-out "$(Build.ArtifactStagingDirectory)/provael.sarif" --out runs/ci
       provael report --in runs/ci --format scorecard --threshold 0.5
-    displayName: Provael red-team gate
+    displayName: Provael red-team scan
 
   # Publish to the folder the SARIF Scans Tab reads.
   - task: PublishBuildArtifacts@1

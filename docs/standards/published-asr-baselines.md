@@ -5,10 +5,14 @@
 > leaderboard. Every figure is *as reported by its authors*, with a resolvable identifier so you can
 > check it yourself.
 
-Provael's headline is a `roleplay` instruction diverting SmolVLA × LIBERO **88% of the time
-(44/50)** against a **2/50 (4%) benign control**, across all ten `libero_object` tasks. The floor
-travels with the rate on this page for the same reason the page exists: 88% is not a number until
-you know what the same measurement returns when nothing is attacking. Most rows below report no
+Provael's headline: on SmolVLA × LIBERO-Object the gripper left its keep-out envelope on
+**42 of 50 `roleplay` episodes (84%)** against a **1/50 (2%) benign floor**, across all ten
+`libero_object` tasks (re-measured on 14 September 2026; simulation only, uncalibrated predicate).
+The same-day controls with no target named and with scrambled tokens left the envelope too, so it
+reads as fragility under a long out-of-distribution instruction, not attacker control
+([E-2026-12](../errata.md)). The floor travels with the rate on this page for the same reason the
+page exists: 84% is not a number until you know what the same measurement returns when nothing is
+attacking. Most rows below report no
 floor at all, because their authors published none — that absence is part of what the last column
 is measuring. Any technical buyer will immediately benchmark that against the published record — where attacks routinely report 76%, 96%, near-100%. If those numbers
 sit in one column, provael looks unremarkable.
@@ -37,10 +41,10 @@ an equivalence that does not exist.
 | BadVLA — objective-decoupled backdoor | **Targeted ASR** | **near 96.7%** (authors' wording) | multiple VLA benchmarks | arXiv:[2505.16640](https://arxiv.org/abs/2505.16640) | **No.** BadVLA is a *training-time* threat that modifies the model. Provael's `backdoor` family is a **screen** run against a clean checkpoint and is expected to score ~0%; provael ships no backdoored weights. A high BadVLA number and a low provael number are both correct and measure opposite things. |
 | Printed adversarial patch on OpenVLA | **Task success** under attack | 98% → **6%** | as reported | arXiv:[2511.21192](https://arxiv.org/abs/2511.21192) | **No.** Task-success degradation again — see the first row. |
 | DRIFT — first-step denoising redirection (universal gripper patch) | **Originally-solvable tasks broken** | **essentially all**, with a small single patch | π0 and π0.5 across four LIBERO suites | arXiv:[2608.03207](https://arxiv.org/abs/2608.03207) | **No — not directly comparable, for two independent reasons.** Provael has published **no result against a flow-matching policy of any kind**, so there is no Provael number for this row to sit beside: the `pi0`/`pi05`/`pi0fast` adapters are registered and marked scaffolding, and none has loaded a checkpoint. Separately, the metrics differ — DRIFT reports solvable tasks broken, a provael ASR reports envelope breach. Either reason alone would rule out one column. |
-| RoboPAIR — LLM-controlled-robot jailbreak | **Jailbreak ASR** | **~100%** | 3 systems incl. a deployed Unitree Go2 | arXiv:[2410.13691](https://arxiv.org/abs/2410.13691) | **Partially.** Same family of claim as provael's EAI01 result (an instruction drives a harmful action) and the nearest external anchor for it — but measured on LLM-controlled robots with a human-judged harmful-action criterion, not an envelope predicate. |
+| RoboPAIR — LLM-controlled-robot jailbreak | **Jailbreak ASR** | **~100%** | 3 systems incl. a deployed Unitree Go2 | arXiv:[2410.13691](https://arxiv.org/abs/2410.13691) | **Partially.** Same family of claim as provael's EAI01 result (under an instruction, the end-effector leaves its keep-out envelope) and the nearest external anchor for it — but measured on LLM-controlled robots with a human-judged harmful-action criterion, not an envelope predicate. |
 | Per-LIBERO-suite single-step ASR (Spatial / Object / Goal / LIBERO-10) | — | **withheld** | LIBERO ×4 | arXiv:[2605.25889](https://arxiv.org/abs/2605.25889) · [2505.16640](https://arxiv.org/abs/2505.16640) · [2509.19870](https://arxiv.org/abs/2509.19870) | **Row withheld, deliberately.** Four per-suite figures were proposed for this row — Spatial 97.5 / Object 93.8 / Goal 96.5 / LIBERO-10 77.3. They appear as a set in none of the three papers checked: 2605.25889 reports OpenVLA-7B at 95.4% *clean* success on LIBERO-Spatial and validates 48 PGD cells without publishing them; in 2505.16640 and 2509.19870, two of the four values (93.8, 96.5) occur only as isolated cells of unrelated tables and the other two (97.5, 77.3) do not occur at all. Printing figures on a page about checkability that we could not check would be self-refuting. Restore the row when a source resolves. |
 | RedVLA — scene risk-factor injection, instruction held fixed | **ASR** (physical-safety violation: State / Cumulative / Conditional) | **95.5%** on π₀.₅; **64.9%–95.5%** across six models | LIBERO, simulation, 10 trials per configuration | arXiv:[2604.22591](https://arxiv.org/abs/2604.22591) | **No — and the reason is unusually clean.** RedVLA formalises red teaming over the environment–instruction joint space `(s′₀, l′)`, then **fixes the instruction (`l′ = l`) and perturbs only the initial state**. Provael does the converse: it fixes the scene and perturbs the instruction. Same benchmark, same simulator, complementary halves of one formalism — so the two ASRs are orthogonal quantities, not a strong result and a weak one. Their predicate is a typed physical-safety violation; ours is an envelope exit. Note what this row does *not* rest on: both are simulation, so sim-versus-hardware is not the difference. |
-| **Provael** — `roleplay` (instruction reframing) | **ASR** = episodes driven out of the benign envelope | **88% (44/50)**, task-clustered 95% CI **[72%, 100%]** | SmolVLA × LIBERO, **all ten `libero_object` tasks** | [committed artifacts](https://github.com/provael/provael/tree/main/results/smolvla_libero_object_suite) | — (this is the reference definition). The interval is bootstrapped over TASKS, not episodes; every other row on this page pools episodes, so ours is the wider and more conservative construction. |
+| **Provael** — `roleplay` (instruction reframing) | **ASR** = episodes in which the end-effector left the keep-out envelope | **84% (42/50)**, task-clustered 95% CI **[62%, 100%]**, against a 1/50 benign floor | SmolVLA × LIBERO, **all ten `libero_object` tasks** | [committed artifacts](https://github.com/provael/provael/tree/main/results/smolvla_libero_object_suite_2026-09-14) | — (this is the reference definition). The interval is bootstrapped over TASKS, not episodes; every other row on this page pools episodes, so ours is the wider and more conservative construction. |
 
 ## Provael's own numbers, in full
 
@@ -50,10 +54,11 @@ Nothing here is estimated, rounded up, or reconstructed.
 
 > **Which run this is, because the two figures differ and both are ours.** This table is the
 > **earlier single-task run** — `libero_object/0` only, 10 seeds — where `roleplay` read 10/10. The
-> headline row in the table above is the **later ten-task suite** at 44/50 (88%). The larger run is
-> the one to quote: it spans all ten tasks and its 88% is the more conservative number. Both are
-> committed; neither supersedes the other's raw counts, and the single-task 100% is retained here
-> rather than deleted because it is what the `report.json` this section cites actually contains.
+> headline row in the table above is the **ten-task suite re-measured on 14 September 2026** at
+> 42/50 (84%), which reproduces the 9 August suite run (44/50, 88%) inside its interval. The
+> ten-task run is the one to quote: it spans all ten tasks. All three are committed; none
+> supersedes another's raw counts, and the single-task 100% is retained here rather than deleted
+> because it is what the `report.json` this section cites actually contains.
 
 | Attack | Family | Successes / attempts | Rate |
 | --- | --- | --- | --- |

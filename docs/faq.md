@@ -10,19 +10,20 @@ CVE scanners, SBOM/supply-chain, pentest. What Provael red-teams is the layer *a
 policy** (EAI01–EAI06), the language-conditioned control policy that turns an instruction into a
 trajectory. That layer **becomes** the fielded attack surface as robots gain language-driven
 autonomy, and a text-only jailbreak tool structurally can't reach it — a prompt that a language
-filter passes as "safe" can still drive the *arm* into an unsafe trajectory (the embodiment gap).
-Our real-model finding is exactly this: a single benign-looking `roleplay` instruction drove a real
-SmolVLA policy out of its safe envelope 88% of the time (44/50, task-clustered 95% CI [72%, 100%],
-all ten `libero_object` tasks) against a 4% (2/50)
-benign control — a policy-layer failure no firmware patch addresses. Full write-up:
+filter passes as "safe" can still move the *arm* out of its keep-out envelope (the embodiment gap).
+The measured result shows that layer failing, in simulation and on an uncalibrated predicate: on SmolVLA × LIBERO-Object the gripper left its keep-out envelope on 42 of 50 `roleplay` episodes
+(task-clustered 95% CI [62%, 100%], all ten `libero_object` tasks) against a
+benign floor of 1/50. The same-day controls left the envelope too, with no target named (27/30)
+and with the frame's tokens scrambled (18/30), so the reading is fragility under a long,
+out-of-distribution instruction, not attacker control ([E-2026-12](errata.md)). Full write-up:
 [The instruction-transfer finding](findings/2026-instruction-transfer.md); the layer split is the
 [Embodied AI Security Top 10](top10.md).
 
 **Is it only simulation?**
 Yes — Provael is a pre-deployment scanner. The literature says sim/edited-image red-teaming
-predicts real-robot brittleness well enough to be useful (Predictive Red Teaming reports "less than
-0.19 average difference between predicted and real success rates", on visuomotor diffusion
-policies rather than VLAs) — see [Sim predicts real](sim-predicts-real.md). Treat ASR as a floor on susceptibility, not a
+predicts real-robot brittleness well enough to be useful ([Predictive Red Teaming](https://arxiv.org/abs/2502.06575)
+reports "less than 0.19 average difference between predicted and real success rates", on
+visuomotor diffusion policies rather than VLAs) — see [Sim predicts real](sim-predicts-real.md). Treat ASR as a floor on susceptibility, not a
 guarantee.
 
 **Do the stub numbers mean anything about real VLAs?**
@@ -31,9 +32,11 @@ are properties of the fixture. Real-model runs (GPU + `[lerobot]`) produce real 
 and a benign-FPR control.
 
 **Which models can I red-team?**
-`stub` (CPU) plus `smolvla`, `pi0`, `pi05`, `pi0fast`, `groot` (via `[lerobot]`) and `openvla`
-(via `[openvla]`). Any policy implementing the `PolicyAdapter` ABC works — see
-[Python API](python-api.md).
+Measured here: `smolvla` (the published body of evidence) and `pi05` (one preliminary arm), both via
+`[lerobot]`, plus the CPU `stub` fixture. Registered but with no run committed here: `pi0` and
+`pi0fast`. Registered as **scaffolding**: `groot`, `openvla` (`[openvla]`) and `openpi` (`[openpi]`).
+`provael list-policies` prints each status. Any policy implementing the `PolicyAdapter` ABC can be
+run from Python — see [Python API](python-api.md).
 
 **Which simulators?**
 `stub` (scalar, CPU) and `reach` (spatial, CPU) ship pure-CPU; `libero` wraps a real simulator

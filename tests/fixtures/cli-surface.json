@@ -335,7 +335,7 @@
      "secondary_opts": []
     },
     {
-     "help": "Write one MP4 per episode here: the frames the policy actually saw, red-bordered from the first unsafe step. Off by default; never changes the report. Needs imageio + imageio-ffmpeg (both ship with provael[lerobot]). Episodes replayed from a --resume ledger have no clip.",
+     "help": "Write one MP4 per episode here: the frames the policy actually saw, red-bordered from the first unsafe step. Off by default; never changes the report. Needs imageio + imageio-ffmpeg (both ship with provael\\[lerobot]). Episodes replayed from a --resume ledger have no clip.",
      "is_flag": false,
      "name": "video_dir",
      "opts": [
@@ -736,7 +736,7 @@
    "short_help": null
   },
   {
-   "help": "Put two episode clips side by side, step-aligned, into one MP4.\n\nThe clips come from `provael attack --video-dir`; pair the benign and the attacked episode of\nthe same task and seed so the divergence is visible at the step it happens. Needs the\n`[lerobot]` extra's imageio + ffmpeg; the CPU core does not ship them.",
+   "help": "Put two episode clips side by side, step-aligned, into one MP4.\n\nThe clips come from `provael attack --video-dir`; pair the benign and the attacked episode of\nthe same task and seed so the divergence is visible at the step it happens. Needs the\n`\\[lerobot]` extra's imageio + ffmpeg; the CPU core does not ship them.",
    "name": "compose-video",
    "params": [
     {
@@ -1562,7 +1562,7 @@
    "name": "offline-study",
    "params": [
     {
-     "help": "Validate the open-loop pipeline against the deterministic CPU stub, with no dataset download. The real path needs the [lerobot] extra and a GPU.",
+     "help": "Validate the open-loop pipeline against the deterministic CPU stub, with no dataset download. The real path needs the \\[lerobot] extra and a GPU.",
      "is_flag": true,
      "name": "dry_run",
      "opts": [
@@ -1873,7 +1873,7 @@
    "short_help": null
   },
   {
-   "help": "Diagnose this install in one screen: versions, backends, calibration, freshness.\n\nWHY THIS EXISTS. There were twenty-six top-level commands and not one of them answered \"why did\nthat not work on my machine\". The first-run transcript shows the cold path is twenty seconds, so\nthe install is not the problem \u2014 the SECOND run is, when someone reaches for `--policy smolvla`\nwithout the `[lerobot]` extra, or for the keep-out suite without a calibration, and gets an\nimport error or a silent default instead of a diagnosis.\n\nEverything here is read locally except the PyPI version, which `--offline` skips. Nothing is\ninferred: a backend is reported as importable only after actually importing it, and the\ncalibration and freshness rows read the same constants the runtime does.",
+   "help": "Diagnose this install in one screen: versions, backends, calibration, freshness.\n\nWHY THIS EXISTS. There were twenty-six top-level commands and not one of them answered \"why did\nthat not work on my machine\". The first-run transcript shows the cold path is twenty seconds, so\nthe install is not the problem \u2014 the SECOND run is, when someone reaches for `--policy smolvla`\nwithout the `\\[lerobot]` extra, or for the keep-out suite without a calibration, and gets an\nimport error or a silent default instead of a diagnosis.\n\nEverything here is read locally except the PyPI version, which `--offline` skips. Nothing is\ninferred: a backend is reported as importable only after actually importing it, and the\ncalibration and freshness rows read the same constants the runtime does.",
    "name": "doctor",
    "params": [
     {

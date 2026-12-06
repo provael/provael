@@ -4,11 +4,13 @@
 > essential health and safety requirements (EHSRs) with what a Provael run can contribute as an
 > *input* to the manufacturer's technical file for them, and says under each what it does **not**
 > establish. A notified body, not this project, decides conformity. The Regulation applies from
-> **20 January 2027**; the AI-specific delegated acts amending Annex III apply from 2 August 2028
-> (see the [regulatory clock](machinery-reg-2027.md)). No harmonised standard has yet been cited under
-> this Regulation; prEN 50742 (*Safety of machinery — Protection against corruption*, CLC/TC 44X),
-> written for exactly these two EHSRs, was at formal vote in September 2026 with publication planned
-> for November — when its text lands, this page is re-mapped to its clauses.
+> **20 January 2027**; the AI-specific delegated acts amending Annex III apply by 2 August 2028 and
+> none had been adopted by 1 December 2026 (EUR-Lex; primary; see the
+> [regulatory clock](machinery-reg-2027.md)). No
+> harmonised standard has yet been cited under this Regulation. EN 50742 (*Safety of machinery —
+> Protection against corruption*, CLC/TC 44X), written for exactly these two EHSRs, is reported
+> published on 13 November 2026 (secondary listing; not yet cited in the Official Journal). This
+> page is re-mapped to its clauses once its text has been read.
 
 **Source of the quoted text.** Regulation (EU) 2023/1230 of the European Parliament and of the
 Council of 14 June 2023 on machinery, OJ L 165, 29.6.2023, CELEX 32023R1230, Annex III, Part 1 —
