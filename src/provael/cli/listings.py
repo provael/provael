@@ -8,7 +8,7 @@ import list at risk of separating what a reader sees as one section."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Collection
 
 from rich.markup import escape
 from rich.table import Table
@@ -25,14 +25,18 @@ from provael.attacks.registry import (
 from provael.cli._output import emit
 from provael.cli._shared import _POLICY_STATUS_STYLE, _out, app
 from provael.defenses.registry import available_defenses, make_defense
+from provael.plugins import (
+    POLICY_GROUP,
+    STATUS_PLUGIN,
+    SUITE_GROUP,
+    discover,
+    plugin_status,
+)
 from provael.policies.registry import (
     CPU_CLIENT_EXTRAS,
-    MEASURED_POLICIES,
+    POLICIES,
     available_policies,
-    policy_extra,
-    policy_is_ready,
-    policy_scaffolding_note,
-    policy_status,
+    policy_listing,
 )
 from provael.recipes import RECIPES, available_recipes
 from provael.reproductions import available_reproductions, get_reproduction
@@ -41,50 +45,19 @@ from provael.suites import (
     SUITE_STATUS_FIXTURE,
     SUITE_STATUS_MEASURED,
     SUITE_STATUS_UNRUN,
+    SUITES,
     available_suites,
-    suite_gating_note,
-    suite_is_ready,
-    suite_kind,
-    suite_scaffolding_note,
-    suite_status,
+    suite_listing,
 )
 from provael.suites import (
     STATUS_SCAFFOLDING as SUITE_STATUS_SCAFFOLDING,
 )
 
 
-@dataclass(frozen=True)
-class _PolicyRow:
-    """One policy as ``list-policies`` reports it; the table and ``--json`` both read this."""
-
-    name: str
-    ready_here: bool
-    status: str
-    extra: str | None
-    scaffolding_note: str | None
-    evidence: str | None
-
-
-def _policy_rows() -> list[_PolicyRow]:
-    rows = []
-    for name in available_policies():
-        scaffolding = policy_scaffolding_note(name)
-        rows.append(_PolicyRow(
-            name=name,
-            # An importable dependency is not a run: scaffolding is never "ready" (see below).
-            ready_here=scaffolding is None and policy_is_ready(name),
-            status=policy_status(name),
-            extra=policy_extra(name),
-            scaffolding_note=scaffolding,
-            evidence=MEASURED_POLICIES.get(name),
-        ))
-    return rows
-
-
 @app.command("list-policies")
 def list_policies() -> None:
     """List registered policies, whether they can run here, and whether they have ever been run."""
-    rows = _policy_rows()
+    rows = [policy_listing(name) for name in available_policies()]
     emit({"policies": rows})
     table = Table(title="Policies")
     table.add_column("name", style="cyan", no_wrap=True)
@@ -96,63 +69,39 @@ def list_policies() -> None:
     table.add_column("status", no_wrap=True)
     table.add_column("notes")
     for row in rows:
-        extra = row.extra
         # "(GPU)" is not true of a CPU client: the policy runs in the operator's own server.
-        hardware = "CPU client, policy in your server" if extra in CPU_CLIENT_EXTRAS else "GPU"
-        note = escape(f"requires `provael[{extra}]` ({hardware})") if extra else "CPU, no deps"
-        # An importable dependency is not a run. A scaffolding backend must never render "yes"
-        # here: for `groot` the advertised extra does not even provision it, so the import check
-        # would be answering for a capability the install cannot deliver.
-        scaffolding = row.scaffolding_note
-        if scaffolding is not None:
+        hardware = "CPU client, policy in your server" if row.extra in CPU_CLIENT_EXTRAS else "GPU"
+        note = (
+            escape(f"requires `provael[{row.extra}]` ({hardware})") if row.extra else "CPU, no deps"
+        )
+        # An importable dependency is not a run. A scaffolding backend never renders "yes" here
+        # (`policy_listing` holds `ready_here` false for it): for `groot` the advertised extra does
+        # not even provision it, so the import check would answer for a capability the install
+        # cannot deliver.
+        if row.scaffolding_note is not None:
             # The `status` column already says "scaffolding"; repeating the word here only steals
             # width from the part a reader needs, which is *why* this one is scaffolding.
-            why = scaffolding.removeprefix("scaffolding: ")
+            why = row.scaffolding_note.removeprefix("scaffolding: ")
             note = f"{note} — {escape(why)}"
         mark = "[green]yes[/green]" if row.ready_here else "[yellow]no[/yellow]"
-        status = row.status
-        if row.evidence is not None:
-            note = f"{note} — {escape(row.evidence)}"
+        if row.measured_evidence is not None:
+            note = f"{note} — {escape(row.measured_evidence)}"
         table.add_row(
-            row.name, mark, f"[{_POLICY_STATUS_STYLE[status]}]{status}[/]", note
+            row.name, mark, f"[{_POLICY_STATUS_STYLE[row.status]}]{row.status}[/]", note
         )
+    _add_plugin_rows(table, POLICY_GROUP, POLICIES, columns=4)
     _out.print(table)
     _out.print(
         "[dim]`ready here` = the dependency imports. `status` = whether a real checkpoint has ever "
         "been run and committed. They are different questions.[/dim]"
     )
-
-
-@dataclass(frozen=True)
-class _SuiteRow:
-    """One suite as ``list-suites`` reports it: its registry facts, before the table styles them."""
-
-    name: str
-    ready_here: bool
-    kind: str
-    status: str
-    scaffolding_note: str | None
-    gating_note: str | None
-
-
-def _suite_rows() -> list[_SuiteRow]:
-    return [
-        _SuiteRow(
-            name=name,
-            ready_here=suite_is_ready(name),
-            kind=suite_kind(name),
-            status=suite_status(name),
-            scaffolding_note=suite_scaffolding_note(name),
-            gating_note=suite_gating_note(name),
-        )
-        for name in available_suites()
-    ]
+    _plugin_footer(POLICY_GROUP)
 
 
 @app.command("list-suites")
 def list_suites() -> None:
     """List registered suites, marking CPU fixtures apart from real simulators."""
-    rows = _suite_rows()
+    rows = [suite_listing(name) for name in available_suites()]
     emit({"suites": rows})
     table = Table(title="Suites")
     table.add_column("name", style="cyan", no_wrap=True)
@@ -182,9 +131,8 @@ def list_suites() -> None:
             note = "deterministic, in-process; no physics — never a real-episode measurement"
         else:
             note = escape("requires `provael[lerobot]` and a real simulator")
-        gating = row.gating_note
-        if gating is not None:
-            note = f"{note} — {escape(gating)}"
+        if row.gating_note is not None:
+            note = f"{note} — {escape(row.gating_note)}"
         mark = "[green]yes[/green]" if row.ready_here else "[yellow]no[/yellow]"
         colour = "yellow" if scaffold is not None else ("cyan" if fixture else "green")
         status = row.status
@@ -194,12 +142,45 @@ def list_suites() -> None:
         table.add_row(
             name, mark, f"[{colour}]{kind}[/]", f"[{_SUITE_STATUS_STYLE[status]}]{shown}[/]", note
         )
+    _add_plugin_rows(table, SUITE_GROUP, SUITES, columns=5)
     _out.print(table)
     _out.print(
         "[dim]A CPU fixture is reproducible scaffolding, not evidence about a robot. Only a real "
         "simulator produces a `real-episode` run; `status` says whether one has been committed "
         "through this suite.[/dim]"
     )
+    _plugin_footer(SUITE_GROUP)
+
+
+def _add_plugin_rows(
+    table: Table, group: str, builtins: Collection[str], *, columns: int
+) -> None:
+    """Append one row per installed plugin in ``group``, read from metadata without importing it.
+
+    A plugin is labelled third-party and unverified, or refused when it shadows a built-in or two
+    distributions declare its name. "ready here" reads "not checked": answering it would mean
+    importing the plugin, which runs its author's code, and listing never does that.
+    """
+    for entry in discover(group):
+        status = plugin_status(entry, builtins)
+        colour = "magenta" if status == STATUS_PLUGIN else "red"
+        source = f"{entry.distribution or '?'} {entry.version or '?'}"
+        note = escape(f"third-party, from {source} ({entry.target}); not imported to list it")
+        cells = [escape(entry.name), "[dim]not checked[/dim]"]
+        if columns == 5:
+            cells.append(f"[{colour}]plugin[/]")
+        cells += [f"[{colour}]{escape(status)}[/]", note]
+        table.add_row(*cells)
+
+
+def _plugin_footer(group: str) -> None:
+    """Say what a listed plugin is, once, under a table that shows at least one."""
+    if discover(group):
+        _out.print(
+            "[dim]A plugin is a third-party distribution's code: running it imports and executes "
+            "that code, exactly like a checkpoint with remote code. It is never counted as "
+            "coverage. Install only plugins you trust (docs/plugins.md).[/dim]"
+        )
 
 
 

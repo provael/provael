@@ -1223,6 +1223,23 @@
    "short_help": null
   },
   {
+   "help": "Run a READ-ONLY MCP server over stdio for an MCP client (needs the `mcp` extra).\n\nTools: version, list_policies, list_suites, list_attacks, coverage and run_summary (an\nexisting run's report.json). No tool runs an attack, loads a policy, imports a plugin,\ndownloads, writes a file or touches the network. Path arguments and the files behind them are\nconfined to --root (default: the working directory). Stdout carries the protocol; notes go to\nstderr.",
+   "name": "mcp",
+   "params": [
+    {
+     "help": "Directory that path arguments, and every file a tool opens, are confined to; anything resolving outside it is refused. Default: the working directory the server starts in, which the MCP client chooses, so pass an absolute path.",
+     "is_flag": false,
+     "name": "root",
+     "opts": [
+      "--root"
+     ],
+     "required": false,
+     "secondary_opts": []
+    }
+   ],
+   "short_help": null
+  },
+  {
    "help": "Build the deterministic public evidence manifest a website can consume.\n\nRestates the honest metric semantics (adversarial ASR vs the all-episode rate vs the benign\ncontrol), per-attack results with Wilson intervals and applicability (N/A stays N/A), the\nevidence-ladder state, the release verdict, and the limitations. It pins its source commit and\ncarries no wall-clock, so the same report + commit yields byte-identical output.",
    "name": "evidence-manifest",
    "params": [

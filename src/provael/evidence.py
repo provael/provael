@@ -90,7 +90,8 @@ def classify_run(policy: str, suite: str) -> EvidenceState:
     controls, and external references a bare run does not carry. A real policy on a real *simulator*
     that completed a rollout is ``real-episode``; a real adapter paired with a fixture suite (or a
     stub policy on a real simulator) is ``adapter-smoke`` (construction, not an embodied run); a
-    stub policy on a fixture is ``stub``.
+    stub policy on a fixture is ``stub``. A policy name the registry does not hold is a
+    third-party plugin and is ``adapter-smoke`` at most, on any suite.
 
     "Real suite" means a real simulator, decided by the suite's own
     :attr:`~provael.suites.base.SuiteAdapter.is_fixture` declaration — NOT by ``suite != "stub"``.
@@ -103,15 +104,28 @@ def classify_run(policy: str, suite: str) -> EvidenceState:
     # module scope (mirrors the deferred `provael.types` import in transfer_status_of).
     from provael.suites import FIXTURE_SUITES
 
-    real_policy = policy != "stub"
+    # An unregistered policy name is a third-party plugin (provael.plugins): an adapter nothing
+    # here has run or read. It is capped at `adapter-smoke` whatever it ran in, failing closed the
+    # way an unknown suite does below, so a plugin run never reaches `real-episode` or the
+    # `measured-real-transfer` status every emitter derives from it. Registered names classify as
+    # they always have.
+    plugin_policy = policy not in _known_policies()
+    real_policy = policy != "stub" and not plugin_policy
     # An unknown suite name is treated as NOT a real simulator: fail closed rather than award a
     # real-evidence rung to something we cannot verify is a simulator.
     real_suite = suite not in FIXTURE_SUITES and suite in _known_suites()
     if real_policy and real_suite:
         return EvidenceState.REAL_EPISODE
-    if real_policy or real_suite:
+    if real_policy or real_suite or plugin_policy:
         return EvidenceState.ADAPTER_SMOKE
     return EvidenceState.STUB
+
+
+def _known_policies() -> frozenset[str]:
+    """Registered policy names (lazy, to keep this module import-cycle free)."""
+    from provael.policies.registry import POLICIES
+
+    return frozenset(POLICIES)
 
 
 def _known_suites() -> frozenset[str]:

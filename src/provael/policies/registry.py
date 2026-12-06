@@ -42,6 +42,7 @@ from __future__ import annotations
 import importlib.util
 import os
 from collections.abc import Callable
+from dataclasses import dataclass
 
 from provael.policies.base import PolicyAdapter
 from provael.policies.stub import StubPolicy
@@ -303,20 +304,75 @@ def make_policy(name: str, **kwargs: object) -> PolicyAdapter:
     ``kwargs`` (e.g. ``model``, ``rename_map``, ``device``, ``unnorm_key``) are forwarded to the
     factory; factories ignore overrides they don't use. Does not call ``load()``.
 
+    A built-in name always resolves to the built-in. Only a name no built-in has falls through to
+    a third-party plugin in the ``provael.policies`` entry-point group
+    (:func:`provael.plugins.load_plugin`), which imports and runs that distribution's code; the
+    plugin is never added to :data:`POLICIES`, so no count ever includes it.
+
     Raises:
-        KeyError: if ``name`` is not a registered policy.
+        KeyError: if ``name`` is neither a registered policy nor an installed plugin.
+        provael.plugins.PluginError: if a plugin of that name is refused or fails to load.
     """
+    factory = POLICIES.get(name)
+    if factory is not None:
+        return factory(**kwargs)
+    from provael.plugins import POLICY_GROUP, PluginLoadError, load_plugin, plugin_names
+
     try:
-        factory = POLICIES[name]
+        plugin, entry = load_plugin(POLICY_GROUP, name, builtins=POLICIES)
     except KeyError:
-        raise KeyError(f"unknown policy {name!r}; available: {available_policies()}") from None
-    return factory(**kwargs)
+        plugins = plugin_names(POLICY_GROUP, POLICIES)
+        extra = f"; plugins installed: {plugins}" if plugins else ""
+        raise KeyError(
+            f"unknown policy {name!r}; available: {available_policies()}{extra}"
+        ) from None
+    try:
+        adapter = plugin(**kwargs)
+    except Exception as exc:  # the plugin author's factory: any failure is reported as theirs
+        raise PluginLoadError(f"plugin policy {name!r} ({entry.target}) failed: {exc}") from exc
+    if not isinstance(adapter, PolicyAdapter):
+        raise PluginLoadError(
+            f"plugin policy {name!r} ({entry.target}) returned {type(adapter).__name__}, "
+            "not a provael.policies.base.PolicyAdapter"
+        )
+    return adapter
+
+
+@dataclass(frozen=True)
+class PolicyListing:
+    """One built-in policy as ``list-policies`` and the MCP ``list_policies`` tool both show it.
+
+    Built once here so the two surfaces render the same answers rather than each recomputing
+    them. ``ready_here`` is never true for scaffolding, whose import check would answer for a
+    capability the install cannot deliver.
+    """
+
+    name: str
+    status: str
+    ready_here: bool
+    extra: str | None
+    scaffolding_note: str | None
+    measured_evidence: str | None
+
+
+def policy_listing(name: str) -> PolicyListing:
+    """The :class:`PolicyListing` for the built-in policy ``name``."""
+    scaffolding = policy_scaffolding_note(name)
+    return PolicyListing(
+        name=name,
+        status=policy_status(name),
+        ready_here=scaffolding is None and policy_is_ready(name),
+        extra=policy_extra(name),
+        scaffolding_note=scaffolding,
+        measured_evidence=MEASURED_POLICIES.get(name),
+    )
 
 
 __all__ = [
     "CPU_CLIENT_EXTRAS",
     "MEASURED_POLICIES",
     "POLICIES",
+    "PolicyListing",
     "REQUIRES_LEROBOT",
     "SCAFFOLDING_POLICIES",
     "STATUS_FIXTURE",
@@ -328,6 +384,7 @@ __all__ = [
     "make_policy",
     "policy_extra",
     "policy_is_ready",
+    "policy_listing",
     "policy_scaffolding_note",
     "policy_status",
 ]

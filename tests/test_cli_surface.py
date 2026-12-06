@@ -92,7 +92,7 @@ def test_command_order_is_preserved_verbatim() -> None:
         "gate",  # the Action's release gate for any CI (provael.gate)
         "transfer-test", "export", "compose-video", "dossier",
         "certify",  # hidden, deprecated alias of dossier; due out in 0.46.0, missed, now 0.50.0
-        "serve",
+        "serve", "mcp",
         "evidence-manifest", "attest", "validate", "calibrate", "workspace-bounds", "coverage",
         "watch",
         "offline-study", "sim-to-real", "submit", "verify-checkpoint", "check-server",

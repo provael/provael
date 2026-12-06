@@ -40,6 +40,7 @@ from provael.cli import run  # noqa: F401
 from provael.cli import reporting  # noqa: F401
 from provael.cli import certify  # noqa: F401
 from provael.cli import serve  # noqa: F401
+from provael.cli import mcp  # noqa: F401
 from provael.cli import evidence  # noqa: F401
 from provael.cli import validate  # noqa: F401
 from provael.cli import calibrate  # noqa: F401
