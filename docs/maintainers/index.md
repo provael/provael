@@ -14,6 +14,7 @@ has to be findable.
 | [OpenSSF Baseline Level 1](openssf-baseline.md) | A dated self-assessment against the OSPS Baseline's Level 1 requirements, with the evidence for each. A draft for the maintainer, not an attestation. |
 | [Starter issues](starter-issues.md) | Small tasks for a first contribution, drafted from gaps in the code. Not posted; posting them is the maintainer's decision. |
 | [Hugging Face benchmark dataset](hf-dataset-card.md) | Where the published benchmark dataset stands, and a draft card. Nothing on it is uploaded. |
+| [OpenSSF Scorecard](scorecard.md) | Each Scorecard check below 10 on a dated public reading, why it is there, and which of them a change in this repository moves. No score is committed here; the badge is current. |
 
 `context7.json` at the repository root is the configuration [Context7](https://context7.com) reads
 when it indexes a repository (format read from its library-owner documentation on 6 December 2026,

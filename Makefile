@@ -22,7 +22,7 @@ PY := uv run python
 	check-links check-leaderboard check-issue-labels check-audit-allowlist gen-registry gen-schemas \
 	check-measurement-ledger gen-measurement-ledger check-release gen-release \
 	check-campaign gen-campaign check-provenance check-delivery-pack gen-delivery-pack \
-	check-cli-surface gen-cli-surface check-cli-reference gen-cli-reference hooks check-dco check-report-json-reference gen-report-json-reference
+	check-cli-surface gen-cli-surface check-cli-reference gen-cli-reference check-vex gen-vex hooks check-dco check-report-json-reference gen-report-json-reference
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -49,7 +49,7 @@ check: lint typecheck test ## The full pre-push gate
 
 # ── Documentation integrity ──────────────────────────────────────────────────
 
-check-docs: check-doc-counts check-measurement-ledger check-release check-publish-freshness check-campaign check-delivery-pack check-cli-reference check-report-json-reference check-links ## Every doc gate that runs offline
+check-docs: check-doc-counts check-measurement-ledger check-release check-publish-freshness check-campaign check-delivery-pack check-cli-reference check-report-json-reference check-vex check-links ## Every doc gate that runs offline
 
 check-delivery-pack: ## Fail if the reference delivery pack would change when regenerated
 	$(PY) scripts/gen_delivery_pack.py --check
@@ -91,6 +91,14 @@ gen-cli-reference: ## Rewrite docs/cli.md, the CLI reference, from `provael --he
 
 gen-release: ## Rewrite watch/release.json from provael.__version__
 	$(PY) scripts/gen_release_artifact.py
+
+# The VEX check stays clock-free here, as tests/test_vex.py runs it. release.yml adds
+# --refuse-lapsed-review, which reads today's date, so it lives there and not in check-docs.
+check-vex: ## Fail if vex/provael.openvex.json disagrees with the allow-list or the version
+	$(PY) scripts/gen_vex.py --check
+
+gen-vex: ## Rewrite vex/provael.openvex.json from .github/pip-audit-extras-allowlist.toml
+	$(PY) scripts/gen_vex.py
 
 gen-publish-freshness: ## Rewrite watch/publish-freshness.json from the version and the ledger
 	$(PY) scripts/gen_publish_freshness_artifact.py

@@ -36,6 +36,49 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Added
 
+- **The container image is signed and attested by digest.** `docker-publish.yml` gains two jobs
+  after the build. `sbom` runs syft over the pushed image (CycloneDX, `linux/amd64`) with a
+  read-only package token and uploads the result; `sign` makes a keyless cosign signature over the
+  multi-arch index digest the build step reported, SLSA build provenance, and an attestation of that
+  SBOM. Both attestations are pushed to GHCR and kept in GitHub's attestation store. The OIDC token
+  sits only in `sign`, which neither runs the Dockerfile nor parses the image, and
+  `tests/test_docker_publish_signing.py` holds the digest-not-tag rule and the scopes. No image up
+  to and including 0.48.0 is signed or attested; the first tag cut after this is.
+  `docs/verify-release.md` has the `cosign verify` and `gh attestation verify` commands and the
+  certificate identity to pin. Why: the image was the one adopter surface with nothing a stranger
+  could verify, while the wheel, the sdist and every release asset carried Sigstore bundles and
+  SLSA provenance.
+- **Each release attaches its build provenance as `provael-X.Y.Z.intoto.jsonl`.** `release.yml`
+  already attested the release assets in GitHub's store; it now copies the bundle the attest action
+  wrote into the release, unchanged, so a reader can verify with `gh attestation verify --bundle`
+  without GitHub's attestation API. No release up to and including 0.48.0 has one. Why: OpenSSF
+  Scorecard's Signed-Releases check gives a release 10 only for a `*.intoto.jsonl` asset and read 8
+  on each of 0.44.0 to 0.48.0 (30 November 2026). It averages the last five releases, so it reaches
+  10 only once five in a row carry the file.
+- **OpenVEX for Provael's own dependency advisories.** `scripts/gen_vex.py` turns the reviewed
+  allow-list (`.github/pip-audit-extras-allowlist.toml`) into `vex/provael.openvex.json`: one
+  statement per entry, the reason copied verbatim, the allow-list header's limit on every reason
+  (they cover Provael's own call paths, not code a model repo brings under `trust_remote_code`)
+  quoted in every `not_affected` statement, the entry's review date, and the advisory's CVE and GHSA
+  aliases as OSV and GitHub's advisory database list them, so a scanner reporting either id matches.
+  A status other than `under_investigation` is written only where a reviewed row names the words
+  of the reason it is read from. Today: 11 `not_affected`; PYSEC-2026-4174 `affected`, with an
+  action statement, because its reason says the OpenVLA adapter's `from_pretrained` reaches the code
+  (the allow-list calls that consent, and OpenVEX has no status for consent); PYSEC-2026-2290 and
+  PYSEC-2026-3447 `under_investigation`, each with a note saying why. `make check-vex` and
+  `tests/test_vex.py` hold the file to the list and to `provael.__version__`; `release.yml` refuses a
+  stale file or a lapsed review in its `check` job, before anything reaches PyPI, and attaches the
+  file as `provael-X.Y.Z.openvex.json`, signed, attested and in `SHA256SUMS`. PYSEC-2026-3929's
+  allow-list reason gains the sentence its label is read from (Provael runs none of lerobot's
+  training or migration code), checked against src, scripts and examples on 6 December 2026. Why:
+  the allow-list was the project's analysis of 14 advisories in the optional extras, readable only
+  as CI configuration and invisible to a scanner.
+- **`docs/maintainers/scorecard.md`** explains each OpenSSF Scorecard check below 10 on the public
+  reading of 30 November 2026 (7.1), cites where each figure comes from, and says which ones the
+  changes above move (Signed-Releases, gradually) and which stay and why. Why: the badge showed a
+  number and nothing in the repository explained it; the one earlier explanation, 0.39.3's entry
+  publishing the badge at 4.4, describes checks that have since moved.
+
 - **A network-cut test, and a page that lists every network call.** `tests/test_no_network.py`
   runs the CPU commands in-process (`attack` on the `stub`, `reach` and `humanoid` fixtures and the
   README's quickstart, every `report` format, `export`, `attest`, `leaderboard build` and `verify`,
@@ -266,6 +309,13 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   a SHA pin with its `# vX.Y.Z` comment.
 
 ### Fixed
+
+- **The release notes named the wrong cosign for the asset bundles.** They said "cosign >= 2.2",
+  but the bundles on 0.44.0 to 0.48.0 were written by cosign 3.0.6 in the Sigstore bundle format,
+  which cosign 3.x reads by default and cosign 2.4 or later only with `--new-bundle-format`. The
+  recipe in the release notes, `SECURITY.md` and `docs/verify-release.md` now says so, and its
+  identity regexp escapes the dot in `github.com` and is anchored at both ends. Why: a reader
+  following the old line with cosign 2.2 to 2.3 had no way to read the bundle at all.
 
 - **The Action's red-team step no longer stops on an unset `protocol` under a bash older than
   4.4.** Why: it expanded the empty flag array as `"${protocol_flag[@]}"` under `set -u`, which bash
