@@ -6,8 +6,9 @@
 # two 95% Wilson CIs are disjoint, so small-n noise cannot fail a build on its own.
 #
 # The baseline is a committed report.json (see "how to store & roll the baseline" in
-# regression-gate.md). The default stub policy/suite runs on CPU as a smoke test of the wiring;
-# point it at a real policy on a GPU runner for real-model numbers.
+# regression-gate.md). The default stub policy/suite runs on CPU as a smoke test of the wiring.
+# The Action has no input yet for the checkpoint its attack step loads, so for real-model numbers
+# run the CLI on a GPU runner and gate with `provael gate` (docs/ci.md).
 name: Provael regression gate
 
 on:

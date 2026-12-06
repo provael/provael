@@ -4,8 +4,8 @@
 # the Actions cache), red-team + diff against it, fail on a regression (delta beyond tolerance AND
 # 95% Wilson CIs disjoint), and — only when the gate passes — promote this run to the new baseline.
 # It is self-maintaining: the first run just establishes the baseline; every run after diffs against
-# it. Generic across the policy/suite abstraction (stub × stub on CPU here; point `policy`/`suite` at
-# a real checkpoint on a GPU runner — generality intended, tested on SmolVLA × LIBERO).
+# it. Generic across the policy/suite abstraction, but stub × stub on CPU only for now: the Action
+# has no input yet for the checkpoint its attack step loads (docs/ci.md runs a real policy).
 #
 # This copy self-tests the checked-out source (`install-spec: .[attest]`); a design partner copies
 # the job and swaps `uses: ./` for `uses: provael/provael@v0.48.0` (installs the pinned release).
@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       policy:
-        description: "Registered policy. Stub only for now: the Action has no checkpoint input, so smolvla would load its base model, which LIBERO refuses."
+        description: "Registered policy. Stub only for now: the Action has no input for the checkpoint its attack step loads, so smolvla would load its base model, which LIBERO refuses."
         default: "stub"
       suite:
         description: "Registered suite (stub on CPU; libero needs the [lerobot] extra)."

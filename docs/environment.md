@@ -9,8 +9,12 @@ Every variable Provael reads. `tests/test_environment_doc.py` fails when the cod
 
 A run records some of them in its execution manifest (`execution-manifest.json`, the `env`
 field), so a reader can tell, for example, a run that passed every pre-load check from one that
-overrode a refusal. The "Recorded" column says which. A recorded value that looks like a secret is
+overrode a refusal. The "Recorded" column says which. A recorded variable whose name looks like a
+secret's (it contains KEY, TOKEN, SECRET, PASSWORD, LICENSE, CREDENTIAL or PEM) has its value
 redacted.
+
+This page covers the installed package. Scripts in the repository read more of their own, for
+example `scripts/run_real.sh` reads `PROVAEL_ATTACKS`, `PROVAEL_SEEDS` and `PROVAEL_HORIZON`.
 
 ## Safety overrides
 
@@ -28,12 +32,13 @@ Set these only when you have read why Provael refused, and never let an agent se
 | `PROVAEL_REQUIRE_CALIBRATED` | Any value other than empty or `0` makes scoring against an uncalibrated keep-out zone an error instead of a warning. | yes |
 | `PROVAEL_INTEGRATION` | `1` runs the real-model integration tests where the extra is installed, lets the GR00T adapter load a real model, and lets `study cross-arch` run its real-policy arms. | yes |
 | `PROVAEL_REQUIRE_REAL_INTEGRATION` | `1` is the release context: the OpenVLA adapter refuses an unpinned `trust_remote_code` load, the GR00T adapter may load a real model, and `scripts/run_real.sh` fails instead of skipping on a machine with no GPU. | yes |
-| `PROVAEL_SMOLVLA_LIBERO_CKPT` | The LIBERO-fine-tuned SmolVLA checkpoint the integration tests load (default `HuggingFaceVLA/smolvla_libero`). Read by the tests, not the CLI. | yes |
+| `PROVAEL_SMOLVLA_LIBERO_CKPT` | The LIBERO-fine-tuned SmolVLA checkpoint the integration tests load (default `HuggingFaceVLA/smolvla_libero`). Read by the integration tests and `scripts/run_real.sh`, not the CLI. | yes |
 
 ## Provenance
 
-These fill fields of the execution manifest when the run cannot read them from a git checkout,
-for example in a container.
+These set fields of the execution manifest. When one is set and well formed, it wins; when it is
+unset or malformed, Provael reads the value from the git checkout or the installed packages. Set them where there is no
+checkout, for example in a container.
 
 | Variable | What it does | Recorded |
 | --- | --- | --- |
