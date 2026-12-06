@@ -1,7 +1,7 @@
 # Evidence schemas and `provael validate`
 
-Every evidence file Provael writes or reads, apart from the third-party formats listed at the end,
-has a published JSON Schema (draft 2020-12) under
+Every evidence file Provael writes or reads, apart from the files listed under
+[Not covered](#not-covered), has a published JSON Schema (draft 2020-12) under
 [`schemas/`](https://github.com/provael/provael/tree/main/schemas), and
 `provael validate` checks files against them. `report.json` and `leaderboard.json` have had
 schemas since well before this page; the other sixteen, and the `validate` command, are on main,
@@ -128,5 +128,17 @@ Draft202012Validator(schema).validate(json.load(open("report.json", encoding="ut
   invalid as a `campaign`). `results/rfm_submission_2026-11/campaign.json` is that submission's
   own record and is not a campaign view either.
 - **Other outputs**: the crosswalk exports (`crosswalk.*.json`), study summaries
-  (`summary.json`), `offline-observation.json`, calibration artifacts, the JSON lines logs
-  (`defense-log.jsonl`, trial ledgers) and `chunks.npz`.
+  (`summary.json`), `offline-observation.json`, the transfer-test JSON (`transfer-test --out`),
+  calibration artifacts, the Hugging Face `.eval_results/*.yaml` entries
+  (`provael export --format hf-eval`, Hugging Face's format), the JSON lines logs
+  (`defense-log.jsonl`, trial ledgers, and the `trials.jsonl` and run-level `watch.jsonl` that
+  `provael watch` keeps in its `--dir`), `chunks.npz`, the episode videos, and the Markdown and
+  HTML renders (`report.md`, `report.*.md`, `dossier.html`).
+- **Other inputs**: the `--init-states` JSON `provael attack` reads, the operator profile
+  `provael dossier --component-metadata` reads, the scheduled GPU lane's campaign plan
+  (`studies/scheduled_campaign/plan.json`, format `provael-campaign-plan/1`; a campaign view
+  repeats part of it as `plan`, which the campaign schema describes), and the Ed25519 keys in PEM
+  (`--key`, `--pubkey`, and the `attestation.pub` that `attest` writes beside a bundle).
+
+The `policy-server-*.v1.schema.json` files in the same directory describe the messages of the
+[policy server protocol](policy-server-protocol.md), not files, and `validate` does not check them.

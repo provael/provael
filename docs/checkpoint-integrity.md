@@ -120,6 +120,9 @@ In the Action, the step runs **before** the policy is instantiated — the check
 the load:
 
 ```yaml
+# model and horizon need the release after 0.48.0 (or, until it exists, a commit SHA from main).
+# v0.48.0 has no such inputs: GitHub only warns "Unexpected input" and drops them, so the attack
+# step falls back to lerobot/smolvla_base, which is not the checkpoint the digest pins.
 - uses: provael/provael@v0.48.0
   with:
     install-spec: "provael[lerobot,attest]==0.48.0"   # a Linux GPU runner

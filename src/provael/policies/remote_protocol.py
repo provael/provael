@@ -12,9 +12,10 @@ THE ENCODING IS OPENPI'S, ON PURPOSE. Messages are msgpack maps, and an n-dimens
 four-entry map openpi's ``openpi_client/msgpack_numpy.py`` writes: ``__ndarray__``, ``data``,
 ``dtype``, ``shape``, with those keys as msgpack *bin* values. :func:`encode_numpy` produces the
 same bytes openpi's packer does for the same array (``tests/test_remote_protocol.py`` holds it to a
-transcription of that file), so an openpi policy server can serve this protocol without a codec of
-its own. :func:`decode_numpy` accepts the keys as bin or as str, and refuses any dtype that is not
-a little-endian bool, integer or float: an object, string or void dtype is never built from bytes a
+transcription of that file), so an openpi policy server should need no codec of its own to serve
+this protocol (read from openpi's source; no openpi server has been run against this client).
+:func:`decode_numpy` accepts the keys as bin or as str, and refuses any dtype that is not a
+little-endian bool, integer or float: an object, string or void dtype is never built from bytes a
 server sent.
 
 NOTHING OPTIONAL IS IMPORTED HERE AT MODULE SCOPE. msgpack is imported inside :func:`packb` and

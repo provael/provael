@@ -13,8 +13,9 @@ and the Jenkins and Buildkite steps are held to the same text, so that one run c
 WHY THE TEMPLATES CARRY THEIR OWN CHECK. In 0.48.0 ``provael attack`` exits 0 whatever the release
 decision is; the Action reads ``report.decision.json`` in ``scripts/action/enforce_gate.py``, and a
 template has no Action. Each template therefore reads the decision itself, and runs
-``provael report --baseline`` (which exits 1 on a regression). Both become ``provael gate`` in the
-release that ships that command, and this file changes with them.
+``provael report --baseline`` (which exits 1 on a regression). A ``provael gate`` command that
+would make both checks is planned (in an open pull request, not on main); if a release ships it,
+the templates and this file change with it.
 """
 
 from __future__ import annotations
@@ -208,7 +209,7 @@ def test_every_template_scans_then_checks_the_decision_and_the_baseline(path: Pa
     assert SCAN in flat, f"{path.name} does not run the scan under the protocol"
     assert text.count(DECISION_CHECK) == 1, f"{path.name} lost the release-decision check"
     assert REGRESSION_CHECK in flat, f"{path.name} lost the regression check"
-    assert "provael gate" in text, f"{path.name} does not say the checks become `provael gate`"
+    assert "provael gate" in text, f"{path.name} does not mention the planned `provael gate`"
 
 
 def test_the_three_pip_templates_gate_with_one_text() -> None:

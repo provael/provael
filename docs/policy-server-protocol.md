@@ -26,11 +26,11 @@ declaration. The metadata names the camera and state inputs, the prompt key and 
 so a client can build a request without knowing the policy in advance, and a checker can hold the
 server to what it declared.
 
-An openpi `WebsocketPolicyServer` therefore serves version 1 when it is constructed with version 1
-metadata and its policy reads the keys that metadata declares
-([serving it from openpi](#serving-it-from-openpi)). Provael's tests hold its encoder to a
-transcription of openpi's codec byte for byte. No openpi server serving a real checkpoint has been
-run against Provael's client.
+An openpi `WebsocketPolicyServer` should therefore serve version 1 when it is constructed with
+version 1 metadata and its policy reads the keys that metadata declares (read from openpi's server
+source; not run; see [serving it from openpi](#serving-it-from-openpi)). Provael's tests hold its
+encoder to a transcription of openpi's codec byte for byte. No openpi server has been run against
+Provael's client.
 
 ## Transport
 
@@ -211,12 +211,19 @@ The address is `PROVAEL_REMOTE_URL`, else `ws://$PROVAEL_REMOTE_HOST:$PROVAEL_RE
   the declared key; the observation key of the same name; then by position, the first camera from
   the suite's primary frame (`image`, `rgb` or `pixels`), the second from `wrist_image`, and the
   state from `state`, `proprio` or `ee_pos`. An input nothing feeds stops the run, naming it.
+  A `--rename-map` entry names a key at the top of the suite's observation, and can reach nothing
+  nested inside one.
 - **Shapes.** A frame of another size than declared is resized with zero padding, as openpi's
   client does (`image_tools.resize_with_pad`), so an image attack reaches the server through that
   resize. A state of another length than declared stops the run; it is never padded or cut.
 - **Orientation.** On LIBERO the client sends frames as the suite produced them, the way robosuite
   renders them. openpi's own LIBERO example turns its frames 180 degrees before sending, so a server
   trained on turned frames has to turn them itself.
+- **What LIBERO can feed today.** One camera, the suite's main frame (`image`), and a 3-value
+  state, the end-effector position (`ee_pos`). The wrist camera and the rest of the robot state
+  (orientation, gripper) are nested inside the observation's `raw` entry, which neither the
+  fallback nor `--rename-map` reaches, so the client cannot yet feed a wrist camera or an 8-value
+  state. A server that declares either stops the run at the first step, naming the input.
 - **Actions.** The client executes the first row of each chunk and sends a new request on the next
   step. `--record-chunks` keeps every chunk as the server returned it. At load, a server whose
   action width differs from the width the suite declares (LIBERO declares one; the CPU fixtures
@@ -245,9 +252,10 @@ a claim about the server.
 
 ## Serving it from openpi
 
-openpi's `WebsocketPolicyServer` takes the metadata it sends as an argument. Give it version 1
-metadata whose keys are the ones your policy's input transform reads (the LIBERO example's are
-below; the shapes and the action declaration are your policy's, not values Provael has checked):
+openpi's `WebsocketPolicyServer` takes the metadata it sends as an argument (read from openpi's
+server source; this has not been run). Give it version 1 metadata whose keys are the ones your
+policy's input transform reads. The keys below are those of openpi's LIBERO example; the shapes and
+the action declaration are your policy's, not values Provael has checked:
 
 ```python
 from openpi.serving import websocket_policy_server
@@ -272,6 +280,14 @@ server.serve_forever()
 Then run `provael check-server` against it before pointing a run at it: the check reports the
 dtype and row count the policy actually returns, which is the part of the declaration easiest to
 get wrong.
+
+`--suite libero` cannot feed this declaration yet. openpi's LIBERO example sends two cameras and
+an 8-value state (end-effector position, orientation as axis-angle, two gripper joints); on LIBERO
+Provael's client can feed one camera and the 3-value end-effector position
+([what LIBERO can feed today](#provaels-client-policy-remote)), so a run against this server stops
+at the first step with `no observation key feeds the server's declared input
+'observation/wrist_image'`. Feeding the wrist camera and the full state needs a change to the
+`remote` adapter that has not been made.
 
 ## The reference server
 

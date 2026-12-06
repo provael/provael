@@ -36,8 +36,9 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Added
 
-- **A published JSON Schema for every evidence file Provael writes or reads, not only
-  `report.json` and `leaderboard.json`.** Sixteen more under `schemas/`: the execution manifest,
+- **Published JSON Schemas for the evidence files Provael writes or reads, not only `report.json`
+  and `leaderboard.json`; `docs/schemas.md` lists the files still without one.** Sixteen more
+  under `schemas/`: the execution manifest,
   the release decision, the compliance report, the attestation bundle and the v2 statement inside
   it, the trust store, the mitigation report, the regression diff and its attestation, the
   checkpoint-integrity record, the acceptance protocol, the recipe, and, hand-written because they
@@ -71,7 +72,10 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   errors, timeouts and versioning; `schemas/policy-server-{metadata,request,response,error}.v1.schema.json`
   describe the decoded messages. The encoding is openpi's msgpack-numpy convention, and a test holds
   the encoder to a transcription of openpi's codec byte for byte, so an openpi policy server given
-  version 1 metadata can serve it. The new `[remote]` extra (msgpack, websockets, CPU-only) installs
+  version 1 metadata should serve it (read from openpi's server source; no openpi server has been
+  run against Provael's client). On LIBERO the client can feed a server one camera and the
+  3-value end-effector position, not the wrist camera or the 8-value state openpi's LIBERO
+  example sends. The new `[remote]` extra (msgpack, websockets, CPU-only) installs
   beside `[lerobot]`, which `[openpi]` cannot. `remote` is declared scaffolding: tested against the
   reference stub server and never against a real policy, so it records `policy_seed: null`,
   `stochastic: true` and no `deployed_policy`, and `watch/registry.json` goes from 8 registered
@@ -112,9 +116,10 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   (`examples/ci/`, explained in `docs/ci-other.md`). Each runs the scan under a named protocol, then
   fails the job on a `fail` decision and, with a baseline, on a regression. Why: `provael attack`
   exits 0 whatever the release decision is, and outside GitHub there is no Action to read
-  `report.decision.json`, so each template reads it itself; the check becomes `provael gate` in the
-  release that ships that command. `tests/test_ci_templates.py` parses each template, holds its pins
-  to this release, and runs the CircleCI step against the CPU stub; none has run on its platform.
+  `report.decision.json`, so each template reads it itself; a `provael gate` command that would
+  make both checks is planned (in an open pull request, not on main). `tests/test_ci_templates.py`
+  parses each template, holds its pins to this release, and runs the CircleCI step against the CPU
+  stub; none has run on its platform.
 - **A macOS CPU smoke job in CI** (`macos-smoke`): install the locked core from the checkout, run
   `provael attack --recipe quick` and `provael report`, require `report.json`. Why: the quickstart
   says the CPU core is cross-platform, and every CI job ran on Linux.
