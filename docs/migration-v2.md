@@ -2,7 +2,8 @@
 
 The evidence-integrity pass added report **schema version 2** and renamed several APIs so a claim
 names exactly what it establishes. Everything is **additive and backward-readable**: old
-`report.json` files still load, and no legacy value is silently reinterpreted.
+`report.json` files still load, and no legacy value is silently reinterpreted. Later versions, 3 to
+9, are covered in [Migration: report schema v3 to v9](migration-v3-v9.md).
 
 ## `RunReport` — schema 1 → 2
 

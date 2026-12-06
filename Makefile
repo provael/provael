@@ -22,7 +22,7 @@ PY := uv run python
 	check-links check-leaderboard check-issue-labels check-audit-allowlist gen-registry gen-schemas \
 	check-measurement-ledger gen-measurement-ledger check-release gen-release \
 	check-campaign gen-campaign check-provenance check-delivery-pack gen-delivery-pack \
-	check-cli-surface gen-cli-surface check-cli-reference gen-cli-reference hooks check-dco
+	check-cli-surface gen-cli-surface check-cli-reference gen-cli-reference hooks check-dco check-report-json-reference gen-report-json-reference
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -49,13 +49,19 @@ check: lint typecheck test ## The full pre-push gate
 
 # ── Documentation integrity ──────────────────────────────────────────────────
 
-check-docs: check-doc-counts check-measurement-ledger check-release check-publish-freshness check-campaign check-delivery-pack check-cli-reference check-links ## Every doc gate that runs offline
+check-docs: check-doc-counts check-measurement-ledger check-release check-publish-freshness check-campaign check-delivery-pack check-cli-reference check-report-json-reference check-links ## Every doc gate that runs offline
 
 check-delivery-pack: ## Fail if the reference delivery pack would change when regenerated
 	$(PY) scripts/gen_delivery_pack.py --check
 
 gen-delivery-pack: ## Regenerate examples/delivery-pack from the published body
 	$(PY) scripts/gen_delivery_pack.py
+
+check-report-json-reference: ## Fail if docs/report-json.md is stale against the report models
+	$(PY) scripts/gen_report_json_reference.py --check
+
+gen-report-json-reference: ## Rewrite docs/report-json.md from the report models
+	$(PY) scripts/gen_report_json_reference.py
 
 check-doc-counts: ## Fail if a generated inventory line is stale
 	$(PY) scripts/gen_doc_counts.py --check
