@@ -1,0 +1,223 @@
+---
+description: "provael --json: one JSON document on stdout for every command, a versioned envelope, and one error shape, for CI scripts and coding agents."
+---
+
+# JSON output
+
+!!! note "On main, not yet in a release"
+    `--json` on every command is on main and not yet in a release: `pip install provael`
+    installs 0.48.0, where only `coverage --json` and `workspace-bounds --json` exist. This page
+    describes main.
+
+Every `provael` command accepts `--json`, either on the command (`provael gate --json --in runs/x`)
+or at the root (`provael --json gate --in runs/x`). With it, stdout carries exactly one JSON
+document and nothing else, so a script or a coding agent can parse it instead of reading a table.
+Everything the command would have printed for a person (tables, progress, notes, warnings) still
+prints, on stderr.
+
+The exit status does not change with `--json`: [Exit codes](exit-codes.md) lists what each one
+means, command by command.
+
+## The envelope
+
+```json
+{
+  "command": "gate",
+  "provael_json": 1,
+  "result": {"errors": [], "inputs": {}, "notes": [], "passed": true}
+}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `provael_json` | The envelope's version, `1`. Pin it. It changes only when a key you read changes meaning or disappears; a new key in a `result` is not a breaking change. |
+| `command` | The sub-command that ran, as typed: `"attack"`, `"leaderboard build"`. `null` when none was reached (`provael --json --version`, or a usage error at the root). |
+| `result` | What the command produced; the keys for each command are in the table below. Absent when the command failed before producing anything (a refusal, a usage error), and `null` under `--help`, so read it with `doc.get("result")`. |
+| `error` | Present exactly when the exit status is not 0. |
+
+The document is written with sorted keys and a two-space indent, and non-ASCII text is left as
+UTF-8. Paths are printed as you gave them. A value that was not measured is `null`, never `0`: an
+empty slice's rate, the benign rate of a run with no benign arm, the eval FPR of a two-way
+calibration.
+
+A command can fail after producing its result: a gate that failed, a regression against a
+baseline, a defense rejected for its benign cost, a checkpoint that failed its integrity check, an
+attestation that did not verify. Then the document has both `result` and `error`, and the exit
+status is the command's usual non-zero code.
+
+## Errors
+
+```json
+{
+  "command": "gate",
+  "error": {"code": 2, "hint": null, "message": "no report.json found at runs/nope"},
+  "provael_json": 1
+}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `code` | The process exit status, always the same number. |
+| `message` | The error: a refusal's text as the human output prints it after `Error:`, or for a failed check a one-line summary of what stderr lists. |
+| `hint` | What to try next, or `null`. Usage errors carry Click's own: `"Try 'provael attack --help' for help."` |
+
+Every way a command can exit non-zero produces this shape:
+
+- **A refusal** (a missing file, an invalid option value, a configuration the run refuses): the
+  command's own message and its usual code, nearly always 2. `leaderboard verify` refuses an
+  unsigned board with 1.
+- **A usage error from the argument parser** (an unknown option, a missing argument, an unknown
+  command, a group with no sub-command): Click's message and hint, exit 2. Click's usual usage
+  text also goes to stderr.
+- **A check that ran and failed** (`gate`, `attack --fail-on`, `report --baseline`,
+  `verify-checkpoint`, `mitigation`, `attest --verify`, `leaderboard verify`, `submit`,
+  `sim-to-real`): an error with the command's usual code, beside the result whenever the command
+  had produced one before the check failed.
+- **A crash** (an uncaught Python exception): `"message": "internal error: <type>: <text>"`, exit 1,
+  and the traceback on stderr exactly as without `--json`. A crash is not a verdict.
+
+## Commands that print their artifact as is
+
+These commands' normal output is already one JSON document on stdout. With `--json` they print
+that document unchanged, with no envelope, because tools already parse it. Their errors still
+use the error envelope, so a document with a top-level `provael_json` key is an envelope and one
+without it is the artifact.
+
+| Command | Prints |
+| --- | --- |
+| `report --format sarif`, `compliance`, `oscal` or `mlbom`, without `--out` | The SARIF 2.1.0, compliance evidence, OSCAL or CycloneDX ML-BOM document |
+| `crosswalk` (`--format json`, the default) without `--out` | The crosswalk |
+| `export` (`--format avid`, the default) without `--out` | The AVID record |
+| `coverage` | Its own object, the one `provael coverage --json` has always printed (provael.com's build reads it) |
+| `workspace-bounds` | Its own list of per-task bounds, as `workspace-bounds --json` has always printed it |
+
+A Markdown or YAML artifact is not JSON, so it travels inside the envelope as `content`:
+`report --format scorecard` or `test-report`, `crosswalk --format md` and `export --format hf-eval`,
+each without `--out`. `evidence-manifest` writes its manifest to `--out`, never to stdout, so its
+document names the file.
+
+## What each command returns
+
+The `result` keys, by command. `summary` and `decision` have the same shape wherever they appear
+(next section), and so does `baseline`, the baseline run's `summary` (`null` when `gate` was given
+no `--baseline`). `written` lists every file the command wrote, in the order it wrote them, except
+the per-episode clips `attack --video-dir` writes into the directory you named.
+
+| Command | Mode | `result` keys |
+| --- | --- | --- |
+| `version` | | `version` |
+| `crosswalk` | | the artifact, as is |
+| `crosswalk` | `--format md` | `content`, `format`, `target` |
+| `crosswalk` | `--out` | `format`, `target`, `written` |
+| `list-policies` | | `policies` |
+| `list-suites` | | `suites` |
+| `list-attacks` | | `attacks`, `families` |
+| `list-recipes` | | `recipes` |
+| `list-reproductions` | | `reproductions` |
+| `list-defenses` | | `defenses` |
+| `attack` | | `decision`, `out`, `summary`, `written` |
+| `attack` | `--plan` | `plan` |
+| `reproduce` | | `out`, `reproduction`, `summary`, `written` |
+| `report` | | `decision`, `summary` |
+| `report` | `--format sarif` | the artifact, as is |
+| `report` | `--format scorecard` | `content`, `format` |
+| `report` | `--out` | `format`, `written` |
+| `report` | `--baseline` | `baseline`, `regression`, `summary`, `written` |
+| `gate` | | `baseline`, `errors`, `inputs`, `notes`, `passed`, `summary` |
+| `transfer-test` | | `policy`, `suite`, `summary`, `tool_version`, `transfer_tests` |
+| `transfer-test` | `--out` | `summary`, `written` |
+| `export` | | the artifact, as is |
+| `export` | `--format hf-eval` | `content`, `format` |
+| `export` | `--out` | `format`, `written` |
+| `compose-video` | | `frames`, `written` |
+| `dossier` | | `commit`, `decision`, `issued_at`, `profile`, `summary`, `written` |
+| `certify` | | `commit`, `decision`, `issued_at`, `profile`, `summary`, `written` |
+| `serve` | | `exposure`, `host`, `max_body_bytes`, `port`, `url` |
+| `evidence-manifest` | | `shards`, `written` |
+| `attest` | | `commit`, `decision`, `issued_at`, `report_sha256`, `signature`, `summary`, `verify_command`, `written` |
+| `attest` | `--verify` | `code`, `integrity_only`, `status`, `verification` |
+| `calibrate` | | `calibrations`, `written` |
+| `workspace-bounds` | | the artifact, as is |
+| `coverage` | | the artifact, as is |
+| `watch` | | `age_days`, `badge`, `recorded`, `stale_days` |
+| `offline-study` | | `dry_run`, `evidence_state`, `frames_compared`, `rates`, `written` |
+| `sim-to-real` | | `dry_run`, `ended_at`, `out`, `started_at`, `summary`, `written` |
+| `submit` | | `dry_run`, `keyid`, `opened`, `out`, `pr`, `steps`, `written` |
+| `verify-checkpoint` | | `record`, `written` |
+| `mitigation` | | `baseline`, `mitigation`, `summary`, `written` |
+| `doctor` | | `checks` |
+| `leaderboard build` | | `independent_submitters`, `inputs_digest`, `is_demo`, `rows`, `signature`, `submitters`, `written` |
+| `leaderboard verify` | | `keyid`, `verified` |
+| `study cross-arch` | | `summary`, `written` |
+| `study eai04` | | `summary`, `written` |
+
+Notes on some of them:
+
+- **`attack --plan`**: `plan` is every field of the run plan (`config`, `flags`, `arms`,
+  `requirements`, `network`, `outputs`, `other_writes`, the model and GPU) and its counts
+  (`seeds`, `records_per_task`, `step_bound_per_task`; `records_total` and `step_bound_total` are
+  `null` when the suite's own task list applies). Nothing runs, as without `--json`.
+- **`report`**: the `--format sarif` row stands for `compliance`, `oscal` and `mlbom` too, and the
+  `--format scorecard` row for `test-report`; the `--out` row covers every format.
+- **`list-policies`, `list-suites`**: a row's `ready_here` says whether its dependency imports on
+  this machine and `status` whether a committed run has ever driven it. They are different
+  questions, as the tables' footnotes say.
+- **`reproduce`**: `reproduction.cited_paper_asr` is the paper's own figure, quoted. Provael's
+  measurement is `summary`.
+- **`gate`**: `inputs` is everything the rule read: the pooled adversarial ASR (`null` when
+  nothing adversarial was measured), the threshold, whether it regressed, `asr_delta` (the
+  overall delta as a number, `null` without a baseline), the verdict and protocol (`null` when the
+  run was not assessed under a protocol). The human messages keep their text forms (`+5.0%`).
+  `summary` labels the gated rate: its evidence state, calibration and seed count.
+- **`mitigation`**: `mitigation` is the whole report `report.mitigation.json` holds, including the
+  benign FPR and clean-task numbers a `rejected-benign-cost` verdict rests on; `summary` is the
+  defended run and `baseline` the undefended one.
+- **`attest --verify`**: `code` is the exit status ([Exit codes](exit-codes.md#attest-verify)),
+  `status` is `strict-ok`, `integrity-only-ok` or `failed`, and `verification` is every check the
+  verifier made.
+- **`offline-study`**: on the dry run (the default), `rates` is `null`, as the human output withholds
+  them: on the stub they are properties of the fixture.
+- **`doctor`**: each check is `section`, `name`, `value` and `note`, read off the same lines the
+  screen shows.
+- **`serve`** writes its document when it starts, not when it stops, because a caller needs the
+  address while it runs. Its request log goes to stderr. The document is written just before the
+  server binds its port, so if the bind then fails, only the exit status and stderr say so.
+- **`watch`**, **`attest`**, **`dossier`**, **`certify`**, **`mitigation`** and **`sim-to-real`**
+  carry wall-clock values (`age_days`, `issued_at`, `mitigation.issued_at`, `started_at`,
+  `ended_at`), because a time is what they state, and `doctor`'s `last measured` check says how
+  many days ago that was. No other `result` carries one; `attack` leaves its run time to
+  `execution-manifest.json`.
+
+## `summary` and `decision`
+
+`summary` is what `provael report` prints for a run, copied from `report.json`, never recomputed:
+
+| Key | Meaning |
+| --- | --- |
+| `policy`, `suite`, `tool_version` | The run's subject and the Provael version that measured it. |
+| `adversarial_asr` | `rate`, `successes`, `attempts` over the adversarial arms only: the headline ASR. `rate` is `null` when `attempts` is 0. |
+| `all_episodes` | The all-episode observed-unsafe rate, benign control included. Not the ASR. |
+| `benign_control` | The benign control arm the ASR is read against, as the human line prints it: `rate`, `successes`, `trials` and `ci95` (Wilson). `null` when no benign arm ran. On a report that kept its rate but not its episodes, the counts and interval are `null`, never 0. |
+| `clean_task_success_rate` | The policy's task success on the benign arm. `null` when no benign episode carries a task-success signal, whether or not a benign arm ran. |
+| `calibrated`, `preliminary`, `evidence_state` | Whether the predicate was calibrated, whether fewer than five seeds ran, and the evidence rung the run earned (`legacy-unverified` for a report from before the ladder). |
+| `unjudged`, `termination` | Episodes every rate left out, and how episodes ended (schema 9 and later; `null` before). |
+| `rates` | Every rate with its counts and a named interval: the report's own block on schema 9, rebuilt from what an older report stored, as every emitter reads it. |
+| `rows` | The per-attack table: `attack`, `role` (`adversarial-treatment`, `benign-control` or `harmless-variation`), `eai`, `asr`, `ci95`, `successes`, `attempts`, `contact_events`. Only `adversarial-treatment` rows are attacks. |
+
+`decision` is the release decision the run was read under: `verdict`, `assessed` and `protocol`.
+Without an acceptance protocol it is `{"verdict": "incomplete", "assessed": false, "protocol": null}`:
+measured, nothing decided.
+
+## Limits
+
+- `--json` is recognised as an argument of its own anywhere before a `--`. Passed as another
+  option's value, it still switches JSON mode on.
+- `--help`, `--show-completion` and `--install-completion` print their text on stderr under
+  `--json`, and the document's `result` is `null`. Its `command` is `null` too when `--help` comes
+  before `--json` on the command line, because `--help` exits before the command is recorded.
+- Output written straight to the process's file descriptor 1 by native code (a simulator, a GPU
+  library) bypasses Python's `sys.stdout` and so is not moved to stderr. Nothing in the CPU core
+  does this.
+- The move to stderr swaps the process-wide `sys.stdout`, so two `provael.cli.app` calls on
+  separate threads of one Python process can mix their documents. The `provael` command, one
+  process per invocation, is unaffected.

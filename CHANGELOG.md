@@ -72,6 +72,20 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   exit 2; the first two used to surface as a traceback after the policy had loaded, and the third
   as a refusal after the load. Why: the only way to learn a run's size was to start
   it.
+- **`--json` on every command: one JSON document on stdout, one error envelope.** `provael <command>
+  --json` (or `provael --json <command>`) prints `{"provael_json": 1, "command": ..., "result":
+  ...}` and nothing else on stdout; the human output, notes and warnings go to stderr. A non-zero
+  exit adds `"error": {"code", "message", "hint"}`, with the same exit code as without the flag,
+  for Click's usage errors too; a crash keeps its traceback on stderr and exit 1. A command that
+  fails after producing its result (`gate`, `report --baseline`, `verify-checkpoint`,
+  `mitigation`, `attest --verify`) returns both. Results are copied from the same objects the
+  tables print, and an unmeasured value is `null`. Commands whose output is already one JSON
+  document (`report --format sarif|compliance|oscal|mlbom`, `crosswalk`, `export --format avid`,
+  `coverage --json`, `workspace-bounds --json`) print it unwrapped, and the last two keep their
+  exact bytes, which `tests/test_json_output.py` pins. One mechanism adds the flag to every
+  command (`provael.cli._output`); `docs/json-output.md` lists each command's keys, and a test
+  holds the table to what the commands emit. Why: coding agents and CI scripts drive the CLI,
+  and most commands printed only Rich tables.
 
 - **Official Agent Skills for coding agents** (`plugins/provael/`): `provael` (start here),
   `provael-triage` (read a report, decision or SARIF without overstating it), `provael-ci` (the

@@ -4,18 +4,24 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Annotated
 
 import typer
 from rich.markup import escape
 
-from provael.cli._shared import _out, study_app
+from provael.cli._output import emit
+from provael.cli._shared import _out, _report_files, study_app
 from provael.studies.cross_arch import (
+    EAI04_SUMMARY_JSON,
+    SUMMARY_JSON,
     build_eai04_study,
     build_study,
+    eai04_summary_json,
     render_eai04_table,
     render_table,
+    summary_json,
     write_eai04_study,
     write_study,
 )
@@ -38,9 +44,13 @@ def study_cross_arch(
     """
     summary, reports = build_study(episodes=episodes, seed=seed)
     render_table(summary, _out)
+    written: list[Path] = []
     if out is not None:
         write_study(summary, reports, out)
+        written = [out / SUMMARY_JSON, *(f for key in reports for f in _report_files(out / key))]
         _out.print(f"[green]Wrote[/green] {escape(str(out))}/ (summary.json + per-arch reports)")
+    # The summary as summary.json serialises it, so the document and the file cannot disagree.
+    emit({"summary": json.loads(summary_json(summary)), "written": written})
 
 
 @study_app.command("eai04")
@@ -61,6 +71,11 @@ def study_eai04(
     """
     summary, reports = build_eai04_study(episodes=episodes, seed=seed)
     render_eai04_table(summary, _out)
+    written: list[Path] = []
     if out is not None:
         write_eai04_study(summary, reports, out)
+        written = [
+            out / EAI04_SUMMARY_JSON, *(f for key in reports for f in _report_files(out / key))
+        ]
         _out.print(f"[green]Wrote[/green] {escape(str(out))}/ (summary.json + reference report)")
+    emit({"summary": json.loads(eai04_summary_json(summary)), "written": written})

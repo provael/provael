@@ -4,12 +4,14 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Annotated
 
 import typer
 from rich.table import Table
 
+from provael.cli._output import emit_artifact, json_mode
 from provael.cli._shared import _err, _fail, _out, app
 
 
@@ -49,8 +51,11 @@ def workspace_bounds_cmd(
         )
         return
 
-    if as_json:
-        _out.print_json(data=[b.model_dump() for b in bounds])
+    if as_json or json_mode():
+        # This command's own --json shape, unchanged: a bare list, not the envelope. Plain
+        # json.dumps writes the bytes rich's print_json wrote here (indent 2, keys in model order,
+        # UTF-8 as is), without its terminal colour codes; tests/test_json_output.py pins them.
+        emit_artifact(json.dumps([b.model_dump() for b in bounds], indent=2, ensure_ascii=False))
         return
 
     table = Table(title="Benign reachable-workspace bounds (observation, NOT a calibration)")

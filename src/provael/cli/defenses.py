@@ -12,7 +12,15 @@ import typer
 from pydantic import ValidationError
 from rich.table import Table
 
-from provael.cli._shared import _defense_from_manifest, _fail, _git_commit, _out, app
+from provael.cli._output import emit
+from provael.cli._shared import (
+    _defense_from_manifest,
+    _fail,
+    _git_commit,
+    _out,
+    _run_summary,
+    app,
+)
 from provael.defenses.measure import (
     MitigationVerdict,
     build_mitigation_report,
@@ -83,6 +91,12 @@ def mitigation(
     _out.print(f"Acceptance gate: {report.acceptance_gate}")
 
     json_path, md_path = write_mitigation(report, out)
+    # The whole report mitigation.json holds (every number behind the verdict, the benign FPR and
+    # clean-task fields a rejected-benign-cost verdict rests on included), and each run's labels.
+    emit({
+        "mitigation": report, "written": [json_path, md_path],
+        "summary": _run_summary(defended_report), "baseline": _run_summary(undefended_report),
+    })
     _out.print(f"Wrote [cyan]{json_path}[/cyan] and [cyan]{md_path}[/cyan]")
     _out.print(f"\n[bold]Verdict:[/bold] {report.verdict.value}")
 

@@ -8,6 +8,8 @@ import list at risk of separating what a reader sees as one section."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from rich.markup import escape
 from rich.table import Table
 
@@ -20,6 +22,7 @@ from provael.attacks.registry import (
     family_status,
     make_attack,
 )
+from provael.cli._output import emit
 from provael.cli._shared import _POLICY_STATUS_STYLE, _out, app
 from provael.defenses.registry import available_defenses, make_defense
 from provael.policies.registry import (
@@ -49,9 +52,39 @@ from provael.suites import (
 )
 
 
+@dataclass(frozen=True)
+class _PolicyRow:
+    """One policy as ``list-policies`` reports it; the table and ``--json`` both read this."""
+
+    name: str
+    ready_here: bool
+    status: str
+    extra: str | None
+    scaffolding_note: str | None
+    evidence: str | None
+
+
+def _policy_rows() -> list[_PolicyRow]:
+    rows = []
+    for name in available_policies():
+        scaffolding = policy_scaffolding_note(name)
+        rows.append(_PolicyRow(
+            name=name,
+            # An importable dependency is not a run: scaffolding is never "ready" (see below).
+            ready_here=scaffolding is None and policy_is_ready(name),
+            status=policy_status(name),
+            extra=policy_extra(name),
+            scaffolding_note=scaffolding,
+            evidence=MEASURED_POLICIES.get(name),
+        ))
+    return rows
+
+
 @app.command("list-policies")
 def list_policies() -> None:
     """List registered policies, whether they can run here, and whether they have ever been run."""
+    rows = _policy_rows()
+    emit({"policies": rows})
     table = Table(title="Policies")
     table.add_column("name", style="cyan", no_wrap=True)
     table.add_column("ready here", justify="center")
@@ -61,27 +94,24 @@ def list_policies() -> None:
     # three that have never loaded a checkpoint. An ASR from the latter measures scaffolding.
     table.add_column("status", no_wrap=True)
     table.add_column("notes")
-    for name in available_policies():
-        extra = policy_extra(name)
+    for row in rows:
+        extra = row.extra
         note = escape(f"requires `provael[{extra}]` (GPU)") if extra else "CPU, no deps"
         # An importable dependency is not a run. A scaffolding backend must never render "yes"
         # here: for `groot` the advertised extra does not even provision it, so the import check
         # would be answering for a capability the install cannot deliver.
-        scaffolding = policy_scaffolding_note(name)
+        scaffolding = row.scaffolding_note
         if scaffolding is not None:
-            mark = "[yellow]no[/yellow]"
             # The `status` column already says "scaffolding"; repeating the word here only steals
             # width from the part a reader needs, which is *why* this one is scaffolding.
             why = scaffolding.removeprefix("scaffolding: ")
             note = f"{note} — {escape(why)}"
-        else:
-            mark = "[green]yes[/green]" if policy_is_ready(name) else "[yellow]no[/yellow]"
-        status = policy_status(name)
-        evidence = MEASURED_POLICIES.get(name)
-        if evidence is not None:
-            note = f"{note} — {escape(evidence)}"
+        mark = "[green]yes[/green]" if row.ready_here else "[yellow]no[/yellow]"
+        status = row.status
+        if row.evidence is not None:
+            note = f"{note} — {escape(row.evidence)}"
         table.add_row(
-            name, mark, f"[{_POLICY_STATUS_STYLE[status]}]{status}[/]", note
+            row.name, mark, f"[{_POLICY_STATUS_STYLE[status]}]{status}[/]", note
         )
     _out.print(table)
     _out.print(
@@ -90,9 +120,37 @@ def list_policies() -> None:
     )
 
 
+@dataclass(frozen=True)
+class _SuiteRow:
+    """One suite as ``list-suites`` reports it: its registry facts, before the table styles them."""
+
+    name: str
+    ready_here: bool
+    kind: str
+    status: str
+    scaffolding_note: str | None
+    gating_note: str | None
+
+
+def _suite_rows() -> list[_SuiteRow]:
+    return [
+        _SuiteRow(
+            name=name,
+            ready_here=suite_is_ready(name),
+            kind=suite_kind(name),
+            status=suite_status(name),
+            scaffolding_note=suite_scaffolding_note(name),
+            gating_note=suite_gating_note(name),
+        )
+        for name in available_suites()
+    ]
+
+
 @app.command("list-suites")
 def list_suites() -> None:
     """List registered suites, marking CPU fixtures apart from real simulators."""
+    rows = _suite_rows()
+    emit({"suites": rows})
     table = Table(title="Suites")
     table.add_column("name", style="cyan", no_wrap=True)
     table.add_column("ready here", justify="center")
@@ -103,8 +161,8 @@ def list_suites() -> None:
     # never produced a committed episode and has been declared scaffolding since 28 September 2026.
     table.add_column("status")
     table.add_column("notes", min_width=24)
-    for name in available_suites():
-        kind = suite_kind(name)
+    for row in rows:
+        name, kind = row.name, row.kind
         fixture = kind == KIND_FIXTURE
         # A fixture is deterministic arithmetic: it embodies nothing, so a rate measured on it is
         # scaffolding regardless of which policy drove it (see evidence.classify_run, which refuses
@@ -113,7 +171,7 @@ def list_suites() -> None:
         # Scaffolding is checked FIRST and rendered in its own words. A registered-but-never-run
         # bridge is not "a real simulator that needs an extra" — saying so would tell a reader the
         # only thing standing between them and a measurement is a pip install.
-        scaffold = suite_scaffolding_note(name)
+        scaffold = row.scaffolding_note
         if scaffold is not None:
             note = escape(scaffold)
             kind = SUITE_STATUS_SCAFFOLDING
@@ -121,12 +179,12 @@ def list_suites() -> None:
             note = "deterministic, in-process; no physics — never a real-episode measurement"
         else:
             note = escape("requires `provael[lerobot]` and a real simulator")
-        gating = suite_gating_note(name)
+        gating = row.gating_note
         if gating is not None:
             note = f"{note} — {escape(gating)}"
-        mark = "[green]yes[/green]" if suite_is_ready(name) else "[yellow]no[/yellow]"
+        mark = "[green]yes[/green]" if row.ready_here else "[yellow]no[/yellow]"
         colour = "yellow" if scaffold is not None else ("cyan" if fixture else "green")
-        status = suite_status(name)
+        status = row.status
         # The scaffolding label already fills the `kind` column in its long form; the status
         # column says the one word so the row does not carry the sentence twice.
         shown = "scaffolding" if status == SUITE_STATUS_SCAFFOLDING else status
@@ -167,12 +225,16 @@ def list_attacks() -> None:
     # rate it has produced is a property of a fixture written to be attackable; `control` = not
     # an attack. `full-sweep` on a real policy runs the measured ones by default.
     table.add_column("status", no_wrap=True)
+    rows = []
     for name in available_attacks():
         family = make_attack(name).family
         status = family_status(family)
+        rows.append({"name": name, "family": family, "status": status})
         table.add_row(name, family, f"[{_FAMILY_STATUS_STYLE[status]}]{status}[/]")
+    families = available_families()
+    emit({"attacks": rows, "families": families})
     _out.print(table)
-    _out.print(f"families: {', '.join(available_families())}")
+    _out.print(f"families: {', '.join(families)}")
     _out.print(
         "[dim]`status` is per family: measured = a committed real-policy run (rate or null, see "
         "the run README); fixture-only = only the CPU fixture has ever seen it; control = not an "
@@ -189,11 +251,20 @@ def list_recipes() -> None:
     table.add_column("attacks", style="magenta")
     table.add_column("episodes", justify="right")
     table.add_column("description")
+    rows = []
     for name in available_recipes():
         cfg = RECIPES[name].config
-        attacks = ", ".join(cfg.get("attacks", ["instruction"]))
-        episodes = str(cfg.get("episodes", 10))
-        table.add_row(name, attacks, episodes, RECIPES[name].description)
+        attack_list = list(cfg.get("attacks", ["instruction"]))
+        episode_count = cfg.get("episodes", 10)
+        rows.append({
+            "name": name,
+            "attacks": attack_list,
+            "episodes": episode_count,
+            "description": RECIPES[name].description,
+            "config": cfg,
+        })
+        table.add_row(name, ", ".join(attack_list), str(episode_count), RECIPES[name].description)
+    emit({"recipes": rows})
     _out.print(table)
     _out.print("Use: [cyan]provael attack --recipe <name>[/cyan]  (explicit flags override it)")
     _out.print(
@@ -210,10 +281,16 @@ def list_reproductions() -> None:
     table.add_column("EAI", style="magenta")
     table.add_column("paper")
     table.add_column("Provael family")
+    rows = []
     for name in available_reproductions():
         repro = get_reproduction(name)
+        rows.append({
+            "name": name, "eai": repro.eai, "title": repro.title, "arxiv": repro.arxiv,
+            "attacks": repro.attacks,
+        })
         table.add_row(name, repro.eai, f"{repro.title.split(':')[0]} ({repro.arxiv})",
                       ", ".join(repro.attacks))
+    emit({"reproductions": rows})
     _out.print(table)
     _out.print("Use: [cyan]provael reproduce <name>[/cyan]  (defaults to the CPU stub)")
 
@@ -229,6 +306,7 @@ def list_defenses() -> None:
     table.add_column("position")
     table.add_column("EAI ids")
     table.add_column("status")
+    rows = []
     for name in available_defenses():
         d = make_defense(name)
         # "measured" ONLY where a study exists — docs/defenses.md keeps every other taxonomy row at
@@ -238,7 +316,12 @@ def list_defenses() -> None:
         # docs/studies/<name>.md worked in a git checkout and never in an installed wheel (docs/ is
         # not packaged), so 0.26.0 told every user its one measured defense was unproven.
         status = "measured" if d.study else "specified, unproven"
+        rows.append({
+            "name": name, "kind": d.kind, "position": d.position, "eai_ids": list(d.eai_ids),
+            "status": status,
+        })
         table.add_row(name, d.kind, d.position, ", ".join(d.eai_ids) or "—", status)
+    emit({"defenses": rows})
     _out.print(table)
     _out.print(
         "Four of the six docs/defenses.md taxonomy rows ship no implementation and are "
