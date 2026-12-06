@@ -40,20 +40,38 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   nothing adversarial was measured, when the pooled adversarial ASR is above `--threshold` (default
   0.5, as in the Action), on a regression against `--baseline` (delta beyond the tolerance and the
   95% Wilson intervals disjoint), or on a `fail` release decision; `--release-mode` also fails
-  `incomplete` and a run with no protocol. Every reason is reported, one per line. The rule is one
-  module, `provael.gate`; the Action keeps its standard-library copy (an older `install-spec` could
+  `incomplete` and a run with no protocol. Every reason is reported, one per line, even when
+  nothing adversarial was measured. The rule is one module, `provael.gate`; the Action keeps its standard-library copy (an older `install-spec` could
   not import the module), and `tests/test_gate.py` runs every case the Action's tests cover through
-  both and requires the same outcome and the same messages. Why: `provael attack` exits 0 on a
-  `fail` decision, so on GitLab, Azure or Jenkins nothing failed the job.
+  both and requires the same outcome and the same messages. Why: outside the Action nothing failed
+  a job on the threshold or the release decision. `provael attack` exits 0 on a `fail` decision,
+  and `report --threshold` prints the threshold without enforcing it; only `report --baseline`
+  exits 1, on a regression.
 - **`provael attack --fail-on fail|incomplete`.** Exits 1 on the release decision after writing
-  every output. The default stays `never` (exit 0 whenever the run completes) until 1.0.
+  every output. It reads the decision only, not the threshold or a baseline (`provael gate` does
+  those). The default stays `never` (exit 0 whenever the run completes) until 1.0.
 - **`docs/ci.md`, `docs/exit-codes.md`, `docs/environment.md`.** The gate rule and how to apply it
   anywhere; every exit code, command by command, including the two that mean more than one thing
-  (1 is also an uncaught error; 2 is also the failed check of `verify-checkpoint`, `mitigation` and
-  `submit`); every environment variable Provael reads and which ones a run records. The codes are
+  (1 is also an uncaught error; 2 is also the failed check of `verify-checkpoint`, `mitigation`,
+  `submit` and `offline-study`); every environment variable Provael reads and which ones a run records. The codes are
   named in `provael.exit_codes`, not renumbered. `tests/test_exit_codes.py` and
   `tests/test_environment_doc.py` hold both pages to the code.
 - **Shell completion** (`provael --install-completion`, `provael --show-completion`).
+- **`provael attack --plan`: a run's shape and size before it spends GPU time.** It resolves the
+  run exactly as `attack` does (the recipe, the flags, `--seeds`, the controls added by default,
+  family expansion, the configuration checks, the protocol) and prints, one item per line, the
+  arms and their roles, the seeds, the episode records, an upper bound on rollout steps (episodes x
+  horizon), the GPU, extras and network calls the run needs, and every file it would write, then
+  exits 0. A configuration the run refuses from its flags alone exits 2 here too; refusals made
+  while the policy or suite loads are not checked, except the checkpoint names it can flag. It loads no policy or suite, imports no optional package, downloads nothing and writes
+  nothing. It states no time or cost, because nothing has measured per-step timing on the reader's
+  machine; `--record-timing` does, on a real run. The plan is `provael.plan`, and
+  `tests/test_plan.py` holds its episode-record count to the results a real stub run writes.
+  `attack` itself now refuses an `--episodes` that `--episodes-per-seed` does not divide,
+  `--resume` with repeats at a seed, and an unknown `--defense`, before anything is built, with
+  exit 2; the first two used to surface as a traceback after the policy had loaded, and the third
+  as a refusal after the load. Why: the only way to learn a run's size was to start
+  it.
 
 - **Official Agent Skills for coding agents** (`plugins/provael/`): `provael` (start here),
   `provael-triage` (read a report, decision or SARIF without overstating it), `provael-ci` (the
@@ -104,11 +122,14 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **The Action's gate stopped at "no adversarial episode measured"** and did not report a
+  regression or a `fail` decision on the same run. It still fails the job there, and now reports
+  every reason, as it already did for every other combination.
 - **The docs said the Action could red-team a real policy with `policy: smolvla`, `suite: libero`
-  on a GPU runner.** It cannot: it has no input for the checkpoint or the episode length, so it
-  would load `lerobot/smolvla_base`, which Provael refuses on LIBERO, with 8-step episodes. The
-  quickstart, the checkpoint-integrity page, the Actions example and the reference workflow's
-  input description now say so, and the example's real-policy job runs the CLI with `--model` and
+  on a GPU runner.** It cannot: it has no input for the checkpoint its attack step loads or for the
+  episode length, so it would load `lerobot/smolvla_base`, which Provael refuses on LIBERO, with
+  8-step episodes. The quickstart, the checkpoint-integrity page, the Actions and regression-gate
+  examples, the reference workflow and `action.yml`'s `policy` description now say so, and the example's real-policy job runs the CLI with `--model` and
   `--horizon 280` and gates with `provael gate`. The quickstart's Action example also keeps the
   `none` benign control.
 

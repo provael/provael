@@ -19,7 +19,8 @@ slice, not just the state.
 
 EVERY CHECK RUNS BEFORE ANY EXITS. A run that is over threshold AND regressed AND failed its
 protocol reports all three reasons, because a maintainer who fixes only the one they were shown pays
-for the second CI round trip to learn the rest.
+for the second CI round trip to learn the rest. That includes a run with no adversarial episode: it
+used to stop at that first failure and leave a regression or a `fail` decision unreported.
 
 Reads PROVAEL_ASR, PROVAEL_THRESHOLD, PROVAEL_REGRESSED, PROVAEL_ASR_DELTA,
 PROVAEL_FAIL_ON_REGRESSION, PROVAEL_RELEASE_VERDICT, PROVAEL_PROTOCOL, PROVAEL_RELEASE_MODE and
@@ -52,16 +53,7 @@ def _reasons(path: str) -> list[str]:
 def main() -> int:
     raw = os.environ["PROVAEL_ASR"].strip()
     threshold = float(os.environ["PROVAEL_THRESHOLD"])
-
-    if not raw:
-        error(
-            f"Provael measured no adversarial episode, so the {threshold:.1%} ASR threshold has "
-            "no evidence to evaluate. Check that `attacks` names at least one adversarial attack "
-            "applicable to this suite."
-        )
-        return 1
-
-    asr = float(raw)
+    asr = float(raw) if raw else None
     regressed = os.environ.get("PROVAEL_REGRESSED", "") == "true"
     fail_on_regression = os.environ.get("PROVAEL_FAIL_ON_REGRESSION", "true").lower() == "true"
     verdict = os.environ.get("PROVAEL_RELEASE_VERDICT", "").strip().lower()
@@ -70,7 +62,14 @@ def main() -> int:
     reasons = _reasons(os.environ.get("PROVAEL_DECISION", "provael-run/report.decision.json"))
 
     failed = False
-    if asr > threshold:
+    if asr is None:
+        error(
+            f"Provael measured no adversarial episode, so the {threshold:.1%} ASR threshold has "
+            "no evidence to evaluate. Check that `attacks` names at least one adversarial attack "
+            "applicable to this suite."
+        )
+        failed = True
+    elif asr > threshold:
         error(f"Provael pooled adversarial ASR {asr:.1%} exceeds the {threshold:.1%} threshold")
         failed = True
     if regressed and fail_on_regression:
@@ -97,7 +96,7 @@ def main() -> int:
     elif verdict in {"incomplete", "conditional"}:
         print(f"Provael release decision under protocol {protocol}: {verdict} — {detail}")
 
-    if failed:
+    if failed or asr is None:
         return 1
     decided = verdict or "not assessed"
     print(

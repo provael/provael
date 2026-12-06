@@ -4,13 +4,19 @@ description: "Fail a CI job on a Provael result: the GitHub Action, provael gate
 
 # Gate a release in CI
 
+!!! note "On main, not yet in a release"
+    `provael gate` and `provael attack --fail-on` are on main and not yet in a release:
+    `pip install provael` installs 0.48.0, which has neither. The GitHub Action's gate is
+    released.
+
 A Provael run measures. Something else has to decide whether that measurement fails the job.
-There are three ways to make that decision, and they apply one rule.
+The GitHub Action and `provael gate` apply the rule below in full; `provael attack --fail-on`
+applies its last part, the release decision, alone.
 
 ## The rule
 
 A run fails the gate when any of these holds. Every one is checked and reported, so a run that
-fails three ways shows all three.
+fails three ways shows all three, even when nothing adversarial was measured.
 
 1. **Nothing adversarial was measured**: no applicable adversarial episode, so there is no attack
    rate to judge. This fails rather than passes.
@@ -31,17 +37,21 @@ Without a protocol, a run is a diagnostic: measured, with nothing decided.
 The Action applies the rule and annotates the pull request. Its inputs are `asr-threshold`,
 `baseline`, `regression-tolerance`, `fail-on-regression`, `protocol` and `release-mode`; see the
 README's GitHub Action section for a workflow. It runs the CPU stub, which checks the wiring: it
-has no input yet for a real checkpoint or the episode length, so for a real policy on a GPU runner
-run the CLI and gate with `provael gate`, as below.
+has no input yet for the checkpoint its attack step loads or for the episode length, so for a real
+policy on a GPU runner run the CLI and gate with `provael gate`, as below.
 
 ## Any other CI system: `provael gate`
 
 Run the scan, then gate on the finished run:
 
 ```bash
-provael attack --attacks none,instruction,visual,injection --protocol protocol.yml --out run
+provael attack --policy smolvla --suite libero --model HuggingFaceVLA/smolvla_libero \
+    --horizon 280 --attacks none,instruction,visual,injection --protocol protocol.yml --out run
 provael gate --in run --threshold 0.5 --baseline baseline-run
 ```
+
+The same two commands with the default stub policy and suite (drop the first line's real-policy
+flags) run on a CPU in seconds, which checks the wiring.
 
 `provael gate` exits 1 when the gate fails and 0 when it passes, and prints one line per reason.
 Its options mirror the Action's inputs: `--threshold`, `--baseline`, `--regression-tolerance`,
@@ -57,8 +67,9 @@ That stays the default until 1.0. To fail the command itself on the decision:
 - `--fail-on fail` exits 1 when the decision is `fail`.
 - `--fail-on incomplete` also exits 1 on `incomplete` or when no protocol was named (release mode).
 
-Every output is written before it exits. `--fail-on` reads the decision only; for the threshold
-and a baseline, use `provael gate`.
+Every output is written before it exits. `--fail-on` reads the decision only: it does not check
+the threshold, a baseline, or whether anything adversarial was measured. For those, use
+`provael gate`.
 
 ## Exit codes
 

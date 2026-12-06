@@ -17,7 +17,7 @@ branding:
 
 inputs:
   policy:
-    description: "Registered policy. Default 'stub' runs on CPU; real policies (e.g. smolvla) need a GPU runner + provael[lerobot]."
+    description: "Registered policy. Default 'stub' runs on CPU. The Action has no input yet for the checkpoint its attack step loads, so a real policy runs through the CLI (docs/ci.md)."
     required: false
     default: "stub"
   suite:

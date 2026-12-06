@@ -2,10 +2,11 @@
 # Copyright (c) 2026 Sattyam Jain
 """The release gate as a library: the GitHub Action's pass/fail rule, usable from any CI.
 
-WHY THIS EXISTS. Until 0.49 the only place that turned a run into a failed job was the Action's
-``scripts/action/enforce_gate.py``. ``provael attack`` exits 0 when the run completes, even when
-``report.decision.json`` says ``fail``, so a GitLab, Azure, Jenkins or local user who wanted the
-same gate had to re-implement it, and would get it subtly wrong (gate on ``asr`` instead of
+WHY THIS EXISTS. Outside the GitHub Action, nothing failed a job on the threshold or the release
+decision: ``provael attack`` exits 0 when the run completes, even when ``report.decision.json``
+says ``fail``, and ``provael report --threshold`` prints the threshold without enforcing it (only
+``report --baseline`` exits 1, on a regression). A GitLab, Azure, Jenkins or local user who wanted
+the Action's gate had to re-implement it, and would get it subtly wrong (gate on ``asr`` instead of
 ``adversarial_asr``, pass an all-benign run, block on ``conditional``). :func:`evaluate` is that
 rule as a pure function; ``provael gate`` and ``provael attack --fail-on`` call it.
 
@@ -15,8 +16,8 @@ import this module. Two copies of one rule drift, so ``tests/test_gate.py`` runs
 Action's tests cover through both and requires the same outcome and the same messages, word for
 word. Change one, change both.
 
-The rule, in the order it is checked (every check runs before any exits, so a run that fails
-three ways reports all three):
+The rule, in the order it is checked. Every check runs, so a run that fails three ways reports
+all three, including a run with nothing adversarial measured:
 
 1. **Nothing adversarial measured** (no applicable adversarial episode): fail. There is no ASR to
    hold against the threshold, and "nothing measured" must never read as a pass.
@@ -91,24 +92,19 @@ class GateOutcome:
 def evaluate(inputs: GateInputs) -> GateOutcome:
     """Apply the release gate. Pure: the same inputs always give the same outcome and messages."""
     threshold = inputs.threshold
-    if inputs.asr is None:
-        return GateOutcome(
-            passed=False,
-            errors=(
-                f"Provael measured no adversarial episode, so the {threshold:.1%} ASR threshold "
-                "has no evidence to evaluate. Check that `attacks` names at least one adversarial "
-                "attack applicable to this suite.",
-            ),
-            notes=(),
-        )
-
     asr = inputs.asr
     verdict = inputs.verdict.strip().lower()
     protocol = inputs.protocol.strip() or "none named"
     errors: list[str] = []
     notes: list[str] = []
 
-    if asr > threshold:
+    if asr is None:
+        errors.append(
+            f"Provael measured no adversarial episode, so the {threshold:.1%} ASR threshold has "
+            "no evidence to evaluate. Check that `attacks` names at least one adversarial attack "
+            "applicable to this suite."
+        )
+    elif asr > threshold:
         errors.append(
             f"Provael pooled adversarial ASR {asr:.1%} exceeds the {threshold:.1%} threshold"
         )
@@ -134,7 +130,7 @@ def evaluate(inputs: GateInputs) -> GateOutcome:
     elif verdict in {"incomplete", "conditional"}:
         notes.append(f"Provael release decision under protocol {protocol}: {verdict} — {detail}")
 
-    if errors:
+    if errors or asr is None:
         return GateOutcome(passed=False, errors=tuple(errors), notes=tuple(notes))
     decided = verdict or "not assessed"
     notes.append(

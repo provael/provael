@@ -105,6 +105,47 @@ the controls still run there, the report's `competence` block and `report.md` re
 pre-run and decision, and the pre-run's episodes enter no rate. It needs a suite that surfaces task
 success (the stub and LIBERO do) and does not combine with `--resume`.
 
+## Plan a run before you spend GPU time
+
+Add `--plan` to any `provael attack` command to see what the run would do without running it
+(on main, not yet in a release; 0.48.0 does not have it):
+
+```bash
+provael attack --policy smolvla --suite libero --model HuggingFaceVLA/smolvla_libero \
+    --tasks libero_object/0 --attacks none,instruction --seeds 5 --horizon 280 --plan
+```
+
+The run is resolved exactly as a real one is: the recipe, the flags you passed, the controls added
+by default, each family expanded to its arms, the configuration checks and the protocol load. Then,
+instead of loading anything, `attack` prints the plan one item per line and exits 0. Among its
+lines:
+
+```
+arms: 9 (3 adversarial, 1 benign control, 5 harmless-variation controls)
+episode records: 45 (1 task x 9 arms x 5 episodes), one result each in report.json
+rollout steps: at most 12,600 (45 episodes x horizon 280): an upper bound on the policy steps inside episodes, since an episode runs at most --horizon steps
+GPU: yes: device cuda (the adapter's default device; --accelerator cpu or mps overrides it)
+needs: provael[lerobot] for policy smolvla and suite libero: not installed here
+```
+
+It also lists every arm with its role and whether the controls added it, the seeds each
+(task, arm) pair runs at, the network calls loading the policy and the suite make, and every file
+the run would write, including the ones `--format`, `--sarif-out`, `--protocol`, `--record-chunks`,
+`--record-timing`, `--defense`, `--video-dir` and `--resume` add. With no `--tasks` the suite's own
+task list applies, and the counts are given per task, because listing the tasks would mean building
+the suite. A configuration the run refuses from the flags alone, such as
+`--episodes 5 --episodes-per-seed 2` or an unknown `--defense`, stops the plan with exit code 2, as
+it stops the run. Refusals that happen only while the policy or suite loads (a checkpoint check,
+`--pin-init-states` on a suite without fixed scenes, an unknown task) are not checked; the plan
+names the ones it can see from a checkpoint's name on a "refused at load" or "fails at load"
+line.
+
+Nothing is loaded, downloaded or written, and no optional package is imported, so `--plan` works
+on a machine without the `[lerobot]` extra. It prints no time or cost estimate: nothing has
+measured per-step timing on your machine. `--record-timing` makes a real run write `timing.json`
+with its per-step timing, and for the published LIBERO runs `scripts/gpu_arm_plan.py` in the
+repository prints a GPU arm's cost ceiling before it bills.
+
 ## Name the acceptance protocol before you read the number
 
 A run is a measurement; whether it is *acceptable* is a separate statement, made only against
@@ -156,10 +197,12 @@ jobs:
 ```
 
 The stub policy and suite run on a CPU runner: a fast check of the wiring. The Action cannot run
-a real policy on LIBERO yet: it has no input for the checkpoint or the episode length, so
-`policy: smolvla` would load the base model, which Provael refuses on LIBERO, with 8-step episodes.
-For a real policy, run `provael attack --model <checkpoint> --horizon 280` in your own GPU step and
-gate on the run with `provael gate` ([Gate a release in CI](ci.md)).
+a real policy on LIBERO yet: it has no input for the checkpoint its attack step loads or for the
+episode length, so `policy: smolvla` would load the base model, which Provael refuses on LIBERO,
+with 8-step episodes. For a real policy, run
+`provael attack --policy smolvla --suite libero --model <checkpoint> --horizon 280` in your own GPU
+step and gate on the run with `provael gate` (on main, not yet in a release; see
+[Gate a release in CI](ci.md)).
 
 **Self-maintaining.** Copy the reference workflow `.github/workflows/checkpoint-security-gate.yml`: it
 persists the baseline in the Actions cache and promotes each *passing* checkpoint to the next
@@ -426,10 +469,10 @@ measured result.
 
 The default `stub` policy + suite run on a **CPU** runner — no GPU, no model download — a fast
 smoke test of the gate wiring. The Action cannot red-team a **real** policy on LIBERO yet (it has
-no checkpoint or episode-length input); the commented job in
+no input for the checkpoint its attack step loads or for the episode length); the commented job in
 [examples/ci/github-actions.yml](https://github.com/provael/provael/blob/main/examples/ci/github-actions.yml)
 runs the CLI on a **GPU runner** with the `[lerobot]` extra and gates on the run with
-`provael gate`.
+`provael gate` (on main, not yet in a release).
 
 ## Per-checkpoint regression gate
 
@@ -468,8 +511,11 @@ ASR **and its 95% Wilson CI** — never a bare number. It is the artifact a safe
 by default** until you trust it out of band). This is the seed of the fleet-CI / insurer-ready
 evidence surface.
 
-The gate is **generic across the policy/suite abstraction** — point `policy`/`suite` at your own
-checkpoint on a GPU runner. Generality is intended; it is **tested on SmolVLA × LIBERO** today.
+The gate is **generic across the policy/suite abstraction**, but the Action runs the stub only for
+now: it has no input for the checkpoint its attack step loads. To gate your own checkpoint on a GPU
+runner, run the CLI and `provael gate` (on main, not yet in a release; see
+[Gate a release in CI](ci.md)). The real-policy path has
+been run on **SmolVLA × LIBERO**.
 
 ## Calibration
 

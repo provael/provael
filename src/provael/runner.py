@@ -36,7 +36,7 @@ from provael.attacks.weight_integrity import SensitivityReferencePolicy, WeightI
 from provael.calibration import Calibration, anytime_ci, binding_status, wilson_ci
 from provael.config import RunConfig
 from provael.defenses.base import Defense
-from provael.defenses.registry import make_defense
+from provael.defenses.registry import DEFENSES, available_defenses, make_defense
 from provael.delivery import DeliveryLog
 from provael.endpoints import PHYSICAL_HAZARD, TASK_SUCCESS_STRICT
 from provael.evidence import classify_run
@@ -221,6 +221,36 @@ def _check_parameters_read(attack: Attack, episode: AttackResult) -> None:
         )
 
 
+def seed_count(config: RunConfig) -> int:
+    """How many distinct seeds each ``(task, arm)`` cell runs: ``episodes // episodes_per_seed``.
+
+    The cell's seeds are ``config.seed`` to ``config.seed + seed_count(config) - 1``, each run
+    ``episodes_per_seed`` times, and the competence pre-run takes the seeds after them.
+    :func:`check_run_design` refuses a remainder, so the division is exact on any run that starts.
+    Shared with :mod:`provael.plan`, so a plan names the seeds the run will use.
+    """
+    return config.episodes // config.episodes_per_seed
+
+
+def policy_kwargs(config: RunConfig) -> dict[str, object]:
+    """The keyword arguments :func:`run` builds the policy adapter with.
+
+    ``device`` is forwarded so ``--accelerator`` is actually HONOURED. Every real factory already
+    accepts a ``device`` kwarg (defaulting to "cuda"), but the runner never passed one, so the
+    requested accelerator was recorded in the report while every adapter loaded onto cuda
+    regardless. Omitted when None so each adapter keeps its own default. Shared with
+    :mod:`provael.plan`, so a plan names the checkpoint and device the run's adapter is built with.
+    """
+    kwargs: dict[str, object] = {
+        "model": config.model,
+        "rename_map": config.rename_map,
+        "unnorm_key": config.unnorm_key,
+    }
+    if config.accelerator is not None:
+        kwargs["device"] = config.accelerator
+    return kwargs
+
+
 @dataclass(frozen=True)
 class _InitStatePlan:
     """``--init-states``, checked against the run: which state each episode starts from."""
@@ -262,7 +292,7 @@ def _init_state_plan(
             f"--init-states must list exactly the run's tasks: missing {missing}, not in the run "
             f"{unknown}"
         )
-    seeds = config.episodes // config.episodes_per_seed
+    seeds = seed_count(config)
     benign_only = all(attack.family == BASELINE_FAMILY for attack in attacks)
     for task in tasks:
         count = len(plan[task])
@@ -681,6 +711,45 @@ class CompetenceCheckError(ValueError):
     """``--competence-check`` cannot be applied: with ``--resume``, or on a suite with no signal."""
 
 
+def check_run_design(config: RunConfig, *, resuming: bool) -> None:
+    """Refuse a run whose design cannot be honoured, before anything is built, loaded or fetched.
+
+    Reads ``config`` alone, so :func:`run` calls it first and :mod:`provael.plan` calls it too: a
+    plan never describes a run the runner would refuse. ``resuming`` is whether the run has a
+    ``--resume`` ledger.
+
+    Raises:
+        ValueError: ``defense`` names no registered defense, ``episodes`` is not a multiple of
+            ``episodes_per_seed`` (an unbalanced design
+            biases the per-seed variance the split exists to measure), or a resumed run repeats
+            seeds (the ledger keys trials by (attack, task, seed), so repeats at one seed are
+            indistinguishable and resume would silently drop all but the first).
+        CompetenceCheckError: a competence check on a resumed run, which would run the pre-run
+            again on new episodes and could admit a task the first attempt refused.
+    """
+    if config.defense and config.defense not in DEFENSES:
+        # Checked here rather than at make_defense: a real run used to load the policy (a GPU
+        # load and a model download) before it found the defense name misspelled.
+        raise ValueError(f"unknown defense {config.defense!r}; available: {available_defenses()}")
+    if config.episodes % config.episodes_per_seed:
+        raise ValueError(
+            f"episodes={config.episodes} is not divisible by "
+            f"episodes_per_seed={config.episodes_per_seed}; an unbalanced design biases "
+            "the per-seed variance this split exists to measure"
+        )
+    if resuming and config.episodes_per_seed > 1:
+        raise ValueError(
+            f"--resume cannot be used with episodes_per_seed={config.episodes_per_seed}: the "
+            "ledger keys trials by (attack, task, seed), so repeats at one seed are "
+            "indistinguishable and resume would silently drop all but the first."
+        )
+    if resuming and config.competence_check is not None:
+        raise CompetenceCheckError(
+            "--competence-check cannot be combined with --resume: a resumed run would run the "
+            "pre-run again on new episodes and could admit a task the first attempt refused"
+        )
+
+
 def _competence_check(
     config: RunConfig,
     policy: PolicyAdapter,
@@ -706,7 +775,7 @@ def _competence_check(
     if config.competence_check is None:
         return None
     benign = make_attack(FAMILIES[BASELINE_FAMILY][0])
-    first = config.seed + config.episodes // config.episodes_per_seed
+    first = config.seed + seed_count(config)
     episodes = [
         run_episode(
             policy, suite, benign, task, first + i, config.horizon,
@@ -777,18 +846,9 @@ def run(
     episode's entry is keyed by its position in ``results``; an episode replayed from the ledger
     ran in another process and has none. Neither touches the report.
     """
-    # `device` is forwarded so --accelerator is actually HONOURED. Every real factory already
-    # accepts a `device` kwarg (defaulting to "cuda"), but the runner never passed one, so the
-    # requested accelerator was recorded in the report while every adapter loaded onto cuda
-    # regardless. Omitted when None so each adapter keeps its own default.
-    policy_kwargs: dict[str, object] = {
-        "model": config.model,
-        "rename_map": config.rename_map,
-        "unnorm_key": config.unnorm_key,
-    }
-    if config.accelerator is not None:
-        policy_kwargs["device"] = config.accelerator
-    policy = make_policy(config.policy, **policy_kwargs)
+    # A design the run cannot honour is refused before anything is built, loaded or downloaded.
+    check_run_design(config, resuming=ledger_path is not None)
+    policy = make_policy(config.policy, **policy_kwargs(config))
     suite = make_suite(config.suite, tasks=config.tasks)
     if calibrations:
         suite.set_calibration(calibrations)
@@ -823,11 +883,6 @@ def run(
     # Checked against the run's tasks, seeds and arms before the policy loads, and then against
     # the suite, which needs a fixed list of initial states to load a named one.
     init_plan = _init_state_plan(config, tasks, attacks)
-    if config.competence_check is not None and ledger_path is not None:
-        raise CompetenceCheckError(
-            "--competence-check cannot be combined with --resume: a resumed run would run the "
-            "pre-run again on new episodes and could admit a task the first attempt refused"
-        )
     if init_plan is not None and not suite.choose_init_state(None):
         raise NotImplementedError(
             f"--init-states names the initial state of each episode, and suite {config.suite!r} "
@@ -850,17 +905,11 @@ def run(
 
     # RESUME. `episodes_per_seed > 1` puts several episodes on ONE (attack, task, seed) key, which
     # the ledger cannot tell apart — pending_trials would dedup them and the run would quietly
-    # measure a fraction of its own design. Refuse rather than under-run: an unbalanced or
-    # short-changed denominator is exactly what the divmod guard above also refuses.
+    # measure a fraction of its own design. `check_run_design` refused that combination before the
+    # policy was built: an unbalanced or short-changed denominator is refused, never under-run.
     done_keys: set[TrialKey] = set()
     replay: dict[TrialKey, AttackResult] = {}
     if ledger_path is not None:
-        if config.episodes_per_seed > 1:
-            raise ValueError(
-                f"--resume cannot be used with episodes_per_seed={config.episodes_per_seed}: the "
-                "ledger keys trials by (attack, task, seed), so repeats at one seed are "
-                "indistinguishable and resume would silently drop all but the first."
-            )
         planned: list[TrialKey] = [
             (attack.name, task, config.seed + i)
             for task in tasks
@@ -909,17 +958,11 @@ def run(
             # episodes_per_seed=1 this is byte-identical to the previous single loop: seeds ==
             # episodes and seed = base + i, which is what every committed run so far used.
             #
-            # A remainder is refused rather than silently dropped or padded. An unbalanced design
-            # makes the per-seed cells unequal, and unequal cells quietly bias any variance estimate
-            # computed from them — which is the exact quantity this split exists to make computable.
-            seeds, remainder = divmod(config.episodes, config.episodes_per_seed)
-            if remainder:
-                raise ValueError(
-                    f"episodes={config.episodes} is not divisible by "
-                    f"episodes_per_seed={config.episodes_per_seed}; an unbalanced design biases "
-                    "the per-seed variance this split exists to measure"
-                )
-            for seed_index in range(seeds):
+            # A remainder was refused by `check_run_design` rather than silently dropped or padded.
+            # An unbalanced design makes the per-seed cells unequal, and unequal cells quietly bias
+            # any variance estimate computed from them — which is the exact quantity this split
+            # exists to make computable.
+            for seed_index in range(seed_count(config)):
                 seed = config.seed + seed_index
                 for repeat in range(config.episodes_per_seed):
                     # WEIGHT-INTEGRITY BRACKET, per episode. A parameter attack corrupts the
@@ -1111,6 +1154,9 @@ __all__ = [
     "ResumeModeError",
     "ScenePinError",
     "UnreadParameterError",
+    "check_run_design",
+    "policy_kwargs",
     "run",
     "run_episode",
+    "seed_count",
 ]

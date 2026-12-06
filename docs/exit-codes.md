@@ -4,6 +4,10 @@ description: "What each provael exit status means, command by command, for CI sc
 
 # Exit codes
 
+!!! note "On main, not yet in a release"
+    `provael gate`, `provael attack --fail-on` and `provael attack --plan` are on main and not yet
+    in a release; 0.48.0 has none of them. Their rows below describe main.
+
 A CI job or a coding agent decides what to do next from the exit status, so these codes are part
 of Provael's interface. They are listed here as they are today. Two of them mean more than one
 thing; the tables say which command uses which code for what. They will not be renumbered in a
@@ -15,7 +19,7 @@ minor release.
 | --- | --- |
 | 0 | The command finished and found nothing to fail on. |
 | 1 | A check ran and failed. Also: an uncaught error. A Python traceback on stderr means Provael crashed, not that it reached a verdict. |
-| 2 | Bad input or usage: a missing file, an invalid option, a refused configuration. Also the failed check of three commands, listed below. |
+| 2 | Bad input or usage: a missing file, an invalid option, a refused configuration, an unreadable bundle. Also the failed check of four commands, listed below. |
 
 ## By command
 
@@ -25,15 +29,17 @@ minor release.
 | `provael attack --fail-on fail` | The release decision is `fail`, after every output is written | 1 |
 | `provael attack --fail-on incomplete` | The decision is `fail` or `incomplete`, or no protocol was named | 1 |
 | `provael attack` (default, `--fail-on never`) | Never on the decision: 0 whenever the run completes, even when `report.decision.json` says `fail` | 0 |
-| `provael report --baseline` | The candidate regressed: the delta beyond the tolerance and the two 95% Wilson intervals disjoint | 1 |
+| `provael attack --plan` | Never after printing the plan; a configuration the run refuses from its flags alone exits 2, as the run does | 0 |
+| `provael report --baseline` | The candidate regressed, overall or (with `--protocol`) on a critical attack's own slice: the delta beyond the tolerance and the two 95% Wilson intervals disjoint | 1 |
 | `provael report --threshold` | Never: the threshold is printed, not enforced. Use `provael gate` | 0 |
 | `provael leaderboard verify` | The board is unsigned, or its signature is invalid | 1 |
 | `provael submit` | A step after signing failed (the submission is kept; finish the remaining steps by hand) | 1 |
 | `provael submit` | The report does not validate | 2 |
 | `provael sim-to-real --dry-run` | The dry run produced a malformed artifact set | 1 |
+| `provael offline-study` | The artifact failed its own shape check | 2 |
 | `provael verify-checkpoint` | The checkpoint failed its integrity check | 2 |
 | `provael mitigation` | The defense was rejected for its benign cost | 2 |
-| `provael attest --verify` | Verification failed; the code says how (next table) | 3 to 10 |
+| `provael attest --verify` | Verification failed; the code says how (next table). A file that is not a readable bundle at all exits 2 | 3 to 10 |
 
 ## `attest --verify`
 

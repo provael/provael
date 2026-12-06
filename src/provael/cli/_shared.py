@@ -68,6 +68,7 @@ from provael.regression import (
 )
 from provael.report import load_report
 from provael.scoring.asr import by_family
+from provael.sidecars import DEFENSE_LOG_JSONL
 from provael.types import RunReport, TransferTest
 from provael.verdict import (
     AcceptanceProtocol,
@@ -380,7 +381,7 @@ def _write_defense_log(rows: list[dict[str, str]], out_dir: Path) -> Path:
     the attestation is signed over. JSONL so it stays greppable and diffable at any run size.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / "defense-log.jsonl"
+    path = out_dir / DEFENSE_LOG_JSONL
     path.write_text(
         "".join(json.dumps(row, sort_keys=True) + "\n" for row in rows), encoding="utf-8"
     )

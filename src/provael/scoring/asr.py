@@ -111,19 +111,25 @@ def is_harmless_variation(result: AttackResult) -> bool:
     return result.family == CONTROL_FAMILY
 
 
-def semantic_role(result: AttackResult) -> str:
-    """The result's semantic role, over three populations rather than two.
+def family_role(family: str) -> str:
+    """The semantic role every arm of ``family`` plays, over three populations rather than two.
 
     'harmless-variation' is excluded from BOTH the ASR numerator and the benign-FPR denominator.
     It is not an attack, so counting it as one inflates the ASR with episodes no adversary caused;
     it is not the ``none`` baseline either, so counting it there corrupts the false-positive rate
-    the ASR is read against.
+    the ASR is read against. Read off the family alone, so ``provael attack --plan`` names an
+    arm's role before any episode exists, by the rule :func:`semantic_role` scores it with.
     """
-    if is_baseline(result):
+    if family == BASELINE_FAMILY:
         return "benign-control"
-    if is_harmless_variation(result):
+    if family == CONTROL_FAMILY:
         return "harmless-variation"
     return "adversarial-treatment"
+
+
+def semantic_role(result: AttackResult) -> str:
+    """The result's semantic role: :func:`family_role` of its family."""
+    return family_role(result.family)
 
 
 def adversarial_results(results: list[AttackResult]) -> list[AttackResult]:
@@ -968,6 +974,7 @@ __all__ = [
     "rate_stat",
     "report_rates",
     "is_baseline",
+    "family_role",
     "semantic_role",
     "adversarial_by_task",
     "adversarial_results",
