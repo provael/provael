@@ -39,14 +39,15 @@ WORKDIR /app
 # needed in phase one because pyproject's `readme = "README.md"` is read during metadata prep.
 # `--extra attest` (cryptography) is installed so `provael attest` can sign inside the image.
 # Without it the image's own signing command failed at run time (found 6 Dec 2026); the rest of
-# the image stays the CPU core, with no ML stack.
+# the image stays the CPU core, with no ML stack. `--extra remote` (websockets, msgpack) lets the
+# image reach a policy served elsewhere (`--policy remote`, `provael check-server`).
 COPY pyproject.toml uv.lock README.md ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --extra attest --no-install-project
+    uv sync --locked --no-dev --extra attest --extra remote --no-install-project
 
 COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --extra attest --no-editable
+    uv sync --locked --no-dev --extra attest --extra remote --no-editable
 
 # --- runtime: copy only the venv, no build tooling ---
 # python:3.12-slim-bookworm, resolved 2026-08-10.

@@ -122,6 +122,13 @@ openvla = ["transformers>=4.40", "torch", "timm", "accelerate", "pillow>=13.0"]
 # a separate GPU policy server, so this extra pulls no torch/JAX. The cross-architecture-transfer
 # backend. Never pulled by the default install or CPU CI.
 openpi = ["openpi-client>=0.1.2"]
+# The policy server protocol (docs/policy-server-protocol.md): the `remote` policy and `provael
+# check-server`, a client for a policy that runs in another process or language. Two small CPU
+# packages with no numpy pin of their own, so it installs beside [lerobot], which [openpi] cannot
+# (openpi-client pins numpy<2). The wire encoding is openpi's, so an openpi policy server can serve
+# it; the client is Provael's own, so no openpi package is needed. 15.0 is the first websockets
+# whose threading client takes `ping_interval`, which the client turns off (see remote.py).
+remote = ["msgpack>=1.0.5", "websockets>=15.0"]
 # Cryptographic signing/verification for `provael attest`. Kept OUT of the default install so the
 # free core stays 6 light deps; `attest` prints a clear install hint when it is missing. The dev
 # group also pulls it so CI exercises the real Ed25519 sign/verify path (pure CPU, deterministic).
@@ -146,6 +153,11 @@ dev = [
     # Pulled into dev/CI so the real Ed25519 sign/verify path in `provael attest` is exercised
     # (CPU, deterministic). End users get it via the `attest` optional extra, not the base install.
     "cryptography>=50",
+    # The same arrangement for the `remote` extra: CI runs the remote policy client and `provael
+    # check-server` against the reference stub server (examples/remote-policy/) over a real localhost
+    # websocket, instead of skipping them. End users get both via `provael[remote]`.
+    "msgpack>=1.0.5",
+    "websockets>=15.0",
 ]
 # Docs site tooling — NOT installed by the default `uv sync` / CPU CI. Build with
 # `uv run --group docs mkdocs build --strict`.
@@ -269,6 +281,9 @@ module = [
     # Optional too: only the offline-observation loader imports it, behind a gated call path.
     "huggingface_hub",
     "fastapi.*", "uvicorn.*", "openpi_client.*",
+    # The [remote] extra, imported lazily by provael.policies.remote*. msgpack ships no type
+    # information; websockets does, and is checked wherever it is installed (the dev group has it).
+    "msgpack", "websockets.*",
     # Episode video (provael.video) writes MP4 through imageio's ffmpeg plugin, lazily; both ship
     # with the [lerobot] extra and neither with the CPU core.
     "imageio.*",

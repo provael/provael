@@ -62,6 +62,7 @@ from packaging.version import Version
 from provael.attacks.baseline import FAMILY as BASELINE_FAMILY
 from provael.attacks.registry import ATTACKS
 from provael.coverage import NON_ADVERSARIAL_FAMILIES, coverage
+from provael.policies.registry import POLICIES, SCAFFOLDING_POLICIES
 from provael.suites import SUITES
 
 REPO = Path(__file__).resolve().parent.parent
@@ -104,6 +105,8 @@ def _registry_counts() -> dict[str, int]:
         "total attacks": len(ATTACKS),
         "adversarial attacks": len(adversarial),
         "suites": len(SUITES),
+        "policies": len(POLICIES),
+        "scaffolding policies": len(SCAFFOLDING_POLICIES),
     }
 
 
@@ -146,6 +149,13 @@ _CLAIMS: tuple[_Claim, ...] = (
     # sweep for "N suites" flags every one of them. A narrow guard that holds beats a broad one
     # that gets reverted.
     _Claim("docs/attacks.md", r"Suites: \*\*(\w+)\*\*", "suites"),
+    # The policy tally beside it said 8 and "Three of those eight" for as long as eight were
+    # registered, unguarded; a ninth (`remote`, 6 December 2026) would have left both stale.
+    # Anchored on these sentences for the same reason as the suite line above.
+    _Claim("docs/attacks.md", r"It red-teams \*\*(\w+)\s+policies", "policies"),
+    _Claim("docs/attacks.md", r"of those (\w+) are registered scaffolding", "policies"),
+    _Claim("docs/attacks.md", r"\*\*(\w+) of those \w+ are registered scaffolding",
+           "scaffolding policies"),
 )
 
 

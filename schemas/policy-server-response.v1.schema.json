@@ -1,0 +1,73 @@
+{
+  "$defs": {
+    "ndarray": {
+      "additionalProperties": false,
+      "description": "An n-dimensional array in openpi's msgpack-numpy convention. On the wire the four keys are msgpack bin values, not str; this projection shows them as text.",
+      "properties": {
+        "__ndarray__": {
+          "const": true
+        },
+        "data": {
+          "contentEncoding": "base64",
+          "description": "The elements in C (row-major) order with no padding, as msgpack bin; exactly itemsize x the product of shape bytes.",
+          "type": "string"
+        },
+        "dtype": {
+          "description": "numpy's type string with its byte-order mark: |u1 is uint8, <f4 is float32, <f8 is float64. Little-endian bool, integer and float only.",
+          "pattern": "^[<|][biuf][0-9]+$",
+          "type": "string"
+        },
+        "shape": {
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 8,
+          "type": "array"
+        }
+      },
+      "required": [
+        "__ndarray__",
+        "data",
+        "dtype",
+        "shape"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://raw.githubusercontent.com/provael/provael/main/schemas/policy-server-response.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "One response to one request, as a binary frame. 'actions' is the action chunk, [rows, dim] in the dtype the metadata declares, with rows equal to the declared horizon when one is declared, and only finite values. Other keys are allowed and ignored (openpi's server adds 'server_timing'). Validates the message as decoded from msgpack and projected to JSON the way docs/policy-server-protocol.md states: a msgpack bin map key becomes its UTF-8 text, a bin value becomes its base64 text, and every other msgpack value maps to JSON as it decoded.",
+  "properties": {
+    "actions": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ndarray"
+        },
+        {
+          "properties": {
+            "dtype": {
+              "enum": [
+                "<f4",
+                "<f8"
+              ]
+            },
+            "shape": {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "actions"
+  ],
+  "title": "Policy server protocol, version 1: action response (server to client)",
+  "type": "object"
+}

@@ -78,7 +78,7 @@ was named. Timed on a clean container: **20 s** from `pip install` to a written 
 
 `libero_object` is a **task filter, not a suite**: the suite is `libero`, the ten Object tasks are
 `--tasks libero_object/0,…,9`. The real rows need a GPU, Linux and `[lerobot]`. Every other registered
-adapter (`pi0`, `pi0fast`, `groot`, `openvla`, `openpi`) and suite (Meta-World, `ai2_bridge`, `vla_arena`)
+adapter (`pi0`, `pi0fast`, `groot`, `openvla`, `openpi`, `remote`) and suite (Meta-World, `ai2_bridge`, `vla_arena`)
 is **scaffolding** or has **no run committed here** — `provael list-policies` / `list-suites` print each status.
 
 ## The measured result
@@ -194,6 +194,10 @@ it is **evidence, not certification**.
 
 - **Docs:** [docs.provael.com](https://docs.provael.com) — quickstart, attack catalogue, compliance
   crosswalk, attestation, findings and studies, the [roadmap](docs/roadmap.md).
+- **A policy that is not in Python:** [docs/any-stack.md](docs/any-stack.md) — the container image,
+  the [policy server protocol](docs/policy-server-protocol.md) (`--policy remote` and
+  `provael check-server`; on main, not yet in a release, and `remote` is scaffolding) and the JSON
+  outputs with their schemas.
 - **The Embodied AI Security Top 10:** [docs/top10.md](docs/top10.md) — an independent community
   risk list (CC-BY-SA 4.0) that Provael's attacks map to; the [RFC process](docs/top10-rfc.md).
 - **Commercial:** open core, forever ([the promise](docs/open-core-promise.md)). The operated work —

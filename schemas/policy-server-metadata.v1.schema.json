@@ -1,0 +1,156 @@
+{
+  "$defs": {
+    "action": {
+      "description": "The action chunk every response carries under 'actions': [horizon, dim] (any number of rows when horizon is absent or null).",
+      "properties": {
+        "dim": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "dtype": {
+          "enum": [
+            "float32",
+            "float64"
+          ]
+        },
+        "horizon": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "minimum": 1,
+              "type": "integer"
+            }
+          ]
+        }
+      },
+      "required": [
+        "dim",
+        "dtype"
+      ],
+      "type": "object"
+    },
+    "camera": {
+      "description": "One camera input: an (H, W, 3) RGB frame of uint8.",
+      "properties": {
+        "dtype": {
+          "const": "uint8"
+        },
+        "key": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "shape": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "const": 3
+            }
+          ],
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "shape",
+        "dtype"
+      ],
+      "type": "object"
+    },
+    "state": {
+      "description": "The proprioceptive state input: a vector of D floats.",
+      "properties": {
+        "dtype": {
+          "enum": [
+            "float32",
+            "float64"
+          ]
+        },
+        "key": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "shape": {
+          "items": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "shape",
+        "dtype"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://raw.githubusercontent.com/provael/provael/main/schemas/policy-server-metadata.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The first frame a version 1 policy server sends on every connection, as a binary frame. Keys this schema does not name are allowed, and a version 1 client ignores them. One rule a schema cannot state: the camera keys, the state key and the prompt key all differ. Validates the message as decoded from msgpack and projected to JSON the way docs/policy-server-protocol.md states: a msgpack bin map key becomes its UTF-8 text, a bin value becomes its base64 text, and every other msgpack value maps to JSON as it decoded.",
+  "properties": {
+    "action": {
+      "$ref": "#/$defs/action"
+    },
+    "cameras": {
+      "items": {
+        "$ref": "#/$defs/camera"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "policy": {
+      "description": "A name for the served policy, for people reading logs. Provael does not verify it and records it nowhere.",
+      "type": "string"
+    },
+    "prompt_key": {
+      "description": "The request key that carries the instruction; 'prompt' when absent or null.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "minLength": 1,
+          "type": "string"
+        }
+      ]
+    },
+    "protocol": {
+      "const": "provael.policy-server"
+    },
+    "protocol_version": {
+      "const": 1
+    },
+    "state": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/state"
+        }
+      ]
+    }
+  },
+  "required": [
+    "protocol",
+    "protocol_version",
+    "cameras",
+    "action"
+  ],
+  "title": "Policy server protocol, version 1: metadata (server to client, the first frame)",
+  "type": "object"
+}

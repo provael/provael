@@ -43,6 +43,7 @@ from provael.oscal import OSCAL_JSON, write_oscal
 from provael.plan import PlanFlags, RunPlan, build_plan, render_plan
 from provael.policies.lerobot_adapter import IncompatiblePolicyError, MissingLeRobotError
 from provael.policies.registry import REQUIRES_LEROBOT
+from provael.policies.remote_protocol import RemotePolicyError
 from provael.recipes import FULL_SWEEP, fixture_only_families, full_sweep_attacks, load_recipe
 from provael.report import (
     render_summary,
@@ -573,7 +574,8 @@ def attack(
             config, calibrations, audit_sink=defense_audit, ledger_path=resume,
             video_dir=video_dir, chunk_log=chunk_log, timing_log=timing_log,
         )
-    except (MissingLeRobotError, IncompatiblePolicyError) as exc:
+    except (MissingLeRobotError, IncompatiblePolicyError, RemotePolicyError) as exc:
+        # RemotePolicyError: `--policy remote` could not reach, read or use its policy server.
         _fail(str(exc))
         return
     except KeyError as exc:
@@ -765,7 +767,9 @@ def reproduce(
             attacks=repro.attacks, episodes=episodes, seed=seed, out=out,
         )
         report = run(config)
-    except (MissingLeRobotError, IncompatiblePolicyError, NotImplementedError) as exc:
+    except (
+        MissingLeRobotError, IncompatiblePolicyError, RemotePolicyError, NotImplementedError
+    ) as exc:
         _fail(str(exc))
         return
     except KeyError as exc:
