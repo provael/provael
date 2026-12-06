@@ -9,6 +9,7 @@ DIFFERENT verdicts. Most of this file is the fail-closed matrix proving that.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -205,3 +206,24 @@ def test_cli_passes_and_writes_evidence_on_a_matching_digest(safe_ckpt: Path, tm
     assert payload["verdict"] == "pass"
     assert payload["checkpoint_format"] == "safetensors"
     assert payload["digest_sha256"] == digest
+
+
+def test_cli_prints_the_whole_digest_to_pin(safe_ckpt: Path) -> None:
+    """docs/checkpoint-integrity.md says to print the digest and pin it. The table cuts it to 32
+    characters, so the whole 64-hex value is printed on a line of its own, unbroken at 80
+    columns, and pinning what it prints passes."""
+    digest = digest_checkpoint(safe_ckpt)
+    assert digest is not None and len(digest) == 64
+    env = {"NO_COLOR": "1", "TERM": "dumb", "FORCE_COLOR": "", "COLUMNS": "80"}
+    first = runner.invoke(app, [
+        "verify-checkpoint", "--checkpoint", "demo", "--path", str(safe_ckpt),
+        "--no-require-digest",
+    ], env=env)
+    assert first.exit_code == 0, first.output
+    printed = re.findall(r"\b[0-9a-f]{64}\b", first.output)
+    assert printed == [digest], first.output
+    pinned = runner.invoke(app, [
+        "verify-checkpoint", "--checkpoint", "demo", "--path", str(safe_ckpt),
+        "--digest", printed[0],
+    ], env=env)
+    assert pinned.exit_code == 0, pinned.output

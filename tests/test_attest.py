@@ -13,6 +13,7 @@ from __future__ import annotations
 import base64
 import importlib.util
 import json
+import shlex
 from pathlib import Path
 
 import pytest
@@ -376,3 +377,103 @@ def test_cli_attest_no_sign_is_digest_only(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     bundle = json.loads((out / "attestation.json").read_text())
     assert bundle["signed"] is False
+
+
+# --------------------------------------------------------------------------------------------
+# the verification hint `attest` prints, and inputs it cannot read
+# --------------------------------------------------------------------------------------------
+
+#: Plain output; COLUMNS is set per test, because whether the hint survives wrapping is tested.
+_PLAIN = {"NO_COLOR": "1", "TERM": "dumb", "FORCE_COLOR": ""}
+
+
+def _hinted_command(output: str) -> list[str]:
+    """The verification command `attest` printed, as argv after `provael`, read from one line."""
+    lines = [line for line in output.splitlines() if "provael attest --verify" in line]
+    assert len(lines) == 1, output
+    return shlex.split(lines[0][lines[0].index("provael attest --verify"):])[1:]
+
+
+@pytest.mark.parametrize("columns", ["80", "1000"])
+@pytest.mark.parametrize(
+    "sign", [pytest.param(True, marks=_needs_crypto), False], ids=["signed", "unsigned"]
+)
+def test_the_printed_verify_command_passes_on_the_bundle_just_written(
+    tmp_path: Path, columns: str, sign: bool
+) -> None:
+    """The hint was `--verify <bundle> --pubkey <key>`, which strict verification fails with
+    exit 6: a public key is not a trust store. Nothing in the CLI builds a trust store, so the
+    hint is the integrity-only check, labelled as one, and it must pass as printed. At 80
+    columns Rich also used to break the long command across lines, so it could not be copied."""
+    out = tmp_path / "attest"
+    args = ["attest", "--episodes", "2", "--out", str(out)] + ([] if sign else ["--no-sign"])
+    issue = runner.invoke(app, args, env={**_PLAIN, "COLUMNS": columns})
+    assert issue.exit_code == 0, issue.output
+    verified = runner.invoke(app, _hinted_command(issue.output), env={**_PLAIN, "COLUMNS": "1000"})
+    assert verified.exit_code == EXIT_OK, verified.output
+    assert "INTEGRITY-ONLY OK" in verified.output and "STRICT OK" not in verified.output
+    assert "subject report digest matches" in verified.output
+    text = " ".join(issue.output.split())
+    assert "integrity only" in text and "NOT established" in text
+    assert ("--trust-store" in text) is sign  # strict needs one; an unsigned bundle has no signer
+
+
+@pytest.fixture(scope="module")
+def _bundle(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    out = tmp_path_factory.mktemp("bundle")
+    issued = runner.invoke(app, ["attest", "--no-sign", "--episodes", "2", "--out", str(out)])
+    assert issued.exit_code == 0, issued.output
+    return out / "attestation.json"
+
+
+@pytest.mark.parametrize(
+    ("option", "kind", "says"),
+    [
+        ("--verify", "missing", "is not a readable attestation bundle"),
+        ("--verify", "directory", "is not a readable attestation bundle"),
+        ("--verify", "binary", "is not a readable attestation bundle"),
+        ("--pubkey", "missing", "is not a readable public key"),
+        ("--pubkey", "directory", "is not a readable public key"),
+        ("--trust-store", "missing", "is not a readable trust store"),
+        ("--trust-store", "directory", "is not a readable trust store"),
+        ("--trust-store", "binary", "is not a readable trust store"),
+        ("--report", "missing", "does not contain a readable report.json"),
+        ("--report", "directory", "does not contain a readable report.json"),
+        ("--key", "missing", "is not a readable private key"),
+        ("--key", "directory", "is not a readable private key"),
+    ],
+)
+def test_an_unreadable_input_is_a_clean_refusal_not_a_traceback(
+    _bundle: Path, tmp_path: Path, option: str, kind: str, says: str
+) -> None:
+    """Every file `attest` reads fails as one `Error:` line and exit 2, the CLI's refusal code.
+    A missing --pubkey or --key, a directory, or bytes that are not UTF-8 used to escape as a
+    traceback with exit 1."""
+    bad = {"missing": tmp_path / "absent", "directory": tmp_path, "binary": tmp_path / "bin"}[kind]
+    (tmp_path / "bin").write_bytes(b"\xac\xed\x00\x05 not utf-8")
+    if option == "--verify":
+        args = ["attest", "--verify", str(bad)]
+    elif option == "--key":
+        args = ["attest", "--key", str(bad), "--episodes", "2", "--out", str(tmp_path / "out")]
+    else:
+        args = ["attest", "--verify", str(_bundle), option, str(bad)]
+    result = runner.invoke(app, args, env={**_PLAIN, "COLUMNS": "1000"})
+    assert result.exit_code == 2, (result.output, result.exception)
+    assert f"Error: {bad} {says}" in result.output
+    # The signing key is read before the run, so an unreadable one costs no run.
+    assert not (tmp_path / "out" / "report.json").exists()
+
+
+def test_a_signing_key_that_is_not_a_pem_key_is_refused_before_the_run(tmp_path: Path) -> None:
+    """A --key that reads but does not parse used to raise ValueError after the whole run."""
+    pytest.importorskip("cryptography")
+    key = tmp_path / "not-a-key.pem"
+    key.write_bytes(b"\xff\xfe not a pem key")
+    out = tmp_path / "out"
+    result = runner.invoke(
+        app, ["attest", "--key", str(key), "--episodes", "2", "--out", str(out)],
+        env={**_PLAIN, "COLUMNS": "1000"},
+    )
+    assert result.exit_code == 2, (result.output, result.exception)
+    assert f"Error: {key} is not an unencrypted Ed25519 private-key PEM" in result.output
+    assert not (out / "report.json").exists()

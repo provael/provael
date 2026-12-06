@@ -81,10 +81,9 @@ _INSTALL_HINT = (
     "The '{name}' policy requires the optional LeRobot dependency, which is not "
     "installed.\n"
     "  1. Install the extra:  pip install 'provael[lerobot]'\n"
-    "     (pulls lerobot[smolvla]==0.5.1; needs Python >=3.12 and a GPU machine.)\n"
-    "  2. For the LIBERO simulator, also install LeRobot's LIBERO extra:\n"
-    "       pip install 'lerobot[libero]==0.5.1'\n"
-    "  3. Enable the gated integration path:  PROVAEL_INTEGRATION=1\n"
+    "     (pulls lerobot[smolvla,libero]==0.5.1; LeRobot's LIBERO simulator, hf-libero,\n"
+    "     installs on Linux only. Needs Python >=3.12 and a GPU machine.)\n"
+    "  2. Enable the gated integration path:  PROVAEL_INTEGRATION=1\n"
     "Run on CPU with '--policy stub' to exercise the full pipeline with no model."
 )
 

@@ -106,6 +106,37 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **`calibrate` names the tasks whose eval split went over target.** Why: from ec9dd60 the note's
+  second string had no `f` prefix, so it printed `{', '.join(unbound)}` where the task names belong.
+- **The verify command `attest` prints now passes on the bundle it just wrote.** It is the
+  integrity-only check with `--report`, labelled as integrity only, and a signed bundle's output
+  says strict verification needs `--trust-store`. Why: the printed command, the example in
+  docs/attestation.md and the note inside each new signed bundle all said `--verify <bundle>
+  --pubkey <key>`, which strict verification fails with exit 6 (UNTRUSTED), and 4 on an unsigned
+  bundle: a public key is not a trust store, and no command builds one. The printed command is
+  also no longer broken across lines at 80 columns, where copying it gave a usage error.
+- **`attest` refuses an unreadable input with one `Error:` line and exit 2.** That covers the
+  bundle, `--pubkey`, `--trust-store` and `--report` under `--verify`, and `--key` when issuing,
+  which is now read and parsed before the run (a file that is not an Ed25519 private-key PEM is
+  refused there too). Why: a missing `--pubkey` or `--key`, a directory, a file that is not UTF-8,
+  or a `--key` that is not a PEM key ended in a traceback with exit 1, the last after the run.
+- **`verify-checkpoint` prints the whole digest under its table.** Why:
+  docs/checkpoint-integrity.md says to print the digest and pin it, and the table cuts it to 32
+  characters; the full value was only in `checkpoint-integrity.json`, which needs `--out`.
+- **Both GR00T load errors name everything GR00T needs.** That is LeRobot's own `[groot]` extra
+  beside `provael[lerobot]` and `PROVAEL_INTEGRATION=1` or `PROVAEL_REQUIRE_REAL_INTEGRATION=1`,
+  with a note that the pre-load checkpoint check refuses a GR00T checkpoint unless an operator sets
+  `PROVAEL_TRUST_CHECKPOINT_CODE=1`, which accepts code the checkpoint's author chose. Why: they said to install
+  `provael[lerobot]`, which installs `lerobot[smolvla,libero]` only, and the gate's error ended
+  `provael attack --policy groot` in a traceback; it is now an `Error:` line with exit 2.
+
+- **Two more hints told users something false.** The LeRobot install hint said `provael[lerobot]`
+  pulls `lerobot[smolvla]` and that LIBERO needs a separate `lerobot[libero]` install; the extra
+  has pinned `lerobot[smolvla,libero]` for several releases. `provael submit`'s summary told
+  submitters to verify the bundle with a command that strict verification fails without a trust
+  store; it now gives the integrity-only check and says what strict verification needs. Why: a
+  hint is followed literally, so a wrong one costs the reader a failed command.
+
 - **`docs/protocol.md` describes 0.48.0, not 0.47.0.** It said the default `--attacks instruction`
   runs no benign arm, that a step with no pose scores as safe, that nothing stops a run whose policy
   cannot do the task, that reports are schema 8, and that fixed-horizon termination was undecided;

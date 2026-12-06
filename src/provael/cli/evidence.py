@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import shlex
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
@@ -18,9 +20,12 @@ from provael.attest import (
     ATTESTATION_PUB,
     EXIT_OK,
     RULESET_VERSION,
+    AttestationBundle,
     MissingAttestExtraError,
+    TrustStore,
     load_bundle,
     load_trust_store,
+    public_key_pem,
     to_bundle,
     verify_bundle,
     verify_exit_code,
@@ -230,66 +235,22 @@ def attest(
     (ISO 10218-2 -> IEC 62443 SL2, or an insurer summary) with the honest per-family transfer table
     and a third-party cert-readiness cross-reference. It is evidence, not certification.
     """
-    # -- verification mode -------------------------------------------------------------------
     if verify is not None:
-        try:
-            bundle = load_bundle(verify)
-        except (FileNotFoundError, ValidationError):
-            _fail(f"{verify} is not a readable attestation bundle")
-            return
-        pub_bytes = pubkey.read_bytes() if pubkey is not None else None
-        store = None
-        if trust_store is not None:
-            try:
-                store = load_trust_store(trust_store)
-            except (FileNotFoundError, ValidationError):
-                _fail(f"{trust_store} is not a readable trust store")
-                return
-        # The file's bytes, unparsed: a v2 subject is their SHA-256, and a v1 subject is checked by
-        # parsing them inside verify_bundle, where a file that fails to load is a clean mismatch.
-        subject_bytes: bytes | None = None
-        if subject_report is not None:
-            try:
-                subject_bytes = report_json_path(subject_report).read_bytes()
-            except OSError:
-                _fail(f"{subject_report} does not contain a readable report.json")
-                return
-        try:
-            result = verify_bundle(
-                bundle,
-                public_key_pem_bytes=pub_bytes,
-                trust_store=store,
-                subject_report_bytes=subject_bytes,
-                now=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            )
-        except MissingAttestExtraError as exc:
-            _fail(str(exc))
-            return
-        for reason in result.reasons:
-            _out.print(f"  - {reason}")
-        code = verify_exit_code(result, integrity_only=integrity_only)
-        emit({
-            "verification": result, "code": code, "integrity_only": integrity_only,
-            "status": (
-                "failed" if code != EXIT_OK
-                else "integrity-only-ok" if integrity_only else "strict-ok"
-            ),
-        })
-        if code == EXIT_OK and integrity_only:
-            _out.print(
-                "[yellow]attestation INTEGRITY-ONLY OK[/yellow] — payload intact; signer identity "
-                "and trust NOT established"
-            )
-        elif code == EXIT_OK:
-            _out.print("[green]attestation STRICT OK[/green] — integrity + trusted signature")
-        else:
-            _fail(
-                f"attestation verification FAILED [{'/'.join(result.codes) or 'not strict-OK'}]",
-                code=code,
-            )
+        _verify_attestation(verify, pubkey, trust_store, subject_report, integrity_only)
         return
 
     # -- issuance mode -----------------------------------------------------------------------
+    # The signing key is read before anything runs, so an unreadable one costs no run.
+    try:
+        private_key_pem = _read_input(key, "private key") if key is not None else None
+        if private_key_pem is not None:
+            public_key_pem(private_key_pem)  # parse it now: a bad key must not cost a whole run
+    except _UnreadableInputError as exc:
+        _fail(str(exc))
+        return
+    except (ValueError, TypeError) as exc:
+        _fail(f"{key} is not an unencrypted Ed25519 private-key PEM ({exc})")
+        return
     # The bundle binds report.json's bytes, so it is built from the file as read (`artifact`),
     # never from a report re-serialised after loading.
     written: list[Path] = []
@@ -325,7 +286,6 @@ def attest(
 
     issued_at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     stamp = commit or _git_commit() or f"v{__version__}"
-    private_key_pem = key.read_bytes() if key is not None else None
     assurance = (
         build_assurance(artifact, profile, issued_at=issued_at, commit=stamp)
         if profile is not None else None
@@ -351,9 +311,8 @@ def attest(
         pub_path = out / ATTESTATION_PUB
         pub_path.write_bytes(pub_pem)
         written.append(pub_path)
-    verify_hint = f"provael attest --verify {bundle_path}"
-    if pub_path is not None:
-        verify_hint += f" --pubkey {pub_path}"
+    report_path = report_json_path(in_dir if in_dir is not None else out)
+    verify_hint = _verify_command(bundle_path, report_path)
     emit({
         "written": written, "issued_at": issued_at, "commit": stamp,
         "report_sha256": artifact.sha256,
@@ -364,6 +323,7 @@ def attest(
         },
         "summary": _run_summary(report), "decision": _decision_summary(decision),
         "verify_command": verify_hint,
+        "verify_command_checks": "integrity only: signer identity and trust are not established",
     })
 
     render_summary(report, _out)
@@ -399,4 +359,135 @@ def attest(
     if report.policy == "stub" or report.suite == "stub":
         _err.print("[yellow]note:[/yellow] stub numbers are properties of the deterministic "
                    "fixture, not a real VLA. Attest a real run for a transfer measurement.")
-    _out.print(f"Verify offline: [bold]{verify_hint}[/bold]")
+    _print_verify_hint(
+        bundle_path, report_json_path(in_dir if in_dir is not None else out), signed=bundle.signed
+    )
+
+
+class _UnreadableInputError(Exception):
+    """A file named on the command line cannot be read; ``str()`` is the one-line refusal."""
+
+
+def _read_input(path: Path, what: str) -> bytes:
+    """``path``'s bytes, or :class:`_UnreadableInputError` naming it as ``what``."""
+    try:
+        return path.read_bytes()
+    except OSError as exc:
+        raise _UnreadableInputError(f"{path} is not a readable {what}") from exc
+
+
+@dataclass(frozen=True)
+class _VerifyInputs:
+    """What `attest --verify` was handed, read."""
+
+    bundle: AttestationBundle
+    pubkey: bytes | None
+    store: TrustStore | None
+    subject: bytes | None
+
+
+def _load_verify_inputs(
+    verify: Path, pubkey: Path | None, trust_store: Path | None, subject_report: Path | None
+) -> _VerifyInputs:
+    """Read every file `attest --verify` names, or raise :class:`_UnreadableInputError`.
+
+    A missing file, a directory, or bytes that are not UTF-8 JSON of the right shape is an input
+    error: one ``Error:`` line and exit 2, never a traceback with exit 1, which a CI step cannot
+    tell apart from a crash. The verdict codes (3 to 10) are kept for bundles that were read.
+    """
+    try:
+        bundle = load_bundle(verify)
+    except (OSError, UnicodeDecodeError, ValidationError) as exc:
+        raise _UnreadableInputError(f"{verify} is not a readable attestation bundle") from exc
+    pub = _read_input(pubkey, "public key") if pubkey is not None else None
+    store: TrustStore | None = None
+    if trust_store is not None:
+        try:
+            store = load_trust_store(trust_store)
+        except (OSError, UnicodeDecodeError, ValidationError) as exc:
+            raise _UnreadableInputError(f"{trust_store} is not a readable trust store") from exc
+    # The file's bytes, unparsed: a v2 subject is their SHA-256, and a v1 subject is checked by
+    # parsing them inside verify_bundle, where a file that fails to load is a clean mismatch.
+    subject: bytes | None = None
+    if subject_report is not None:
+        try:
+            subject = report_json_path(subject_report).read_bytes()
+        except OSError as exc:
+            raise _UnreadableInputError(
+                f"{subject_report} does not contain a readable report.json"
+            ) from exc
+    return _VerifyInputs(bundle=bundle, pubkey=pub, store=store, subject=subject)
+
+
+def _verify_attestation(
+    verify: Path, pubkey: Path | None, trust_store: Path | None, subject_report: Path | None,
+    integrity_only: bool,
+) -> None:
+    """`attest --verify`: grade a bundle, and exit with the code its verdict maps to."""
+    try:
+        inputs = _load_verify_inputs(verify, pubkey, trust_store, subject_report)
+        result = verify_bundle(
+            inputs.bundle,
+            public_key_pem_bytes=inputs.pubkey,
+            trust_store=inputs.store,
+            subject_report_bytes=inputs.subject,
+            now=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        )
+    except (_UnreadableInputError, MissingAttestExtraError) as exc:
+        _fail(str(exc))
+        return
+    for reason in result.reasons:
+        _out.print(f"  - {reason}")
+    code = verify_exit_code(result, integrity_only=integrity_only)
+    emit({
+        "verification": result, "code": code, "integrity_only": integrity_only,
+        "status": (
+            "failed" if code != EXIT_OK
+            else "integrity-only-ok" if integrity_only else "strict-ok"
+        ),
+    })
+    if code == EXIT_OK and integrity_only:
+        _out.print(
+            "[yellow]attestation INTEGRITY-ONLY OK[/yellow] — payload intact; signer identity "
+            "and trust NOT established"
+        )
+    elif code == EXIT_OK:
+        _out.print("[green]attestation STRICT OK[/green] — integrity + trusted signature")
+    else:
+        _fail(
+            f"attestation verification FAILED [{'/'.join(result.codes) or 'not strict-OK'}]",
+            code=code,
+        )
+
+
+def _verify_command(bundle_path: Path, report_path: Path) -> str:
+    """The integrity-only verify command for a bundle just written, shell-quoted.
+
+    One builder for the printed hint and the ``--json`` payload, so the two cannot disagree.
+    """
+    return shlex.join(
+        ["provael", "attest", "--verify", str(bundle_path), "--integrity-only",
+         "--report", str(report_path)]
+    )
+
+
+def _print_verify_hint(bundle_path: Path, report_path: Path, *, signed: bool) -> None:
+    """Print a command that passes on the bundle just written, labelled with what it shows.
+
+    The hint was ``--verify <bundle> --pubkey <key>``, which strict verification fails with exit 6
+    (UNTRUSTED): a public key is not a trust store, and strict grading needs one. Nothing in the
+    CLI builds a trust store, so the hint is the integrity-only check, named as one, and a signed
+    bundle's hint says what strict verification needs. The command is printed alone on its line
+    and never wrapped, because it is what gets copied.
+    """
+    command = _verify_command(bundle_path, report_path)
+    _out.print(
+        "Check it offline (integrity only: the bundle and report.json are intact; signer identity "
+        "and trust are NOT established):"
+    )
+    _out.print(command, markup=False, highlight=False, soft_wrap=True)
+    if signed:
+        _out.print(
+            "Strict verification also needs --trust-store <file> holding the signer's key; without "
+            "one, a valid signature reads UNTRUSTED (exit 6)."
+        )
