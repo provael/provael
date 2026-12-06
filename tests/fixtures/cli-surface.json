@@ -1844,6 +1844,54 @@
    "short_help": null
   },
   {
+   "help": "Record your decision to trust a signer's Ed25519 public key, in a local trust store.\n\n`attest --verify` grades a valid signature STRICT OK only when its key is in the store it is\ngiven with --trust-store; any other key reads UNTRUSTED (exit 6). This command writes that\nentry: the key in canonical PEM form, its keyid, and your --subject label. It records a\ndecision you have made. It does not make one: nothing here checks whose key the file holds.\nBefore you add a key, compare the keyid this prints with one its owner gives you over a channel\nyou already trust. A public key that arrived beside the bundle it signed shows that the bundle\nis intact, not who signed it.\n\nAdding a key the store already lists, with the same details, changes nothing. A key listed with\nother details (another label, a validity window, revoked) is refused: this command never edits\nor reinstates an entry.",
+   "name": "trust-key",
+   "params": [
+    {
+     "help": "The signer's Ed25519 public-key PEM (SubjectPublicKeyInfo): a key whose keyid you have confirmed with its owner, not one that came with the bundle it signed.",
+     "is_flag": false,
+     "name": "pubkey",
+     "opts": [
+      "--pubkey"
+     ],
+     "required": true,
+     "secondary_opts": []
+    },
+    {
+     "help": "Trust store (JSON) to add the key to. Created when it does not exist; an existing store keeps every entry it has.",
+     "is_flag": false,
+     "name": "trust_store",
+     "opts": [
+      "--trust-store"
+     ],
+     "required": true,
+     "secondary_opts": []
+    },
+    {
+     "help": "Who holds the key, as its owner told you: an organisation, a project, a release key's name. Stored as the entry's label; nothing checks it.",
+     "is_flag": false,
+     "name": "subject",
+     "opts": [
+      "--subject"
+     ],
+     "required": true,
+     "secondary_opts": []
+    },
+    {
+     "default": false,
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
+    }
+   ],
+   "short_help": null
+  },
+  {
    "help": "Validate evidence files against Provael's published JSON Schemas (schemas/).\n\nEach file is loaded through the pydantic model its schema is generated from, as provael loads\nthe files it reads back; the four kinds with no model (evidence-manifest, campaign, dossier,\ntiming) are checked against their hand-written schema. A version or format id the schema does\nnot document is refused. Prints one line per file: ok, invalid, unknown or unreadable.\n\nExit codes: 0 all valid; 1 at least one invalid (every file was checked); 2 at least one file\ncould not be checked (unreadable, or no kind for its name) \u2014 2 outranks 1. An unknown --kind\nexits 2 before any file is read.",
    "name": "validate",
    "params": [

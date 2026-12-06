@@ -799,45 +799,79 @@ Re-run the benign arm (`--attacks none`) with the installed version and point `-
 
 ## Attestation
 
-### `attest --verify` fails after the command `attest` printed
+### `attest --verify` exits 6: the signer is untrusted
 
-`provael attest` ends with a line telling you how to verify the bundle, using `--pubkey`. With an
-ephemeral key and no trust store, that verification exits 6:
+Strict verification (`attest --verify` without `--integrity-only`) of a signed bundle, with no
+trust store or with one that does not list the signer's key, exits 6:
 
 ```text
 attestation verification FAILED [<codes>]
 ```
 
-with this among the reasons it lists:
+with one of these among the reasons it lists:
 
 ```text
 no trust store supplied — signer identity is UNTRUSTED
+signer keyid <keyid> is not in the trust store — UNTRUSTED
 ```
 
 Strict verification asks for an intact payload, a valid signature, and a signer you trust. A public
-key checks the signature; only a trust store says whose key it is.
+key checks the signature; only a trust store says whose key it is. `--pubkey` alone never makes a
+strict pass.
 
 To check the digest layer alone, add `--integrity-only`; it prints
-`attestation INTEGRITY-ONLY OK` and never reports the bundle as verified. For a strict pass, sign
-with your organisation's key (`--key`) and verify with a trust store that holds its public half.
-A trust store is a JSON file whose `keys` list gives, per signer, a `keyid`, the `public_key_pem`
-and a `subject` label:
+`attestation INTEGRITY-ONLY OK` and never reports the bundle as verified. That is the command
+`provael attest` prints after it writes a bundle. For a strict pass, the bundle must be signed
+with a key you have decided to trust (`attest --key`, not an ephemeral key), and its public half
+must be in your trust store. `provael trust-key` adds it (on main, not yet in a release):
 
 ```bash
-python - <<'EOF'
-import json, pathlib
-from provael.attest import keyid_of
-pem = pathlib.Path("runs/attest/attestation.pub").read_bytes()
-store = {"keys": [{"keyid": keyid_of(pem), "public_key_pem": pem.decode(), "subject": "my-org"}]}
-pathlib.Path("trust.json").write_text(json.dumps(store, indent=2))
-EOF
+provael trust-key --pubkey example-org-ed25519.pub --trust-store trust.json \
+  --subject "Example Org release key"
 provael attest --verify runs/attest/attestation.json --trust-store trust.json \
   --report runs/attest/report.json
 ```
 
-Use the public half of the key you sign with; the ephemeral key above stands in for it. `--report`
-also checks the `report.json` you hold against the attested subject. See
-[Attestation](attestation.md).
+`trust-key` records your decision to trust that key; it does not check whose key it is. Compare
+the keyid it prints with the one the key's owner gives you over a channel you already trust, and
+do not add the `attestation.pub` that came with the bundle: it shows the bundle is intact, not who
+signed it. `--report` also checks the `report.json` you hold against the attested subject. See
+[Build a trust store](attestation.md#build-a-trust-store).
+
+### `provael trust-key`
+
+```text
+<path> is not an Ed25519 public-key PEM: <reason>
+```
+
+where `<reason>` is one of:
+
+```text
+it is a private key, and a trust store holds public keys only
+it holds <n> PEM blocks, and a trust-store entry is one key
+it is not an Ed25519 key (<type>)
+it is not a public-key PEM
+it holds no PEM block
+```
+
+`--pubkey` must name a file holding one Ed25519 public key in PEM (SubjectPublicKeyInfo) form,
+the `-----BEGIN PUBLIC KEY-----` block `openssl pkey -in <private key> -pubout` prints for an
+Ed25519 key. Nothing is written when it is refused.
+
+```text
+keyid <keyid> is already in <path>, and that entry differs in <fields>; trust-key never edits or reinstates an entry, so change it by hand if you mean to
+```
+
+The store already lists the key with another `subject`, a validity window, or as revoked. Edit or
+remove that entry yourself; the command will not relabel a key or reinstate a revoked one.
+
+```text
+<path> is not a trust store: its top level must hold only format and keys
+<path> is a trust store in format <format>, and trust-key writes only provael-trust-store/v1
+```
+
+`--trust-store` names a file that is not a version 1 trust store, such as a `report.json`. It is
+left as it was.
 
 `attest --verify` exit codes:
 
@@ -858,11 +892,13 @@ also checks the `report.json` you hold against the attested subject. See
 ```text
 <path> is not a readable attestation bundle
 <path> is not a readable trust store
+<path> is not a readable <public key or private key>
 <path> does not contain a readable report.json
 ```
 
-A missing `--pubkey` file is not caught and ends a traceback with Python's `FileNotFoundError`. The
-public key `attest` writes beside an ephemeral-key bundle is `attestation.pub`.
+The file is missing, is a directory, or is not text of the right shape; `attest` and `trust-key`
+refuse it with exit 2. The public key `attest` writes beside an ephemeral-key bundle is
+`attestation.pub`.
 
 ## Reports, exports and CI gates
 

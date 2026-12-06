@@ -402,9 +402,11 @@ def test_the_printed_verify_command_passes_on_the_bundle_just_written(
     tmp_path: Path, columns: str, sign: bool
 ) -> None:
     """The hint was `--verify <bundle> --pubkey <key>`, which strict verification fails with
-    exit 6: a public key is not a trust store. Nothing in the CLI builds a trust store, so the
-    hint is the integrity-only check, labelled as one, and it must pass as printed. At 80
-    columns Rich also used to break the long command across lines, so it could not be copied."""
+    exit 6: a public key is not a trust store. So the hint is the integrity-only check, labelled
+    as one, and it must pass as printed. At 80 columns Rich also used to break the long command
+    across lines, so it could not be copied. A signed bundle's hint also names `trust-key`, the
+    way to build a store, with placeholders only: the bundle's own attestation.pub travels with
+    it, and printing a command that trusts it would invite trusting a key nobody checked."""
     out = tmp_path / "attest"
     args = ["attest", "--episodes", "2", "--out", str(out)] + ([] if sign else ["--no-sign"])
     issue = runner.invoke(app, args, env={**_PLAIN, "COLUMNS": columns})
@@ -416,6 +418,15 @@ def test_the_printed_verify_command_passes_on_the_bundle_just_written(
     text = " ".join(issue.output.split())
     assert "integrity only" in text and "NOT established" in text
     assert ("--trust-store" in text) is sign  # strict needs one; an unsigned bundle has no signer
+    trust_lines = [line for line in issue.output.splitlines() if "provael trust-key" in line]
+    if not sign:
+        assert trust_lines == []
+        return
+    assert trust_lines == [
+        "provael trust-key --pubkey <signer's public key> --trust-store <file> "
+        "--subject <who holds it>"
+    ]
+    assert "never one that came with the bundle" in text
 
 
 @pytest.fixture(scope="module")

@@ -169,6 +169,24 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   lists every kind and what is not covered. Why: the schemas are only useful in a gate if a gate
   can run them without writing its own validator.
 
+- **`provael trust-key` builds the trust store strict `attest --verify` needs.**
+  `provael trust-key --pubkey <key.pub> --trust-store trust.json --subject "<who holds it>"` adds
+  one Ed25519 public key, re-encoded as canonical PEM so its keyid is the one a signer stamps, and
+  creates the store when it does not exist. A key already listed with the same details changes
+  nothing; one listed with another subject, a validity window or as revoked is refused, so the
+  command never relabels an entry or reinstates a revoked key, and entries it does not touch keep
+  every field. A private key, another key type, a file with more than one PEM block, and a store
+  whose top level holds anything but `format` and `keys` are each refused with one `Error:` line
+  and exit 2 (`TrustStore` reads a `report.json` as an empty store, so the last check is what keeps
+  a mistyped `--trust-store` from writing into a report). Its help, every run and
+  docs/attestation.md say that adding a key records the user's decision to trust it and does not
+  establish whose key it is. A signed bundle's `attest` output now names the command, with
+  placeholders rather than the bundle's own `attestation.pub`, which proves nothing about the
+  signer. A new command rather than an `attest` option: `attest` already switches between issuing
+  and `--verify`, its bare form runs a scan, and `--trust-store` there means the store to read.
+  Why: strict verification passed only with a trust store, no command built one, and the docs
+  offered a Python snippet to write the JSON by hand.
+
 - **`docs/attestation-format.md` states the v2 attestation byte by byte, with test vectors.** The
   363-byte signed message, the 306-byte record inside it, the key id rule and the verification
   order, plus a bundle signed with a published test key under `tests/vectors/attestation/`.
@@ -448,7 +466,8 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   says strict verification needs `--trust-store`. Why: the printed command, the example in
   docs/attestation.md and the note inside each new signed bundle all said `--verify <bundle>
   --pubkey <key>`, which strict verification fails with exit 6 (UNTRUSTED), and 4 on an unsigned
-  bundle: a public key is not a trust store, and no command builds one. The printed command is
+  bundle: a public key is not a trust store, and until `trust-key` (Added) no command built one.
+  The output now names `trust-key` beside the integrity-only command. The printed command is
   also no longer broken across lines at 80 columns, where copying it gave a usage error.
 
 - **`attest` refuses an unreadable input with one `Error:` line and exit 2.** That covers the
@@ -597,6 +616,12 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 - README shows the OpenSSF Best Practices badge (passing since 18 August 2026); five served docs
   pages joined the nav; the listings ledger is re-read (five merged, three closed, eight open).
+
+- **docs/troubleshooting.md's attestation entries describe the current CLI.** They said `attest`
+  prints a `--pubkey` verify command and that a missing `--pubkey` file ends in a traceback; the
+  two attest fixes above changed both. The untrusted-signer entry is retitled for the exit code a
+  reader sees (6), quotes the not-in-store reason as well, and uses `trust-key` in place of the
+  Python snippet; a new entry quotes `trust-key`'s refusals.
 
 ### Security
 

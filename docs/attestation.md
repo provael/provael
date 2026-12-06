@@ -67,9 +67,50 @@ provael attest --verify runs/attest/attestation.json --trust-store trust.json \
   --report runs/attest/report.json
 ```
 
-The CLI does not build a trust store. It is a JSON file of this shape, one entry per signer you
-trust; `keyid` is the first 16 hex characters of the SHA-256 of the public-key PEM's bytes
-(`provael.attest.keyid_of` computes it), and `not_before`, `not_after` and `status` are optional:
+`attest` prints the integrity-only command for the bundle it just wrote, and, for a signed
+bundle, how to build the trust store strict verification needs.
+
+## Build a trust store
+
+!!! note "On main, not yet in a release"
+    `provael trust-key` is on main and not yet in a release: 0.48.0 does not have it. With 0.48.0,
+    write the file by hand in the shape shown at the end of this section.
+
+A trust store lists the signers whose keys you have decided to trust. `provael trust-key` adds one
+key to it, creating the file when it does not exist:
+
+```bash
+provael trust-key --pubkey example-org-ed25519.pub --trust-store trust.json \
+  --subject "Example Org release key"
+```
+
+It prints the key's keyid, and every run says the same thing: **adding a key records your
+decision to trust it. It does not establish that the key is the right one.** Nothing in Provael
+can tell you whose key a file holds. Before you add a key, get its keyid from its owner over a
+channel you already trust (in person, on a call, or on a page of theirs you already rely on), and
+compare it with the keyid `trust-key` prints. A public key that arrived next to the bundle it
+signed, such as the `attestation.pub` an ephemeral-key bundle carries, proves only that the bundle
+is intact: anyone who could replace the bundle could replace that file too.
+
+What `trust-key` does with the file:
+
+- It reads only an Ed25519 public key in PEM (SubjectPublicKeyInfo) form. A private key, another
+  key type, a file with more than one PEM block, or anything else is refused with one `Error:` line
+  and exit 2, and nothing is written.
+- It stores the key re-encoded in canonical PEM form, so the keyid it records is the one a signer
+  stamps even if your copy has Windows line endings or blank lines around it.
+- Adding a key the store already lists, with the same details, changes nothing. A key listed with
+  other details (another `--subject`, a validity window, or `revoked`) is refused: `trust-key`
+  never edits an entry, and never reinstates a revoked one. Change such an entry by hand.
+- It keeps every entry already in the store, including fields it does not use, and refuses a file
+  whose top level holds anything but `format` and `keys`, so pointing `--trust-store` at a
+  `report.json` by mistake cannot damage it.
+
+The file is JSON of this shape, one entry per signer you trust. `keyid` is the first 16 hex
+characters of the SHA-256 of the public-key PEM's bytes (`provael.attest.keyid_of` computes it).
+`not_before` and `not_after` (UTC, `2027-01-01T00:00:00Z`) bound a key's validity, and
+`"status": "revoked"` with a `revocation_reason` withdraws it; `trust-key` writes none of these,
+so add them by hand:
 
 ```json
 {
@@ -78,14 +119,12 @@ trust; `keyid` is the first 16 hex characters of the SHA-256 of the public-key P
     {
       "keyid": "<16 hex characters>",
       "public_key_pem": "-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----\n",
-      "subject": "Example Org release key"
+      "subject": "Example Org release key",
+      "status": "active"
     }
   ]
 }
 ```
-
-`attest` prints the integrity-only command for the bundle it just wrote. Strict verification
-needs a trust store, and the CLI does not build one.
 
 `attest` writes `attestation.json` (the bundle), `attestation.pub` (the public key, for ephemeral
 signing), and `report.compliance.md` (the human-readable evidence) into `--out`.

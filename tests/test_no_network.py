@@ -262,12 +262,16 @@ def test_cpu_run_command_makes_no_network_call(name: str, tmp_path: Path) -> Non
 
 
 def test_attest_issue_and_verify_make_no_network_call(stub_run: Path, tmp_path: Path) -> None:
-    """Signing and offline verification: the bundle is checked against nothing remote."""
+    """Signing, building a trust store and offline verification: nothing remote is consulted."""
     out = tmp_path / "attest"
     _assert_offline(["attest", "--in", str(stub_run), "--out", str(out)])
     bundle = out / "attestation.json"
     assert bundle.is_file()
     _assert_offline(["attest", "--verify", str(bundle), "--integrity-only"])
+    store = tmp_path / "trust.json"
+    _assert_offline(["trust-key", "--pubkey", str(out / "attestation.pub"),
+                     "--trust-store", str(store), "--subject", "network-cut test"])
+    _assert_offline(["attest", "--verify", str(bundle), "--trust-store", str(store)])
 
 
 def test_leaderboard_sign_and_verify_make_no_network_call(stub_run: Path, tmp_path: Path) -> None:
