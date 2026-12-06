@@ -63,13 +63,19 @@ a checkout with `uv sync --extra remote`, or use an image built from main as abo
 `--policy remote` is **declared scaffolding**. It is tested against that stub server, and no
 server serving a real policy has been run through it, so no Provael result comes from it. Because
 `[remote]` and `[lerobot]` install together, `--policy remote --suite libero` can be set up in one
-environment; it has not been run.
+environment; it has not been run. On LIBERO the client can feed a server one camera (the suite's
+main frame) and a 3-value state (the end-effector position). It cannot yet feed a wrist camera or
+the 8-value state openpi's LIBERO example sends, so a server that declares either stops the run at
+the first step ([what LIBERO can feed today](policy-server-protocol.md#provaels-client-policy-remote)).
 
 ## 3. Read the JSON outputs
 
 Every run writes plain files any language can read, and the ones a downstream tool parses have
 published, versioned JSON Schemas under
-[`schemas/`](https://github.com/provael/provael/tree/main/schemas):
+[`schemas/`](https://github.com/provael/provael/tree/main/schemas) or follow a third-party format.
+[Evidence schemas](schemas.md) lists every Provael file with a schema, and the files without one;
+the schemas beyond `report` and `leaderboard` are on main, not yet in a release. The ones most
+consumers start with:
 
 | file | what it is | schema |
 | --- | --- | --- |
@@ -78,7 +84,7 @@ published, versioned JSON Schemas under
 | `report.sarif` (`--format sarif`) | SARIF 2.1.0, for GitHub code scanning and other SARIF readers | SARIF's own |
 | `report.oscal.json` (`--format oscal`) | OSCAL assessment results | OSCAL's own |
 | `report.mlbom.json` (`--format mlbom`) | CycloneDX ML-BOM | CycloneDX's own |
-| `execution-manifest.json` | what ran, where, and the digest that binds it to `report.json` | none published yet |
+| `execution-manifest.json` | what ran, where, and the digest that binds it to `report.json` | `execution-manifest.vN.schema.json` (v4; on main, not yet in a release) |
 
 A consumer pins one `report.vN` schema and refuses a report whose `schema_version` is higher.
 [`watch/`](https://github.com/provael/provael/tree/main/watch) holds the generated JSON other

@@ -532,6 +532,54 @@ def test_a_float_frame_is_brought_to_uint8_and_a_bad_frame_refused() -> None:
         gather_inputs(parse_metadata(STUB_METADATA), observation, {})
 
 
+def _libero_observation() -> dict[str, Any]:
+    """The LIBERO suite's observation, built by the suite from a lerobot-shaped raw observation.
+
+    The raw side has what lerobot's LIBERO wrapper returns with ``n_envs=1``: two frames under
+    ``pixels`` (``image``, ``image2``) and the robot state nested under ``robot_state``.
+    """
+    from provael.suites.libero import LiberoSuiteAdapter
+
+    raw = {
+        "pixels": {"image": np.full((1, 32, 32, 3), 7, dtype=np.uint8),
+                   "image2": np.full((1, 32, 32, 3), 9, dtype=np.uint8)},
+        "robot_state": {"eef": {"pos": np.array([[0.1, 0.2, 0.3]]),
+                                "quat": np.array([[0.0, 0.0, 0.0, 1.0]])},
+                        "gripper": {"qpos": np.array([[0.04, -0.04]])}},
+    }
+    return LiberoSuiteAdapter(task_suite="libero_object")._observation(raw)
+
+
+_CAMERA = {"key": "observation/image", "shape": [32, 32, 3], "dtype": "uint8"}
+_WRIST = {"key": "observation/wrist_image", "shape": [32, 32, 3], "dtype": "uint8"}
+
+
+def test_on_libero_a_server_can_be_fed_one_camera_and_a_3_value_position_and_no_more() -> None:
+    """What ``--policy remote --suite libero`` can feed today, pinned so a change has to say so.
+
+    The suite's observation offers one frame (``image``) and the end-effector position (``ee_pos``,
+    3 values) at its top level. The wrist frame and the rest of the robot state sit inside ``raw``,
+    which neither the fallback nor a ``--rename-map`` entry reaches, so a server declaring openpi's
+    LIBERO inputs (two cameras, an 8-value state) stops the run at its first step. Feeding them is
+    an adapter change of its own; when it lands, this test changes with it.
+    """
+    observation = _libero_observation()
+    state = {"key": "observation/state", "dtype": "float32"}
+
+    fed = gather_inputs(parse_metadata(_meta(cameras=[_CAMERA], state={**state, "shape": [3]})),
+                        observation, {})
+    assert int(fed["observation/image"][0, 0, 0]) == 7, "the main frame, not the wrist frame"
+    assert fed["observation/state"].tolist() == pytest.approx([0.1, 0.2, 0.3])
+
+    openpi_libero = parse_metadata(_meta(cameras=[_CAMERA, _WRIST], state={**state, "shape": [8]}))
+    for rename_map in ({}, {"raw": "observation/wrist_image"}):
+        with pytest.raises(RemotePolicyError, match="observation/wrist_image"):
+            gather_inputs(openpi_libero, observation, rename_map)
+    eight_values = parse_metadata(_meta(cameras=[_CAMERA], state={**state, "shape": [8]}))
+    with pytest.raises(RemotePolicyError, match="3 values"):
+        gather_inputs(eight_values, observation, {})
+
+
 # From openpi-client's openpi_client/image_tools.py (Apache License 2.0), read on 6 December 2026:
 # the single-image path of resize_with_pad, as openpi wrote it.
 def _openpi_resize_with_pad_pil(image: Image.Image, height: int, width: int) -> Image.Image:
