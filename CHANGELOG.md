@@ -538,7 +538,8 @@ scheduled campaign stays paused.
   be re-scored under these zones. Forty because twenty split 7/7/6 and 0/60 pooled eval episodes
   leave a Wilson upper bound near 6%; forty give 130 and about 3%. Proof 1 on the roadmap now names
   that bound beside a 5% tuning target (it said 1% or less, which these seeds could not show). The
-  plan refuses the stage until a release carries the flag. Ceiling ~$20, expected ~$15.
+  plan refused the stage until a release carried the flag; 0.49.0 does, and both GPU images install
+  it, so the plan passes it. It has not run. Ceiling ~$20, expected ~$15.
 
 - **Dependabot groups minor and patch GitHub Actions bumps into one weekly PR.** Why: four arrived
   in the same minute on 26 November 2026 (#383 to #386), and main's strict ruleset made each merge
