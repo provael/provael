@@ -17,6 +17,10 @@ from provael import run
 They are resolved lazily, so `import provael` stays fast and pulls in nothing you do not touch.
 `provael.__all__` is the full list, and a test fails if it and this page ever disagree.
 
+Signatures and docstrings for every one of these names are in the
+[Python API reference](api-reference.md), generated from the source each time the site builds;
+the fields of the report `run` returns are in the [report.json field reference](report-json.md).
+
 ## Run a scan
 
 ```python

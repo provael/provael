@@ -27,6 +27,7 @@ All checks read the source tree rather than ``site/``, so they run without a doc
 
 from __future__ import annotations
 
+import importlib.util
 from pathlib import Path
 
 import yaml
@@ -242,7 +243,19 @@ def test_every_nav_target_exists() -> None:
                 walk(value)
 
     walk(nav)
-    missing = [t for t in targets if t.endswith(".md") and not (DOCS / t).is_file()]
+    # The Notebooks section's pages exist only at build time: scripts/docs_hooks/notebooks.py
+    # renders them from notebooks/*.ipynb. They count as existing exactly when the hook generates
+    # them, so a nav entry for a notebook that was deleted or renamed still fails here.
+    spec = importlib.util.spec_from_file_location(
+        "docs_hook_notebooks", REPO / "scripts" / "docs_hooks" / "notebooks.py"
+    )
+    assert spec and spec.loader
+    hook = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hook)
+    generated = set(hook.generated_pages(REPO))
+    missing = [
+        t for t in targets if t.endswith(".md") and not (DOCS / t).is_file() and t not in generated
+    ]
     assert not missing, f"nav names file(s) that do not exist: {missing}"
 
 

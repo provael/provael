@@ -165,6 +165,11 @@ docs = [
     # would need docs.provael.com fronted by a proxy; until then the docs smoke check asserts the
     # stub's body names its lowercase target.
     "mkdocs-redirects",
+    # Renders docs/api-reference.md from the source at build time (griffe, static analysis), so the
+    # Python API reference cannot describe code that has moved. Checked when added: the lock gained
+    # griffelib, mkdocs-autorefs, mkdocstrings and mkdocstrings-python and nothing else moved, and
+    # `uv export --no-dev --no-emit-project` (the runtime set) was byte-identical before and after.
+    "mkdocstrings[python]",
 ]
 
 # The `lerobot` and `openpi` extras are mutually exclusive: lerobot pins numpy>=2.0 while
