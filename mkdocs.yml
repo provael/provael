@@ -227,11 +227,13 @@ plugins:
         'maintainers/HOSTED_PRODUCTION_REQUIREMENTS.md': 'maintainers/hosted-production-requirements.md'
         'maintainers/GITHUB_SECURITY_SETTINGS.md': 'maintainers/github-security-settings.md'
 
-# /llms.txt and /llms-full.txt (https://llmstxt.org/), written after every build by an in-repo hook
-# rather than the mkdocs-llmstxt plugin, whose dependencies would have downgraded a runtime package
-# in uv.lock; the hook's docstring says which and why. Its section list and page order live in the
-# hook. scripts/gen_root_stubs.py copies the pair to the site root, and docs.yml probes
-# /dev/llms.txt. It lives in scripts/ because MkDocs publishes every non-Markdown file in docs/.
+# /llms.txt, /llms-full.txt (https://llmstxt.org/) and a Markdown twin of every page (its URL plus
+# index.html.md), written after every build by an in-repo hook rather than the mkdocs-llmstxt
+# plugin, whose dependencies would have downgraded a runtime package in uv.lock; the hook's
+# docstring says which and why. Its section list and page order live in the hook.
+# scripts/gen_root_stubs.py copies the pair to the site root, and docs.yml probes /dev/llms.txt and
+# /dev/index.html.md. It lives in scripts/ because MkDocs publishes every non-Markdown file in
+# docs/.
 # ONE hooks: key. YAML keeps the last of two, and the notebooks hook below was dropped silently
 # when the two waves that added a key each were merged (the strict build failed in CI only).
 # scripts/docs_hooks/notebooks.py renders notebooks/*.ipynb into the docs at build time, without
