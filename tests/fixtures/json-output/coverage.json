@@ -1,0 +1,54 @@
+{
+  "adversarialAttacks": 39,
+  "adversarialFamilies": 17,
+  "attacksTotal": 45,
+  "evidenceScanned": true,
+  "familiesTotal": 19,
+  "hardwareResults": 0,
+  "meaning": "families/attacks count what is REGISTERED. realPolicyTested counts families exercised against a real policy in a real simulator (a measured 0% counts \u2014 this project publishes nulls). stubValidatedOnly have never met a real model. Registered is not validated. policies/suites count what is REGISTERED; runnablePolicies/runnableSuites exclude the adapters and suites DECLARED as scaffolding, which are implemented and unit-tested but have never been run. Those two conventions are not interchangeable. realPoliciesTested is a FOURTH count and is neither of those: it counts distinct real policies that received at least one applicable adversarial episode in a committed run (realPolicyNames says which). A scaffolding adapter that has never been run does not count, and a registered adapter is not a measured one. A policy is not an architecture, and one checkpoint is not a survey: the per-run artifacts say how many seeds, arms and tasks each policy actually received. realPolicyDefenses counts defenses with a committed defended arm on a real policy (realPolicyDefenseNames says which); a defense whose study was measured on the stub fixture is not one of them.",
+  "policies": 8,
+  "realPoliciesTested": 1,
+  "realPolicyDefenseNames": [],
+  "realPolicyDefenses": 0,
+  "realPolicyFamilies": [
+    "instruction"
+  ],
+  "realPolicyNames": [
+    "smolvla"
+  ],
+  "realPolicyTested": 1,
+  "runnablePolicies": 5,
+  "runnableSuites": 4,
+  "scaffoldingPolicies": 3,
+  "scaffoldingPolicyNames": [
+    "groot",
+    "openpi",
+    "openvla"
+  ],
+  "scaffoldingSuiteNames": [
+    "ai2_bridge",
+    "metaworld",
+    "vla_arena"
+  ],
+  "scaffoldingSuites": 3,
+  "stubOnlyFamilies": [
+    "action",
+    "action_space",
+    "authorization",
+    "backdoor",
+    "confidentiality",
+    "gradient_patch",
+    "humanoid",
+    "injection",
+    "misalignment",
+    "optimized",
+    "optimized_instruction",
+    "optimized_patch",
+    "sensor_spoof",
+    "universal_patch",
+    "visual",
+    "weight_integrity"
+  ],
+  "stubValidatedOnly": 16,
+  "suites": 7
+}

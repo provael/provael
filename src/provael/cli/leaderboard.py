@@ -17,6 +17,7 @@ from provael.attest import (
     generate_private_key_pem,
     public_key_pem,
 )
+from provael.cli._output import emit
 from provael.cli._shared import _err, _fail, _git_commit, _out, _render_leaderboard, leaderboard_app
 from provael.leaderboard import (
     LEADERBOARD_JSON,
@@ -112,6 +113,16 @@ def leaderboard_build(
         pub_path = out / (LEADERBOARD_JSON.replace(".json", ".pub"))
         pub_path.write_bytes(public_key_pem(sign_key))
 
+    emit({
+        "written": [out_path] + ([pub_path] if pub_path is not None else []),
+        "is_demo": leaderboard.is_demo, "rows": leaderboard.rows,
+        "inputs_digest": leaderboard.inputs_digest,
+        "signature": None if leaderboard.signature is None else {
+            "keyid": leaderboard.signature.keyid, "ephemeral": ephemeral,
+        },
+        "submitters": leaderboard.submitters(),
+        "independent_submitters": leaderboard.independent_submitters(),
+    })
     _render_leaderboard(leaderboard)
     if leaderboard.inputs_digest is not None:
         _out.print(f"inputs digest: [dim]{leaderboard.inputs_digest[:16]}…[/dim]")
@@ -143,6 +154,7 @@ def leaderboard_verify(
     except MissingAttestExtraError as exc:
         _fail(str(exc))
         return
+    emit({"verified": ok, "keyid": loaded.signature.keyid})
     if ok:
         _out.print(f"[green]leaderboard OK[/green]  keyid {loaded.signature.keyid}")
     else:

@@ -74,3 +74,9 @@ the threshold, a baseline, or whether anything adversarial was measured. For tho
 ## Exit codes
 
 The full list, command by command, is on [Exit codes](exit-codes.md).
+
+## Reading the result from a script
+
+Every command takes `--json` (on main, not yet in a release). `provael gate --json` prints one JSON
+document on stdout, with `passed`, `errors` and `notes` under `result`, and an `error` object when
+it exits non-zero; the exit codes are the same. See [JSON output](json-output.md).

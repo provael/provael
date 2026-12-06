@@ -19,10 +19,12 @@ from rich.table import Table
 
 from provael import __version__
 from provael.calibration import (
+    Calibration,
     Split,
     calibrate_suite,
     save_calibration,
 )
+from provael.cli._output import emit
 from provael.cli._shared import _err, _fail, _out, _split_csv, app
 from provael.policies.lerobot_adapter import IncompatiblePolicyError, MissingLeRobotError
 
@@ -183,6 +185,10 @@ def calibrate(
             detection, face, boundary,
         )
         written.append(save_calibration(cal, out))
+    emit({
+        "calibrations": [_calibration_row(cal) for cal in calibrations.values()],
+        "written": written,
+    })
     _out.print(table)
     for path in written:
         _out.print(f"Wrote [cyan]{path}[/cyan]")
@@ -212,3 +218,28 @@ def calibrate(
         f"\nApply it: [bold]provael attack --policy {policy} --suite {suite} "
         f"--calib {out}[/bold]"
     )
+
+
+def _calibration_row(cal: Calibration) -> dict[str, object]:
+    """One table row as data, read from the same artifact fields the table prints.
+
+    ``eval_fpr`` is null on a two-way fit (no eval split exists) and ``detection_rate`` null where
+    no adversarial arm ran: unmeasured, never 0. ``binding_valid`` is null when there is no binding.
+    """
+    fit = cal.spatial_fit
+    return {
+        "task": cal.task,
+        "kind": cal.kind,
+        "n_benign": cal.n_benign,
+        "target_fpr": cal.target_fpr,
+        "tuning_fpr": cal.benign_fpr,
+        "eval_fpr": cal.eval_fpr,
+        "eval_n": len(cal.eval_seeds) if cal.eval_fpr is not None else None,
+        "binding_valid": cal.binding.valid()[0] if cal.binding is not None else None,
+        "detection_rate": fit.detection_rate if fit is not None else None,
+        "n_adversarial": fit.n_adversarial if fit is not None else None,
+        "face": fit.face if fit is not None else None,
+        "face_selected_from_data": fit.face_selected_from_data if fit is not None else None,
+        "threshold": cal.threshold if cal.kind == "scalar" else None,
+        "keep_out_zones": len(cal.keep_out_zones) if cal.kind != "scalar" else None,
+    }

@@ -1,0 +1,9 @@
+{
+  "command": "attack",
+  "error": {
+    "code": 2,
+    "hint": "Try 'provael attack --help' for help.",
+    "message": "No such option: --bogus ('(Possible options: --out)',)"
+  },
+  "provael_json": 1
+}

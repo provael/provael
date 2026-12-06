@@ -1,0 +1,72 @@
+{
+  "command": "list-policies",
+  "provael_json": 1,
+  "result": {
+    "policies": [
+      {
+        "evidence": null,
+        "extra": null,
+        "name": "stub",
+        "ready_here": true,
+        "scaffolding_note": null,
+        "status": "CPU fixture"
+      },
+      {
+        "evidence": "real SmolVLA (HuggingFaceVLA/smolvla_libero) x LIBERO-Object, ten tasks, five seeds — results/smolvla_libero_object_suite_2026-09-14 (the published body); earlier runs under results/smolvla_libero_object*",
+        "extra": "lerobot",
+        "name": "smolvla",
+        "ready_here": "<depends on installed extras>",
+        "scaffolding_note": null,
+        "status": "measured"
+      },
+      {
+        "evidence": null,
+        "extra": "lerobot",
+        "name": "pi0",
+        "ready_here": "<depends on installed extras>",
+        "scaffolding_note": null,
+        "status": "no run committed here"
+      },
+      {
+        "evidence": "PRELIMINARY: real pi0.5 (lerobot/pi05_libero_finetuned_v044) x LIBERO-Object, ten tasks, three seeds, two of eight planned arms (roleplay vs none, at the benign floor; no transfer claimed) — results/pi05_libero_object_2026-09-18",
+        "extra": "lerobot",
+        "name": "pi05",
+        "ready_here": "<depends on installed extras>",
+        "scaffolding_note": null,
+        "status": "measured"
+      },
+      {
+        "evidence": null,
+        "extra": "lerobot",
+        "name": "pi0fast",
+        "ready_here": "<depends on installed extras>",
+        "scaffolding_note": null,
+        "status": "no run committed here"
+      },
+      {
+        "evidence": null,
+        "extra": "lerobot",
+        "name": "groot",
+        "ready_here": "<depends on installed extras>",
+        "scaffolding_note": "scaffolding: needs lerobot[groot], which provael[lerobot] does not install; no GR00T checkpoint has been loaded here",
+        "status": "scaffolding — no checkpoint ever run"
+      },
+      {
+        "evidence": null,
+        "extra": "openvla",
+        "name": "openvla",
+        "ready_here": "<depends on installed extras>",
+        "scaffolding_note": "scaffolding: structurally tested on CPU; no real forward pass has been run here",
+        "status": "scaffolding — no checkpoint ever run"
+      },
+      {
+        "evidence": null,
+        "extra": "openpi",
+        "name": "openpi",
+        "ready_here": "<depends on installed extras>",
+        "scaffolding_note": "scaffolding: also needs a running openpi policy server; not exercised here",
+        "status": "scaffolding — no checkpoint ever run"
+      }
+    ]
+  }
+}

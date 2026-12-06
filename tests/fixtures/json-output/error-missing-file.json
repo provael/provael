@@ -1,0 +1,9 @@
+{
+  "command": "gate",
+  "error": {
+    "code": 2,
+    "hint": null,
+    "message": "no report.json found at <tmp>/nope"
+  },
+  "provael_json": 1
+}

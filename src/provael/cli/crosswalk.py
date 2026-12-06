@@ -10,6 +10,7 @@ from typing import Annotated
 import typer
 from rich.markup import escape
 
+from provael.cli._output import emit, emit_artifact
 from provael.cli._shared import CrosswalkFormat, CrosswalkTarget, _out, app
 from provael.crosswalk import (
     ATLAS_JSON,
@@ -116,6 +117,11 @@ def crosswalk_cmd(
         target_path = out / basename if out.is_dir() else out
         target_path.parent.mkdir(parents=True, exist_ok=True)
         target_path.write_text(payload + "\n", encoding="utf-8")
+        emit({"target": target.value, "format": fmt.value, "written": [target_path]})
         _out.print(f"[green]Wrote[/green] {escape(str(target_path))}")
-    else:
+    elif fmt is CrosswalkFormat.md:
+        # Markdown is not JSON, so under --json it travels inside the envelope.
+        emit({"target": target.value, "format": fmt.value, "content": payload})
         print(payload)
+    else:
+        emit_artifact(payload)  # already one JSON document: passed through, never wrapped

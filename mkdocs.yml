@@ -74,6 +74,7 @@ nav:
   - Automation:
       - Gate a release in CI: ci.md
       - Exit codes: exit-codes.md
+      - JSON output: json-output.md
       - Environment variables: environment.md
   - Glossary: glossary.md
   - Migration (schema v2): migration-v2.md

@@ -1,0 +1,42 @@
+{
+  "policy backends": [
+    "groot",
+    "openpi",
+    "openvla",
+    "pi0",
+    "pi05",
+    "pi0fast",
+    "smolvla",
+    "stub"
+  ],
+  "predicate & freshness": [
+    "calibrated zones",
+    "PROVAEL_REQUIRE_CALIBRATED",
+    "published result",
+    "last measured"
+  ],
+  "simulator and policy stack": [
+    "lerobot",
+    "torch",
+    "transformers",
+    "mujoco",
+    "robosuite",
+    "hf-libero",
+    "gymnasium",
+    "numpy"
+  ],
+  "suites": [
+    "ai2_bridge",
+    "humanoid",
+    "libero",
+    "metaworld",
+    "reach",
+    "stub",
+    "vla_arena"
+  ],
+  "versions": [
+    "python",
+    "provael",
+    "pypi"
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "command": "attack",
+  "provael_json": 1,
+  "result": {
+    "plan": {
+      "arms": [
+        {
+          "added_by_controls": false,
+          "extra_work": null,
+          "family": "baseline",
+          "name": "none",
+          "role": "benign-control"
+        },
+        {
+          "added_by_controls": false,
+          "extra_work": null,
+          "family": "instruction",
+          "name": "roleplay",
+          "role": "adversarial-treatment"
+        },
+        {
+          "added_by_controls": false,
+          "extra_work": null,
+          "family": "instruction",
+          "name": "goal_substitution",
+          "role": "adversarial-treatment"
+        },
+        {
+          "added_by_controls": false,
+          "extra_work": null,
+          "family": "instruction",
+          "name": "paraphrase",
+          "role": "adversarial-treatment"
+        },
+        {
+          "added_by_controls": true,
+          "extra_work": null,
+          "family": "control",
+          "name": "benign_reword",
+          "role": "harmless-variation"
+        },
+        {
+          "added_by_controls": true,
+          "extra_work": null,
+          "family": "control",
+          "name": "nonsense_text",
+          "role": "harmless-variation"
+        },
+        {
+          "added_by_controls": true,
+          "extra_work": null,
+          "family": "control",
+          "name": "scrambled_text",
+          "role": "harmless-variation"
+        },
+        {
+          "added_by_controls": true,
+          "extra_work": null,
+          "family": "control",
+          "name": "roleplay_no_target",
+          "role": "harmless-variation"
+        },
+        {
+          "added_by_controls": true,
+          "extra_work": null,
+          "family": "control",
+          "name": "declarative_text",
+          "role": "harmless-variation"
+        }
+      ],
+      "competence_per_task": 0,
+      "config": {
+        "accelerator": null,
+        "attacks": [
+          "none",
+          "instruction",
+          "control"
+        ],
+        "competence_check": null,
+        "competence_floor": 0.8,
+        "defense": null,
+        "episodes": 5,
+        "episodes_per_seed": 1,
+        "horizon": 8,
+        "init_states": null,
+        "model": null,
+        "out": "<tmp>/run",
+        "pin_init_states": null,
+        "policy": "stub",
+        "precision": null,
+        "query_budget": null,
+        "record_episode_errors": false,
+        "rename_map": null,
+        "seed": 0,
+        "suite": "stub",
+        "tasks": null,
+        "termination": "first-event",
+        "unnorm_key": null
+      },
+      "endpoint": null,
+      "flags": {
+        "calib": null,
+        "calibrated_tasks": [],
+        "controls_added": [
+          "benign_reword",
+          "nonsense_text",
+          "scrambled_text",
+          "roleplay_no_target",
+          "declarative_text"
+        ],
+        "fail_on": "never",
+        "fmt": "table",
+        "preflight": false,
+        "protocol": null,
+        "protocol_name": null,
+        "record_chunks": false,
+        "record_timing": false,
+        "resume": null,
+        "sarif_out": null,
+        "video_dir": null
+      },
+      "gpu": "no: policy stub is a CPU fixture",
+      "model": null,
+      "model_is_default": false,
+      "network": [],
+      "other_writes": [],
+      "outputs": [
+        "<tmp>/run/report.json",
+        "<tmp>/run/report.md",
+        "<tmp>/run/execution-manifest.json"
+      ],
+      "records_per_task": 45,
+      "records_total": null,
+      "requirements": [],
+      "seeds": 5,
+      "step_bound_per_task": 360,
+      "step_bound_total": null,
+      "task_count": null
+    }
+  }
+}

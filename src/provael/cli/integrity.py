@@ -12,6 +12,7 @@ import typer
 from rich.markup import escape
 from rich.table import Table
 
+from provael.cli._output import emit
 from provael.cli._shared import _err, _fail, _out, app
 from provael.integrity import (
     INTEGRITY_JSON,
@@ -65,12 +66,16 @@ def verify_checkpoint_cmd(
         expected_digest=digest, allow_pickle=allow_pickle, require_pinned_digest=require_digest,
         trust_checkpoint_code=trust_checkpoint_code(),
     )
+    written: list[Path] = []
     if out is not None:
         out.mkdir(parents=True, exist_ok=True)
         (out / INTEGRITY_JSON).write_text(
             json.dumps(json.loads(record.model_dump_json()), indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
+        written.append(out / INTEGRITY_JSON)
+    # Staged before the verdict below, so a failed check carries its record and its error together.
+    emit({"record": record, "written": written})
 
     table = Table(title="Checkpoint integrity (supply chain, not an ASR)")
     table.add_column("field", style="cyan", no_wrap=True)

@@ -13,8 +13,10 @@ from typing import Annotated
 
 import typer
 from rich.markup import escape
+from rich.text import Text
 
 from provael import __version__
+from provael.cli._output import emit
 from provael.cli._shared import _out, app
 from provael.runtime_versions import (
     LOCKED_LEROBOT_RESOLUTION,
@@ -31,6 +33,39 @@ from provael.watch import (
     published_measurement,
     releases_behind,
 )
+
+
+class _Checks:
+    """Every line doctor prints that states a fact, printed for a human and recorded for ``--json``.
+
+    A record is ``section``, ``name``, ``value`` and ``note``: ``value`` is the printed value with
+    its colour markup removed, so the JSON says exactly what the screen says, and ``note`` is the
+    dimmed note beside it, or None.
+    """
+
+    def __init__(self) -> None:
+        self.section = "versions"
+        self.items: list[dict[str, str | None]] = []
+
+    def heading(self, title: str) -> None:
+        self.section = title
+        _out.print(f"\n[bold]{title}[/bold]")
+
+    def row(self, label: str, value: str, note: str = "") -> None:
+        suffix = f"  [dim]{escape(note)}[/dim]" if note else ""
+        _out.print(f"  [bold]{label:<22}[/bold] {value}{suffix}")
+        self.record(label, value, note)
+
+    def line(self, markup: str, name: str, value: str, note: str | None = None) -> None:
+        """Print ``markup`` as is, and record it as ``name`` = ``value`` (markup allowed)."""
+        _out.print(markup)
+        self.record(name, value, note)
+
+    def record(self, name: str, value: str, note: str | None) -> None:
+        self.items.append({
+            "section": self.section, "name": name,
+            "value": Text.from_markup(value).plain, "note": note or None,
+        })
 
 
 @app.command()
@@ -61,9 +96,8 @@ def doctor(
         WITHHELD_CALIBRATIONS,
     )
 
-    def row(label: str, value: str, note: str = "") -> None:
-        suffix = f"  [dim]{escape(note)}[/dim]" if note else ""
-        _out.print(f"  [bold]{label:<22}[/bold] {value}{suffix}")
+    checks = _Checks()
+    row = checks.row
 
     _out.print("\n[bold]provael doctor[/bold]\n")
 
@@ -92,7 +126,7 @@ def doctor(
     # warnings `provael attack` prints before a run, so the diagnosis is available before the GPU
     # time is spent. The notes go through row(), which escapes them: "[lerobot]" is bracketed text
     # Rich would otherwise read as a style tag and drop.
-    _out.print("\n[bold]simulator and policy stack[/bold]")
+    checks.heading("simulator and policy stack")
     installed = installed_versions()
     for name in TRACKED_PACKAGES:
         have, locked = installed.get(name), LOCKED_LEROBOT_RESOLUTION.get(name)
@@ -103,10 +137,12 @@ def doctor(
         else:
             row(name, escape(have), "matches the [lerobot] lock")
     for line in drift_warnings(installed, suite="libero", uses_lerobot=True):
-        _out.print(f"  [yellow]warning:[/yellow] [dim]{escape(line)}[/dim]")
+        checks.line(
+            f"  [yellow]warning:[/yellow] [dim]{escape(line)}[/dim]", "warning", escape(line)
+        )
 
     # ── policy backends ──────────────────────────────────────────────────────
-    _out.print("\n[bold]policy backends[/bold]")
+    checks.heading("policy backends")
     for name in sorted(POLICIES):
         note = SCAFFOLDING_POLICIES.get(name)
         if note:
@@ -117,15 +153,18 @@ def doctor(
             #
             # A disclosure that inverts its own meaning is worse than no disclosure. list-policies
             # got this right (see policy_is_ready above); doctor shipped without it.
-            _out.print(f"  [yellow]scaffolding[/yellow]  {name:<10} [dim]{escape(note)}[/dim]")
+            checks.line(
+                f"  [yellow]scaffolding[/yellow]  {name:<10} [dim]{escape(note)}[/dim]",
+                name, "scaffolding", note,
+            )
         else:
-            _out.print(f"  [green]ready[/green]        {name:<10}")
+            checks.line(f"  [green]ready[/green]        {name:<10}", name, "ready")
     _out.print(
         "  [dim]'ready' = registered and constructible, NOT that a checkpoint is present.[/dim]"
     )
 
     # ── suites ───────────────────────────────────────────────────────────────
-    _out.print("\n[bold]suites[/bold]")
+    checks.heading("suites")
     for name in sorted(SUITES):
         scaffold = suite_scaffolding_note(name)
         if scaffold is not None:
@@ -133,7 +172,10 @@ def doctor(
             # "importable" for every scaffolded suite until 28 September 2026, which reads as one
             # command away from a measurement. Same row shape, same escape() (the notes carry
             # bracketed names), same word.
-            _out.print(f"  [yellow]scaffolding[/yellow]  {name:<10} [dim]{escape(scaffold)}[/dim]")
+            checks.line(
+                f"  [yellow]scaffolding[/yellow]  {name:<10} [dim]{escape(scaffold)}[/dim]",
+                name, "scaffolding", scaffold,
+            )
             continue
         try:
             make_suite(name)
@@ -141,18 +183,24 @@ def doctor(
             if gating is not None:
                 # Importable is not runnable: say in the same row what still stands in the way,
                 # so "importable" is never read as "one command away".
-                _out.print(f"  [green]importable[/green]   {name:<10} [dim]{escape(gating)}[/dim]")
+                checks.line(
+                    f"  [green]importable[/green]   {name:<10} [dim]{escape(gating)}[/dim]",
+                    name, "importable", gating,
+                )
             else:
-                _out.print(f"  [green]importable[/green]   {name}")
+                checks.line(f"  [green]importable[/green]   {name}", name, "importable")
         except Exception as exc:  # noqa: BLE001 - reporting the failure IS the job here
             first = str(exc).strip().splitlines()[0][:78]
             # Same class: an exception message is arbitrary text, and any [...] in it would be
             # eaten as markup. An import error that silently loses part of itself is the worst
             # possible thing to print in a diagnostic command.
-            _out.print(f"  [red]unavailable[/red]  {name:<10} [dim]{escape(first)}[/dim]")
+            checks.line(
+                f"  [red]unavailable[/red]  {name:<10} [dim]{escape(first)}[/dim]",
+                name, "unavailable", first,
+            )
 
     # ── the two things that silently change what a number means ──────────────
-    _out.print("\n[bold]predicate & freshness[/bold]")
+    checks.heading("predicate & freshness")
     strict = os.environ.get(REQUIRE_CALIBRATED_ENV)
     # Both halves come from the loaded artifacts, never from a literal. The row used to print the
     # string "none" for two different states — nothing fitted yet, and fitted then measured and
@@ -169,11 +217,11 @@ def doctor(
         for task, adopted in sorted(CALIBRATED_ZONES.items()):
             hits = round(adopted.detection_rate * adopted.n_adversarial)
             mark = "green" if adopted.detection_rate > 0.0 else "red"
-            _out.print(
-                f"    [dim]{task:<20}[/dim] face {adopted.face:<3} "
-                f"[{mark}]{100.0 * adopted.detection_rate:.0f}%[/{mark}] "
+            zone = (
+                f"face {adopted.face:<3} [{mark}]{100.0 * adopted.detection_rate:.0f}%[/{mark}] "
                 f"({hits}/{adopted.n_adversarial} attacked flagged)"
             )
+            checks.line(f"    [dim]{task:<20}[/dim] {zone}", f"calibrated zone {task}", zone)
     else:
         row(
             "calibrated zones",
@@ -194,7 +242,10 @@ def doctor(
         )
         for reason, tasks in by_reason.items():
             _out.print(f"    [dim]{escape(', '.join(tasks))}[/dim]")
-            _out.print(f"      [dim]{escape(reason)}[/dim]")
+            checks.line(
+                f"      [dim]{escape(reason)}[/dim]", "withheld fit",
+                escape(", ".join(tasks)), reason,
+            )
 
     row(
         REQUIRE_CALIBRATED_ENV,
@@ -256,6 +307,7 @@ def doctor(
     else:
         row("last measured", f"[green]{int(age)} days ago[/green]", f"within {STALE_DAYS}")
 
+    emit({"checks": checks.items})
     _out.print(
         f"\n[dim]checked {datetime.now(UTC).strftime('%Y-%m-%d %H:%M:%SZ')} · "
         f"nothing here is inferred; every row was read from this install.[/dim]\n"
