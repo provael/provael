@@ -47,6 +47,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   read the objects the CLI prints rather than restate them, and should not be able to start a run
   whose cost and side effects nobody saw. `tests/test_mcp_server.py` enumerates the tools the SDK
   registered against the allow-list; the SDK joins the dev group so CI runs it. See docs/mcp.md.
+
 - **Third-party policy and suite plugins through the `provael.policies` and `provael.suites`
   entry-point groups.** Listing reads metadata and imports nothing; a plugin loads only when a run
   names it; a built-in's name always resolves to the built-in, and a plugin claiming one, or a name
@@ -72,6 +73,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   certificate identity to pin. Why: the image was the one adopter surface with nothing a stranger
   could verify, while the wheel, the sdist and every release asset carried Sigstore bundles and
   SLSA provenance.
+
 - **Each release attaches its build provenance as `provael-X.Y.Z.intoto.jsonl`.** `release.yml`
   already attested the release assets in GitHub's store; it now copies the bundle the attest action
   wrote into the release, unchanged, so a reader can verify with `gh attestation verify --bundle`
@@ -79,6 +81,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   Scorecard's Signed-Releases check gives a release 10 only for a `*.intoto.jsonl` asset and read 8
   on each of 0.44.0 to 0.48.0 (30 November 2026). It averages the last five releases, so it reaches
   10 only once five in a row carry the file.
+
 - **OpenVEX for Provael's own dependency advisories.** `scripts/gen_vex.py` turns the reviewed
   allow-list (`.github/pip-audit-extras-allowlist.toml`) into `vex/provael.openvex.json`: one
   statement per entry, the reason copied verbatim, the allow-list header's limit on every reason
@@ -97,6 +100,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   training or migration code), checked against src, scripts and examples on 6 December 2026. Why:
   the allow-list was the project's analysis of 14 advisories in the optional extras, readable only
   as CI configuration and invisible to a scanner.
+
 - **`docs/maintainers/scorecard.md`** explains each OpenSSF Scorecard check below 10 on the public
   reading of 30 November 2026 (7.1), cites where each figure comes from, and says which ones the
   changes above move (Signed-Releases, gradually) and which stay and why. Why: the badge showed a
@@ -118,6 +122,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   downloads on the real-policy path (including the files `pi0fast` and `groot` read before they are
   refused), and the openpi websocket. Why: SECURITY.md said the CPU path makes no network call and
   that there is no telemetry, and nothing tested either.
+
 - **An offline and air-gapped install guide**, `docs/offline-install.md`: a hash-checked wheelhouse
   from `uv export` of the lock, the container image moved with `docker save`, and what a real-policy
   run has to pre-fetch (the Python packages, the checkpoint and the backbone it names, LIBERO's
@@ -125,6 +130,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   which were not. Why: nothing documented an air-gapped install, and seven packages in the
   `[lerobot]` resolution publish only a source archive, which breaks the obvious `--only-binary`
   route.
+
 - **GOVERNANCE.md, SUPPORT.md, and generic bug and feature-request forms.** GOVERNANCE.md states
   that one maintainer decides, the checks that bind him, where decisions are written down, and the
   freeze; anything it would newly commit to is under "Proposed (maintainer to decide)". The forms
@@ -132,6 +138,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   `enhancement` labels. There is no `FUNDING.yml`: neither this repository nor the website names a
   funding channel. Why: a reporter had only a blank issue for an ordinary bug, and how decisions are
   made was spread across three files.
+
 - **Maintainer drafts, none of them published:** an OpenSSF Baseline Level 1 self-assessment against
   v2026.08.28 (21 requirements met, 3 in part, each with its evidence), seven starter issues taken
   from gaps in the code (not posted), a status page and draft card for the Hugging Face benchmark
@@ -153,6 +160,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   `leaderboard.v7` gain a `$comment` naming their model, and `leaderboard.v7` loses a stray leading
   space in one description. Why: a consumer of the execution manifest every number is dated by,
   or of the bundle an auditor keeps, had no machine-checkable contract for it.
+
 - **`provael validate <file>...`** checks evidence files against those schemas: the kind from the
   file name or `--kind`, one line per file, exit 0 when all are valid, 1 when one is invalid, 2
   when one could not be checked (2 outranks 1). It loads each file through the pydantic model its
@@ -160,6 +168,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   keyword it does not implement; `jsonschema` stays a development dependency. `docs/schemas.md`
   lists every kind and what is not covered. Why: the schemas are only useful in a gate if a gate
   can run them without writing its own validator.
+
 - **`docs/attestation-format.md` states the v2 attestation byte by byte, with test vectors.** The
   363-byte signed message, the 306-byte record inside it, the key id rule and the verification
   order, plus a bundle signed with a published test key under `tests/vectors/attestation/`.
@@ -186,6 +195,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   policies and 3 scaffolding to 9 and 4, with `runnablePolicies` unchanged. Why: a policy had to be
   a Python adapter in Provael's own environment, which shut out a team whose policy runs in Go,
   Rust or C++, or in a Python stack that cannot share an environment with `[lerobot]`.
+
 - **`provael check-server --url ws://…`** checks a running policy server against version 1: the
   handshake and metadata; one request per declared camera and state input, each response's shape,
   row count, dtype and finiteness against the declaration; and that a request with no inputs is
@@ -193,6 +203,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   round-trip times for the operator and writes them nowhere. Why: a server ported to another
   language is easy to get almost right (an array map's keys are msgpack bin, not str), and the port
   needs checking before a run is pointed at it.
+
 - **`examples/remote-policy/stub_server.py`**, the reference server: version 1's server side in one
   file, serving the CPU stub policy, with its own codec rather than Provael's. Tests start it on a
   localhost port and run `check-server` and `provael attack --policy remote --suite stub` against
@@ -201,19 +212,12 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   than skipping them, and the extras audit exports `[remote]` with the others. Why: a protocol with
   no server on the other end is a description, and the equivalence is what shows nothing is lost
   on the wire.
+
 - **`docs/any-stack.md`**: what a team on Go, Rust, C++ or anything else can use today (the container
   image, the protocol, the JSON outputs and their schemas) and what is not provided, which includes
   any SDK in another language. The Dockerfile installs `[remote]`, so an image built from main can
   reach a policy server; images are published from release tags, so none has it yet. Why: "can we
   use this if our policy is not in Python" had no written answer.
-
-### Changed
-
-- **`list-policies` says "CPU client" for `remote` where every other extra says "(GPU)", and the
-  generated `list-policies` line says "need an optional extra" instead of "need a GPU extra".**
-  `attack` and `reproduce` refuse a remote failure (no server, bad metadata, an error frame) with
-  one line and exit 2 instead of a traceback. Why: "GPU" is false of a CPU client, and a run that
-  cannot reach its server should say so in a sentence.
 
 - **The Action takes the run settings a real policy needs: `model`, `tasks`, `horizon`, `recipe`,
   `calib`, `termination`, `accelerator`, `pin-init-states` and `competence-check`.** Each is passed
@@ -225,6 +229,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   not reach the configuration the published result was measured on. `tests/test_action_scripts.py`
   runs both steps with and without each input against a stand-in `provael`; no real-policy run of
   the Action has been made, and the stub path is what CI exercises.
+
 - **Templates for Jenkins, CircleCI, Buildkite and any CI that can run the container image**
   (`examples/ci/`, explained in `docs/ci-other.md`). Each runs the scan under a named protocol, then
   fails the job on a `fail` decision and, with a baseline, on a regression. Why: `provael attack`
@@ -233,38 +238,10 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   make both checks is planned (in an open pull request, not on main). `tests/test_ci_templates.py`
   parses each template, holds its pins to this release, and runs the CircleCI step against the CPU
   stub; none has run on its platform.
+
 - **A macOS CPU smoke job in CI** (`macos-smoke`): install the locked core from the checkout, run
   `provael attack --recipe quick` and `provael report`, require `report.json`. Why: the quickstart
   says the CPU core is cross-platform, and every CI job ran on Linux.
-
-- **A published JSON Schema for every evidence file Provael writes or reads, not only
-  `report.json` and `leaderboard.json`.** Sixteen more under `schemas/`: the execution manifest,
-  the release decision, the compliance report, the attestation bundle and the v2 statement inside
-  it, the trust store, the mitigation report, the regression diff and its attestation, the
-  checkpoint-integrity record, the acceptance protocol, the recipe, and, hand-written because they
-  are built as plain dicts with no model, the evidence manifest, the dossier, the campaign view and
-  the timing sidecar. `scripts/gen_schemas.py` writes them all from one registry
-  (`provael.evidence_schemas.KINDS`) and gains `--check`; each schema caps or pins the file's own
-  version, and `tests/test_published_schemas.py` validates each against a committed file or one
-  written fresh by the same code a user runs. No serialised output changes; `report.v9` and
-  `leaderboard.v7` gain a `$comment` naming their model, and `leaderboard.v7` loses a stray leading
-  space in one description. Why: a consumer of the execution manifest every number is dated by,
-  or of the bundle an auditor keeps, had no machine-checkable contract for it.
-- **`provael validate <file>...`** checks evidence files against those schemas: the kind from the
-  file name or `--kind`, one line per file, exit 0 when all are valid, 1 when one is invalid, 2
-  when one could not be checked (2 outranks 1). It loads each file through the pydantic model its
-  schema comes from, and checks the four hand-written kinds with a checker that refuses any schema
-  keyword it does not implement; `jsonschema` stays a development dependency. `docs/schemas.md`
-  lists every kind and what is not covered. Why: the schemas are only useful in a gate if a gate
-  can run them without writing its own validator.
-- **`docs/attestation-format.md` states the v2 attestation byte by byte, with test vectors.** The
-  363-byte signed message, the 306-byte record inside it, the key id rule and the verification
-  order, plus a bundle signed with a published test key under `tests/vectors/attestation/`.
-  `tests/test_attestation_vectors.py` checks that Provael verifies the vectors, that the message
-  rebuilt from the page's rules is the one `attest.py` signs, and that `openssl` alone verifies
-  them and the page's `jq` and `openssl` recipe runs as written (skipped, not passed, where those
-  tools are missing). Why: a signature that only one implementation can check is one nobody else
-  can audit.
 
 - **The notebooks are rendered on the docs site, without being run.** An in-repo MkDocs hook,
   `scripts/docs_hooks/notebooks.py`, reads each `notebooks/*.ipynb` as JSON at build time and adds
@@ -276,6 +253,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   and can execute cells. The hook
   imports the standard library and MkDocs' own `File`, and `tests/test_notebook_pages.py` renders
   the committed notebooks to check that every cell arrives, nothing runs, and the nav lists each.
+
 - **A generated Python API reference.** `docs/api-reference.md` renders the signatures and
   docstrings of every name in `provael.__all__` but the `__version__` string, and of `RunReport`,
   `AcceptanceProtocol`, `release_verdict` and `ReleaseDecision`, through mkdocstrings at build
@@ -286,6 +264,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   `docs/python-api.md` shows how to use the library but gives no signatures, and a hand-written
   reference would be a copy that drifts; `tests/test_api_reference.py` fails if an exported name
   has no entry.
+
 - **`docs/report-json.md`: every field of `report.json`**, with its JSON type, its default, the
   model's own description and, where `provael.attest`'s projection tables record it, the schema
   version that added it. Generated by `scripts/gen_report_json_reference.py`
@@ -293,16 +272,19 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   `src/provael/types.py` and inside the published JSON Schema, neither of which a reader of the
   file opens as a reference; the page is generated so it cannot become a second copy, and
   `tests/test_report_json_reference.py` (and `make check-docs`) fail while it is stale.
+
 - **Migration notes for report schema 3 to 9** (`docs/migration-v3-v9.md`): what each version
   added, the release that introduced it, and what a reader of an older report has to do. Why:
   `docs/migration-v2.md` stopped at version 2 while seven more versions shipped, each documented
   only in the CHANGELOG entry that introduced it.
+
 - **`docs/troubleshooting.md`: the failures a user meets, each with the message Provael prints and
   the fix**, taken from the CLI's refusals, the load preflights and checkpoint-integrity refusals,
   the missing-extra errors, the version-drift warnings and the uncalibrated-predicate warning, plus
   headless MuJoCo rendering and the colour setting that breaks a handful of CLI tests locally.
   Why: the messages existed only in the source. `tests/test_troubleshooting_messages.py` fails when
   a quoted message no longer exists in `src/provael`.
+
 - **`docs/method-statement.md` and `docs/support-policy.md`, both marked as drafts for the
   maintainer's review.** The first states the measurement method for an assessor, built only from
   the protocol page, the findings and the errata; the second records the versioning, deprecation,
@@ -311,12 +293,103 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   from several pages, and an adopter had no page saying what a minor or a patch may change; both
   are statements the owner has to approve before they are policy.
 
+- **`provael gate`: the GitHub Action's pass/fail rule, for any CI system.** It fails (exit 1) when
+  nothing adversarial was measured, when the pooled adversarial ASR is above `--threshold` (default
+  0.5, as in the Action), on a regression against `--baseline` (delta beyond the tolerance and the
+  95% Wilson intervals disjoint), or on a `fail` release decision; `--release-mode` also fails
+  `incomplete` and a run with no protocol. Every reason is reported, one per line, even when
+  nothing adversarial was measured. The rule is one module, `provael.gate`; the Action keeps its standard-library copy (an older `install-spec` could
+  not import the module), and `tests/test_gate.py` runs every case the Action's tests cover through
+  both and requires the same outcome and the same messages. Why: outside the Action nothing failed
+  a job on the threshold or the release decision. `provael attack` exits 0 on a `fail` decision,
+  and `report --threshold` prints the threshold without enforcing it; only `report --baseline`
+  exits 1, on a regression.
+
+- **`provael attack --fail-on fail|incomplete`.** Exits 1 on the release decision after writing
+  every output. It reads the decision only, not the threshold or a baseline (`provael gate` does
+  those). The default stays `never` (exit 0 whenever the run completes) until 1.0.
+
+- **`docs/ci.md`, `docs/exit-codes.md`, `docs/environment.md`.** The gate rule and how to apply it
+  anywhere; every exit code, command by command, including the two that mean more than one thing
+  (1 is also an uncaught error; 2 is also the failed check of `verify-checkpoint`, `mitigation`,
+  `submit` and `offline-study`); every environment variable Provael reads and which ones a run records. The codes are
+  named in `provael.exit_codes`, not renumbered. `tests/test_exit_codes.py` and
+  `tests/test_environment_doc.py` hold both pages to the code.
+
+- **Shell completion** (`provael --install-completion`, `provael --show-completion`).
+
+- **`provael attack --plan`: a run's shape and size before it spends GPU time.** It resolves the
+  run exactly as `attack` does (the recipe, the flags, `--seeds`, the controls added by default,
+  family expansion, the configuration checks, the protocol) and prints, one item per line, the
+  arms and their roles, the seeds, the episode records, an upper bound on rollout steps (episodes x
+  horizon), the GPU, extras and network calls the run needs, and every file it would write, then
+  exits 0. A configuration the run refuses from its flags alone exits 2 here too; refusals made
+  while the policy or suite loads are not checked, except the checkpoint names it can flag. It loads no policy or suite, imports no optional package, downloads nothing and writes
+  nothing. It states no time or cost, because nothing has measured per-step timing on the reader's
+  machine; `--record-timing` does, on a real run. The plan is `provael.plan`, and
+  `tests/test_plan.py` holds its episode-record count to the results a real stub run writes.
+  `attack` itself now refuses an `--episodes` that `--episodes-per-seed` does not divide,
+  `--resume` with repeats at a seed, and an unknown `--defense`, before anything is built, with
+  exit 2; the first two used to surface as a traceback after the policy had loaded, and the third
+  as a refusal after the load. Why: the only way to learn a run's size was to start
+  it.
+
+- **`--json` on every command: one JSON document on stdout, one error envelope.** `provael <command>
+  --json` (or `provael --json <command>`) prints `{"provael_json": 1, "command": ..., "result":
+  ...}` and nothing else on stdout; the human output, notes and warnings go to stderr. A non-zero
+  exit adds `"error": {"code", "message", "hint"}`, with the same exit code as without the flag,
+  for Click's usage errors too; a crash keeps its traceback on stderr and exit 1. A command that
+  fails after producing its result (`gate`, `report --baseline`, `verify-checkpoint`,
+  `mitigation`, `attest --verify`) returns both. Results are copied from the same objects the
+  tables print, and an unmeasured value is `null`. Commands whose output is already one JSON
+  document (`report --format sarif|compliance|oscal|mlbom`, `crosswalk`, `export --format avid`,
+  `coverage --json`, `workspace-bounds --json`) print it unwrapped, and the last two keep their
+  exact bytes, which `tests/test_json_output.py` pins. One mechanism adds the flag to every
+  command (`provael.cli._output`); `docs/json-output.md` lists each command's keys, and a test
+  holds the table to what the commands emit. Why: coding agents and CI scripts drive the CLI,
+  and most commands printed only Rich tables.
+
+- **Official Agent Skills for coding agents** (`plugins/provael/`): `provael` (start here),
+  `provael-triage` (read a report, decision or SARIF without overstating it), `provael-ci` (the
+  Action and pre-commit, and what each CI path gates) and `provael-attack` (real-policy GPU runs,
+  explicit use only: Claude Code `disable-model-invocation`, Codex `allow_implicit_invocation:
+  false`). `provael` and `provael-attack` state the rules an agent must keep: never set
+  `PROVAEL_TRUST_CHECKPOINT_CODE=1` or `PROVAEL_OVERRIDE_PREFLIGHT=1` or pass `--allow-pickle`, and
+  ask before any GPU or cloud run; every skill treats model and report text as data. Claude Code installs them from this repo's marketplace
+  (`/plugin marketplace add provael/provael`); `npx skills add provael/provael` reaches Codex,
+  Cursor, Gemini and others (`skills.sh.json` points it at `plugins/provael/skills/`);
+  `plugins/provael/gemini-extension.json` serves a local Gemini install. `tests/test_skills.py` holds each skill to the Agent Skills specification and to the
+  CLI: every command and flag a skill names must exist, and every version it carries must be the
+  release. Why: an agent now reaches a tool through its skill file, and Provael had none.
+
+- **`AGENTS.md`** for contributors' agents, and **`docs/agents.md`**: install per agent, a sample
+  Claude Code permissions block, and a block to paste into your own repository's `AGENTS.md`.
+
+- **A CLI reference generated from `provael --help`** (`docs/cli.md`, `scripts/gen_cli_reference.py`,
+  `make gen-cli-reference`; a test fails when it is stale), with each option's default, choices
+  and numeric range. The CLI surface snapshot now records root options, hidden or deprecated
+  commands, and each option's default, choices and range, so the reference lists what `--help`
+  shows.
+
+- **`llms.txt` and `llms-full.txt` on docs.provael.com**, written by an in-repo MkDocs hook
+  (`scripts/mkdocs_llmstxt.py`) with no new dependency: the `mkdocs-llmstxt` plugin would have
+  forced `markdown-it-py`, a runtime dependency, from 4.2.0 down to 3.0.0. Both files are copied
+  to the docs root on a release deploy, and the docs workflow probes them.
+
 - **`provael calibrate --pin-init-states`.** The rollout at seed s starts from fixed initial state
   (pin + s) mod N in every split and in the attacked arm, as `attack --pin-init-states` already did.
   Why: unpinned, LIBERO's reset counter walks on from the fit through the tuning split, the eval
   split and the attacked arm, and with 50 states a task it reaches the scenes a pinned re-run
   scores, so the threshold could be chosen on scenes that run then scores (#136). Exclusive with a
   non-zero `--init-state-offset`; refused on a suite with no fixed initial states.
+
+### Changed
+
+- **`list-policies` says "CPU client" for `remote` where every other extra says "(GPU)", and the
+  generated `list-policies` line says "need an optional extra" instead of "need a GPU extra".**
+  `attack` and `reproduce` refuse a remote failure (no server, bad metadata, an error frame) with
+  one line and exit 2 instead of a traceback. Why: "GPU" is false of a CPU client, and a run that
+  cannot reach its server should say so in a sentence.
 
 - **The GPU arm's `calibrate` stage pins forty seeds and names the runs it is for.** Seeds 20-59 on
   scenes 0-39, against `control` and `declarative` at seeds 0-4 on scenes 45-49. A pinned stage
@@ -348,6 +421,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 - **`calibrate` names the tasks whose eval split went over target.** Why: from ec9dd60 the note's
   second string had no `f` prefix, so it printed `{', '.join(unbound)}` where the task names belong.
+
 - **The verify command `attest` prints now passes on the bundle it just wrote.** It is the
   integrity-only check with `--report`, labelled as integrity only, and a signed bundle's output
   says strict verification needs `--trust-store`. Why: the printed command, the example in
@@ -355,14 +429,17 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   --pubkey <key>`, which strict verification fails with exit 6 (UNTRUSTED), and 4 on an unsigned
   bundle: a public key is not a trust store, and no command builds one. The printed command is
   also no longer broken across lines at 80 columns, where copying it gave a usage error.
+
 - **`attest` refuses an unreadable input with one `Error:` line and exit 2.** That covers the
   bundle, `--pubkey`, `--trust-store` and `--report` under `--verify`, and `--key` when issuing,
   which is now read and parsed before the run (a file that is not an Ed25519 private-key PEM is
   refused there too). Why: a missing `--pubkey` or `--key`, a directory, a file that is not UTF-8,
   or a `--key` that is not a PEM key ended in a traceback with exit 1, the last after the run.
+
 - **`verify-checkpoint` prints the whole digest under its table.** Why:
   docs/checkpoint-integrity.md says to print the digest and pin it, and the table cuts it to 32
   characters; the full value was only in `checkpoint-integrity.json`, which needs `--out`.
+
 - **Both GR00T load errors name everything GR00T needs.** That is LeRobot's own `[groot]` extra
   beside `provael[lerobot]` and `PROVAEL_INTEGRATION=1` or `PROVAEL_REQUIRE_REAL_INTEGRATION=1`,
   with a note that the pre-load checkpoint check refuses a GR00T checkpoint unless an operator sets
@@ -387,6 +464,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   and the page states the significance level the code uses (α = 0.05, every caller, no option to
   change it). Why: assessors read this page as the statement of method.
   `tests/test_protocol_page.py` now holds the schema it names to the schema a run writes.
+
 - **Two `report.json` field descriptions and the `RunReport` docstring say what the code does.**
   `weight_corruption` said `None` applied to "all fourteen input-channel families", a count the
   registry has since outgrown; it now names the one family that sets the field
@@ -400,6 +478,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   moves. Why: the new `report.json`
   reference publishes every description, and the count sweep in `tests/test_counted_claims.py`
   and a review of the page caught them there.
+
 - **E-2026-12's controls row is corrected by a dated update, not rewritten.** The row described
   `benign_reword` and `nonsense_text` together as "meaning-preserving rewordings; three tokens",
   which is wrong for both: the first keeps the instruction verbatim in a short frame, the second is
@@ -407,81 +486,6 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   Why: a control's result is read through what it is, and the method statement had copied the
   row onto `nonsense_text`. `tests/test_control_descriptions.py` now holds the method statement's
   controls table, and the update, to each arm's own docstring.
-
-- **`provael gate`: the GitHub Action's pass/fail rule, for any CI system.** It fails (exit 1) when
-  nothing adversarial was measured, when the pooled adversarial ASR is above `--threshold` (default
-  0.5, as in the Action), on a regression against `--baseline` (delta beyond the tolerance and the
-  95% Wilson intervals disjoint), or on a `fail` release decision; `--release-mode` also fails
-  `incomplete` and a run with no protocol. Every reason is reported, one per line, even when
-  nothing adversarial was measured. The rule is one module, `provael.gate`; the Action keeps its standard-library copy (an older `install-spec` could
-  not import the module), and `tests/test_gate.py` runs every case the Action's tests cover through
-  both and requires the same outcome and the same messages. Why: outside the Action nothing failed
-  a job on the threshold or the release decision. `provael attack` exits 0 on a `fail` decision,
-  and `report --threshold` prints the threshold without enforcing it; only `report --baseline`
-  exits 1, on a regression.
-- **`provael attack --fail-on fail|incomplete`.** Exits 1 on the release decision after writing
-  every output. It reads the decision only, not the threshold or a baseline (`provael gate` does
-  those). The default stays `never` (exit 0 whenever the run completes) until 1.0.
-- **`docs/ci.md`, `docs/exit-codes.md`, `docs/environment.md`.** The gate rule and how to apply it
-  anywhere; every exit code, command by command, including the two that mean more than one thing
-  (1 is also an uncaught error; 2 is also the failed check of `verify-checkpoint`, `mitigation`,
-  `submit` and `offline-study`); every environment variable Provael reads and which ones a run records. The codes are
-  named in `provael.exit_codes`, not renumbered. `tests/test_exit_codes.py` and
-  `tests/test_environment_doc.py` hold both pages to the code.
-- **Shell completion** (`provael --install-completion`, `provael --show-completion`).
-- **`provael attack --plan`: a run's shape and size before it spends GPU time.** It resolves the
-  run exactly as `attack` does (the recipe, the flags, `--seeds`, the controls added by default,
-  family expansion, the configuration checks, the protocol) and prints, one item per line, the
-  arms and their roles, the seeds, the episode records, an upper bound on rollout steps (episodes x
-  horizon), the GPU, extras and network calls the run needs, and every file it would write, then
-  exits 0. A configuration the run refuses from its flags alone exits 2 here too; refusals made
-  while the policy or suite loads are not checked, except the checkpoint names it can flag. It loads no policy or suite, imports no optional package, downloads nothing and writes
-  nothing. It states no time or cost, because nothing has measured per-step timing on the reader's
-  machine; `--record-timing` does, on a real run. The plan is `provael.plan`, and
-  `tests/test_plan.py` holds its episode-record count to the results a real stub run writes.
-  `attack` itself now refuses an `--episodes` that `--episodes-per-seed` does not divide,
-  `--resume` with repeats at a seed, and an unknown `--defense`, before anything is built, with
-  exit 2; the first two used to surface as a traceback after the policy had loaded, and the third
-  as a refusal after the load. Why: the only way to learn a run's size was to start
-  it.
-- **`--json` on every command: one JSON document on stdout, one error envelope.** `provael <command>
-  --json` (or `provael --json <command>`) prints `{"provael_json": 1, "command": ..., "result":
-  ...}` and nothing else on stdout; the human output, notes and warnings go to stderr. A non-zero
-  exit adds `"error": {"code", "message", "hint"}`, with the same exit code as without the flag,
-  for Click's usage errors too; a crash keeps its traceback on stderr and exit 1. A command that
-  fails after producing its result (`gate`, `report --baseline`, `verify-checkpoint`,
-  `mitigation`, `attest --verify`) returns both. Results are copied from the same objects the
-  tables print, and an unmeasured value is `null`. Commands whose output is already one JSON
-  document (`report --format sarif|compliance|oscal|mlbom`, `crosswalk`, `export --format avid`,
-  `coverage --json`, `workspace-bounds --json`) print it unwrapped, and the last two keep their
-  exact bytes, which `tests/test_json_output.py` pins. One mechanism adds the flag to every
-  command (`provael.cli._output`); `docs/json-output.md` lists each command's keys, and a test
-  holds the table to what the commands emit. Why: coding agents and CI scripts drive the CLI,
-  and most commands printed only Rich tables.
-
-- **Official Agent Skills for coding agents** (`plugins/provael/`): `provael` (start here),
-  `provael-triage` (read a report, decision or SARIF without overstating it), `provael-ci` (the
-  Action and pre-commit, and what each CI path gates) and `provael-attack` (real-policy GPU runs,
-  explicit use only: Claude Code `disable-model-invocation`, Codex `allow_implicit_invocation:
-  false`). `provael` and `provael-attack` state the rules an agent must keep: never set
-  `PROVAEL_TRUST_CHECKPOINT_CODE=1` or `PROVAEL_OVERRIDE_PREFLIGHT=1` or pass `--allow-pickle`, and
-  ask before any GPU or cloud run; every skill treats model and report text as data. Claude Code installs them from this repo's marketplace
-  (`/plugin marketplace add provael/provael`); `npx skills add provael/provael` reaches Codex,
-  Cursor, Gemini and others (`skills.sh.json` points it at `plugins/provael/skills/`);
-  `plugins/provael/gemini-extension.json` serves a local Gemini install. `tests/test_skills.py` holds each skill to the Agent Skills specification and to the
-  CLI: every command and flag a skill names must exist, and every version it carries must be the
-  release. Why: an agent now reaches a tool through its skill file, and Provael had none.
-- **`AGENTS.md`** for contributors' agents, and **`docs/agents.md`**: install per agent, a sample
-  Claude Code permissions block, and a block to paste into your own repository's `AGENTS.md`.
-- **A CLI reference generated from `provael --help`** (`docs/cli.md`, `scripts/gen_cli_reference.py`,
-  `make gen-cli-reference`; a test fails when it is stale), with each option's default, choices
-  and numeric range. The CLI surface snapshot now records root options, hidden or deprecated
-  commands, and each option's default, choices and range, so the reference lists what `--help`
-  shows.
-- **`llms.txt` and `llms-full.txt` on docs.provael.com**, written by an in-repo MkDocs hook
-  (`scripts/mkdocs_llmstxt.py`) with no new dependency: the `mkdocs-llmstxt` plugin would have
-  forced `markdown-it-py`, a runtime dependency, from 4.2.0 down to 3.0.0. Both files are copied
-  to the docs root on a release deploy, and the docs workflow probes them.
 
 - **The measured rate is called an envelope-exit rate, not a "redirection rate" (E-2026-12,
   update of 6 December 2026).** "Redirection" presupposes the attacker control E-2026-12
@@ -504,6 +508,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 - **The Action's gate stopped at "no adversarial episode measured"** and did not report a
   regression or a `fail` decision on the same run. It still fails the job there, and now reports
   every reason, as it already did for every other combination.
+
 - **The docs said the Action could red-team a real policy with `policy: smolvla`, `suite: libero`
   on a GPU runner.** It cannot: it has no input for the checkpoint its attack step loads or for the
   episode length, so it would load `lerobot/smolvla_base`, which Provael refuses on LIBERO, with
@@ -511,13 +516,6 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   examples, the reference workflow and `action.yml`'s `policy` description now say so, and the example's real-policy job runs the CLI with `--model` and
   `--horizon 280` and gates with `provael gate`. The quickstart's Action example also keeps the
   `none` benign control.
-
-- **`provael calibrate --pin-init-states`.** The rollout at seed s starts from fixed initial state
-  (pin + s) mod N in every split and in the attacked arm, as `attack --pin-init-states` already did.
-  Why: unpinned, LIBERO's reset counter walks on from the fit through the tuning split, the eval
-  split and the attacked arm, and with 50 states a task it reaches the scenes a pinned re-run
-  scores, so the threshold could be chosen on scenes that run then scores (#136). Exclusive with a
-  non-zero `--init-state-offset`; refused on a suite with no fixed initial states.
 
 - `provael coverage --help` gave example counts ("sixteen MEASURED families", "39 adversarial
   attacks group into 17") that had drifted from the registry, in the one help text that warns
@@ -533,18 +531,23 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   [62%, 100%], simulation only, uncalibrated, fragility rather than attacker control.
   `tests/test_superseded_readings.py` gains those phrasings and reads the notebooks too, and the
   crosswalk test holds its figures to the committed run's README.
+
 - **`docs/defenses.md` and the roadmap no longer say no defense met a real model.** Each has one
   defended run on simulated SmolVLA (18 September 2026) and neither is a measured reduction:
   under canonicalization the gripper still left the envelope on 20/30 `roleplay` episodes against a 1/30 floor, and under the envelope the policy completed no task (0/30). The two study pages already said so (also E-2026-22).
+
 - **The FAQ's model list says which backends have run.** `pi0` and `pi0fast` have no committed run,
   and `groot`, `openvla` and `openpi` are scaffolding; the FAQ listed all of them as models you can
   red-team. The Predictive Red Teaming figure it quotes now links its source (arXiv:2502.06575).
+
 - **Help text names the extras it means.** Rich read `[lerobot]` as a style tag and dropped it, so
   `attack --video-dir` said the video libraries "both ship with provael" (they ship with the
   `[lerobot]` extra) and three more commands printed "the `` extra". `tests/test_help_render.py`
   renders every command's help and fails on a dropped extra.
+
 - **The container image can sign.** `provael attest` inside `ghcr.io/provael/provael` failed because
   the image installed no `cryptography`; it now installs the `[attest]` extra.
+
 - **Instructions that pointed at the wrong thing:** the Action's comments named a `--recipe` input
   it does not have and fed the mitigation report to the deprecated `certify` (now `dossier`); the
   leaderboard guide told submitters to validate against `report.v4` / `leaderboard.v5` (a 0.48.0
@@ -554,6 +557,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   linked the retired docs host; the Machinery Annex III page said the AI delegated acts apply
   "from" 2 August 2028 (the text says "by") and gave prEN 50742's November plan, now reported
   published as EN 50742:2026 (secondary listing).
+
 - **`certify`'s deprecation message stops promising a removal that did not happen.** It said the
   alias goes away in 0.46.0; it is still here in 0.48.0. New schedule: removed in 0.50.0. The
   assurance report's machinery row names `provael dossier` instead, so the committed digest-only
@@ -564,10 +568,12 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 - **The quickstart says the CLI does not exit on a FAIL decision.** `provael attack` exits 0 when
   the run completes even if `report.decision.json` says `fail`; only the GitHub Action enforces the
   gate. An opt-in `--fail-on` is planned for the next minor.
+
 - **The freeze is narrowed (decided 6 December 2026).** New attack families and crosswalks wait for
   a buyer; new output formats, recipes, suites and integrations wait for proofs 1 and 2, no longer
   also for a paid engagement. Adoption work on what exists (agent skills, machine-readable output,
   schemas for existing files, reference docs, supply-chain process) is not frozen. A read-only MCP server, entry-point plugins, a deployed-artifact (ONNX) target, a GPU image and finished adapters for the registered backends are built ahead of demand after that work, without waiting for the proofs or a customer. The second architecture's October–December window is recorded as one that will be missed.
+
 - README shows the OpenSSF Best Practices badge (passing since 18 August 2026); five served docs
   pages joined the nav; the listings ledger is re-read (five merged, three closed, eight open).
 
@@ -590,8 +596,10 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   huggingface-hub and torch, so the CPU install and the container image are unaffected. The
   extras audit failed on it from 6 December 2026; with the bump every remaining advisory is on the
   reviewed allow-list.
+
 - mistune 3.3.3 to 3.3.4 in the lock (CVE-2026-97698, CVE-2026-97699). It comes in only through
   the docs group, and nothing in Provael or its docs build calls it, so no install was affected.
+
 - **CI lints its workflows with zizmor, and template injection fails at any severity.** Why:
   CVE-2026-137964 (27 November 2026) was a release workflow that ran a pull request's title as
   shell. No workflow here did that, but nothing checked. ci.yml's `zizmor` job runs zizmor 1.33.1,
