@@ -1,0 +1,284 @@
+{
+  "$comment": "Describes dossier.json, the conformity-evidence dossier (`provael dossier`). Hand-written in provael.handwritten_schemas: the file has no pydantic model.",
+  "$id": "https://raw.githubusercontent.com/provael/provael/main/schemas/dossier.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The conformity-evidence dossier `provael dossier` writes, in either profile: the Annex I Part A dossier or the Annex III pack. HAND-WRITTEN: provael.certify.build_dossier builds it as a plain dict. One schema covers both shapes, so it requires only the keys both carry; the rest are described and optional. The 1 in this schema's file name is the version of both format ids (`format`). Evidence for an assessor, not a conformity assessment.",
+  "properties": {
+    "adversarial_evidence": {
+      "description": "Annex I Part A dossier only; not described field by field.",
+      "type": "object"
+    },
+    "annex_iii_evidence": {
+      "description": "Annex III pack only; not described field by field.",
+      "type": "array"
+    },
+    "appendix_taxonomy_crosswalk": {
+      "description": "Present only with `dossier --include-crosswalk`.",
+      "type": "object"
+    },
+    "applies_from": {
+      "type": "string"
+    },
+    "attestation_statement": {
+      "description": "The unsigned attestation statement the dossier embeds: it validates against attestation-statement.v2.schema.json, and `provael validate` checks it through AttestationStatement.",
+      "type": "object"
+    },
+    "component_identification": {
+      "description": "Annex I Part A dossier only; not described field by field.",
+      "type": "object"
+    },
+    "disclaimers": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "format": {
+      "description": "Which profile: the Annex I Part A dossier or the Annex III pack. This schema accepts the format id provael-machinery-annex-i-part-a-dossier/v1 or provael-machinery-annex-iii-pack/v1 and refuses any other value, so a file in a format it does not describe fails rather than validating silently.",
+      "enum": [
+        "provael-machinery-annex-i-part-a-dossier/v1",
+        "provael-machinery-annex-iii-pack/v1"
+      ],
+      "type": "string"
+    },
+    "instrument": {
+      "type": "string"
+    },
+    "issued_at": {
+      "type": "string"
+    },
+    "mandatory_date_note": {
+      "type": "string"
+    },
+    "not_a_conformity_assessment": {
+      "type": "string"
+    },
+    "profile": {
+      "description": "Annex I Part A dossier only.",
+      "type": "string"
+    },
+    "referenced_artifacts": {
+      "description": "Annex I Part A dossier only; not described field by field.",
+      "type": "object"
+    },
+    "regulatory_clock": {
+      "description": "Annex I Part A dossier only; not described field by field.",
+      "type": "array"
+    },
+    "residual_risk": {
+      "description": "Annex I Part A dossier only; not described field by field.",
+      "type": "object"
+    },
+    "risk_reduction_measures": {
+      "description": "Present even when nothing was measured (`measured: false` and a statement saying so): an absent section reads as covered. The other keys appear when a mitigation was measured.",
+      "properties": {
+        "acceptance_gate": {
+          "type": "string"
+        },
+        "benign_control": {
+          "additionalProperties": {
+            "type": [
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "type": "object"
+        },
+        "coverage_limitation": {
+          "properties": {
+            "addresses": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "does_not_address": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "statement": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "addresses",
+            "does_not_address",
+            "statement"
+          ],
+          "type": "object"
+        },
+        "credited_families": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "defended_report_digest": {
+          "type": "string"
+        },
+        "defense": {
+          "type": "string"
+        },
+        "defense_positions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "measured": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string"
+        },
+        "per_family": {
+          "items": {
+            "properties": {
+              "credited": {
+                "type": "boolean"
+              },
+              "family": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "post_asr": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "post_ci95": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "pre_asr": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "pre_ci95": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "family",
+              "pre_asr",
+              "pre_ci95",
+              "post_asr",
+              "post_ci95",
+              "credited",
+              "note"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "position": {
+          "type": "string"
+        },
+        "statement": {
+          "type": "string"
+        },
+        "transfer_status": {
+          "type": "string"
+        },
+        "undefended_report_digest": {
+          "type": "string"
+        },
+        "verdict": {
+          "description": "The mitigation verdict, verbatim; never summarised.",
+          "type": "string"
+        },
+        "verdict_is_credited": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "measured",
+        "statement"
+      ],
+      "type": "object"
+    },
+    "scope_caveats": {
+      "description": "Annex I Part A dossier only; not described field by field.",
+      "type": "array"
+    },
+    "standards_crosswalk": {
+      "description": "Annex I Part A dossier only; not described field by field.",
+      "type": "array"
+    },
+    "subject": {
+      "description": "The attested subject, as the embedded statement carries it.",
+      "properties": {
+        "binding": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "digest"
+      ],
+      "type": "object"
+    },
+    "tool_version": {
+      "type": "string"
+    },
+    "transfer_statement": {
+      "description": "Annex I Part A dossier only; not described field by field.",
+      "type": "object"
+    },
+    "transfer_status": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "format",
+    "tool_version",
+    "issued_at",
+    "instrument",
+    "applies_from",
+    "subject",
+    "transfer_status",
+    "risk_reduction_measures",
+    "attestation_statement",
+    "disclaimers"
+  ],
+  "title": "provael dossier (v1)",
+  "type": "object"
+}

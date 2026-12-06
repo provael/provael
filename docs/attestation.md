@@ -99,6 +99,8 @@ From 0.45 a bundle carries a `provael-attestation/v2` statement, and two things 
   insurer sample's is over 100 KB), and AWS KMS signs pure Ed25519 (`ED25519_SHA_512`) only over a
   raw message of at most 4,096 bytes; a key held in KMS or an HSM can sign the record as it is.
   `provael.attest.signed_record` and `record_signing_message` build it.
+  [Attestation format](attestation-format.md) gives these bytes step by step, with test vectors
+  and an `openssl` command, for verifying a bundle without Python.
 
 **Compatibility.** A v1 bundle (issued up to 0.44) still verifies, by the v1 rule, and the verifier
 says which rule it applied. A verifier from 0.44 or earlier cannot verify a v2 bundle: upgrade the

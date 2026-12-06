@@ -1,0 +1,1 @@
+DSSEv1 42 application/vnd.provael.signed-record+json 306 {"format":"provael-signed-record/v1","payload_type":"application/vnd.provael.attestation+json","statement_sha256":"a44afcf046684c7ff8599a162727e34d3cb9f4845a5b2d72471e0499f7009920","subject_binding":"report-json-bytes/v1","subject_sha256":"e788311cec6218142bdbd9d1bf2ee00059527720b5a72bdadf0bcd39aa2e849f"}

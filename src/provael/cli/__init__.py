@@ -41,6 +41,7 @@ from provael.cli import reporting  # noqa: F401
 from provael.cli import certify  # noqa: F401
 from provael.cli import serve  # noqa: F401
 from provael.cli import evidence  # noqa: F401
+from provael.cli import validate  # noqa: F401
 from provael.cli import calibrate  # noqa: F401
 from provael.cli import bounds  # noqa: F401
 from provael.cli import status  # noqa: F401
