@@ -33,8 +33,16 @@ nav:
   - Quickstart: quickstart.md
   - First run, timed: first-run-transcript.md
   - Examples gallery: examples.md
+  - Notebooks:
+      - Overview: notebooks/index.md
+      - "01 · Provael in 5 minutes": notebooks/01_provael_in_5_minutes.md
+      - "02 · Red-team a real SmolVLA policy in LIBERO": notebooks/02_red_team_smolvla_libero.md
+      - "03 · Calibration & the benign-FPR control": notebooks/03_calibration_and_fpr.md
+      - "04 · Reading the report — SARIF, scorecard, compliance, OSCAL, AVID": notebooks/04_reading_the_report.md
+      - "05 · Bring your own VLA": notebooks/05_bring_your_own_policy.md
   - Attack catalog: attacks.md
   - Measurement protocol: protocol.md
+  - Method statement (draft): method-statement.md
   - Defenses: defenses.md
   - Leaderboard:
       - The board: leaderboard.md
@@ -68,8 +76,11 @@ nav:
       - Published ASR baselines: standards/published-asr-baselines.md
       - Listings & PRs: standards/listings.md
   - Python API: python-api.md
+  - Python API reference: api-reference.md
+  - report.json field reference: report-json.md
   - Glossary: glossary.md
   - Migration (schema v2): migration-v2.md
+  - Migration (schema v3 to v9): migration-v3-v9.md
   - vs. LLM red-team tools: comparison.md
   - Handbook (outline): handbook.md
   - Accelerators & TPU: accelerators.md
@@ -105,7 +116,9 @@ nav:
   - Reproduce a result: reproduction-request.md
   - Errata: errata.md
   - FAQ: faq.md
+  - Troubleshooting: troubleshooting.md
   - Open-core promise: open-core-promise.md
+  - Versioning and support (draft): support-policy.md
   - Roadmap: roadmap.md
 
 # Docs-site versioning. `extra.version.provider: mike` is what renders the selector; mike itself
@@ -132,6 +145,13 @@ markdown_extensions:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
 
+# In-repo build hooks, so no rendering dependency is added for them.
+# notebooks.py renders notebooks/*.ipynb (outside docs_dir) as pages without executing them; the
+# Notebooks section of the nav lists what it generates, and tests/test_notebook_pages.py holds the
+# two to each other.
+hooks:
+  - scripts/docs_hooks/notebooks.py
+
 plugins:
   - search
   # Every page's canonical URL is its /latest/ form, whichever version built it. With no `mike`
@@ -143,6 +163,27 @@ plugins:
   # only rewrites site_url when mike sets MIKE_DOCS_VERSION.
   - mike:
       canonical_version: latest
+  # docs/api-reference.md: signatures and docstrings rendered from src/ at build time, so the
+  # reference cannot fall behind the code. Static analysis only (griffe reads the source; nothing is
+  # imported). The extension turns Sphinx roles into code spans and pydantic Field(description=...)
+  # into field docs. Added to the docs group only: `uv export --no-dev` was unchanged by it.
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: sphinx
+            show_root_heading: true
+            show_root_full_path: true
+            heading_level: 2
+            show_source: false
+            show_signature_annotations: true
+            separate_signature: true
+            members_order: source
+            filters: ["!^_"]
+            extensions:
+              - scripts/docs_hooks/griffe_provael.py
   # The docs URLs were uppercase (/TOP10/, /DEFENSES/, /COMPLIANCE/…) and therefore
   # case-sensitive traps: a reader who typed or guessed the lowercase form got a 404, and so did
   # anything that lowercased a URL in transit. Renaming to lowercase fixes that but retires the
