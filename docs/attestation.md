@@ -51,10 +51,38 @@ provael attest --in runs/calib --out runs/attest
 # Sign with your organisation key instead of an ephemeral one
 provael attest --in runs/calib --key org-ed25519.pem --out runs/attest
 
-# Verify offline — recomputes the digests and checks the signature; --report checks the file too
-provael attest --verify runs/attest/attestation.json --pubkey runs/attest/attestation.pub \
+# Check integrity offline: recomputes the digests, and --report checks the file too. This is
+# integrity only; it does not establish who signed the bundle, and says so. --report names the
+# report.json the bundle was issued from: runs/attest/report.json after the first command above,
+# runs/calib/report.json after the other two.
+provael attest --verify runs/attest/attestation.json --integrity-only \
+  --report runs/attest/report.json
+
+# Strict verification also checks the signature and needs a trust store holding the signer's
+# key: a valid signature from a key outside it is UNTRUSTED (exit 6). --pubkey alone is not one.
+provael attest --verify runs/attest/attestation.json --trust-store trust.json \
   --report runs/attest/report.json
 ```
+
+The CLI does not build a trust store. It is a JSON file of this shape, one entry per signer you
+trust; `keyid` is the first 16 hex characters of the SHA-256 of the public-key PEM's bytes
+(`provael.attest.keyid_of` computes it), and `not_before`, `not_after` and `status` are optional:
+
+```json
+{
+  "format": "provael-trust-store/v1",
+  "keys": [
+    {
+      "keyid": "<16 hex characters>",
+      "public_key_pem": "-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----\n",
+      "subject": "Example Org release key"
+    }
+  ]
+}
+```
+
+`attest` prints the integrity-only command for the bundle it just wrote. Strict verification
+needs a trust store, and the CLI does not build one.
 
 `attest` writes `attestation.json` (the bundle), `attestation.pub` (the public key, for ephemeral
 signing), and `report.compliance.md` (the human-readable evidence) into `--out`.

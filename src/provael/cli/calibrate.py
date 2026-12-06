@@ -209,7 +209,7 @@ def calibrate(
         # the threshold now would turn the eval split back into tuning data.
         _err.print(
             f"\n[red]eval split:[/red] {len(unbound)} calibration(s) exceeded the target FPR on "
-            "the eval split ({', '.join(unbound)}). Written as fitted; nothing was re-fitted on "
+            f"the eval split ({', '.join(unbound)}). Written as fitted; nothing was re-fitted on "
             "the eval seeds. Each carries an INVALID binding, and a run under it reports the "
             "predicate as tuned, not bound — add benign rollouts and re-fit, or raise the target "
             "and say so."

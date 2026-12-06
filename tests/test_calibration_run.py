@@ -273,3 +273,22 @@ def test_cli_calibrate_prints_the_eval_column_and_two_way_says_none(tmp_path: Pa
     assert "none (two-way)" in two.output
     written = json.loads((tmp_path / "two" / "stub__stub__reach.json").read_text())
     assert written["split"] == "two-way" and written["binding"] is None
+
+
+def test_cli_calibrate_names_the_tasks_whose_eval_split_failed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The eval-split note names each task over target. From ec9dd60 its second string literal had
+    no `f` prefix, so it printed the placeholder `{', '.join(unbound)}` instead of the names."""
+    failed = _stub_calibration()["reach"].model_copy(deep=True, update={"eval_fpr": 0.5})
+    assert failed.binding is not None
+    failed.binding.achieved_eval_fpr = 0.5
+    assert failed.binding.valid()[0] is False
+    monkeypatch.setattr(
+        "provael.cli.calibrate.calibrate_suite", lambda *args, **kwargs: {"reach": failed}
+    )
+    result = runner.invoke(app, ["calibrate", "--out", str(tmp_path)], env=_PLAIN)
+    assert result.exit_code == 0, result.output
+    text = " ".join(result.output.split())
+    assert "exceeded the target FPR on the eval split (reach)." in text
+    assert "join(unbound)" not in text
