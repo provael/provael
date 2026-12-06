@@ -66,15 +66,20 @@ rather than discovering the shape from a review comment:
 
 | artifact | schema |
 |---|---|
-| `report.json` | [`schemas/report.v4.schema.json`](https://raw.githubusercontent.com/provael/provael/main/schemas/report.v4.schema.json) |
-| `leaderboard.json` | [`schemas/leaderboard.v5.schema.json`](https://raw.githubusercontent.com/provael/provael/main/schemas/leaderboard.v5.schema.json) |
+| `report.json` | [`schemas/report.v9.schema.json`](https://raw.githubusercontent.com/provael/provael/main/schemas/report.v9.schema.json) |
+| `leaderboard.json` | [`schemas/leaderboard.v7.schema.json`](https://raw.githubusercontent.com/provael/provael/main/schemas/leaderboard.v7.schema.json) |
 
 ```bash
 pip install check-jsonschema
 check-jsonschema --schemafile \
-  https://raw.githubusercontent.com/provael/provael/main/schemas/report.v4.schema.json \
+  https://raw.githubusercontent.com/provael/provael/main/schemas/report.v9.schema.json \
   runs/repro/report.json
 ```
+
+On main (not yet in a release), `provael validate runs/repro/report.json` checks the file through
+the model the schema is generated from, without a second tool; [docs/schemas.md](docs/schemas.md)
+says how that differs from a JSON Schema validator and lists the schema for every other evidence
+file.
 
 They are **generated from the pydantic models**, not written by hand from example files, so they
 describe the contract rather than describing whatever happens to be committed today. Every artifact

@@ -45,6 +45,7 @@ nav:
   - Compliance:
       - Crosswalk: compliance/index.md
       - Signed attestation: attestation.md
+      - "Attestation format: verify without Python": attestation-format.md
       - Checkpoint integrity (supply chain): checkpoint-integrity.md
       - Machinery Regulation 2027: compliance/machinery-reg-2027.md
       - Machinery Annex I Part A dossier: compliance/machinery-annex-i-part-a.md
@@ -68,6 +69,7 @@ nav:
       - Published ASR baselines: standards/published-asr-baselines.md
       - Listings & PRs: standards/listings.md
   - Python API: python-api.md
+  - Evidence schemas & validate: schemas.md
   - Glossary: glossary.md
   - Migration (schema v2): migration-v2.md
   - vs. LLM red-team tools: comparison.md

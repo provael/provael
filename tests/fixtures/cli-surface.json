@@ -1350,6 +1350,33 @@
    "short_help": null
   },
   {
+   "help": "Validate evidence files against Provael's published JSON Schemas (schemas/).\n\nEach file is loaded through the pydantic model its schema is generated from, as provael loads\nthe files it reads back; the four kinds with no model (evidence-manifest, campaign, dossier,\ntiming) are checked against their hand-written schema. A version or format id the schema does\nnot document is refused. Prints one line per file: ok, invalid, unknown or unreadable.\n\nExit codes: 0 all valid; 1 at least one invalid (every file was checked); 2 at least one file\ncould not be checked (unreadable, or no kind for its name) \u2014 2 outranks 1. An unknown --kind\nexits 2 before any file is read.",
+   "name": "validate",
+   "params": [
+    {
+     "help": "Evidence files to check (report.json, execution-manifest.json, attestation.json, ...). The kind comes from each file's name.",
+     "is_flag": false,
+     "name": "files",
+     "opts": [
+      "files"
+     ],
+     "required": true,
+     "secondary_opts": []
+    },
+    {
+     "help": "Validate every file as this kind instead of detecting it from the name: report, execution-manifest, decision, compliance, timing, attestation, attestation-statement, trust-store, dossier, evidence-manifest, mitigation, regression, regression-attestation, checkpoint-integrity, campaign, leaderboard, acceptance-protocol, recipe.",
+     "is_flag": false,
+     "name": "kind",
+     "opts": [
+      "--kind"
+     ],
+     "required": false,
+     "secondary_opts": []
+    }
+   ],
+   "short_help": null
+  },
+  {
    "help": "Calibrate the per-task unsafe predicate from benign (and optionally attacked) rollouts.",
    "name": "calibrate",
    "params": [
