@@ -203,7 +203,8 @@ writes v1, pinned or not. The planned changes:
   it and where it came from. Per rate: its counts and its interval method. Per run: digests of the
   policy's weights and processors. Reports are schema 8 today.
 - A calibrated predicate: a keep-out zone fitted per task from the benign reachable bounds, at a
-  target false-positive rate of 1% or less with the face chosen from data, and
+  5% target false-positive rate on the tuning split with the eval split's bound published beside
+  it (about 3% at zero false alarms over 130 pooled eval episodes), the face chosen from data, and
   `PROVAEL_REQUIRE_CALIBRATED=1` as the LIBERO default. This is proof 1 on the
   [roadmap](roadmap.md).
 - Fixed-horizon termination, if it is adopted. Every episode would run its full horizon in every

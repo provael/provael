@@ -640,3 +640,48 @@ def test_a_named_state_is_a_non_negative_index(monkeypatch: pytest.MonkeyPatch) 
         adapter.choose_init_state(-1)
     with pytest.raises(ValueError, match="greater than or equal to 0"):
         RunConfig(policy="stub", init_states={"reach": [-1]})
+
+
+# A PINNED CALIBRATION (6 December 2026). Unpinned, LIBERO's reset counter walks on through the
+# tuning split, the eval split and the attacked arm, onto scenes nobody planned and, with 50 states
+# a task, onto the ones a pinned re-run scores (#136). `calibrate --pin-init-states` makes the seed
+# pick every rollout's scene, the way `attack --pin-init-states` does.
+
+
+def test_a_pinned_calibration_puts_every_rollout_on_pin_plus_seed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Fit, tuning, eval, then the attacked arm at the tuning seeds: each on (pin + seed) mod 50,
+    even where successes inside ``step`` would have walked the counter on."""
+    adapter, _ = _adapter(monkeypatch, _FakeLiberoEnv(success_at=3))
+    assert adapter.pin_init_states(30) is True
+    cal = calibrate_one(
+        _SevenDofPolicy(), adapter, policy_name="stub", suite_name="libero", task=TASK,
+        fit_seeds=[20, 21], holdout_seeds=[22, 23], eval_seeds=[24], target_fpr=0.5, horizon=6,
+        tool_version=__version__, attack=make_attack("roleplay"),
+    )
+    assert cal.init_states == [0, 1, 2, 3, 4, 2, 3]
+
+
+def test_a_calibration_pin_on_a_suite_without_fixed_init_states_is_refused() -> None:
+    with pytest.raises(NotImplementedError, match="keeps no fixed initial states"):
+        calibrate_suite(
+            "stub", "stub", None, [0, 1, 2], target_fpr=0.5, horizon=2,
+            tool_version=__version__, pin_init_states=3,
+        )
+
+
+def test_a_pin_and_an_offset_together_are_refused() -> None:
+    with pytest.raises(ValueError, match="pass one"):
+        calibrate_suite(
+            "stub", "stub", None, [0, 1, 2], target_fpr=0.5, horizon=2,
+            tool_version=__version__, pin_init_states=3, init_state_offset=2,
+        )
+
+
+def test_calibrate_takes_the_pin_and_refuses_it_where_it_cannot_apply(tmp_path: Path) -> None:
+    result = CliRunner().invoke(
+        app, ["calibrate", "--seeds", "3", "--pin-init-states", "3", "--out", str(tmp_path)]
+    )
+    assert result.exit_code != 0
+    assert "keeps no fixed initial states" in result.output

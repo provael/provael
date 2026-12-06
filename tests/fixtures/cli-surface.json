@@ -1464,6 +1464,16 @@
      "secondary_opts": []
     },
     {
+     "help": "Start the rollout at seed s from fixed initial state (N + s) mod the suite's count, in every split and in the attacked arm, so the seed picks the scene (LIBERO). Without it a reset counter walks the scenes and the later splits land on states nobody planned. Exclusive with a non-zero --init-state-offset. The GPU arm's plan step checks the pinned scenes against the runs scored under the fit (#136).",
+     "is_flag": false,
+     "name": "pin_init_states",
+     "opts": [
+      "--pin-init-states"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
      "help": "Output directory for calibration artifacts.",
      "is_flag": false,
      "name": "out",

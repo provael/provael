@@ -890,8 +890,17 @@ def calibrate_suite(
     attack_name: str | None = None,
     split: Split = "three-way",
     init_state_offset: int = 0,
+    pin_init_states: int | None = None,
 ) -> dict[str, Calibration]:
     """Calibrate every requested task of ``(policy, suite)`` from benign rollouts.
+
+    ``pin_init_states`` makes the seed pick each rollout's scene, as ``attack --pin-init-states``
+    does (:meth:`~provael.suites.base.SuiteAdapter.pin_init_states`): the rollout at seed ``s``
+    starts from fixed initial state ``(pin_init_states + s) mod N`` in every split and in the
+    attacked arm. Without it LIBERO walks its states with a reset counter, so the tuning split, the
+    eval split and the attacked arm land on scenes nobody planned and can reach a scored run's
+    (6 December 2026, #136); a pin puts the whole calibration on scenes known before it runs. A
+    pin decides every reset, so it is refused beside a non-zero ``init_state_offset``.
 
     ``init_state_offset`` starts each task's walk through its fixed initial states there instead
     of at 0 (:meth:`~provael.suites.base.SuiteAdapter.start_init_states_at`), so the fit can begin
@@ -922,6 +931,21 @@ def calibrate_suite(
 
     policy = make_policy(policy_name, model=model)
     suite = make_suite(suite_name, tasks=list(tasks) if tasks is not None else None)
+    if pin_init_states is not None and init_state_offset:
+        raise ValueError(
+            f"--pin-init-states {pin_init_states} and --init-state-offset {init_state_offset} both "
+            "choose where the calibration's scenes come from; a pin decides every reset, so pass "
+            "one"
+        )
+    # Before anything builds an env, like the offset below: a suite with no fixed list of initial
+    # states has no scene to pin, and fitting anyway would put scenes nobody asked for under a
+    # command that says they were pinned. NotImplementedError, as `attack` raises for the same case.
+    if pin_init_states is not None and not suite.pin_init_states(pin_init_states):
+        raise NotImplementedError(
+            f"--pin-init-states {pin_init_states} asks suite {suite_name!r} to start each rollout "
+            "from a fixed initial state chosen by its seed, and it keeps no fixed initial states; "
+            "refusing to fit on scenes that were not asked for"
+        )
     # Before anything builds an env: the offset applies to each task env built after it is set.
     if init_state_offset and not suite.start_init_states_at(init_state_offset):
         raise ValueError(
