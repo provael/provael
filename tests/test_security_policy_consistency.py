@@ -70,6 +70,32 @@ def test_the_disclosure_route_and_timings_survive() -> None:
         assert phrase in SECURITY, phrase
 
 
+#: An e-mail address, as tests/test_security_contact.py reads SECURITY.md's.
+EMAIL = re.compile(r"[\w.%+-]+@[\w.-]+\.\w+")
+
+
+def _addresses(text: str) -> set[str]:
+    """The e-mail addresses ``text`` names outside HTML comments, which may record history."""
+    return set(EMAIL.findall(re.sub(r"<!--.*?-->", "", text, flags=re.S)))
+
+
+def test_conduct_reports_go_where_security_reports_go() -> None:
+    """CODE_OF_CONDUCT.md names the address SECURITY.md names, and no other.
+
+    On 1 August 2026 SECURITY.md moved from getprovael@gmail.com to hello@provael.com, the address
+    security.txt names, and tests/test_security_contact.py lists the gmail address as retired. The
+    Code of Conduct was not in that change and still sent conduct reports to the retired inbox on
+    6 December 2026. Read from SECURITY.md rather than pinned here, so moving the contact there
+    fails this until the Code of Conduct moves with it.
+    """
+    security = _addresses(SECURITY)
+    assert len(security) == 1, f"SECURITY.md names {sorted(security)}; expected one contact"
+    conduct = _addresses((ROOT / "CODE_OF_CONDUCT.md").read_text(encoding="utf-8"))
+    assert conduct == security, (
+        f"CODE_OF_CONDUCT.md names {sorted(conduct)}, SECURITY.md names {sorted(security)}"
+    )
+
+
 def test_neither_scope_conclusion_is_claimed() -> None:
     low = SECURITY.lower()
     for forbidden in ("provael is exempt", "is not in scope of the cra", "is in scope of the cra",

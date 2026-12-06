@@ -625,6 +625,12 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Security
 
+- **The Code of Conduct sends reports to hello@provael.com, the address SECURITY.md and
+  security.txt give.** It still named getprovael@gmail.com, the inbox SECURITY.md retired on
+  1 August 2026, so a conduct report went to an address the project had stopped naming anywhere
+  else. `tests/test_security_policy_consistency.py` now reads SECURITY.md's address and fails
+  when CODE_OF_CONDUCT.md names any other.
+
 - **SECURITY.md says what happens after a report:** acknowledge, confirm, fix and disclose, the
   embargo, and the GitHub advisory and CVE route. The steps restate only what the file already
   committed to; every new number or promise (an assessment target, fix targets by severity, CVSS
