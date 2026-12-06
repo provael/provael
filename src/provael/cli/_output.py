@@ -55,11 +55,12 @@ from contextvars import ContextVar
 from dataclasses import dataclass, fields, is_dataclass
 from enum import Enum
 from pathlib import PurePath
-from typing import IO, Any, NoReturn
+from typing import IO, Annotated, Any, NoReturn
 
 import typer
 from pydantic import BaseModel
 from typer.core import TyperGroup, TyperOption
+from typer.main import get_command
 
 #: The envelope's version. Bumped only when a key a consumer reads changes meaning or disappears;
 #: a NEW key in a command's ``result`` is not a breaking change and does not bump it.
@@ -231,15 +232,28 @@ def _chain(existing: Callable[..., Any] | None) -> Callable[..., Any]:
 
 
 def _json_option() -> TyperOption:
-    return TyperOption(
-        param_decls=[JSON_FLAG],
-        is_flag=True,
-        default=False,
-        expose_value=False,
-        is_eager=True,
-        callback=_on_json_option,
-        help=JSON_HELP,
-    )
+    """A fresh ``--json`` flag, built the way Typer builds every other option.
+
+    ``TyperOption``'s constructor is Typer's own internal API, and calling it directly broke:
+    typer 0.29 made ``type_descriptor`` a required argument, and every command failed at import
+    under a plain ``pip install`` (found 6 Dec 2026, when the checkpoint security gate resolved
+    typer 0.29.3 while ``uv.lock`` pins 0.26.6). So the flag is declared on a throwaway command
+    through the public ``typer.Option`` and taken from the command Typer builds; only the three
+    attributes Typer's signature cannot express are set afterwards.
+    """
+    probe = typer.Typer()
+
+    @probe.command()
+    def _probe(json: Annotated[bool, typer.Option(JSON_FLAG, help=JSON_HELP)] = False) -> None:
+        """Never run; it only carries the option's declaration."""
+
+    option = next(p for p in get_command(probe).params if JSON_FLAG in p.opts)
+    if not isinstance(option, TyperOption):  # pragma: no cover - Typer builds TyperOption today
+        raise TypeError(f"Typer built {type(option).__name__} for {JSON_FLAG}, not TyperOption")
+    option.expose_value = False
+    option.is_eager = True
+    option.callback = _on_json_option
+    return option
 
 
 def add_json_option(command: Any) -> None:

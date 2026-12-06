@@ -407,6 +407,14 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **Every command failed at import under typer 0.29.3 (on main only, never released).** The
+  `--json` flag was built with Typer's internal `TyperOption(...)` constructor, and typer 0.29 made
+  its `type_descriptor` argument required. CI installs from `uv.lock` (typer 0.26.6) and stayed
+  green; the checkpoint security gate, which installs with pip, went red after the merge. The flag
+  is now built through the public `typer.Option`, a test bans the direct call, and a new CI job,
+  `newest-deps-smoke`, installs the checkout with the newest dependencies its ranges allow and runs
+  `--help`, `--json`, a scan and a report on every PR. The released 0.48.0 is unaffected.
+
 - **The release notes named the wrong cosign for the asset bundles.** They said "cosign >= 2.2",
   but the bundles on 0.44.0 to 0.48.0 were written by cosign 3.0.6 in the Sigstore bundle format,
   which cosign 3.x reads by default and cosign 2.4 or later only with `--new-bundle-format`. The

@@ -525,3 +525,28 @@ def test_golden_doctor() -> None:
     _check_golden("doctor", render_document(shape) + "\n")
     pypi = next(c for c in checks if c["name"] == "pypi")
     assert pypi["value"] == "skipped (--offline)"  # markup removed, as printed
+
+
+def test_the_json_flag_is_built_through_typers_public_api() -> None:
+    """``TyperOption(...)`` is Typer's internal constructor; typer 0.29 changed it (6 Dec 2026).
+
+    Calling it directly made every command fail at import under a plain ``pip install`` that
+    resolved typer 0.29.3, while CI, installing from uv.lock, stayed green. The flag is now taken
+    from a command Typer builds itself, so its shape is checked here and the direct call is banned.
+    """
+    import re
+    from pathlib import Path
+
+    from provael.cli._output import _json_option, _on_json_option
+
+    option = _json_option()
+    assert option.opts == [JSON_FLAG] and not option.secondary_opts
+    assert option.is_flag and option.default is False
+    assert option.expose_value is False and option.is_eager is True
+    assert option.callback is _on_json_option
+    assert _json_option() is not option, "each command needs its own option object"
+
+    src = Path(__file__).resolve().parents[1] / "src"
+    direct = [str(p.relative_to(src)) for p in src.rglob("*.py")
+              if re.search(r"\bTyperOption\(", p.read_text(encoding="utf-8"))]
+    assert direct == [], f"construct options through typer.Option, not TyperOption(): {direct}"
