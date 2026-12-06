@@ -4,7 +4,6 @@
 
 from __future__ import annotations
 
-import contextlib
 import json
 import time
 from pathlib import Path
@@ -40,11 +39,14 @@ from provael.compliance import (
 from provael.config import RunConfig
 from provael.coverage import FIXTURE_POLICIES
 from provael.gate import FailOn, decision_blocks
+from provael.ledger import LedgerReplayError
 from provael.mlbom import ML_BOM_JSON, write_ml_bom
 from provael.oscal import OSCAL_JSON, write_oscal
 from provael.plan import PlanFlags, RunPlan, build_plan, render_plan
 from provael.plugins import PluginError, forget_loaded
 from provael.policies.lerobot_adapter import IncompatiblePolicyError, MissingLeRobotError
+from provael.policies.openpi_adapter import MissingOpenPiError, OpenPiTransportError
+from provael.policies.openvla_adapter import MissingOpenVLAError, UnpinnedRemoteCodeError
 from provael.policies.registry import REQUIRES_LEROBOT
 from provael.policies.remote_protocol import RemotePolicyError
 from provael.recipes import FULL_SWEEP, fixture_only_families, full_sweep_attacks, load_recipe
@@ -55,7 +57,9 @@ from provael.report import (
 from provael.reproductions import get_reproduction
 from provael.runner import (
     CompetenceCheckError,
+    EmptySuiteError,
     InitStatePlanError,
+    NonFiniteActionError,
     ResumeModeError,
     ScenePinError,
     UnreadParameterError,
@@ -73,9 +77,30 @@ from provael.sidecars import (
     write_chunks,
     write_timing,
 )
+from provael.suites.keepout_zones import UncalibratedZoneError
 from provael.suites.libero import suite_and_ids_from_tasks
+from provael.suites.vla_arena import MissingVlaArenaError
 from provael.types import RunReport
 from provael.verdict import ReleaseDecision, write_decision
+
+#: Refusals raised from inside :func:`~provael.runner.run` that are the operator's to fix, each
+#: turned into one ``Error:`` line and exit 2 by ``attack`` and ``reproduce`` rather than a
+#: traceback. The declared backends' own classes: an extra that is not installed, an unpinned
+#: remote-code load in release mode, an openpi server that cannot be reached or stops answering.
+#: Then a suite that exposes no tasks, a policy whose action went non-finite, a ``--resume`` ledger
+#: too old to replay, and an uncalibrated task under ``PROVAEL_REQUIRE_CALIBRATED``. Named classes,
+#: not ``ValueError`` at large, so a bug inside a simulator still ends in its traceback.
+_RUN_REFUSALS: tuple[type[Exception], ...] = (
+    MissingOpenVLAError,
+    UnpinnedRemoteCodeError,
+    MissingOpenPiError,
+    OpenPiTransportError,
+    MissingVlaArenaError,
+    EmptySuiteError,
+    NonFiniteActionError,
+    LedgerReplayError,
+    UncalibratedZoneError,
+)
 
 
 def _add_controls(overrides: dict[str, object], base: dict[str, object]) -> list[str]:
@@ -545,9 +570,8 @@ def attack(
     uses_lerobot = config.suite == "libero" or config.policy in REQUIRES_LEROBOT
     task_suite = None
     if config.suite == "libero":
-        # A mixed or unknown task list is refused when the suite is built, below.
-        with contextlib.suppress(ValueError):
-            task_suite = suite_and_ids_from_tasks(config.tasks or [])[0]
+        # A mixed or unknown task list was refused above, by check_run_design.
+        task_suite = suite_and_ids_from_tasks(config.tasks or [])[0]
     for line in drift_warnings(
         installed_versions(), suite=config.suite, uses_lerobot=uses_lerobot, task_suite=task_suite
     ):
@@ -604,6 +628,9 @@ def attack(
         # arms started from different scenes stops rather than writing pairs that are not pairs;
         # a ledger written under the other termination mode is not resumed into this one; an
         # attack setting that was never read is not reported as in force.
+        _fail(str(exc))
+        return
+    except _RUN_REFUSALS as exc:
         _fail(str(exc))
         return
     elapsed = time.perf_counter() - started
@@ -781,6 +808,9 @@ def reproduce(
         MissingLeRobotError, IncompatiblePolicyError, RemotePolicyError, NotImplementedError,
         PluginError,
     ) as exc:
+        _fail(str(exc))
+        return
+    except _RUN_REFUSALS as exc:
         _fail(str(exc))
         return
     except KeyError as exc:

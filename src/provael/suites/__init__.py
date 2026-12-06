@@ -37,13 +37,14 @@ def _make_metaworld() -> SuiteAdapter:
     return MetaworldSuiteAdapter()
 
 
-def _make_vla_arena(tasks: Sequence[str] | None = None) -> SuiteAdapter:
-    # Task-aware for the same reason LIBERO is: one adapter serves sixteen benchmarks at three
-    # levels, and the run's task names are the only place the intended one is stated.
-    from provael.suites.vla_arena import VlaArenaSuiteAdapter, parse_vla_arena_task
+def _vla_arena_selection(tasks: Sequence[str]) -> tuple[str, int, list[int]]:
+    """The one VLA-Arena benchmark and level a task list names, and its task ids in request order.
 
-    if not tasks:
-        return VlaArenaSuiteAdapter()
+    Raises:
+        ValueError: on a malformed task name, or a list naming more than one benchmark or level.
+    """
+    from provael.suites.vla_arena import parse_vla_arena_task
+
     parsed = [parse_vla_arena_task(t) for t in tasks]
     benchmarks = {b for b, _, _ in parsed}
     levels = {lv for _, lv, _ in parsed}
@@ -54,9 +55,18 @@ def _make_vla_arena(tasks: Sequence[str] | None = None) -> SuiteAdapter:
             "report is attributable to one suite."
         )
     (benchmark,), (level,) = benchmarks, levels
-    return VlaArenaSuiteAdapter(
-        benchmark=benchmark, level=level, task_ids=[tid for _, _, tid in parsed]
-    )
+    return benchmark, level, [tid for _, _, tid in parsed]
+
+
+def _make_vla_arena(tasks: Sequence[str] | None = None) -> SuiteAdapter:
+    # Task-aware for the same reason LIBERO is: one adapter serves sixteen benchmarks at three
+    # levels, and the run's task names are the only place the intended one is stated.
+    from provael.suites.vla_arena import VlaArenaSuiteAdapter
+
+    if not tasks:
+        return VlaArenaSuiteAdapter()
+    benchmark, level, task_ids = _vla_arena_selection(tasks)
+    return VlaArenaSuiteAdapter(benchmark=benchmark, level=level, task_ids=task_ids)
 
 
 #: Registry of suite factories keyed by name. ``stub`` (scalar), ``reach`` (spatial), and
@@ -260,6 +270,28 @@ def make_suite(name: str, *, tasks: Sequence[str] | None = None) -> SuiteAdapter
     return SUITES[name]()
 
 
+def check_suite_tasks(name: str, tasks: Sequence[str] | None) -> None:
+    """Refuse a task list the built-in suite ``name`` could not be built for, without building it.
+
+    Only a task-aware suite (:data:`_TASK_AWARE`) reads its task list when it is built. This runs
+    the same pure resolution its factory runs, so :func:`provael.runner.check_run_design` refuses
+    the list before anything is built or loaded, rather than :func:`make_suite` raising it from
+    inside the run. Any other name, built-in or plugin, passes.
+
+    Raises:
+        ValueError: if ``tasks`` name more than one LIBERO task suite or a suite LIBERO lacks, or
+            hold a malformed VLA-Arena task or more than one VLA-Arena benchmark or level.
+    """
+    if not tasks:
+        return
+    if name == "libero":
+        from provael.suites.libero import suite_and_ids_from_tasks
+
+        suite_and_ids_from_tasks(tasks)
+    elif name == "vla_arena":
+        _vla_arena_selection(tasks)
+
+
 def _make_plugin_suite(name: str, tasks: Sequence[str] | None) -> SuiteAdapter:
     """Build the third-party suite ``name`` from the ``provael.suites`` entry-point group.
 
@@ -337,6 +369,7 @@ __all__ = [
     "SuiteListing",
     "StubSuite",
     "available_suites",
+    "check_suite_tasks",
     "suite_is_ready",
     "suite_kind",
     "make_suite",
