@@ -320,12 +320,16 @@ def _emit_execution_manifest(
     defense: str | None = None,
     decision: ReleaseDecision | None = None,
     sidecars: dict[str, str] | None = None,
+    deviations: list[str] | None = None,
 ) -> Path:
     """Write execution-manifest.json (runtime provenance) beside the deterministic report.json.
 
     The manifest carries the wall-clock, OS/Python, commit, and (redacted) environment that must
     NOT enter report.json; it is bound to the report by the report's canonical digest, and to any
-    opt-in sidecar (``sidecars``: file name -> sha256) by that file's digest. Returns its path.
+    opt-in sidecar (``sidecars``: file name -> sha256) by that file's digest. ``deviations`` go
+    into the manifest's existing field of that name: a run that loaded a third-party plugin names
+    the providing distribution and version there (:meth:`provael.plugins.PluginEntry.provenance`),
+    so report.json is unchanged for every run that loaded none. Returns its path.
     """
     from datetime import timedelta
 
@@ -360,6 +364,7 @@ def _emit_execution_manifest(
         env=dict(os.environ),
         decision=decision,
         sidecars=sidecars,
+        deviations=deviations,
     )
     # Name from provael.watch, not a literal: the freshness badge reads this exact file, and a
     # drift between the two halves makes every future measurement invisible to it.
@@ -368,6 +373,99 @@ def _emit_execution_manifest(
     path = out_dir / EXECUTION_MANIFEST
     path.write_text(to_execution_manifest_json(manifest), encoding="utf-8")
     return path
+
+
+def _note_shadowed_plugins(policy: str, suite: str) -> None:
+    """Say on stderr when an installed plugin declares the name of the built-in about to run.
+
+    Built-ins always win, so the plugin is not loaded; the note exists so nobody believes a
+    plugin they installed is what ran.
+    """
+    from provael.plugins import POLICY_GROUP, SUITE_GROUP, shadowing
+    from provael.policies.registry import POLICIES
+    from provael.suites import SUITES
+
+    checks = (
+        ("policy", POLICY_GROUP, policy, POLICIES), ("suite", SUITE_GROUP, suite, SUITES)
+    )
+    for kind, group, name, builtins in checks:
+        if name not in builtins:
+            continue
+        for entry in shadowing(group, name):
+            _err.print(
+                f"[yellow]note:[/yellow] plugin {kind} {escape(name)!r} from "
+                f"{escape(str(entry.distribution))} is refused: it shadows the built-in {kind} "
+                "of that name, and built-ins always win. The built-in runs."
+            )
+
+
+def _refuse_plugins(
+    command: str, policy: str | None, suite: str | None, why: str, *, in_dir: Path | None = None
+) -> None:
+    """Exit 2 before anything loads when ``command`` would use a third-party plugin.
+
+    Checked by name against installed metadata, so a refused plugin's code never runs. With
+    ``in_dir`` (an existing run), the run is refused when its execution manifest names a plugin in
+    ``deviations`` (:data:`provael.plugins.PROVENANCE_PREFIX`, written by ``attack``), or when its
+    report's policy or suite is the name of an installed plugin (``reproduce`` writes no manifest).
+    ``why`` says what the command would have issued and why it does not for a plugin.
+    """
+    from provael.plugins import POLICY_GROUP, PROVENANCE_PREFIX, SUITE_GROUP, declared_plugin
+    from provael.policies.registry import POLICIES
+    from provael.suites import SUITES
+
+    if in_dir is not None:
+        for line in _manifest_deviations(in_dir):
+            if line.startswith(PROVENANCE_PREFIX):
+                _fail(f"`provael {command}` refuses {in_dir}: the run loaded a {line}. {why}")
+        policy, suite = _report_names(in_dir)
+    checks = (
+        ("policy", POLICY_GROUP, policy, POLICIES), ("suite", SUITE_GROUP, suite, SUITES)
+    )
+    for kind, group, name, builtins in checks:
+        entry = None if name is None else declared_plugin(group, name, builtins)
+        if entry is not None:
+            _fail(
+                f"`provael {command}` refuses {kind} {name!r}: it is a third-party plugin "
+                f"(from {entry.distribution} {entry.version}), unverified and not part of "
+                f"provael. {why}"
+            )
+
+
+def _report_names(run_dir: Path) -> tuple[str | None, str | None]:
+    """The policy and suite a run's report.json names, or Nones when it cannot be read here.
+
+    An unreadable report is left for the command itself to refuse, in its own words.
+    """
+    try:
+        report = load_report(run_dir)
+    except (OSError, ValidationError):
+        return None, None
+    return report.policy, report.suite
+
+
+def _manifest_deviations(run_dir: Path) -> list[str]:
+    """The ``deviations`` of the execution manifest beside a run's report.json, or []."""
+    from provael.watch import EXECUTION_MANIFEST
+
+    path = (run_dir if run_dir.is_dir() else run_dir.parent) / EXECUTION_MANIFEST
+    if not path.is_file():
+        return []
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8")).get("deviations")
+    except (OSError, json.JSONDecodeError, AttributeError):
+        return []
+    return [str(item) for item in raw] if isinstance(raw, list) else []
+
+
+def _plugin_deviations() -> list[str]:
+    """One manifest deviation per third-party plugin this run loaded, each also said on stderr."""
+    from provael.plugins import loaded_plugins
+
+    lines = [entry.provenance() for entry in loaded_plugins()]
+    for line in lines:
+        _err.print(f"[yellow]warning:[/yellow] {escape(line)}")
+    return lines
 
 
 def _defense_from_manifest(run_dir: Path) -> str | None:

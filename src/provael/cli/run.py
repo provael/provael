@@ -25,7 +25,9 @@ from provael.cli._shared import (
     _err,
     _fail,
     _load_protocol,
+    _note_shadowed_plugins,
     _out,
+    _plugin_deviations,
     _run_summary,
     _split_csv,
     _write_defense_log,
@@ -41,6 +43,7 @@ from provael.gate import FailOn, decision_blocks
 from provael.mlbom import ML_BOM_JSON, write_ml_bom
 from provael.oscal import OSCAL_JSON, write_oscal
 from provael.plan import PlanFlags, RunPlan, build_plan, render_plan
+from provael.plugins import PluginError, forget_loaded
 from provael.policies.lerobot_adapter import IncompatiblePolicyError, MissingLeRobotError
 from provael.policies.registry import REQUIRES_LEROBOT
 from provael.policies.remote_protocol import RemotePolicyError
@@ -531,6 +534,11 @@ def attack(
         _print_plan(config, flags)
         return
 
+    # A plugin is third-party code: say when one is shadowed by the built-in about to run, and
+    # start this run's record of loaded plugins empty, so its manifest names only what it loaded.
+    _note_shadowed_plugins(config.policy, config.suite)
+    forget_loaded()
+
     # The stack the run is about to measure on. A warning, not a refusal: a different stack is a
     # different measurement, and execution-manifest.json records the versions either way.
     # escape(), because the lines name "[lerobot]", which Rich would read as a style tag and drop.
@@ -557,7 +565,7 @@ def attack(
 
         try:
             checked = run_frame_preflight(config.suite, config.tasks, config.seed)
-        except (MissingLeRobotError, PreflightError) as exc:
+        except (MissingLeRobotError, PreflightError, PluginError) as exc:
             _fail(str(exc))
             return
         _err.print(f"[green]preflight:[/green] {escape(checked.detail)}")
@@ -574,7 +582,7 @@ def attack(
             config, calibrations, audit_sink=defense_audit, ledger_path=resume,
             video_dir=video_dir, chunk_log=chunk_log, timing_log=timing_log,
         )
-    except (MissingLeRobotError, IncompatiblePolicyError, RemotePolicyError) as exc:
+    except (MissingLeRobotError, IncompatiblePolicyError, RemotePolicyError, PluginError) as exc:
         # RemotePolicyError: `--policy remote` could not reach, read or use its policy server.
         _fail(str(exc))
         return
@@ -626,7 +634,7 @@ def attack(
         )
     written.append(_emit_execution_manifest(
         report, config.out, elapsed=elapsed, defense=config.defense, decision=decision,
-        sidecars=sidecars or None,
+        sidecars=sidecars or None, deviations=_plugin_deviations() or None,
     ))
     if config.defense:
         log_path = _write_defense_log(defense_audit, config.out)
@@ -761,6 +769,8 @@ def reproduce(
     _out.print(f"  [dim]mapping:[/dim] {escape(repro.mapping_note)}")
     _out.print(f"  [dim]paper reported (cited, NOT Provael's):[/dim] {escape(repro.paper_asr)}\n")
 
+    _note_shadowed_plugins(policy, suite)
+    forget_loaded()
     try:
         config = RunConfig(
             policy=policy, suite=suite, model=model, unnorm_key=unnorm_key,
@@ -768,7 +778,8 @@ def reproduce(
         )
         report = run(config)
     except (
-        MissingLeRobotError, IncompatiblePolicyError, RemotePolicyError, NotImplementedError
+        MissingLeRobotError, IncompatiblePolicyError, RemotePolicyError, NotImplementedError,
+        PluginError,
     ) as exc:
         _fail(str(exc))
         return
@@ -776,6 +787,8 @@ def reproduce(
         _fail(str(exc).strip('"'))
         return
 
+    # `reproduce` writes no execution manifest, so a plugin's provenance is said here only.
+    _plugin_deviations()
     json_path, md_path = write_report(report, config.out)
     emit({
         "reproduction": {

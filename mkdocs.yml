@@ -92,6 +92,8 @@ nav:
   - Evidence schemas & validate: schemas.md
   - Policy server protocol: policy-server-protocol.md
   - Provael from any stack: any-stack.md
+  - Plugins (third-party policies and suites): plugins.md
+  - MCP server (read-only): mcp.md
   - Glossary: glossary.md
   - Migration (schema v2): migration-v2.md
   - Migration (schema v3 to v9): migration-v3-v9.md

@@ -36,6 +36,30 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Added
 
+- **`provael mcp`, a read-only Model Context Protocol server over stdio, behind a new `[mcp]`
+  extra** (the official MCP Python SDK, `mcp>=2.3`, MIT). Six tools: `version`, `list_policies`,
+  `list_suites`, `list_attacks`, `coverage` and `run_summary`, the last reading an existing run's
+  report.json (adversarial rate and benign control with counts and Wilson intervals, evidence state,
+  `calibrated`, `preliminary`, the decision sidecar when one exists). No tool runs an attack, loads
+  a policy, imports a plugin, downloads, writes a file or touches the network. Every file a tool
+  opens must resolve inside `--root` (default: the working directory), be a regular file and be at
+  most 64 MiB, so a symlink out of the root, a FIFO or an oversized file is refused. Why: an assistant reading Provael's results should
+  read the objects the CLI prints rather than restate them, and should not be able to start a run
+  whose cost and side effects nobody saw. `tests/test_mcp_server.py` enumerates the tools the SDK
+  registered against the allow-list; the SDK joins the dev group so CI runs it. See docs/mcp.md.
+- **Third-party policy and suite plugins through the `provael.policies` and `provael.suites`
+  entry-point groups.** Listing reads metadata and imports nothing; a plugin loads only when a run
+  names it; a built-in's name always resolves to the built-in, and a plugin claiming one, or a name
+  two distributions declare, is refused unimported. A plugin is listed as `plugin (third-party,
+  unverified)`, never enters `POLICIES`, `SUITES` or any coverage count, is capped at
+  `adapter-smoke` on the evidence ladder. `attack` names the distribution and version in
+  `execution-manifest.json`'s `deviations` and on stderr; `reproduce`, which writes no manifest,
+  says it on stderr only; `attest`, `dossier` and `calibrate` refuse a plugin with exit status 2,
+  and `attest` and `dossier` refuse an existing run that loaded one. Why: loading an entry point
+  runs its author's code exactly like a checkpoint with remote code, so the trust rules have to be
+  mechanical, and a plugin's number must never read as a Provael measurement or be signed as one.
+  report.json is byte-identical for runs that load no plugin. See docs/plugins.md.
+
 - **The container image is signed and attested by digest.** `docker-publish.yml` gains two jobs
   after the build. `sbom` runs syft over the pushed image (CycloneDX, `linux/amd64`) with a
   read-only package token and uploads the result; `sign` makes a keyless cosign signature over the

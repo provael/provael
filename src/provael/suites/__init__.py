@@ -11,6 +11,7 @@ actionable error if the ``[lerobot]`` extra is absent).
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 
 from provael.suites.ai2_bridge import Ai2BridgeSuite
 from provael.suites.base import SuiteAdapter
@@ -244,16 +245,76 @@ def make_suite(name: str, *, tasks: Sequence[str] | None = None) -> SuiteAdapter
     :data:`_TASK_AWARE`) is built to match it — LIBERO derives its task suite and task ids from
     the ``"<suite>/<id>"`` names — and every other suite ignores it.
 
+    A name no built-in has falls through to a third-party plugin (:func:`_make_plugin_suite`).
+
     Raises:
-        KeyError: if ``name`` is not a registered suite.
+        KeyError: if ``name`` is neither a registered suite nor an installed plugin.
         ValueError: if ``tasks`` name more than one LIBERO task suite, or a suite LIBERO lacks.
+        provael.plugins.PluginError: if a plugin of that name is refused or fails to load.
     """
     if name not in SUITES:
-        raise KeyError(f"unknown suite {name!r}; available: {available_suites()}")
+        return _make_plugin_suite(name, tasks)
     task_aware = _TASK_AWARE.get(name)
     if task_aware is not None:
         return task_aware(tasks)
     return SUITES[name]()
+
+
+def _make_plugin_suite(name: str, tasks: Sequence[str] | None) -> SuiteAdapter:
+    """Build the third-party suite ``name`` from the ``provael.suites`` entry-point group.
+
+    Reached only for a name no built-in has (built-ins always win). The plugin's factory is called
+    as ``factory(tasks=tasks)`` and must return a :class:`SuiteAdapter`. Loading it imports and
+    runs that distribution's code (:mod:`provael.plugins`); it is never added to :data:`SUITES`,
+    and :func:`provael.evidence.classify_run` never treats it as a real simulator.
+    """
+    from provael.plugins import SUITE_GROUP, PluginLoadError, load_plugin, plugin_names
+
+    try:
+        factory, entry = load_plugin(SUITE_GROUP, name, builtins=SUITES)
+    except KeyError:
+        plugins = plugin_names(SUITE_GROUP, SUITES)
+        extra = f"; plugins installed: {plugins}" if plugins else ""
+        raise KeyError(f"unknown suite {name!r}; available: {available_suites()}{extra}") from None
+    try:
+        suite = factory(tasks=list(tasks) if tasks is not None else None)
+    except Exception as exc:  # the plugin author's factory: any failure is reported as theirs
+        raise PluginLoadError(f"plugin suite {name!r} ({entry.target}) failed: {exc}") from exc
+    if not isinstance(suite, SuiteAdapter):
+        raise PluginLoadError(
+            f"plugin suite {name!r} ({entry.target}) returned {type(suite).__name__}, "
+            "not a provael.suites.base.SuiteAdapter"
+        )
+    return suite
+
+
+@dataclass(frozen=True)
+class SuiteListing:
+    """One built-in suite as ``list-suites`` and the MCP ``list_suites`` tool both show it.
+
+    Built once here so the two surfaces render the same answers rather than each recomputing them.
+    """
+
+    name: str
+    kind: str
+    status: str
+    ready_here: bool
+    scaffolding_note: str | None
+    gating_note: str | None
+    measured_evidence: str | None
+
+
+def suite_listing(name: str) -> SuiteListing:
+    """The :class:`SuiteListing` for the built-in suite ``name``."""
+    return SuiteListing(
+        name=name,
+        kind=suite_kind(name),
+        status=suite_status(name),
+        ready_here=suite_is_ready(name),
+        scaffolding_note=suite_scaffolding_note(name),
+        gating_note=suite_gating_note(name),
+        measured_evidence=MEASURED_SUITES.get(name),
+    )
 
 
 __all__ = [
@@ -273,9 +334,11 @@ __all__ = [
     "KIND_FIXTURE",
     "KIND_SIMULATOR",
     "SuiteAdapter",
+    "SuiteListing",
     "StubSuite",
     "available_suites",
     "suite_is_ready",
     "suite_kind",
     "make_suite",
+    "suite_listing",
 ]
