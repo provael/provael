@@ -121,8 +121,9 @@ under a different unnormaliser, and on LIBERO-Goal a metadata mismatch takes suc
 
 The field is optional and registered under schema 6, so an older `report.json` still loads and
 still digests to its own bytes — an attestation issued before 0.42.0 keeps verifying. Where an
-adapter cannot resolve a part it records `null`, never a guess; the three scaffolding adapters
-(`openvla`, `openpi`, `groot`) have never run and record nothing.
+adapter cannot resolve a part it records `null`, never a guess; the scaffolding adapters
+(`openvla`, `openpi`, `groot`) have never run and record nothing, and `remote` records nothing
+because it cannot see what its server runs.
 
 ### A bound predicate is signed over as a different thing (schema 7)
 

@@ -1,0 +1,98 @@
+---
+description: "Using Provael when your policy is written in Go, Rust, C++ or anything other than Python: the container image, the policy server protocol, the JSON outputs and their schemas, and what is not provided."
+---
+
+# Provael from any stack
+
+Provael is a Python CLI, and its built-in policies are Python adapters. If your policy is written
+in Go, Rust, C++ or anything else, or lives in a Python environment Provael cannot share, this is
+what you can use today and what you cannot.
+
+## 1. Run Provael from the container image
+
+The image needs no local Python:
+
+```bash
+docker run --rm ghcr.io/provael/provael:latest doctor
+docker run --rm -v "$PWD/runs:/home/provael/runs" ghcr.io/provael/provael:latest attack --recipe quick
+```
+
+It is the CPU core: the `provael` CLI as its entrypoint, an unprivileged user, amd64 and arm64,
+pushed to GHCR on each release tag. It has no GPU stack and no real simulator, so the suites it can
+run are the CPU fixtures (`stub`, `reach`, `humanoid`). A LIBERO run needs `provael[lerobot]` on
+Linux, outside the image.
+
+The Dockerfile on main also installs the `[remote]` extra (two small CPU packages, msgpack and
+websockets), so an image built from it can reach your policy server (section 2). Images are
+published from release tags, and no release includes this yet. Until one does, build the image
+from a checkout:
+
+```bash
+docker build -t provael .
+# Linux: share the host's network so 127.0.0.1 is your server
+docker run --rm --network host provael check-server --url ws://127.0.0.1:8000
+# Docker Desktop (macOS, Windows): the host is host.docker.internal
+docker run --rm provael check-server --url ws://host.docker.internal:8000
+```
+
+## 2. Serve your policy over the policy server protocol
+
+The [policy server protocol](policy-server-protocol.md) is the language-neutral way in. You run a
+WebSocket server next to your policy. It sends a metadata frame declaring its camera and state
+inputs and its action chunk, then answers each observation request (frames, state, instruction)
+with an action chunk. Everything is msgpack, and arrays use openpi's msgpack-numpy map, so the
+server needs a msgpack library and a WebSocket library and nothing from Provael.
+
+The detail most likely to trip a port: the four keys of an array map (`__ndarray__`, `data`,
+`dtype`, `shape`) are msgpack **bin** values, not str. In most msgpack libraries that means
+writing the key as a byte string. Every other key is str.
+
+Then, from Provael's side:
+
+```bash
+provael check-server --url ws://127.0.0.1:8000        # exit 0 conformant, 1 not, 2 unreachable
+PROVAEL_REMOTE_URL=ws://127.0.0.1:8000 provael attack --policy remote --suite stub \
+    --attacks instruction --out runs/remote
+```
+
+[`examples/remote-policy/stub_server.py`](https://github.com/provael/provael/blob/main/examples/remote-policy/stub_server.py)
+is a complete server in one Python file, written to be read as a reference for a port. `remote`
+and `check-server` need `provael[remote]`, which is on main and not yet in a release: install from
+a checkout with `uv sync --extra remote`, or use an image built from main as above.
+
+`--policy remote` is **declared scaffolding**. It is tested against that stub server, and no
+server serving a real policy has been run through it, so no Provael result comes from it. Because
+`[remote]` and `[lerobot]` install together, `--policy remote --suite libero` can be set up in one
+environment; it has not been run.
+
+## 3. Read the JSON outputs
+
+Every run writes plain files any language can read, and the ones a downstream tool parses have
+published, versioned JSON Schemas under
+[`schemas/`](https://github.com/provael/provael/tree/main/schemas):
+
+| file | what it is | schema |
+| --- | --- | --- |
+| `report.json` | the run: every episode, every arm's rate and its interval | `report.vN.schema.json` |
+| `leaderboard.json` | rows aggregated across reports | `leaderboard.vN.schema.json` |
+| `report.sarif` (`--format sarif`) | SARIF 2.1.0, for GitHub code scanning and other SARIF readers | SARIF's own |
+| `report.oscal.json` (`--format oscal`) | OSCAL assessment results | OSCAL's own |
+| `report.mlbom.json` (`--format mlbom`) | CycloneDX ML-BOM | CycloneDX's own |
+| `execution-manifest.json` | what ran, where, and the digest that binds it to `report.json` | none published yet |
+
+A consumer pins one `report.vN` schema and refuses a report whose `schema_version` is higher.
+[`watch/`](https://github.com/provael/provael/tree/main/watch) holds the generated JSON other
+tools derive counts and freshness from (`registry.json`, `freshness.json` and the rest), so a
+consumer reads them instead of restating the numbers. The CI surfaces (the GitHub Action and the
+pre-commit hook) run the same CLI, whatever language the repository they run in is written in.
+
+## What is not provided
+
+- **No SDK or client library in Go, Rust, C++ or any language but Python.** The protocol and the
+  schemas are the interface. Shipping a library in another language is a maintainer decision that
+  has not been made.
+- **No measured result through `remote`.** It is scaffolding until a run against a real policy is
+  committed under `results/`.
+- **No authentication, no seed and no episode boundary in protocol version 1.** Each remote episode
+  is one draw, recorded as `policy_seed: null`.
+- **No GPU stack or real simulator in the container image.**

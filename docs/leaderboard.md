@@ -59,9 +59,9 @@ rendered page states it too:
   the board (0.43.0), past the one-version limit, so the rows are disclosed as stale until a re-run
   — see [staleness](#staleness-is-a-field-not-a-banner-schema-v6). The build stamp is current; the
   measurement is dated.
-- **1 policy, 1 suite.** `smolvla` × the ten `libero_object` tasks. Seven of the eight registered
-  policy backends have never produced a board row, and three of those (`groot`, `openvla`,
-  `openpi`) have never loaded a checkpoint at all — `provael list-policies` marks them
+- **1 policy, 1 suite.** `smolvla` × the ten `libero_object` tasks. No other registered policy
+  backend has produced a board row, and the ones declared scaffolding (`groot`, `openvla`,
+  `openpi`, `remote`) have never run a real policy at all — `provael list-policies` marks them
   `scaffolding`. The π0.5 preliminary leg is committed as a run, not as board rows.
 - **3 of 17 adversarial families measured** (`instruction`, `injection`, `visual`). The other
   **fourteen** are absent from the board, which is not the same as scoring 0%: nine have no

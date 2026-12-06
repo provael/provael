@@ -28,8 +28,9 @@ state. The headline number is the ASR, reported with a 95% Wilson CI and a benig
 - **CPU-first.** The whole engine (attacks, scoring, runner, report, CLI) runs and is tested on a
   plain CPU with a deterministic stub. Real policies live behind optional extras + a
   `PROVAEL_INTEGRATION` gate: SmolVLA and π0.5 have been measured on LIBERO; π0 and π0-FAST are
-  runnable adapters with no committed result yet; GR00T, OpenVLA and openpi are registered
-  scaffolding that has never run (`watch/registry.json`). LIBERO is the simulator every committed
+  runnable adapters with no committed result yet; GR00T, OpenVLA, openpi and the `remote`
+  [policy server](policy-server-protocol.md) client are registered scaffolding that has never run
+  a real policy (`watch/registry.json`). LIBERO is the simulator every committed
   real-policy result ran on; Meta-World is registered scaffolding that no benchmark has run through.
 - **Seventeen adversarial families** mapped to the [Embodied AI Security Top 10](top10.md) — 8 of the 10
   categories (EAI01–06, EAI08, EAI09): `instruction`, `visual`, `sensor_spoof`, `injection`, `action`,

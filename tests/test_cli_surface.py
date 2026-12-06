@@ -86,6 +86,7 @@ def test_command_order_is_preserved_verbatim() -> None:
         "certify",  # hidden, deprecated alias of dossier until 0.46.0 (20 Sep 2026)
         "serve",
         "evidence-manifest", "attest", "calibrate", "workspace-bounds", "coverage", "watch",
-        "offline-study", "sim-to-real", "submit", "verify-checkpoint", "mitigation", "doctor",
+        "offline-study", "sim-to-real", "submit", "verify-checkpoint", "check-server",
+        "mitigation", "doctor",
         "leaderboard", "study",
     ]

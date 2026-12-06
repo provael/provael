@@ -116,10 +116,11 @@ draws cannot support the comparison it exists for. Two ways to satisfy it:
   path do);
 - or submit a deterministic policy, which is not asked for a seed it does not have.
 
-`openpi` is the honest exception: inference happens in a separate server process and its protocol
-carries no seed field, so `PolicyAdapter.seed()` returns `null` there **with that reason recorded
-in the adapter**. Those episodes really are one draw, and a submission of them will be refused
-until the upstream protocol can carry a seed.
+`openpi` and `remote` are the honest exceptions: inference happens in a separate server process
+and neither protocol carries a seed field (openpi's, or version 1 of the
+[policy server protocol](docs/policy-server-protocol.md)), so `PolicyAdapter.seed()` returns `null`
+there **with that reason recorded in the adapter**. Those episodes really are one draw, and a
+submission of them will be refused until the protocol can carry a seed.
 
 Reports predating schema 5 — including every result committed in this repository — are **accepted
 with a named warning** rather than refused. The field did not exist when they were measured, and

@@ -47,6 +47,7 @@ from provael.cli import status  # noqa: F401
 from provael.cli import offline  # noqa: F401
 from provael.cli import submit  # noqa: F401
 from provael.cli import integrity  # noqa: F401
+from provael.cli import remote  # noqa: F401
 from provael.cli import defenses  # noqa: F401
 from provael.cli import doctor  # noqa: F401
 

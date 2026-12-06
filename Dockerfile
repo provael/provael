@@ -39,11 +39,11 @@ WORKDIR /app
 # needed in phase one because pyproject's `readme = "README.md"` is read during metadata prep.
 COPY pyproject.toml uv.lock README.md ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --no-install-project
+    uv sync --locked --no-dev --extra remote --no-install-project
 
 COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --no-editable
+    uv sync --locked --no-dev --extra remote --no-editable
 
 # --- runtime: copy only the venv, no build tooling ---
 # python:3.12-slim-bookworm, resolved 2026-08-10.

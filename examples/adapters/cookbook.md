@@ -54,7 +54,9 @@ class MyHFVLA(PolicyAdapter):
 ## 3. A remote policy server (HTTP / websocket / ZMQ)
 
 For a 7B+ model served off-host (e.g. openpi's websocket server, GR00T's ZMQ server) you can
-red-team from a **CPU** runner — `act()` just RPCs the action:
+red-team from a **CPU** runner — `act()` just RPCs the action. If you control the server, you can
+skip the adapter: serve the [policy server protocol](../../docs/policy-server-protocol.md) and run
+`--policy remote` (on main, not yet in a release; registered scaffolding). Otherwise:
 
 ```python
 class MyRemoteVLA(PolicyAdapter):

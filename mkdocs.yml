@@ -68,6 +68,8 @@ nav:
       - Published ASR baselines: standards/published-asr-baselines.md
       - Listings & PRs: standards/listings.md
   - Python API: python-api.md
+  - Policy server protocol: policy-server-protocol.md
+  - Provael from any stack: any-stack.md
   - Glossary: glossary.md
   - Migration (schema v2): migration-v2.md
   - vs. LLM red-team tools: comparison.md
