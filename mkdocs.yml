@@ -98,11 +98,13 @@ nav:
   - Maintainers:
       - GitHub security settings: maintainers/github-security-settings.md
       - Hosted production requirements: maintainers/hosted-production-requirements.md
+      - OpenSSF Scorecard: maintainers/scorecard.md
       - Private assessment procedure: maintainers/private-assessment-procedure.md
       - Paid-run dependency licences: maintainers/paid-run-dependency-licences.md
       - Real-policy validation trigger: maintainers/real-policy-validation.md
   - Changelog: changelog.md
   - Reproduce a result: reproduction-request.md
+  - Verify a release: verify-release.md
   - Errata: errata.md
   - FAQ: faq.md
   - Open-core promise: open-core-promise.md

@@ -22,7 +22,7 @@ PY := uv run python
 	check-links check-leaderboard check-issue-labels check-audit-allowlist gen-registry gen-schemas \
 	check-measurement-ledger gen-measurement-ledger check-release gen-release \
 	check-campaign gen-campaign check-provenance check-delivery-pack gen-delivery-pack \
-	hooks check-dco
+	check-vex gen-vex hooks check-dco
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -49,7 +49,7 @@ check: lint typecheck test ## The full pre-push gate
 
 # ── Documentation integrity ──────────────────────────────────────────────────
 
-check-docs: check-doc-counts check-measurement-ledger check-release check-publish-freshness check-campaign check-delivery-pack check-links ## Every doc gate that runs offline
+check-docs: check-doc-counts check-measurement-ledger check-release check-publish-freshness check-campaign check-delivery-pack check-vex check-links ## Every doc gate that runs offline
 
 check-delivery-pack: ## Fail if the reference delivery pack would change when regenerated
 	$(PY) scripts/gen_delivery_pack.py --check
@@ -77,6 +77,14 @@ gen-cli-surface: ## Rewrite the CLI surface snapshot (adopter-visible: say so in
 
 gen-release: ## Rewrite watch/release.json from provael.__version__
 	$(PY) scripts/gen_release_artifact.py
+
+# The VEX check stays clock-free here, as tests/test_vex.py runs it. release.yml adds
+# --refuse-lapsed-review, which reads today's date, so it lives there and not in check-docs.
+check-vex: ## Fail if vex/provael.openvex.json disagrees with the allow-list or the version
+	$(PY) scripts/gen_vex.py --check
+
+gen-vex: ## Rewrite vex/provael.openvex.json from .github/pip-audit-extras-allowlist.toml
+	$(PY) scripts/gen_vex.py
 
 gen-publish-freshness: ## Rewrite watch/publish-freshness.json from the version and the ledger
 	$(PY) scripts/gen_publish_freshness_artifact.py

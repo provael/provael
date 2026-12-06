@@ -105,7 +105,7 @@ and the commit that built the file:
 
 ```bash
 cosign verify-blob --bundle provael-X.Y.Z-py3-none-any.whl.sigstore.json \
-  --certificate-identity-regexp '^https://github.com/provael/provael/\.github/workflows/release\.yml@refs/tags/v' \
+  --certificate-identity-regexp '^https://github\.com/provael/provael/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   provael-X.Y.Z-py3-none-any.whl
 gh attestation verify provael-X.Y.Z-py3-none-any.whl --repo provael/provael
@@ -114,6 +114,15 @@ gh attestation verify provael-X.Y.Z-py3-none-any.whl --repo provael/provael
 Releases 0.42.0 to 0.43.0 carry the build-provenance attestation and the PyPI attestations but
 no bundle beside the asset; `gh attestation verify` works for them. Earlier releases carry the PyPI
 attestations only.
+
+From the first release after 0.48.0, each release also carries the provenance attestation as a
+file, `provael-X.Y.Z.intoto.jsonl`, and an OpenVEX document, `provael-X.Y.Z.openvex.json`, stating
+for each dependency advisory on the reviewed allow-list whether the release is affected; and the
+container image carries a keyless cosign signature, SLSA provenance and a CycloneDX SBOM
+attestation, by digest. No release or image up to and including 0.48.0 carries any of these. The
+`.sigstore.json` bundles are in the format cosign 3 writes: cosign 3.x reads them by default, cosign
+2.4 or later needs `--new-bundle-format`. [docs/verify-release.md](docs/verify-release.md) has the
+commands and the identity to pin.
 
 ### Network egress, by path
 

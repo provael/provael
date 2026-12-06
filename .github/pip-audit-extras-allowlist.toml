@@ -125,7 +125,7 @@ review_by = 2027-01-05
 id = "PYSEC-2026-3929"
 package = "transformers"
 version = "5.3.0"
-reason = "The write is in tokenizer and processor save_pretrained, which src, scripts and examples never call, and lerobot 0.5.1 saves these only in its training and migration code."
+reason = "The write is in tokenizer and processor save_pretrained, which src, scripts and examples never call, and lerobot 0.5.1 saves these only in its training and migration code. Update, 6 December 2026: Provael runs neither: nothing in src, scripts or examples imports lerobot's training or migration modules, and src names lerobot-train and migrate_policy_normalization only inside messages to the user (policies/lerobot_adapter.py, policies/preflight.py)."
 reachable = "no"
 review_by = 2027-01-05
 

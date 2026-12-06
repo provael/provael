@@ -10,6 +10,9 @@ and turns it into a **tamper-evident, dated, offline-verifiable bundle** — the
 a customer's security team, or an insurer keeps on file. It re-runs nothing: it reuses
 `report.json`, exactly like the compliance export, so the whole path is CPU/stub-runnable.
 
+This page is about attesting *your* runs. To check Provael's own release files and container image,
+see [Verify a release](verify-release.md).
+
 ## What the bundle proves (and what it does not)
 
 | It proves | It does not prove |
