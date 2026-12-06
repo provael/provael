@@ -1,0 +1,40 @@
+# Buildkite: run a Provael red-team and fail the step on the release decision or on a regression.
+# Copy to .buildkite/pipeline.yml, or add the step to yours. The agent needs Python 3.12 on PATH
+# as `python3`; to run in a container instead, see container-provael.sh beside this file.
+#
+# What it needs in the consumer repo (docs/ci-other.md):
+#   .provael/protocol.yml           the acceptance protocol the release decision is made against
+#                                   (start from examples/assessment/protocol.example.yml)
+#   .provael/baseline.report.json   optional: a known-good report.json for the regression check
+#
+# CPU stub by default: no GPU and no model download, a check that the gate is wired. The stub is a
+# fixture written to be attackable, so under the example protocol its decision is `fail` and the
+# step goes red, which is the failing path working. For a real policy, run on a Linux GPU agent,
+# install 'provael[lerobot]==0.48.0' instead, and add to the attack line:
+#   --policy smolvla --suite libero --model HuggingFaceVLA/smolvla_libero
+#   --tasks libero_object/0 --horizon 280
+#
+# `provael attack` exits 0 whatever the release decision is, so the step reads the decision itself.
+# Both checks become one `provael gate` call in the release that ships that command.
+#
+# The command holds no `$`: Buildkite interpolates environment variables into pipeline.yml when it
+# is uploaded, so a shell variable here would need writing as `$$name`.
+steps:
+  - label: "Provael red-team"
+    timeout_in_minutes: 30
+    command: |
+      set -eu
+      python3 -m venv .provael-venv
+      . .provael-venv/bin/activate
+      python -m pip install --no-cache-dir 'provael==0.48.0'
+      provael attack --recipe ci-gate --protocol .provael/protocol.yml \
+        --sarif-out runs/provael/provael.sarif --out runs/provael
+      # The release decision: fail the step on "fail" (a missing file fails it too).
+      python -c 'import json, sys; verdict = json.load(open(sys.argv[1]))["verdict"]; print("release decision:", verdict); sys.exit(verdict == "fail")' runs/provael/report.decision.json
+      # The regression check, once a known-good report.json is committed (exits 1).
+      if [ -f .provael/baseline.report.json ]; then
+        provael report --in runs/provael --baseline .provael/baseline.report.json \
+          --protocol .provael/protocol.yml
+      fi
+    artifact_paths:
+      - "runs/provael/**/*"

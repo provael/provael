@@ -151,7 +151,9 @@ jobs:
 ```
 
 The stub policy/suite run on a CPU runner (a fast wiring smoke); a real policy (`policy: smolvla`,
-`suite: libero`) needs a GPU runner + the `[lerobot]` extra.
+`suite: libero`) needs a GPU runner, the `[lerobot]` extra and the run settings `model` and
+`horizon`, which are not yet in a release ([A real policy: the run settings](#a-real-policy-the-run-settings)).
+Jenkins, CircleCI, Buildkite and plain-container templates: [CI outside GitHub](ci-other.md).
 
 **Self-maintaining.** Copy the reference workflow `.github/workflows/checkpoint-security-gate.yml`: it
 persists the baseline in the Actions cache and promotes each *passing* checkpoint to the next
@@ -416,10 +418,68 @@ which means the benign control is missing — nothing measured is not a pass, th
 empty-ASR branch of the gate already enforces. `not-credited` is reported, not gated on: it is a real
 measured result.
 
+### A real policy: the run settings
+
 The default `stub` policy + suite run on a **CPU** runner — no GPU, no model download — a fast
-smoke test of the gate wiring. Red-teaming a **real** policy (`policy: smolvla`,
-`suite: libero`) needs a **GPU runner** plus the `[lerobot]` extra; see the commented job in
-[examples/ci/github-actions.yml](https://github.com/provael/provael/blob/main/examples/ci/github-actions.yml).
+smoke test of the gate wiring, and the stub is what this repository's CI runs through the Action
+(`checkpoint-security-gate.yml` calls it with `uses: ./`). A real policy needs the settings
+`provael attack` takes on its command line. The Action passes each input below as its flag when
+the input is non-empty, to the measured arm and the defended arm alike; an empty input passes
+nothing, so a job that sets none of them runs the command it ran before they existed.
+
+| Input | Flag | Empty means |
+| --- | --- | --- |
+| `model` | `--model` | the policy's default checkpoint; `smolvla`'s, `lerobot/smolvla_base`, does not load on LIBERO |
+| `tasks` | `--tasks` | the suite's default tasks |
+| `horizon` | `--horizon` | 8 steps, which exercises the pipeline and is not a measurement setting |
+| `recipe` | `--recipe` | no recipe. The Action always passes policy, suite, attacks, episodes and seed, which override a recipe's |
+| `calib` | `--calib` | the default, uncalibrated predicate |
+| `termination` | `--termination` | `first-event` |
+| `accelerator` | `--accelerator` | the adapter's own default device |
+| `pin-init-states` | `--pin-init-states` | starting scenes not pinned |
+| `competence-check` | `--competence-check` | no competence pre-run |
+
+These inputs are on main and not yet in a release: `@v0.48.0` does not have them. A SmolVLA ×
+LIBERO job with them:
+
+```yaml
+jobs:
+  redteam-real:
+    runs-on: [self-hosted, linux, gpu]    # a Linux GPU runner you provide
+    permissions:
+      contents: read
+      security-events: write
+    env:
+      MUJOCO_GL: egl                      # LIBERO renders offscreen
+      PYOPENGL_PLATFORM: egl
+    steps:
+      - uses: actions/checkout@v4
+      - uses: provael/provael@v0.48.0
+        with:
+          # [lerobot] pins lerobot[smolvla,libero]==0.5.1, so LIBERO's simulator comes with it (Linux)
+          install-spec: "provael[lerobot,attest]==0.48.0"
+          policy: smolvla
+          suite: libero
+          model: HuggingFaceVLA/smolvla_libero
+          tasks: libero_object/0          # the published run used libero_object/0 to /9
+          horizon: "280"                  # the published run's episode length
+          accelerator: cuda
+          attacks: none,instruction,visual,injection
+          episodes: "5"
+          protocol: .provael/protocol.yml
+```
+
+The runner needs what LIBERO builds and renders with: cmake and a C++ toolchain, the EGL and OSMesa
+GL libraries, and the glib and X libraries OpenCV loads, as listed in
+[examples/gpu-ci/modal_libero_suite.py](https://github.com/provael/provael/blob/main/examples/gpu-ci/modal_libero_suite.py).
+Budget GPU-hours, not minutes: the 9 August 2026 ten-task run took 15.4 GPU-hours on L4s for 400
+episodes ([reproduction request](reproduction-request.md)).
+
+The inputs are wired and tested against a stand-in `provael` that records its arguments
+(`tests/test_action_scripts.py`). No real-policy run of the Action has been made: the stub path is
+what CI exercises. The same job, commented out, is in
+[examples/ci/github-actions.yml](https://github.com/provael/provael/blob/main/examples/ci/github-actions.yml);
+for Jenkins, CircleCI, Buildkite or a plain container, see [CI outside GitHub](ci-other.md).
 
 ## Per-checkpoint regression gate
 

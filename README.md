@@ -154,6 +154,15 @@ A pooled rate is descriptive; the decision is made under the protocol's own crit
 attacks and tasks on their own slices, `incomplete` where a slice did not run. Inputs, the defended
 arm, the regression gate and the self-maintaining baseline: [docs/quickstart.md](docs/quickstart.md#the-github-action-in-full).
 
+The defaults run the CPU stub, which is what this repository's CI exercises. A real policy also
+needs a Linux GPU runner, `install-spec` naming the `[lerobot]` extra, and the run settings
+`provael attack` takes (`model: HuggingFaceVLA/smolvla_libero` and `horizon: "280"` for SmolVLA on
+LIBERO; also `tasks`, `recipe`, `calib`, `termination`, `accelerator`, `pin-init-states`,
+`competence-check`), each passed only when set. Those inputs are on main and not yet in a release;
+no real-policy run of the Action has been made
+([the job](docs/quickstart.md#a-real-policy-the-run-settings)). Jenkins, CircleCI, Buildkite and
+plain-container templates: [docs/ci-other.md](docs/ci-other.md).
+
 ## Evidence outputs
 
 `report.json` (byte-deterministic) and `report.md` · `--format scorecard | sarif | oscal |

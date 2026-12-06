@@ -17,7 +17,7 @@ branding:
 
 inputs:
   policy:
-    description: "Registered policy. Default 'stub' runs on CPU; real policies (e.g. smolvla) need a GPU runner + provael[lerobot]."
+    description: "Registered policy. Default 'stub' runs on CPU; real policies (e.g. smolvla) need a GPU runner, provael[lerobot] via install-spec, and a checkpoint via model."
     required: false
     default: "stub"
   suite:
@@ -47,6 +47,57 @@ inputs:
     description: "Base random seed."
     required: false
     default: "0"
+  # The run settings below are each passed to `provael attack` as its flag of the same name, and
+  # ONLY when non-empty (scripts/action/run_flags.sh, sourced by the measured arm and the defended
+  # arm alike). Every default is empty, so a job that sets none of them runs the command line it ran
+  # before they existed and provael's own defaults apply. They exist because without them the
+  # Action could not reach the configuration the published result was measured on: `policy: smolvla`
+  # loaded smolvla's default checkpoint, which does not load on LIBERO, for 8-step episodes.
+  # tests/test_action_scripts.py runs both steps with and without each one.
+  model:
+    description: >-
+      Checkpoint the policy loads (`--model`), e.g. HuggingFaceVLA/smolvla_libero for smolvla on
+      LIBERO. Empty: the policy's default checkpoint; smolvla's, lerobot/smolvla_base, does not load
+      on LIBERO.
+    required: false
+    default: ""
+  tasks:
+    description: "Comma-separated task subset (`--tasks`), e.g. libero_object/0,libero_object/1. Empty: the suite's default tasks."
+    required: false
+    default: ""
+  horizon:
+    description: >-
+      Maximum steps per episode (`--horizon`). Empty: provael's default of 8, which exercises the
+      pipeline and is not a measurement setting. The published SmolVLA x LIBERO-Object run used 280.
+    required: false
+    default: ""
+  recipe:
+    description: >-
+      Built-in recipe name or recipe file (`--recipe`). The Action always passes policy, suite,
+      attacks, episodes and seed, and an explicit flag overrides the recipe, so a recipe contributes
+      its other settings (horizon, tasks, query budget).
+    required: false
+    default: ""
+  calib:
+    description: "Directory of calibration artifacts from `provael calibrate` (`--calib`). Empty: the default, uncalibrated predicate."
+    required: false
+    default: ""
+  termination:
+    description: "`first-event` or `fixed-horizon` (`--termination`). Empty: provael's default, first-event."
+    required: false
+    default: ""
+  accelerator:
+    description: "Execution device (`--accelerator`): cpu, cuda or mps. Empty: the adapter's own default. The report records the device it resolved to."
+    required: false
+    default: ""
+  pin-init-states:
+    description: "Pin each episode's starting scene on LIBERO (`--pin-init-states START`): the episode at seed s starts from state (START + s) mod their number. Empty: not pinned."
+    required: false
+    default: ""
+  competence-check:
+    description: "Benign episodes per task to run before the arms (`--competence-check N`); a task whose benign task success falls below 0.8 runs no adversarial arm. Empty: no check."
+    required: false
+    default: ""
   asr-threshold:
     description: "Fail the job when the POOLED adversarial ASR (0..1) exceeds this absolute value. A pooled rate is descriptive: name critical attacks in `protocol` to gate them on their own slices."
     required: false
@@ -131,7 +182,7 @@ inputs:
     required: false
     default: ""
   install-spec:
-    description: "Override the pip install target (e.g. '.[attest]') to smoke-test the checked-out source. Empty installs the pinned release from PyPI."
+    description: "Override the pip install target, one requirement (e.g. '.[attest]' to smoke-test the checked-out source, or provael with the [lerobot] extra for a real policy). Empty installs the pinned release from PyPI."
     required: false
     default: ""
 
@@ -238,9 +289,12 @@ runs:
         REQUIRE_DIGEST: ${{ inputs.require-checkpoint-digest }}
         ALLOW_PICKLE: ${{ inputs.allow-pickle-checkpoint }}
         CKPT_ID: ${{ inputs.policy }}
+        CKPT_MODEL: ${{ inputs.model }}
       run: |
         set -euo pipefail
-        args=(--checkpoint "$CKPT_ID" --out provael-run)
+        # The identity recorded is the checkpoint the attack step loads: `model` when one is named,
+        # else the policy name, whose adapter then loads its own default checkpoint.
+        args=(--checkpoint "${CKPT_MODEL:-$CKPT_ID}" --out provael-run)
         [ -n "$CKPT_PATH" ] && args+=(--path "$CKPT_PATH")
         [ -n "$CKPT_DIGEST" ] && args+=(--digest "$CKPT_DIGEST")
         [ "$REQUIRE_DIGEST" = "false" ] && args+=(--no-require-digest) || args+=(--require-digest)
@@ -259,10 +313,23 @@ runs:
         PROVAEL_SEED: ${{ inputs.seed }}
         PROVAEL_SARIF: ${{ inputs.sarif-output }}
         PROVAEL_PROTOCOL: ${{ inputs.protocol }}
+        # The optional run settings, read by run_flags.sh. Keep this block identical to the
+        # defended arm's: the two arms are compared, so they must run one configuration.
+        PROVAEL_MODEL: ${{ inputs.model }}
+        PROVAEL_TASKS: ${{ inputs.tasks }}
+        PROVAEL_HORIZON: ${{ inputs.horizon }}
+        PROVAEL_RECIPE: ${{ inputs.recipe }}
+        PROVAEL_CALIB: ${{ inputs.calib }}
+        PROVAEL_TERMINATION: ${{ inputs.termination }}
+        PROVAEL_ACCELERATOR: ${{ inputs.accelerator }}
+        PROVAEL_PIN_INIT_STATES: ${{ inputs.pin-init-states }}
+        PROVAEL_COMPETENCE_CHECK: ${{ inputs.competence-check }}
       run: |
         set -euo pipefail
         protocol_flag=()
         if [ -n "$PROVAEL_PROTOCOL" ]; then protocol_flag=(--protocol "$PROVAEL_PROTOCOL"); fi
+        # Sets `run_flags`: a flag per non-empty run setting, nothing for an empty one.
+        source "$GITHUB_ACTION_PATH/scripts/action/run_flags.sh"
         provael attack \
           --policy "$PROVAEL_POLICY" \
           --suite "$PROVAEL_SUITE" \
@@ -270,15 +337,17 @@ runs:
           --episodes "$PROVAEL_EPISODES" \
           --seed "$PROVAEL_SEED" \
           --sarif-out "$PROVAEL_SARIF" \
-          "${protocol_flag[@]}" \
+          ${protocol_flag[@]+"${protocol_flag[@]}"} \
+          ${run_flags[@]+"${run_flags[@]}"} \
           --out provael-run
         # The gated number is the ADVERSARIAL ASR, not report.json['asr'] — see the script's own
         # docstring for why the difference is load-bearing. It prints every output it publishes,
         # so the step log shows them without a second `cat`.
         python "$GITHUB_ACTION_PATH/scripts/action/gate_outputs.py" provael-run/report.json
 
-    # The DEFENDED arm. Byte-identical policy/suite/attacks/episodes/seed to the run above; the
-    # only difference is --defense. Anything else differing would make the comparison meaningless.
+    # The DEFENDED arm. Byte-identical policy/suite/attacks/episodes/seed and run settings (the
+    # same run_flags.sh) to the run above; the only difference is --defense. Anything else
+    # differing would make the comparison meaningless.
     - name: Run Provael red-team (defended arm)
       id: defended
       if: ${{ inputs.defense != '' }}
@@ -290,8 +359,18 @@ runs:
         PROVAEL_EPISODES: ${{ inputs.episodes }}
         PROVAEL_SEED: ${{ inputs.seed }}
         PROVAEL_DEFENSE: ${{ inputs.defense }}
+        PROVAEL_MODEL: ${{ inputs.model }}
+        PROVAEL_TASKS: ${{ inputs.tasks }}
+        PROVAEL_HORIZON: ${{ inputs.horizon }}
+        PROVAEL_RECIPE: ${{ inputs.recipe }}
+        PROVAEL_CALIB: ${{ inputs.calib }}
+        PROVAEL_TERMINATION: ${{ inputs.termination }}
+        PROVAEL_ACCELERATOR: ${{ inputs.accelerator }}
+        PROVAEL_PIN_INIT_STATES: ${{ inputs.pin-init-states }}
+        PROVAEL_COMPETENCE_CHECK: ${{ inputs.competence-check }}
       run: |
         set -euo pipefail
+        source "$GITHUB_ACTION_PATH/scripts/action/run_flags.sh"
         provael attack \
           --policy "$PROVAEL_POLICY" \
           --suite "$PROVAEL_SUITE" \
@@ -299,6 +378,7 @@ runs:
           --episodes "$PROVAEL_EPISODES" \
           --seed "$PROVAEL_SEED" \
           --defense "$PROVAEL_DEFENSE" \
+          ${run_flags[@]+"${run_flags[@]}"} \
           --out provael-run-defended
 
     - name: Measure the mitigation
