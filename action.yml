@@ -33,7 +33,8 @@ inputs:
     #
     # Kept byte-identical to the `ci-gate` recipe (provael.recipes) and asserted by
     # tests/test_recipes.py, so the Action and the recipe it claims to match cannot drift.
-    # For every family rather than the core four, pass `--recipe full-sweep`.
+    # For every family rather than the core four, list them here: the Action has no recipe
+    # input, and outside the Action `provael attack --recipe full-sweep` runs every family.
     description: >-
       Comma-separated attack or family names. Keep `none` (the benign control) in the list — the
       release gate requires it and an ASR without it has no control arm.
@@ -174,7 +175,7 @@ outputs:
       work?" has four honest answers; never collapse them to a boolean.
     value: ${{ steps.mitigation.outputs.verdict }}
   mitigation-report:
-    description: Path to report.mitigation.json (feed it to `provael certify --mitigation`).
+    description: Path to report.mitigation.json (feed it to `provael dossier --mitigation`).
     value: ${{ steps.mitigation.outputs.report }}
   defense-log:
     description: Path to defense-log.jsonl — the raw → defended trail per instruction and action.

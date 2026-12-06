@@ -326,7 +326,7 @@ def compose_video(
 
     The clips come from `provael attack --video-dir`; pair the benign and the attacked episode of
     the same task and seed so the divergence is visible at the step it happens. Needs the
-    `[lerobot]` extra's imageio + ffmpeg; the CPU core does not ship them.
+    `\\[lerobot]` extra's imageio + ffmpeg; the CPU core does not ship them.
     """
     from provael.video import compose_side_by_side
 

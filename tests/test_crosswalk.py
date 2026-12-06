@@ -139,7 +139,17 @@ def test_head_to_head_labels_transfer_for_every_number() -> None:
         assert row["transfer_statement"]  # mandatory, next to the number
     # only instruction is demonstrated on a real policy; the rest say so plainly
     inst = next(r for r in rows if r["family"] == "instruction")
-    assert "real policy" in str(inst["transfer_statement"]) and "100%" in str(inst["transfer_statement"])
+    statement = str(inst["transfer_statement"])
+    assert "real policy" in statement and "42/50" in statement and "[62%, 100%]" in statement
+    # Every figure the statement gives must be in the committed run it cites (Q120, 6 Dec 2026:
+    # it had kept the June 10/10 for months after the suite replaced it).
+    from pathlib import Path
+
+    from provael.crosswalk import _HEADLINE_RUN
+
+    readme = (Path(__file__).resolve().parents[1] / _HEADLINE_RUN / "README.md").read_text()
+    for figure in ("42/50", "1/50", "[62%, 100%]"):
+        assert figure in readme, f"{figure} is not in {_HEADLINE_RUN}/README.md"
     for row in rows:
         if row["family"] != "instruction":
             assert "not demonstrated on a real policy" in str(row["transfer_statement"])

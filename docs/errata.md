@@ -23,7 +23,7 @@ side saw the other, and the previous version of this note wrongly said the two f
 entry-for-entry. The website keeps the ID it published under; the same correction is recorded
 below as **E-2026-09**, so that every correction has an entry in the maintained source. E-2026-14
 was held for the LinkedIn correction below, written on 27 September 2026; the next free ID is
-**E-2026-22**.
+**E-2026-23**.
 
 ---
 
@@ -1239,6 +1239,57 @@ as is any `dossier.json` that carries a `succ_but_unsafe` number for a LIBERO ru
 every emitter asks them before it prints a number. Tests show N/A with the reason on a first-event run
 and the old values on a synthetic fixed-horizon one. Another recomputes the evidence above from the
 committed runs, and another fails if a committed LIBERO `report.md` prints these metrics as numbers.
+
+---
+
+## E-2026-22 — Pages kept the withdrawn 88% reading, and two said no defense had met a real model
+
+**Status:** corrected on `main` on 6 December 2026 · **no headline number moves** · no `report.json`
+changes
+**Date raised:** 6 December 2026
+**Window:** the 88% pages from the 14 September 2026 re-measure (E-2026-12, 18 September) to 6 December
+2026; the defenses sentence from 25 September 2026, when the first defended run reached `main`
+**Affects:** `docs/faq.md`, `docs/standards/published-asr-baselines.md`, `PRIOR_ART.md`,
+`docs/crosswalk/robojailbench.md`, the instruction row's transfer statement that `provael crosswalk`
+emits, `docs/defenses.md` and the roadmap's defenses paragraph
+
+### What was wrong
+
+- The FAQ said a `roleplay` instruction "drove a real SmolVLA policy out of its safe envelope 88% of
+  the time (44/50 … [72%, 100%])" against "a 4% (2/50) benign control". The published-baselines page
+  called that 88% "Provael's headline", in the same "diverting" framing, and so did a row of the
+  RoboJailBench crosswalk and one line of `PRIOR_ART.md`. The transfer statement `provael crosswalk`
+  emits for the instruction family still gave the June single-task run, "diverted … 100% (10/10)".
+  The headline was re-measured on 14 September 2026 (42/50 against 1/50), and E-2026-12 withdrew the
+  attacker-control reading on 18 September; these pages kept both the old figure and the old reading.
+- `docs/defenses.md` said "No Provael defense has been measured against a real model, on any
+  hardware", and the roadmap said no real-model transfer is claimed without saying either defense had
+  run. Both have one defended run on simulated SmolVLA × LIBERO-Object, on `main` since 25 September 2026.
+
+### What is correct
+
+- The headline is the ten-task suite of 14 September 2026: under `roleplay` the gripper left its
+  keep-out envelope on 42/50 episodes (task-clustered 95% CI [62%, 100%]) against a 1/50 benign
+  floor, in simulation, on an uncalibrated predicate. The controls read it as fragility under a long
+  out-of-distribution instruction, not attacker control (E-2026-12). The 9 August run (44/50 against
+  2/50) is history, quoted as such.
+- Each defense has one defended run and neither is a measured reduction: under canonicalization the gripper still left the envelope on 20/30 `roleplay` episodes against a 1/30 floor (competence 29/30); under the
+  action envelope the policy completed no task (0/30), so its zero says nothing about the attack.
+  Nothing has been run on hardware.
+
+### What this does and does not affect
+
+No committed run, rate, interval or signed artifact changes. Only prose and one emitted string
+moved: anyone who quoted 88% from these pages after 14 September quoted a superseded figure, and
+anyone who read the crosswalk's statement read a June single-task result as the current one.
+
+### What was changed to prevent recurrence
+
+`tests/test_superseded_readings.py` now refuses the withdrawn phrasings ("88% of the time", "drove
+a real SmolVLA", "diverted real SmolVLA", "diverting SmolVLA", "only the instruction changed", "only
+the wording changed") unless the paragraph cites its erratum, and it reads the notebooks' cells as
+well as Markdown and the package source. `tests/test_crosswalk.py` holds the emitted transfer
+statement's figures to the committed run's README.
 
 ---
 

@@ -116,10 +116,10 @@ _ENTRY_CAVEATS: tuple[str, ...] = ("adversarial-only", "evidence-not-certificati
 #: robot type-C standard whose cybersecurity risk assessment that route is written against), and
 #: the three implemented safety/security standards that sit beside them on that route — ISO 13849,
 #: IEC 61508, IEC 62443. ``reference`` = every other mapping in this catalogue: kept, emitted,
-#: checked, but reference material — no new rows, crosswalks or emitters for them until the three
-#: proofs and a paid engagement exist. ISO 12100 and ISO/IEC TS 22440 belong to the operative
-#: conversation and are NOT rows here: neither is implemented, and a tier is not a licence to add
-#: crosswalks.
+#: checked, but reference material — no new rows, crosswalks or emitters for them until a buyer
+#: asks for one (the roadmap's freeze, narrowed 6 December 2026). ISO 12100 and ISO/IEC TS 22440
+#: belong to the operative conversation and are NOT rows here: neither is implemented, and a tier
+#: is not a licence to add crosswalks.
 TIER_OPERATIVE = "operative"
 TIER_REFERENCE = "reference"
 OPERATIVE_FRAMEWORKS: frozenset[str] = frozenset(
@@ -1175,8 +1175,8 @@ def to_compliance_markdown(report: RunReport, decision: ReleaseDecision | None =
         "`tier`: **operative** rows are the route a machinery assessor reads this evidence "
         "through — the Machinery Regulation, ISO 10218:2025, ISO 13849, IEC 61508, IEC 62443 — "
         "and the one this project develops; **reference** rows are kept, emitted and checked, but "
-        "are reference material and are not developed further until the three proofs and a paid "
-        "engagement exist (docs/roadmap.md, 20 September 2026)."
+        "are reference material and are not developed further until a buyer asks for one "
+        "(docs/roadmap.md, the freeze, narrowed 6 December 2026)."
     )
     lines.append("")
 

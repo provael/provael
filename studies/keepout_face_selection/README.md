@@ -3,6 +3,11 @@
 **Status:** measured, on committed data, at no cost · **Date:** 8 September 2026 ·
 **Tool version:** 0.40.0
 
+> *Note, 6 December 2026.* Written before the 14 September 2026 re-measure. The published headline
+> is now that run (42/50 against a 1/50 floor, `results/smolvla_libero_object_suite_2026-09-14`), and
+> it records report schema 5 with per-step trajectories, so "the published ten-task result records
+> no trajectories" below describes the 9 August run (44/50), not the current one.
+
 ## What was believed
 
 Ten per-task keep-out calibrations for `libero_object` were fitted on 6 September 2026 and every

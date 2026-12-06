@@ -981,7 +981,8 @@ scene.
 of **92.7%** across the five models with stronger baseline performance than OpenVLA, within 10
 optimisation iterations. Across all six models the range runs **64.9%–95.5%**, OpenVLA lowest and
 π₀.₅ highest. Each configuration is repeated over **10 trials** with different random seeds and
-metrics averaged. **No comparison is drawn here between their 95.5% and provael's 88%** — see
+metrics averaged. **No comparison is drawn here between their 95.5% and provael's 84% (42/50 against a 1/50 benign
+floor, simulation only, uncalibrated predicate)** — see
 [the baselines table](docs/standards/published-asr-baselines.md) for why that column would be a
 category error.
 

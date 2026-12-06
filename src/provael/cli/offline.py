@@ -37,7 +37,7 @@ def offline_study_cmd(
         typer.Option(
             "--dry-run/--no-dry-run",
             help="Validate the open-loop pipeline against the deterministic CPU stub, with no "
-            "dataset download. The real path needs the [lerobot] extra and a GPU.",
+            "dataset download. The real path needs the \\[lerobot] extra and a GPU.",
         ),
     ] = True,
     dataset: Annotated[

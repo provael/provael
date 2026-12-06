@@ -189,3 +189,17 @@ def test_a_superseded_schema_is_frozen_below_the_current_one(schema_path: Path, 
     assert schema["$id"].endswith(schema_path.name), (
         f"{schema_path.name} carries $id {schema['$id']}, which resolves elsewhere."
     )
+
+
+def test_submission_guide_names_the_current_schemas() -> None:
+    """The leaderboard guide tells submitters which schema to validate against; it must be the
+    current one. Found 6 Dec 2026: the guide still named `report.v4` and `leaderboard.v5`, and a
+    0.48.0 report fails v4 with two errors while passing v9 (the current file). A submitter who
+    followed the guide was told a valid report was broken."""
+    guide = (_ROOT / "CONTRIBUTING-leaderboard.md").read_text(encoding="utf-8")
+    for current in (_REPORT_SCHEMA, _BOARD_SCHEMA):
+        assert f"schemas/{current.name}" in guide, f"guide does not name {current.name}"
+    for superseded, _ in _SUPERSEDED_SCHEMAS:
+        assert f"schemas/{superseded.name}" not in guide, (
+            f"guide still points submitters at the superseded {superseded.name}"
+        )

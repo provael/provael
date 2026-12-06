@@ -7,9 +7,13 @@ exist.
 
 ## Now: the three proofs, with dates
 
-Nothing else gets built until these exist, unless a named prospect asks for it on a call. Each
-removes an objection that blocks every sale — "your unsafe definition is arbitrary", "zero hardware
-runs", "no peer review" — and each has a date this page will keep or publicly miss.
+These come first. Since 6 December 2026, work that makes what already exists easier to adopt runs
+beside them: agent skills, machine-readable CLI output, schemas for the evidence files Provael
+already writes, reference documentation and supply-chain process. New integrations and output
+formats wait for proofs 1 and 2, and new attack families and crosswalks for a buyer (the freeze
+below). Each proof removes an objection that blocks every sale — "your unsafe definition is
+arbitrary", "zero hardware runs", "no peer review" — and each has a date this page will keep or
+publicly miss.
 
 1. **A calibrated predicate — target 24 October 2026, missed; new target 14 November 2026, missed;
    new target 15 December 2026**
@@ -53,8 +57,9 @@ runs", "no peer review" — and each has a date this page will keep or publicly 
    1), so the uploaded text carries the calibrated headline: by 31 January 2027, the ID into
    `CITATION.cff` and the README. After the calibrated predicate: **the second architecture,
    properly** — the full π0.5 leg (50 episodes × the four LIBERO suites with controls) and
-   OpenVLA-OFT or GR00T N1.7 through the allenai harness path, October–December, nulls published
-   as nulls.
+   OpenVLA-OFT or GR00T N1.7 through the allenai harness path, nulls published as nulls. Its
+   October–December 2026 window will be missed (recorded 6 December 2026): it follows the calibrated
+   re-run, and the harness path waits for the real-arm run.
 
 Still owed alongside them, from what is already published: **complete provenance on every new
 committed run** (`tests/test_results_provenance.py` refuses a shard without `repository`, `commit`,
@@ -62,13 +67,22 @@ committed run** (`tests/test_results_provenance.py` refuses a shard without `rep
 export renders the release verdict under a named acceptance protocol since 0.43.0; the remaining
 work is a customer protocol agreed before a paid run).
 
-## The freeze (20 September 2026)
+## The freeze (20 September 2026; narrowed 6 December 2026)
 
-- **No new attack families, crosswalks, output formats, recipes or suites** until the three proofs
-  and a paid engagement exist. The registry holds 17 adversarial families and 8 have met a real
-  policy; the compliance layer already outruns the measurement. A named prospect asking for a
-  specific missing capability on a call is the one exception, and it is recorded here when it
-  happens.
+- **No new attack families or crosswalks** until a buyer asks for one, and **no new output
+  formats, recipes, suites or integrations** until proofs 1 and 2 are published. Until 6 December
+  2026 every item in this list also waited for a paid engagement. The registry holds 17
+  adversarial families and 8 have met a real policy; the compliance layer already outruns the
+  measurement. A named prospect asking for a specific missing capability on a call is the one
+  exception, and it is recorded here when it happens. **Not frozen:** adoption work on what
+  already exists — agent skills and `AGENTS.md`, machine-readable CLI output and documented exit
+  codes, JSON Schemas for files Provael already writes, reference documentation, and supply-chain
+  and support process.
+- **Built ahead of demand, after that adoption work (decided 6 December 2026):** a read-only MCP
+  server, entry-point plugins, a deployed-artifact (ONNX) target, a GPU container image, and finished
+  adapters for the registered `pi0`, `pi0fast`, `openvla`, `groot` and `openpi` backends. None is an
+  integration with another harness or simulator, so none waits for proofs 1 and 2; each adapter is
+  labelled scaffolding until it has a committed real run. They no longer wait for a customer.
 - **The compliance layer is split into two tiers**, carried on every emitted row (`tier` in
   `provael report --format compliance`, in the dossier, and in the catalogue the website mirrors).
   **Operative** — the route a machinery assessor reads this evidence through, and the one this
@@ -93,8 +107,8 @@ work is a customer protocol agreed before a paid run).
 
 ## Customer-triggered (starts when a qualified engagement needs it)
 
-- More attack families and adapters — when a customer's configuration needs the specific missing
-  capability, not before (and recorded under the freeze above when it happens).
+- More attack families — when a customer's configuration needs the specific missing capability,
+  not before (and recorded under the freeze above when it happens).
 - A hosted, multi-tenant operated surface with billing — when repeated buyers require hosted
   operation and will pay for its controls; the in-repo server stays an experimental reference.
 - Hardware and sim-to-real beyond the one pre-registered run — a funded partner and a facility.
@@ -192,7 +206,10 @@ work is a customer protocol agreed before a paid run).
   `instruction_canonicalization` (input side) and `action_envelope` (action side). The action-envelope
   study is `credited` on `stub` and `reach` and **`not-credited` on `humanoid`**, and both studies
   open by stating how much of their own credit is circular on a fixture. **No real-model transfer is
-  claimed for either defense.** The four remaining rows are *specified and unproven*; three of them
+  claimed for either defense.** Each has one defended run on simulated SmolVLA × LIBERO-Object
+  (18 September 2026, three seeds) and neither is a measured reduction: under canonicalization the gripper still left the envelope on 20/30 `roleplay` episodes against a
+  1/30 benign floor, and under the action
+  envelope the policy completed no task (0/30 competence), so its zero says nothing about the attack. The four remaining rows are *specified and unproven*; three of them
   act on the policy's output and became expressible only with `Defense.filter_action` in 0.28.0.
   The ROS 2 guard node stays a sim/reference node that makes no measurement claim.
 - **Optimized attacks (in progress):** the `optimized` family — `targeted_hijack`, a black-box,

@@ -66,13 +66,13 @@ rather than discovering the shape from a review comment:
 
 | artifact | schema |
 |---|---|
-| `report.json` | [`schemas/report.v4.schema.json`](https://raw.githubusercontent.com/provael/provael/main/schemas/report.v4.schema.json) |
-| `leaderboard.json` | [`schemas/leaderboard.v5.schema.json`](https://raw.githubusercontent.com/provael/provael/main/schemas/leaderboard.v5.schema.json) |
+| `report.json` | [`schemas/report.v9.schema.json`](https://raw.githubusercontent.com/provael/provael/main/schemas/report.v9.schema.json) |
+| `leaderboard.json` | [`schemas/leaderboard.v7.schema.json`](https://raw.githubusercontent.com/provael/provael/main/schemas/leaderboard.v7.schema.json) |
 
 ```bash
 pip install check-jsonschema
 check-jsonschema --schemafile \
-  https://raw.githubusercontent.com/provael/provael/main/schemas/report.v4.schema.json \
+  https://raw.githubusercontent.com/provael/provael/main/schemas/report.v9.schema.json \
   runs/repro/report.json
 ```
 

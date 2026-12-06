@@ -122,6 +122,11 @@ Critical attacks and tasks are gated on their own denominators, so a pooled rate
 arm at 100%; a slice that did not run is `incomplete`, never 0%. The template a customer fills in
 before a paid assessment is [`examples/assessment/`](https://github.com/provael/provael/tree/main/examples/assessment).
 
+**The CLI records the decision; it does not exit on it.** `provael attack` exits 0 when the run
+completes, even when `report.decision.json` says `fail`, and `provael report --threshold` exits 0
+above the threshold too. Only the GitHub Action below enforces a gate. On any other CI, read
+`verdict` from `report.decision.json` in your own step and fail on it.
+
 ## Continuous security gate (CI)
 
 Gate every new checkpoint in CI with the reusable Action. It red-teams the policy, uploads findings

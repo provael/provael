@@ -206,10 +206,10 @@ def dossier(
 @app.command("certify", hidden=True, deprecated=True)
 @functools.wraps(dossier)
 def certify(*args: Any, **kwargs: Any) -> None:
-    """Deprecated alias of `dossier` (removed in 0.46.0)."""
+    """Deprecated alias of `dossier` (removed in 0.50.0; the 0.46.0 removal was missed)."""
     _err.print(
         "[yellow]deprecated:[/yellow] `provael certify` is now `provael dossier` — same options, "
-        "same output. The old name implied a certification this tool does not issue; it keeps "
-        "working until 0.46.0 and then goes away."
+        "same output. The old name implied a certification this tool does not issue. It was due "
+        "to go in 0.46.0 and did not. New schedule: removed in 0.50.0."
     )
     dossier(*args, **kwargs)

@@ -363,8 +363,8 @@ plus real **SmolVLA / π0 / π0.5 / π0-FAST** (via the `[lerobot]` extra), **Op
 `humanoid` on CPU; **LIBERO** gated; `metaworld`, `ai2_bridge` and `vla_arena` are
 **scaffolding** — registered and structurally tested, but no benchmark has ever been run through
 any of them, so none is coverage; `metaworld` cannot complete a CLI run (`provael list-suites` says
-why), and `vla_arena` is the declared-predicate suite that needs its own
-Python 3.11 environment), or any policy/suite you wrap with the tiny adapter ABCs. The templated families are
+why), and `vla_arena` is the declared-predicate suite whose package pins Python 3.11, which Provael
+(3.12 or later) cannot share), or any policy/suite you wrap with the tiny adapter ABCs. The templated families are
 heuristic perturbations (not gradient-based); the `optimized` family is a model-agnostic search
 that only *queries* the policy — see
 [Scope and honest limitations](index.md#scope-and-honest-limitations) and the

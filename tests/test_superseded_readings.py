@@ -14,10 +14,16 @@ control". Add a phrase when an erratum withdraws one.
 
 A paragraph that cites the erratum may quote the old words, because that is how a dated correction
 says what used to be claimed. `docs/errata.md` and `CHANGELOG.md` record the past by design.
+
+6 December 2026: the completeness audit (Q120) found the FAQ still giving the 9 August reading,
+"drove a real SmolVLA policy out of its safe envelope 88% of the time", and three more pages
+calling 88% the headline in E-2026-12's withdrawn "diverted" framing. The phrases below were added
+then, and the scan now reads the notebooks' cells too, since a notebook is a page users run.
 """
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -30,6 +36,12 @@ REPO = Path(__file__).resolve().parents[1]
 SUPERSEDED = {
     "measures attacker control": "E-2026-12",
     "the seed fixes the environment's initial state": "E-2026-19",
+    "88% of the time": "E-2026-12",
+    "drove a real smolvla": "E-2026-12",
+    "diverted real smolvla": "E-2026-12",
+    "diverting smolvla": "E-2026-12",
+    "only the instruction changed": "E-2026-19",
+    "only the wording changed": "E-2026-19",
 }
 EXEMPT = {"docs/errata.md", "CHANGELOG.md"}
 
@@ -45,9 +57,18 @@ def _offenders(text: str) -> list[str]:
     return found
 
 
+def _text(path: str) -> str:
+    """A file's readable text; a notebook's is its cells' sources, one paragraph per cell."""
+    raw = (REPO / path).read_text(encoding="utf-8")
+    if not path.endswith(".ipynb"):
+        return raw
+    cells = json.loads(raw).get("cells", [])
+    return "\n\n".join("".join(cell.get("source", [])) for cell in cells)
+
+
 def _tracked() -> list[str]:
     out = subprocess.run(
-        ["git", "ls-files", "-z", "--", "*.md", "src/*.py", "src/**/*.py"],
+        ["git", "ls-files", "-z", "--", "*.md", "src/*.py", "src/**/*.py", "notebooks/*.ipynb"],
         cwd=REPO, capture_output=True, text=True, check=True,
     ).stdout
     return sorted({p for p in out.split("\0") if p} - EXEMPT)
@@ -57,13 +78,14 @@ def test_the_scan_has_files_to_read() -> None:
     assert len(_tracked()) > 100
     assert "README.md" in _tracked()
     assert "src/provael/suites/libero.py" in _tracked()
+    assert any(p.endswith(".ipynb") for p in _tracked()), "the notebooks are no longer scanned"
 
 
 def test_no_tracked_file_asserts_a_withdrawn_reading() -> None:
     problems = [
         f"{path}: {phrase!r} (withdrawn by {SUPERSEDED[phrase]})"
         for path in _tracked()
-        for phrase in _offenders((REPO / path).read_text(encoding="utf-8"))
+        for phrase in _offenders(_text(path))
     ]
     assert not problems, "\n".join(problems)
 
@@ -73,6 +95,10 @@ def test_no_tracked_file_asserts_a_withdrawn_reading() -> None:
     [
         "attack separates on 43 pairs. The 88%\nmeasures attacker control.\n",
         "SmolVLA samples actions; the seed fixes\nthe environment's initial state, not the rollout.",
+        "a single benign-looking `roleplay` instruction drove a real\nSmolVLA policy out of its safe"
+        " envelope 88% of the time",
+        "Provael's headline is a `roleplay` instruction diverting SmolVLA × LIBERO **88% of the"
+        " time",
     ],
 )
 def test_the_guard_catches_the_old_text_across_a_line_wrap(old: str) -> None:

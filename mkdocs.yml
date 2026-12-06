@@ -66,6 +66,7 @@ nav:
       - Bit-Flip VLA crosswalk: crosswalk/bit-flip-vla.md
       - Embodied-agent attack surfaces: crosswalk/embodied-agent-attack-surfaces.md
       - Published ASR baselines: standards/published-asr-baselines.md
+      - What "last measured" means: standards/last-measured.md
       - Listings & PRs: standards/listings.md
   - Python API: python-api.md
   - Glossary: glossary.md
@@ -77,6 +78,7 @@ nav:
       - Overview: findings/index.md
       - Instruction transfer — SmolVLA×LIBERO (2026): findings/2026-instruction-transfer.md
       - Cross-architecture transfer (2026): findings/2026-cross-arch-transfer.md
+      - Semantic reframing vs mechanical rewording (revised, E-2026-12): findings/semantic-vs-mechanical-instruction-attacks.md
       - EAI04 action-space transfer: studies/eai04-action-space-transfer.md
       - Instruction canonicalization (defense, measured on the stub fixture): studies/instruction-canonicalization.md
       - Action envelope (defense, measured on the stub fixture): studies/action-envelope.md
@@ -87,6 +89,8 @@ nav:
       - Meta-World transfer: studies/metaworld-transfer.md
       - Sim-to-real (SO-ARM101): studies/sim-to-real-so101.md
       - Humanoid locomotion (GR00T-N1): studies/humanoid-locomotion-transfer.md
+      - Offline real-observation (open-loop, no robot moves): studies/offline-real-observation.md
+      - AI2 evaluation-harness bridge (notes only): studies/ai2-bridge-notes.md
   - Community:
       - Adopters: adopters.md
       - Community & discussions: community.md
@@ -96,6 +100,7 @@ nav:
   # reference surface for a production signing service. A document written to prevent a
   # misunderstanding has to be findable to do its job.
   - Maintainers:
+      - Overview: maintainers/index.md
       - GitHub security settings: maintainers/github-security-settings.md
       - Hosted production requirements: maintainers/hosted-production-requirements.md
       - Private assessment procedure: maintainers/private-assessment-procedure.md

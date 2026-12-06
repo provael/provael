@@ -34,6 +34,56 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ## [Unreleased]
 
+### Fixed
+
+- **Pages that still gave the retired reading now give the current one ([E-2026-22](docs/errata.md)).**
+  Why: the 6 December 2026
+  completeness audit found the FAQ saying a roleplay instruction "drove" SmolVLA out of its
+  envelope "88% of the time" against a 4% control, the reading E-2026-12 withdrew, and the same
+  88% headline in `docs/standards/published-asr-baselines.md`, `PRIOR_ART.md`, the RoboJailBench
+  crosswalk and the transfer statement `provael crosswalk` emits (which still gave the June 10/10).
+  Each now gives the 14 September 2026 suite: 42/50 against a 1/50 floor, task-clustered 95% CI
+  [62%, 100%], simulation only, uncalibrated, fragility rather than attacker control.
+  `tests/test_superseded_readings.py` gains those phrasings and reads the notebooks too, and the
+  crosswalk test holds its figures to the committed run's README.
+- **`docs/defenses.md` and the roadmap no longer say no defense met a real model.** Each has one
+  defended run on simulated SmolVLA (18 September 2026) and neither is a measured reduction:
+  under canonicalization the gripper still left the envelope on 20/30 `roleplay` episodes against a 1/30 floor, and under the envelope the policy completed no task (0/30). The two study pages already said so (also E-2026-22).
+- **The FAQ's model list says which backends have run.** `pi0` and `pi0fast` have no committed run,
+  and `groot`, `openvla` and `openpi` are scaffolding; the FAQ listed all of them as models you can
+  red-team. The Predictive Red Teaming figure it quotes now links its source (arXiv:2502.06575).
+- **Help text names the extras it means.** Rich read `[lerobot]` as a style tag and dropped it, so
+  `attack --video-dir` said the video libraries "both ship with provael" (they ship with the
+  `[lerobot]` extra) and three more commands printed "the `` extra". `tests/test_help_render.py`
+  renders every command's help and fails on a dropped extra.
+- **The container image can sign.** `provael attest` inside `ghcr.io/provael/provael` failed because
+  the image installed no `cryptography`; it now installs the `[attest]` extra.
+- **Instructions that pointed at the wrong thing:** the Action's comments named a `--recipe` input
+  it does not have and fed the mitigation report to the deprecated `certify` (now `dossier`); the
+  leaderboard guide told submitters to validate against `report.v4` / `leaderboard.v5` (a 0.48.0
+  report fails v4; the guide now names v9 / v7, and a test keeps it current); the GitLab and Azure
+  templates said they fail the job above the threshold (they do not; they now say so); the
+  VLA-Arena hint built a Python 3.11 environment for a package that needs 3.12; the TPU error
+  linked the retired docs host; the Machinery Annex III page said the AI delegated acts apply
+  "from" 2 August 2028 (the text says "by") and gave prEN 50742's November plan, now reported
+  published as EN 50742:2026 (secondary listing).
+- **`certify`'s deprecation message stops promising a removal that did not happen.** It said the
+  alias goes away in 0.46.0; it is still here in 0.48.0. New schedule: removed in 0.50.0. The
+  assurance report's machinery row names `provael dossier` instead, so the committed digest-only
+  sample `results/smolvla_libero_object/attestation.insurer.json` is regenerated (same subject).
+
+### Documentation
+
+- **The quickstart says the CLI does not exit on a FAIL decision.** `provael attack` exits 0 when
+  the run completes even if `report.decision.json` says `fail`; only the GitHub Action enforces the
+  gate. An opt-in `--fail-on` is planned for the next minor.
+- **The freeze is narrowed (decided 6 December 2026).** New attack families and crosswalks wait for
+  a buyer; new output formats, recipes, suites and integrations wait for proofs 1 and 2, no longer
+  also for a paid engagement. Adoption work on what exists (agent skills, machine-readable output,
+  schemas for existing files, reference docs, supply-chain process) is not frozen. A read-only MCP server, entry-point plugins, a deployed-artifact (ONNX) target, a GPU image and finished adapters for the registered backends are built ahead of demand after that work, without waiting for the proofs or a customer. The second architecture's October–December window is recorded as one that will be missed.
+- README shows the OpenSSF Best Practices badge (passing since 18 August 2026); five served docs
+  pages joined the nav; the listings ledger is re-read (five merged, three closed, eight open).
+
 ### Changed
 
 - **Dependabot groups minor and patch GitHub Actions bumps into one weekly PR.** Why: four arrived
