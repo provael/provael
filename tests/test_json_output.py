@@ -186,7 +186,6 @@ SWEEP: list[tuple[str, str, list[str]]] = [
     ("compose-video", "", ["compose-video", "{root}/a.mp4", "{root}/b.mp4",
                            "--out", "{root}/c.mp4"]),
     ("dossier", "", ["dossier", "--in", "{run}", "--out", "{root}/dossier"]),
-    ("certify", "", ["certify", "--in", "{run}", "--out", "{root}/certify"]),
     ("serve", "", ["serve", "--host", "0.0.0.0"]),  # noqa: S104 - refused before any bind
     ("mcp", "", ["mcp"]),  # refused: on stdio, stdout is the protocol
     ("evidence-manifest", "", ["evidence-manifest", "--in", "{run}", "--commit", "abc1234",

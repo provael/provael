@@ -34,6 +34,14 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ## [Unreleased]
 
+### Removed
+
+- **The deprecated `provael certify` alias is gone; use `provael dossier`.** `certify` was renamed
+  to `dossier` in 0.44.0 because the old name implied a certification Provael does not issue, and
+  kept as a hidden alias that printed a warning. It was announced for removal in 0.46.0, missed
+  that, and 0.49.0's warning named 0.50.0. `provael certify` now exits 2 as an unknown command. The
+  internal `provael.certify` module, which builds the dossier, keeps its name.
+
 ## [0.49.0] — 2026-12-07
 
 This release is adoption work on what already exists, as the narrowed freeze allows, and the flag

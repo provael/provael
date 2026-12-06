@@ -448,21 +448,16 @@ def test_certify_is_free_core_with_no_entitlement_check_near_the_new_section() -
         assert token not in source, f"certify.py must not gate on {token!r}"
 
 
-def test_certify_is_a_deprecated_alias_that_still_works(tmp_path) -> None:  # type: ignore[no-untyped-def]
-    """`certify` renamed to `dossier` on 20 Sep 2026: the old name keeps working until 0.46.0,
-    prints a deprecation on stderr, and is hidden from `--help`. A pinned CI job must not break
-    on the rename; a reader must not keep learning the word that implied a certification."""
+def test_the_certify_alias_is_gone_and_dossier_remains(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    """`certify` was renamed to `dossier` on 20 Sep 2026 and kept as a hidden alias; it was due out
+    in 0.46.0, missed that, and is removed for 0.50.0. The name implied a certification this tool
+    does not issue, so it must not come back as a command."""
     from typer.testing import CliRunner
 
     from provael.cli import app
 
     r = CliRunner()
-    res = r.invoke(app, ["certify", "--episodes", "2", "--attacks", "none,instruction",
-                         "--out", str(tmp_path)])
-    assert res.exit_code == 0, res.stdout
-    assert "deprecated" in (res.stdout + (res.stderr or "")) and "provael dossier" in (
-        res.stdout + (res.stderr or "")
-    )
-    assert (tmp_path / "dossier.json").exists() or any(tmp_path.iterdir())
+    res = r.invoke(app, ["certify", "--help"])
+    assert res.exit_code == 2, res.output
     top = r.invoke(app, ["--help"])
     assert "dossier" in top.stdout and "certify" not in top.stdout

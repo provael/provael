@@ -90,11 +90,9 @@ This is the one CLI command the project has deprecated.
   the old name implied a certification the tool does not issue.
 - The window was stated in the same docstring: the alias stays "so a pinned CI job keeps working
   for two minor versions while it is renamed".
-- What the old name does today: `provael certify` is registered with `hidden=True` and
-  `deprecated=True`, so it is left out of `--help`; it takes the same options, writes the same
-  output, and prints a deprecation warning on stderr. It is still in the CLI surface snapshot
-  (`tests/fixtures/cli-surface.json`), where its entry carries `dossier`'s help text and nothing
-  in the entry marks it hidden or deprecated: the snapshot records neither flag.
+- What the old name did until its removal: `provael certify` was registered with `hidden=True`
+  and `deprecated=True`, so it was left out of `--help`; it took the same options, wrote the same
+  output, and printed a deprecation warning on stderr.
 - The announced removal was missed. 0.46.0, 0.47.0 and 0.48.0 all shipped with the alias, and none
   of their changelog entries mentions it. 0.49.0 ships it too, and is the first release to say so:
   its warning says the alias "was due to go in 0.46.0 and did not. New schedule: removed in
