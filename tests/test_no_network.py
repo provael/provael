@@ -325,7 +325,10 @@ def test_the_guard_sees_a_real_attempt() -> None:
     """
     code, output, rec = _invoke_offline(["doctor"])
     assert code == 0, output
-    assert any("pypi.org" in attempt for attempt in rec.network), (
+    # The host is matched exactly as recorded (`lookup 'pypi.org'`), not as a URL substring.
+    assert "lookup 'pypi.org'" in rec.network or any(
+        attempt.startswith("create_connection ('pypi.org',") for attempt in rec.network
+    ), (
         f"the network guard did not see doctor's PyPI lookup: {rec.network}"
     )
 
