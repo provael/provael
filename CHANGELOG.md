@@ -34,6 +34,44 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ## [Unreleased]
 
+### Added
+
+- **A network-cut test, and a page that lists every network call.** `tests/test_no_network.py`
+  runs the CPU commands in-process (`attack` on the `stub`, `reach` and `humanoid` fixtures and the
+  README's quickstart, every `report` format, `export`, `attest`, `leaderboard build` and `verify`,
+  `mitigation`, `reproduce`, `calibrate`, both studies, the two dry runs, `submit --dry-run`,
+  `verify-checkpoint --path`, `coverage`, `doctor --offline` and the rest) with socket connections,
+  datagrams and name lookups refused and recorded. A child process is refused before it starts
+  unless its exact argv is one of three read-only git queries, whether it comes through
+  `subprocess`, `os.system`, `os.posix_spawn` or `fork`/`exec`. The test fails on an attempt even
+  when the command swallows the error, and it checks its own guard: it catches `doctor`'s PyPI
+  lookup when `--offline` is left off, and shows a refused child never runs. `docs/privacy.md`
+  lists every network touchpoint in the package, read from the code: none on a CPU fixture run,
+  `doctor`'s PyPI lookup, `submit`'s push and `gh pr create`, the Hugging Face Hub and LIBERO
+  downloads on the real-policy path (including the files `pi0fast` and `groot` read before they are
+  refused), and the openpi websocket. Why: SECURITY.md said the CPU path makes no network call and
+  that there is no telemetry, and nothing tested either.
+- **An offline and air-gapped install guide**, `docs/offline-install.md`: a hash-checked wheelhouse
+  from `uv export` of the lock, the container image moved with `docker save`, and what a real-policy
+  run has to pre-fetch (the Python packages, the checkpoint and the backbone it names, LIBERO's
+  assets) with a rehearsal under `HF_HUB_OFFLINE=1`. It says which steps were run for the page and
+  which were not. Why: nothing documented an air-gapped install, and seven packages in the
+  `[lerobot]` resolution publish only a source archive, which breaks the obvious `--only-binary`
+  route.
+- **GOVERNANCE.md, SUPPORT.md, and generic bug and feature-request forms.** GOVERNANCE.md states
+  that one maintainer decides, the checks that bind him, where decisions are written down, and the
+  freeze; anything it would newly commit to is under "Proposed (maintainer to decide)". The forms
+  carry the private-material notice every form opens with and apply the existing `bug` and
+  `enhancement` labels. There is no `FUNDING.yml`: neither this repository nor the website names a
+  funding channel. Why: a reporter had only a blank issue for an ordinary bug, and how decisions are
+  made was spread across three files.
+- **Maintainer drafts, none of them published:** an OpenSSF Baseline Level 1 self-assessment against
+  v2026.08.28 (21 requirements met, 3 in part, each with its evidence), seven starter issues taken
+  from gaps in the code (not posted), a status page and draft card for the Hugging Face benchmark
+  dataset (not uploaded), and a `context7.json` checked against Context7's published schema
+  (Provael is not submitted there). Why: each is the preparation an outward step needs, and each
+  outward step is the maintainer's decision.
+
 ### Changed
 
 - **Dependabot groups minor and patch GitHub Actions bumps into one weekly PR.** Why: four arrived
@@ -43,6 +81,17 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Security
 
+- **SECURITY.md says what happens after a report:** acknowledge, confirm, fix and disclose, the
+  embargo, and the GitHub advisory and CVE route. The steps restate only what the file already
+  committed to; every new number or promise (an assessment target, fix targets by severity, CVSS
+  scores, status updates, a CVE per confirmed issue, how the maintainer keeps the embargo, errata
+  for a number the issue made wrong) sits under "Proposed (maintainer to decide)" and is not in
+  force. A dated line now says the GitHub advisory form is not enabled: private vulnerability
+  reporting read as off on 6 December 2026, so outside reporters are sent to the e-mail address,
+  and turning it on is listed under Proposed and in the settings runbook. The file also stops
+  saying the core makes no network calls: `doctor` asks PyPI unless `--offline`, and `submit`
+  pushes unless `--dry-run`. Why: the file stated two timings and no process, its preferred route
+  did not work for an outside reporter, and its egress line was wider than the code.
 - mistune 3.3.3 to 3.3.4 in the lock (CVE-2026-97698, CVE-2026-97699). It comes in only through
   the docs group, and nothing in Provael or its docs build calls it, so no install was affected.
 - **CI lints its workflows with zizmor, and template injection fails at any severity.** Why:

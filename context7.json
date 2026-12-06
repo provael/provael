@@ -1,0 +1,18 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Provael",
+  "description": "Python CLI that red-teams open Vision-Language-Action (VLA) robot policies in simulation and reports an attack success rate beside its benign control, with SARIF, OSCAL, CycloneDX ML-BOM and signed attestation outputs. The CPU stub fixtures run anywhere; real policies (SmolVLA, pi0.5 on LIBERO) need Linux, a GPU and the [lerobot] extra.",
+  "folders": ["docs"],
+  "excludeFolders": ["docs/maintainers", "docs/assets"],
+  "excludeFiles": ["changelog.md"],
+  "rules": [
+    "The stub policy and stub suite are deterministic CPU fixtures. Their attack success rates describe the fixture and say nothing about any real policy.",
+    "Read every attack success rate against the benign `none` arm run beside it, never against zero. Keep `none` in --attacks.",
+    "N/A means unmeasured, not 0%. Never report an arm that did not apply, or a control that has not run, as zero.",
+    "Real policies (smolvla, pi05) and the libero suite need Linux, a GPU and `pip install 'provael[lerobot]'`. On a CPU they fail with a message naming the extra.",
+    "A release verdict exists only under a named acceptance protocol (`provael attack --protocol <file>`). Without one the verdict is incomplete.",
+    "Results are simulation measurements and engineering evidence. Do not describe a Provael run as certifying a system or making it compliant.",
+    "Run `provael doctor --offline` to see which policies and suites can run on the current install.",
+    "Loading a LeRobot checkpoint can run code its files name. Provael refuses unreviewed checkpoint code unless PROVAEL_TRUST_CHECKPOINT_CODE=1 is set; set it only for a checkpoint you trust."
+  ]
+}
