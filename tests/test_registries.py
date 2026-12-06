@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import importlib.util
+
 import pytest
 from pydantic import ValidationError
 
@@ -53,7 +55,7 @@ def test_suite_factory_rejects_unknown() -> None:
 
 def test_policy_factory_and_readiness() -> None:
     assert set(available_policies()) == {
-        "stub", "smolvla", "pi0", "pi05", "pi0fast", "groot", "openvla", "openpi"
+        "stub", "smolvla", "pi0", "pi05", "pi0fast", "groot", "openvla", "openpi", "remote"
     }
     assert policy_is_ready("stub") is True
     # The LeRobot-native policies need the [lerobot] extra, absent on the CPU build.
@@ -66,6 +68,10 @@ def test_policy_factory_and_readiness() -> None:
     # openpi needs the [openpi] extra (openpi-client), also absent on the CPU build.
     assert policy_is_ready("openpi") is False
     assert policy_extra("openpi") == "openpi"
+    # remote needs the CPU-only [remote] extra; the dev group installs its two packages so CI can
+    # run it against the stub server, so readiness here follows what is installed.
+    assert policy_extra("remote") == "remote"
+    assert policy_is_ready("remote") is (importlib.util.find_spec("websockets") is not None)
     assert policy_extra("stub") is None
     assert make_policy("stub").name == "stub"
 
@@ -75,6 +81,8 @@ def test_real_policy_construction_is_cheap_and_imports_nothing() -> None:
     assert make_policy("pi0", model="lerobot/pi0_libero_finetuned").name == "pi0"
     assert make_policy("groot").name == "groot"
     assert make_policy("openvla", unnorm_key="libero_object").name == "openvla"
+    # remote opens no connection and imports neither msgpack nor websockets until load().
+    assert make_policy("remote", url="ws://gpu-box:8000").name == "remote"
 
 
 def test_policy_factory_rejects_unknown() -> None:

@@ -1,0 +1,32 @@
+{
+  "$id": "https://raw.githubusercontent.com/provael/provael/main/schemas/policy-server-error.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The JSON object a version 1 server SHOULD put in the text frame it sends instead of a response, before closing the connection with code 1011. The frame is text, not msgpack, so this schema reads the frame's text parsed as JSON. A text frame that is not this object (openpi's server sends a Python traceback) is still an error, and a version 1 client reads it as code 'internal'. See docs/policy-server-protocol.md.",
+  "properties": {
+    "error": {
+      "properties": {
+        "code": {
+          "description": "bad_request: the frame is not a msgpack map, or a declared key is missing or an undeclared one present. shape_mismatch: an input's shape or dtype differs from its declaration. internal: the policy failed.",
+          "enum": [
+            "bad_request",
+            "shape_mismatch",
+            "internal"
+          ]
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "error"
+  ],
+  "title": "Policy server protocol, version 1: error body (server to client, a text frame)",
+  "type": "object"
+}

@@ -305,7 +305,9 @@ jobs:
           uvx pip-audit==2.10.1 --strict --progress-spinner off -r audit-default.txt
 
       # The GPU extras are not what `pip install provael` resolves, but [lerobot], [openvla],
-      # [attest] and [hosted] load in-process, so a new advisory in them has to stop a merge. Failing
+      # [attest], [hosted] and [remote] load in-process, so a new advisory in them has to stop a
+      # merge. ([remote]'s two packages are also in the dev group, so the gating lane above already
+      # sees them; they are named here too so this lane audits every extra that co-installs.) Failing
       # on every advisory would not do that: torch and transformers advisories routinely have no
       # fixed version, lerobot's 0.5.1 pin holds most of the rest back, and a detector that is always
       # red reports nothing. So known ids sit in .github/pip-audit-extras-allowlist.toml, each with a
@@ -328,7 +330,7 @@ jobs:
       # the audit cannot report it. The list carries it with `in_feed = false`.
       - name: Audit GPU extras (allow-listed)
         run: |
-          uv export --extra lerobot --extra openvla --extra attest --extra hosted \
+          uv export --extra lerobot --extra openvla --extra attest --extra hosted --extra remote \
             --no-emit-project --no-hashes --no-annotate --quiet \
             --format requirements-txt -o audit-extras.txt
           grep -qE '^torch==' audit-extras.txt \

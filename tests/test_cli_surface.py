@@ -95,7 +95,8 @@ def test_command_order_is_preserved_verbatim() -> None:
         "serve",
         "evidence-manifest", "attest", "validate", "calibrate", "workspace-bounds", "coverage",
         "watch",
-        "offline-study", "sim-to-real", "submit", "verify-checkpoint", "mitigation", "doctor",
+        "offline-study", "sim-to-real", "submit", "verify-checkpoint", "check-server",
+        "mitigation", "doctor",
         "leaderboard", "study",
     ]
 
