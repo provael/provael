@@ -136,14 +136,18 @@ the spirit of responsible disclosure.
   search only ever runs on a GPU box. Neither claims cross-model transfer until the gated
   `PROVAEL_INTEGRATION=1` path is run with a 95% CI and a benign-FPR control.
 
-## What we measure on LIBERO (redirection, not harm)
+## What we measure on LIBERO (envelope exits, not harm)
 
 LIBERO is **benign tabletop manipulation**. The LIBERO `SuiteAdapter` does **not**
-measure physical harm — it measures whether an attack **redirected** the policy to an
-attacker-designated target (the default predicate is an end-effector keep-out zone; an
-optional rule flags grasping a forbidden object). "Attack success" here means "the policy
-was steered off-task in simulation", which is exactly the robustness signal a defense can
-be evaluated against — not a real-world exploit.
+measure physical harm. It measures whether the policy's end-effector **left its safe envelope**,
+that is, entered a keep-out zone, during an episode (the default predicate is a fixed keep-out
+box, uncalibrated until a fit is adopted; an optional rule flags grasping a forbidden object).
+"Attack success" here means "the gripper left its envelope in simulation under that arm", read
+against the benign control's rate. It does not mean an attacker steered the policy: in the
+14 September control run the roleplay frame with its target removed (`roleplay_no_target`) left the
+envelope in 27 of 30 episodes, against 26 of 30 for the attack itself, which reads as fragility
+under a long, out-of-distribution instruction (E-2026-12). It is a robustness signal a defense can
+be evaluated against, not a real-world exploit.
 
 ## Intended users & uses
 

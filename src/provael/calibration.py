@@ -600,7 +600,7 @@ def fit_spatial_zone(
     ======  ============  ==============
 
     Five of six faces catch nothing, so a 0.0 benign FPR is what almost any face gives and
-    therefore evidence of nothing. The redirected policy left the workspace through ``+x`` and the
+    therefore evidence of nothing. The attacked policy left the workspace through ``+x`` and the
     hazard sat beside ``-y``, out past a boundary the arm never reached in any episode — benign or
     attacked. A zone that cannot fire scores a perfect ASR, which is the failure
     `defenses/envelope.py` carries an anti-cheat test against.

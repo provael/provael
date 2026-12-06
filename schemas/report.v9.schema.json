@@ -1939,7 +1939,7 @@
         }
       ],
       "default": null,
-      "description": "Benign-baseline redirection rate in THIS run (the 'none' attack's rate under the predicate used) \u2014 the live control for the ASR. None if no baseline ran.",
+      "description": "Benign-baseline envelope-exit rate in THIS run (the 'none' attack's rate under the predicate used) \u2014 the live control for the ASR. None if no baseline ran.",
       "title": "Benign Fpr"
     },
     "by_attack": {
