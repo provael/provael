@@ -91,6 +91,23 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   could verify, while the wheel, the sdist and every release asset carried Sigstore bundles and
   SLSA provenance.
 
+- **A GPU container image, `ghcr.io/provael/provael:X.Y.Z-gpu`, built by CI and never run on a GPU
+  by this project.** `Dockerfile.gpu` installs what the CPU image does (core, `[attest]`,
+  `[remote]`) plus `[lerobot]` (SmolVLA and LIBERO) with `uv sync --locked`, in the CPU
+  Dockerfile's two phases and with the same uv, on `nvidia/cuda:12.8.1-runtime-ubuntu24.04` pinned
+  by digest, `linux/amd64` only. CUDA 12.8 because the lock's torch 2.10.0 pulls
+  `nvidia-cuda-runtime-cu12` 12.8.90; the interpreter is uv's managed CPython 3.12.12, since the
+  CUDA base carries no 3.12; the system libraries are the Modal image's (EGL, OSMesa, the glib/X
+  set cv2 needs), and the build stage adds the cmake and C++ toolchain two LIBERO sdists compile
+  with. `docker-publish.yml` builds, pushes, signs and attests it by digest in three jobs that
+  mirror the CPU image's, scope for scope, tagged `X.Y.Z-gpu` and `latest-gpu` and never `latest`.
+  Every committed real-model result came from the Modal image, not this one. On main and not yet
+  in a release. `tests/test_dockerfiles.py` holds both Dockerfiles' bases to digests, the GPU image
+  to the CPU install plus `[lerobot]`, and its CUDA line to the lock's; docs/any-stack.md documents
+  it. Why: the roadmap's built-ahead-of-demand list (6 December 2026) names a GPU container image,
+  and without one, running the LIBERO path means assembling the Modal script's system packages by
+  hand.
+
 - **Each release attaches its build provenance as `provael-X.Y.Z.intoto.jsonl`.** `release.yml`
   already attested the release assets in GitHub's store; it now copies the bundle the attest action
   wrote into the release, unchanged, so a reader can verify with `gh attestation verify --bundle`

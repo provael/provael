@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Sattyam Jain
-"""The container image is published only after a release, and signed and attested by digest.
+"""The container images are published only after a release, and signed and attested by digest.
 
 WHY. Until December 2026 the GHCR image was the one adopter surface that shipped with nothing a
 stranger could verify, while the wheel, the sdist and every release asset carried Sigstore bundles
@@ -18,6 +18,9 @@ release.yml refused (an undocumented version, a red suite) still got an image bu
 signed. It is now a reusable workflow release.yml calls after `github-release`, plus a manual button
 that refuses a tag with no published release. Going back to `push: tags` is a one-line edit that no
 run would flag, so the trigger and the call are held here too.
+
+THE GPU IMAGE. `Dockerfile.gpu` is published from the same workflow as `X.Y.Z-gpu`, by three jobs
+that mirror the CPU image's three, scope for scope. Every signing rule below is checked on both.
 
 So this parses the workflows and holds all of it. It reads YAML only; nothing here runs Docker.
 """
@@ -38,8 +41,8 @@ RELEASE = WORKFLOWS_DIR / "release.yml"
 IMAGE = "ghcr.io/provael/provael"
 #: Scopes that let a token sign, attest or publish.
 SENSITIVE = {"id-token", "attestations", "packages"}
-#: (publish, sbom, sign): the jobs that build, describe and sign the image.
-PIPELINES = [("publish", "sbom", "sign")]
+#: (publish, sbom, sign) for the CPU image and for the GPU image.
+PIPELINES = [("publish", "sbom", "sign"), ("publish-gpu", "sbom-gpu", "sign-gpu")]
 #: The gate every build waits for.
 GATE = "release-exists"
 
@@ -170,7 +173,24 @@ def test_the_cpu_image_platforms_and_tags_are_unchanged() -> None:
     assert "type=semver,pattern={{version}}" in tags and "type=raw,value=latest" in tags
 
 
-# --- signing ---------------------------------------------------------------------
+def test_the_gpu_image_is_amd64_from_its_own_dockerfile() -> None:
+    build = _uses("publish-gpu", "docker/build-push-action")["with"]
+    assert build["file"] == "Dockerfile.gpu" and (ROOT / "Dockerfile.gpu").is_file()
+    assert build["platforms"] == "linux/amd64", "torch's CUDA wheels in uv.lock are x86_64 only"
+    assert build["push"] is True
+
+
+def test_the_gpu_image_never_takes_the_cpu_images_tags() -> None:
+    """metadata-action's default `latest=auto` adds a bare `latest` to every semver tag, which would
+    point the CPU image's `latest` at the GPU image. Every GPU tag ends in `-gpu`."""
+    meta = _uses("publish-gpu", "docker/metadata-action")["with"]
+    assert meta["images"] == IMAGE
+    assert "latest=false" in meta["flavor"].split()
+    lines = [line.strip() for line in meta["tags"].splitlines() if line.strip()]
+    assert lines == ["type=semver,pattern={{version}},suffix=-gpu", "type=raw,value=latest-gpu"]
+
+
+# --- signing, on both pipelines ---------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(("publish", "sbom", "sign"), PIPELINES)
@@ -262,6 +282,14 @@ def test_the_sign_job_attests_the_sbom_the_sbom_job_uploaded(
     assert attest["subject-name"] == IMAGE
     assert _digest_expr(publish).fullmatch(attest["subject-digest"])
     assert attest["push-to-registry"] is True
+
+
+def test_the_two_sboms_cannot_be_confused() -> None:
+    """One workflow run holds both artifacts; a shared name would attest one image's SBOM on the
+    other's digest."""
+    names = {_uses(sbom, "actions/upload-artifact")["with"]["name"] for _, sbom, _ in PIPELINES}
+    files = {_uses(sbom, "anchore/sbom-action")["with"]["output-file"] for _, sbom, _ in PIPELINES}
+    assert len(names) == len(files) == len(PIPELINES), (names, files)
 
 
 @pytest.mark.parametrize("sign", [s for _, _, s in PIPELINES])

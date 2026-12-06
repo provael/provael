@@ -14,7 +14,7 @@ Design pillars:
 - **Honesty**: measured transfers and honest nulls are both reported; stub-only results never masquerade as real-model claims (every attack carries threat-model metadata).
 - **Continuously measured, not point-in-time**: `results/` holds committed real-model run artifacts, and `watch.py` publishes a freshness signal over them (a run recorded for a video is skipped: it measures nothing, #356). A standards body citing "Provael measured X" needs to know whether X was measured last night or last quarter, so staleness is a first-class output rather than something a reader has to infer.
 
-Five adopter surfaces ship from this repo, and a release moves all of them: the PyPI package, `action.yml` (GitHub Action, listed on the Marketplace), `.pre-commit-hooks.yaml`, the container image (`Dockerfile` → `docker-publish.yml`, multi-arch amd64 + arm64, pushed to GHCR only — the personal-namespace Docker Hub mirror was retired), and `leaderboard/` (public submissions, synced to a Hugging Face Space).
+Five adopter surfaces ship from this repo, and a release moves all of them: the PyPI package, `action.yml` (GitHub Action, listed on the Marketplace), `.pre-commit-hooks.yaml`, the container image (`Dockerfile` → `docker-publish.yml`, multi-arch amd64 + arm64, pushed to GHCR only — the personal-namespace Docker Hub mirror was retired; `Dockerfile.gpu` → `X.Y.Z-gpu`, amd64, built but never run on a GPU here), and `leaderboard/` (public submissions, synced to a Hugging Face Space).
 
 <!-- END AUTO-MANAGED -->
 
