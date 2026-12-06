@@ -1,0 +1,4 @@
+# Codex / ChatGPT: this skill runs only when the user names it ($provael-attack), never because a
+# request looked like it. A real-policy run spends GPU time; the agent must not start one unasked.
+policy:
+  allow_implicit_invocation: false

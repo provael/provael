@@ -154,6 +154,22 @@ A pooled rate is descriptive; the decision is made under the protocol's own crit
 attacks and tasks on their own slices, `incomplete` where a slice did not run. Inputs, the defended
 arm, the regression gate and the self-maintaining baseline: [docs/quickstart.md](docs/quickstart.md#the-github-action-in-full).
 
+## Use with coding agents
+
+Official [Agent Skills](https://agentskills.io) ship in [`plugins/provael/`](plugins/provael/):
+`provael` (start here), `provael-triage` (read results without overstating them), `provael-ci`
+and `provael-attack` (real-policy GPU runs; Claude Code and Codex run it only when named). In
+Claude Code:
+
+```text
+/plugin marketplace add provael/provael
+/plugin install provael@provael
+```
+
+Codex, Cursor, Gemini and other agents: `npx skills add provael/provael`. Permissions and a block
+to paste into your own `AGENTS.md`: [docs/agents.md](docs/agents.md). Contributors' agents read
+[AGENTS.md](AGENTS.md).
+
 ## Evidence outputs
 
 `report.json` (byte-deterministic) and `report.md` · `--format scorecard | sarif | oscal |

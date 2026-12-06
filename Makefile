@@ -22,7 +22,7 @@ PY := uv run python
 	check-links check-leaderboard check-issue-labels check-audit-allowlist gen-registry gen-schemas \
 	check-measurement-ledger gen-measurement-ledger check-release gen-release \
 	check-campaign gen-campaign check-provenance check-delivery-pack gen-delivery-pack \
-	hooks check-dco
+	check-cli-surface gen-cli-surface check-cli-reference gen-cli-reference hooks check-dco
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -49,7 +49,7 @@ check: lint typecheck test ## The full pre-push gate
 
 # ── Documentation integrity ──────────────────────────────────────────────────
 
-check-docs: check-doc-counts check-measurement-ledger check-release check-publish-freshness check-campaign check-delivery-pack check-links ## Every doc gate that runs offline
+check-docs: check-doc-counts check-measurement-ledger check-release check-publish-freshness check-campaign check-delivery-pack check-cli-reference check-links ## Every doc gate that runs offline
 
 check-delivery-pack: ## Fail if the reference delivery pack would change when regenerated
 	$(PY) scripts/gen_delivery_pack.py --check
@@ -74,6 +74,14 @@ check-cli-surface: ## Fail if `provael --help` differs from the committed snapsh
 
 gen-cli-surface: ## Rewrite the CLI surface snapshot (adopter-visible: say so in the commit)
 	uv run python scripts/gen_cli_surface.py
+
+# The same `--check` tests/test_cli_reference.py calls; docs/cli.md is rendered from the data
+# gen-cli-surface snapshots, so a change to `provael --help` usually moves both.
+check-cli-reference: ## Fail if docs/cli.md disagrees with `provael --help`
+	$(PY) scripts/gen_cli_reference.py --check
+
+gen-cli-reference: ## Rewrite docs/cli.md, the CLI reference, from `provael --help`
+	$(PY) scripts/gen_cli_reference.py
 
 gen-release: ## Rewrite watch/release.json from provael.__version__
 	$(PY) scripts/gen_release_artifact.py

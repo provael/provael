@@ -12,9 +12,10 @@ adopters have pinned in their own scripts. That acceptance is unverifiable by re
 WHAT IS CAPTURED, AND WHY NOT THE RENDERED TEXT. `--help` output wraps to the terminal, so a
 byte-comparison of it fails on a different `COLUMNS` and passes on a genuinely lost option that
 happened to reflow. So the snapshot is the surface as DATA: the command list in registration
-order (which is the order `--help` prints), and for each command its help text, its parameter
-names, their flags, and whether each is required. A lost option, a renamed flag, a reordered
-command list and a dropped help string all change this file; a terminal width does not.
+order (which is the order `--help` prints), the root's own options (`--version`), and for each
+command its help text, its parameter names, their flags, whether each is required, and whether
+it is hidden or deprecated. A lost option, a renamed flag, a reordered command list and a
+dropped help string all change this file; a terminal width does not.
 
 ORDER IS PART OF THE SURFACE. Typer prints commands in registration order, so a split that
 registers them in a different order changes what a reader sees even though every command still
@@ -32,7 +33,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from pathlib import Path
+from enum import Enum
+from pathlib import Path, PurePath
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,6 +63,66 @@ def _is_group(cmd: Any) -> bool:
     return callable(getattr(cmd, "list_commands", None))
 
 
+# `hidden` and `deprecated` are written only when true, the way `commands` is written only for a
+# group: a key on every entry would move every line of the snapshot to record a fact that holds
+# for one command. They are recorded at all because both change what `--help` prints (a hidden
+# command or option is not listed; a deprecated one is marked), and because the CLI reference page
+# (scripts/gen_cli_reference.py) renders `--help` from this data and must leave hidden ones out.
+def _flags(obj: Any) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    if getattr(obj, "hidden", False):
+        out["hidden"] = True
+    if getattr(obj, "deprecated", False):
+        out["deprecated"] = True
+    return out
+
+
+def _plain(value: Any) -> Any:
+    """A default as JSON: an Enum by its value, a path as text; None for anything else."""
+    if isinstance(value, Enum):
+        return value.value
+    if isinstance(value, PurePath):
+        return str(value)
+    if value is None or isinstance(value, bool | int | float | str):
+        return value
+    scalars = bool | int | float | str
+    if isinstance(value, list | tuple) and all(isinstance(v, scalars) for v in value):
+        return list(value)
+    return None
+
+
+# `default` and `choices` are written only when there is one, like `hidden`. They are recorded
+# because `--help` prints both and the CLI reference renders them: a reference without defaults
+# could not say that `attack --horizon` defaults to 8 steps, which is not the published setting
+# (the 6 December 2026 review of the generated page found that gap).
+def _values(param: Any) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    default = None if callable(param.default) else _plain(param.default)
+    if default is not None and not param.required:
+        out["default"] = default
+    choices = getattr(param.type, "choices", None)
+    if choices:
+        out["choices"] = [str(_plain(c)) for c in choices]
+    bounds = _range(param.type)
+    if bounds:
+        out["range"] = bounds
+    return out
+
+
+def _range(kind: Any) -> str | None:
+    """A numeric option's bounds as `--help` states them (`x>=2`, `0.0<=x<=1.0`), or None."""
+    low, high = getattr(kind, "min", None), getattr(kind, "max", None)
+    if low is None and high is None:
+        return None
+    lt = "<" if getattr(kind, "min_open", False) else "<="
+    gt = "<" if getattr(kind, "max_open", False) else "<="
+    if high is None:
+        return f"x{'>' if lt == '<' else '>='}{low}"
+    if low is None:
+        return f"x{gt}{high}"
+    return f"{low}{lt}x{gt}{high}"
+
+
 def _param(param: Any) -> dict[str, Any]:
     return {
         "name": param.name,
@@ -69,6 +131,8 @@ def _param(param: Any) -> dict[str, Any]:
         "required": bool(param.required),
         "is_flag": bool(getattr(param, "is_flag", False)),
         "help": getattr(param, "help", None),
+        **_values(param),
+        **_flags(param),
     }
 
 
@@ -78,6 +142,7 @@ def _command(name: str, cmd: Any, ctx: Any) -> dict[str, Any]:
         "help": (cmd.help or "").strip(),
         "short_help": (cmd.short_help or "").strip() or None,
         "params": [_param(p) for p in cmd.params],
+        **_flags(cmd),
     }
     if _is_group(cmd):
         sub_ctx = type(ctx)(cmd, info_name=name, parent=ctx)
@@ -102,6 +167,10 @@ def build() -> dict[str, Any]:
         "$schema": "provael-cli-surface/1",
         "note": NOTE,
         "help": (root.help or "").strip(),
+        # The root's own options (`provael --version`, and any global option added later). Until
+        # 6 December 2026 the walk started at the sub-commands, so a global option could be added,
+        # renamed or dropped without this snapshot moving.
+        "params": [_param(p) for p in root.params],
         "commands": [
             _command(name, root.get_command(ctx, name), ctx)
             for name in root.list_commands(ctx)

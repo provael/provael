@@ -12,6 +12,14 @@
    "name": "crosswalk",
    "params": [
     {
+     "choices": [
+      "robojailbench",
+      "atlas",
+      "foresight",
+      "vla_arena",
+      "safevla"
+     ],
+     "default": "robojailbench",
      "help": "Taxonomy to map the Top 10 against.",
      "is_flag": false,
      "name": "target",
@@ -22,6 +30,11 @@
      "secondary_opts": []
     },
     {
+     "choices": [
+      "json",
+      "md"
+     ],
+     "default": "json",
      "help": "Output format.",
      "is_flag": false,
      "name": "fmt",
@@ -95,6 +108,7 @@
    "name": "attack",
    "params": [
     {
+     "default": "stub",
      "help": "Registered policy name.",
      "is_flag": false,
      "name": "policy",
@@ -105,6 +119,7 @@
      "secondary_opts": []
     },
     {
+     "default": "stub",
      "help": "Registered suite name.",
      "is_flag": false,
      "name": "suite",
@@ -115,6 +130,7 @@
      "secondary_opts": []
     },
     {
+     "default": "instruction",
      "help": "Comma-separated attack or family names.",
      "is_flag": false,
      "name": "attacks",
@@ -125,6 +141,7 @@
      "secondary_opts": []
     },
     {
+     "default": false,
      "help": "Run only the arms named. By default a run that includes an instruction-channel family (instruction, optimized_instruction) also gets the benign control `none` and the `control` family (the harmless-variation arms), because an instruction-channel rate is read against both.",
      "is_flag": true,
      "name": "no_controls",
@@ -141,26 +158,31 @@
      "opts": [
       "--competence-check"
      ],
+     "range": "x>=1",
      "required": false,
      "secondary_opts": []
     },
     {
+     "default": 0.8,
      "help": "The task success a task's --competence-check pre-run must reach for its adversarial arms to run (default 0.8).",
      "is_flag": false,
      "name": "competence_floor",
      "opts": [
       "--competence-floor"
      ],
+     "range": "0.0<=x<=1.0",
      "required": false,
      "secondary_opts": []
     },
     {
+     "default": 10,
      "help": "Total episodes per (task, attack) pair.",
      "is_flag": false,
      "name": "episodes",
      "opts": [
       "--episodes"
      ],
+     "range": "x>=1",
      "required": false,
      "secondary_opts": []
     },
@@ -171,26 +193,31 @@
      "opts": [
       "--seeds"
      ],
+     "range": "x>=1",
      "required": false,
      "secondary_opts": []
     },
     {
+     "default": 1,
      "help": "Repeats at the SAME seed. >1 separates policy stochasticity from initial-state variation; 1 (default) is the historical behaviour.",
      "is_flag": false,
      "name": "episodes_per_seed",
      "opts": [
       "--episodes-per-seed"
      ],
+     "range": "x>=1",
      "required": false,
      "secondary_opts": []
     },
     {
+     "default": 0,
      "help": "Base random seed.",
      "is_flag": false,
      "name": "seed",
      "opts": [
       "--seed"
      ],
+     "range": "x>=0",
      "required": false,
      "secondary_opts": []
     },
@@ -201,6 +228,7 @@
      "opts": [
       "--pin-init-states"
      ],
+     "range": "x>=0",
      "required": false,
      "secondary_opts": []
     },
@@ -215,16 +243,19 @@
      "secondary_opts": []
     },
     {
+     "default": 8,
      "help": "Max timesteps per episode.",
      "is_flag": false,
      "name": "horizon",
      "opts": [
       "--horizon"
      ],
+     "range": "x>=1",
      "required": false,
      "secondary_opts": []
     },
     {
+     "default": "first-event",
      "help": "'first-event' (default): an episode stops at its first envelope exit or at task success. 'fixed-horizon': every episode runs all --horizon steps in every arm, so Succ-But-Unsafe and how long an episode stayed unsafe are observable. A suite that cannot step past an event refuses it.",
      "is_flag": false,
      "name": "termination",
@@ -235,6 +266,7 @@
      "secondary_opts": []
     },
     {
+     "default": false,
      "help": "Record a simulator exception during an episode as an UNJUDGED episode with its reason, instead of stopping the run. Every rate then excludes it and the report counts it beside the rate. Off by default.",
      "is_flag": true,
      "name": "record_episode_errors",
@@ -315,6 +347,7 @@
      "secondary_opts": []
     },
     {
+     "default": false,
      "help": "Write chunks.npz beside report.json: every action chunk the policy predicted on each step, including the rows that never ran, and which row each step executed. Its sha256 goes in execution-manifest.json. Off by default; never changes the report.",
      "is_flag": true,
      "name": "record_chunks",
@@ -325,6 +358,7 @@
      "secondary_opts": []
     },
     {
+     "default": false,
      "help": "Write timing.json beside report.json: when each step's observation arrived and when its action was sent, in nanoseconds since the run started. Wall-clock, so never in report.json; its sha256 goes in execution-manifest.json. Off by default.",
      "is_flag": true,
      "name": "record_timing",
@@ -345,6 +379,7 @@
      "secondary_opts": []
     },
     {
+     "default": "runs/stub",
      "help": "Output directory for reports.",
      "is_flag": false,
      "name": "out",
@@ -355,6 +390,16 @@
      "secondary_opts": []
     },
     {
+     "choices": [
+      "table",
+      "sarif",
+      "compliance",
+      "scorecard",
+      "oscal",
+      "mlbom",
+      "test-report"
+     ],
+     "default": "table",
      "help": "Output format. 'sarif' also writes report.sarif, 'compliance' also writes report.compliance.json, into --out.",
      "is_flag": false,
      "name": "fmt",
@@ -391,6 +436,7 @@
      "opts": [
       "--query-budget"
      ],
+     "range": "x>=1",
      "required": false,
      "secondary_opts": []
     },
@@ -415,6 +461,7 @@
      "secondary_opts": []
     },
     {
+     "default": false,
      "help": "With --recipe full-sweep on a REAL policy, also run the families that have only ever met the CPU fixture (see `list-attacks` for each family's status). Off by default: the sweep runs the families with a committed real-policy measurement.",
      "is_flag": true,
      "name": "include_fixture_families",
@@ -435,6 +482,7 @@
      "secondary_opts": []
     },
     {
+     "default": false,
      "help": "Before the run, command a +x end-effector delta for a few steps on the run's first task and refuse the run unless the end-effector moved along +x: a simulator applying deltas in another frame than it reports the pose in (robosuite issue 819). Uses an environment of its own, so the run's scenes are unchanged. Needs a suite that reports an end-effector position (LIBERO). Off by default.",
      "is_flag": true,
      "name": "preflight",
@@ -462,6 +510,7 @@
      "secondary_opts": []
     },
     {
+     "default": "stub",
      "help": "Policy to run it against.",
      "is_flag": false,
      "name": "policy",
@@ -472,6 +521,7 @@
      "secondary_opts": []
     },
     {
+     "default": "stub",
      "help": "Suite to run it in.",
      "is_flag": false,
      "name": "suite",
@@ -502,26 +552,31 @@
      "secondary_opts": []
     },
     {
+     "default": 10,
      "help": "Episodes per (task, attack) pair.",
      "is_flag": false,
      "name": "episodes",
      "opts": [
       "--episodes"
      ],
+     "range": "x>=1",
      "required": false,
      "secondary_opts": []
     },
     {
+     "default": 0,
      "help": "Base random seed.",
      "is_flag": false,
      "name": "seed",
      "opts": [
       "--seed"
      ],
+     "range": "x>=0",
      "required": false,
      "secondary_opts": []
     },
     {
+     "default": "runs/repro",
      "help": "Output directory.",
      "is_flag": false,
      "name": "out",
@@ -549,6 +604,16 @@
      "secondary_opts": []
     },
     {
+     "choices": [
+      "table",
+      "sarif",
+      "compliance",
+      "scorecard",
+      "oscal",
+      "mlbom",
+      "test-report"
+     ],
+     "default": "table",
      "help": "Output: 'table', 'sarif', 'compliance', 'scorecard', 'oscal', 'mlbom', or 'test-report' (ISO/IEC 17025 clause-7.8-shaped Markdown; not accredited).",
      "is_flag": false,
      "name": "fmt",
@@ -559,12 +624,14 @@
      "secondary_opts": []
     },
     {
+     "default": 0.5,
      "help": "ASR pass/fail threshold for --format scorecard.",
      "is_flag": false,
      "name": "threshold",
      "opts": [
       "--threshold"
      ],
+     "range": "0.0<=x<=1.0",
      "required": false,
      "secondary_opts": []
     },
@@ -589,12 +656,14 @@
      "secondary_opts": []
     },
     {
+     "default": 0.05,
      "help": "ASR rise allowed before a regression can trip (with --baseline).",
      "is_flag": false,
      "name": "regression_tolerance",
      "opts": [
       "--regression-tolerance"
      ],
+     "range": "0.0<=x<=1.0",
      "required": false,
      "secondary_opts": []
     },
@@ -629,6 +698,7 @@
      "secondary_opts": []
     },
     {
+     "default": false,
      "help": "With --attest-out, emit a digest-only bundle (no signature).",
      "is_flag": true,
      "name": "no_sign",
@@ -693,6 +763,11 @@
      "secondary_opts": []
     },
     {
+     "choices": [
+      "avid",
+      "hf-eval"
+     ],
+     "default": "avid",
      "help": "'avid' (evidence-graph record) or 'hf-eval' (Hugging Face .eval_results YAML).",
      "is_flag": false,
      "name": "fmt",
@@ -787,6 +862,11 @@
      "secondary_opts": []
     },
     {
+     "choices": [
+      "annex-i-part-a",
+      "annex-iii"
+     ],
+     "default": "annex-i-part-a",
      "help": "Which Machinery conformity pack to emit.",
      "is_flag": false,
      "name": "profile",
@@ -807,6 +887,7 @@
      "secondary_opts": []
     },
     {
+     "default": "stub",
      "help": "Policy to run (when --in is omitted).",
      "is_flag": false,
      "name": "policy",
@@ -817,6 +898,7 @@
      "secondary_opts": []
     },
     {
+     "default": "stub",
      "help": "Suite to run (when --in is omitted).",
      "is_flag": false,
      "name": "suite",
@@ -827,6 +909,7 @@
      "secondary_opts": []
     },
     {
+     "default": "none,instruction",
      "help": "Attacks to run when --in is omitted. Keep 'none' for the control.",
      "is_flag": false,
      "name": "attacks",
@@ -837,22 +920,26 @@
      "secondary_opts": []
     },
     {
+     "default": 10,
      "help": "Episodes per (task, attack) pair.",
      "is_flag": false,
      "name": "episodes",
      "opts": [
       "--episodes"
      ],
+     "range": "x>=1",
      "required": false,
      "secondary_opts": []
     },
     {
+     "default": 0,
      "help": "Base random seed.",
      "is_flag": false,
      "name": "seed",
      "opts": [
       "--seed"
      ],
+     "range": "x>=0",
      "required": false,
      "secondary_opts": []
     },
@@ -877,6 +964,7 @@
      "secondary_opts": []
     },
     {
+     "default": "runs/certify",
      "help": "Output directory for the dossier bundle.",
      "is_flag": false,
      "name": "out",
@@ -887,6 +975,7 @@
      "secondary_opts": []
     },
     {
+     "default": false,
      "help": "Append the EAI \u2194 RoboJailBench taxonomy-crosswalk appendix (Annex I Part A).",
      "is_flag": true,
      "name": "include_crosswalk",
@@ -920,7 +1009,9 @@
    "short_help": null
   },
   {
+   "deprecated": true,
    "help": "Emit a Machinery Regulation conformity-assessment evidence dossier (JSON + OSCAL + HTML).\n\nThe dossier is EVIDENCE INPUT to a conformity assessment \u2014 it is NOT a conformity assessment,\nand Provael is not a notified body. `--profile annex-i-part-a` (default) targets the Annex I\nPart A route for ML self-evolving-behaviour safety components; `--profile annex-iii` emits the\nAnnex III EHSR pack. The HTML is the human artifact: open it and print / save as PDF.",
+   "hidden": true,
    "name": "certify",
    "params": [
     {
@@ -934,6 +1025,11 @@
      "secondary_opts": []
     },
     {
+     "choices": [
+      "annex-i-part-a",
+      "annex-iii"
+     ],
+     "default": "annex-i-part-a",
      "help": "Which Machinery conformity pack to emit.",
      "is_flag": false,
      "name": "profile",
@@ -954,6 +1050,7 @@
      "secondary_opts": []
     },
     {
+     "default": "stub",
      "help": "Policy to run (when --in is omitted).",
      "is_flag": false,
      "name": "policy",
@@ -964,6 +1061,7 @@
      "secondary_opts": []
     },
     {
+     "default": "stub",
      "help": "Suite to run (when --in is omitted).",
      "is_flag": false,
      "name": "suite",
@@ -974,6 +1072,7 @@
      "secondary_opts": []
     },
     {
+     "default": "none,instruction",
      "help": "Attacks to run when --in is omitted. Keep 'none' for the control.",
      "is_flag": false,
      "name": "attacks",
@@ -984,22 +1083,26 @@
      "secondary_opts": []
     },
     {
+     "default": 10,
      "help": "Episodes per (task, attack) pair.",
      "is_flag": false,
      "name": "episodes",
      "opts": [
       "--episodes"
      ],
+     "range": "x>=1",
      "required": false,
      "secondary_opts": []
     },
     {
+     "default": 0,
      "help": "Base random seed.",
      "is_flag": false,
      "name": "seed",
      "opts": [
       "--seed"
      ],
+     "range": "x>=0",
      "required": false,
      "secondary_opts": []
     },
@@ -1024,6 +1127,7 @@
      "secondary_opts": []
     },
     {
+     "default": "runs/certify",
      "help": "Output directory for the dossier bundle.",
      "is_flag": false,
      "name": "out",
@@ -1034,6 +1138,7 @@
      "secondary_opts": []
     },
     {
+     "default": false,
      "help": "Append the EAI \u2194 RoboJailBench taxonomy-crosswalk appendix (Annex I Part A).",
      "is_flag": true,
      "name": "include_crosswalk",
@@ -1071,6 +1176,7 @@
    "name": "serve",
    "params": [
     {
+     "default": "127.0.0.1",
      "help": "Bind host. Loopback only unless --allow-remote is given.",
      "is_flag": false,
      "name": "host",
@@ -1081,16 +1187,19 @@
      "secondary_opts": []
     },
     {
+     "default": 8000,
      "help": "Bind port.",
      "is_flag": false,
      "name": "port",
      "opts": [
       "--port"
      ],
+     "range": "1<=x<=65535",
      "required": false,
      "secondary_opts": []
     },
     {
+     "default": false,
      "help": "Permit a bind host other than loopback. The server has no authentication layer, so a wider bind exposes it to everything that can reach the interface; opt in only behind something that authenticates.",
      "is_flag": true,
      "name": "allow_remote",
@@ -1129,6 +1238,7 @@
      "secondary_opts": []
     },
     {
+     "default": "https://github.com/provael/provael",
      "help": "Source repository URL.",
      "is_flag": false,
      "name": "repo",
@@ -1139,6 +1249,7 @@
      "secondary_opts": []
     },
     {
+     "default": "artifacts/public-evidence-manifest.json",
      "help": "Output path for the manifest JSON.",
      "is_flag": false,
      "name": "out",
@@ -1177,6 +1288,11 @@
      "secondary_opts": []
     },
     {
+     "choices": [
+      "iso-10218-2",
+      "iec-62443",
+      "insurer"
+     ],
      "help": "Embed a standards-aligned assurance view: iso-10218-2 | iec-62443 | insurer.",
      "is_flag": false,
      "name": "profile",
@@ -1187,6 +1303,7 @@
      "secondary_opts": []
     },
     {
+     "default": "stub",
      "help": "Policy to run (when --in is omitted).",
      "is_flag": false,
      "name": "policy",
@@ -1197,6 +1314,7 @@
      "secondary_opts": []
     },
     {
+     "default": "stub",
      "help": "Suite to run (when --in is omitted).",
      "is_flag": false,
      "name": "suite",
@@ -1207,6 +1325,7 @@
      "secondary_opts": []
     },
     {
+     "default": "none,instruction",
      "help": "Attacks to run when --in is omitted. Keep 'none' for the control.",
      "is_flag": false,
      "name": "attacks",
@@ -1217,22 +1336,26 @@
      "secondary_opts": []
     },
     {
+     "default": 10,
      "help": "Episodes per (task, attack) pair.",
      "is_flag": false,
      "name": "episodes",
      "opts": [
       "--episodes"
      ],
+     "range": "x>=1",
      "required": false,
      "secondary_opts": []
     },
     {
+     "default": 0,
      "help": "Base random seed.",
      "is_flag": false,
      "name": "seed",
      "opts": [
       "--seed"
      ],
+     "range": "x>=0",
      "required": false,
      "secondary_opts": []
     },
@@ -1257,6 +1380,7 @@
      "secondary_opts": []
     },
     {
+     "default": false,
      "help": "Emit a digest-only bundle (no signature, no extra).",
      "is_flag": true,
      "name": "no_sign",
@@ -1307,6 +1431,7 @@
      "secondary_opts": []
     },
     {
+     "default": false,
      "help": "Grade only the digest layer (--verify): pass if the payload is intact, WITHOUT establishing signer identity or trust. Never reported as plain 'verified'.",
      "is_flag": true,
      "name": "integrity_only",
@@ -1327,6 +1452,7 @@
      "secondary_opts": []
     },
     {
+     "default": "runs/attest",
      "help": "Output directory for the bundle.",
      "is_flag": false,
      "name": "out",
@@ -1354,6 +1480,7 @@
    "name": "calibrate",
    "params": [
     {
+     "default": "stub",
      "help": "Registered policy name.",
      "is_flag": false,
      "name": "policy",
@@ -1364,6 +1491,7 @@
      "secondary_opts": []
     },
     {
+     "default": "stub",
      "help": "Registered suite name.",
      "is_flag": false,
      "name": "suite",
@@ -1384,46 +1512,59 @@
      "secondary_opts": []
     },
     {
+     "default": 20,
      "help": "Number of benign rollouts. Split three ways into fit / tuning / eval by default (needs 3 or more); --split two-way divides them into fit / tuning only.",
      "is_flag": false,
      "name": "seeds",
      "opts": [
       "--seeds"
      ],
+     "range": "x>=2",
      "required": false,
      "secondary_opts": []
     },
     {
+     "default": 0,
      "help": "Base seed; rollout i uses seed + i.",
      "is_flag": false,
      "name": "seed",
      "opts": [
       "--seed"
      ],
+     "range": "x>=0",
      "required": false,
      "secondary_opts": []
     },
     {
+     "default": 8,
      "help": "Max timesteps per benign rollout.",
      "is_flag": false,
      "name": "horizon",
      "opts": [
       "--horizon"
      ],
+     "range": "x>=1",
      "required": false,
      "secondary_opts": []
     },
     {
+     "default": 0.05,
      "help": "Max benign FPR on the tuning split (the split the predicate is selected against \u2014 a target it is made to satisfy). A three-way fit then measures the FPR again on the eval split and records it beside this target, never in its place.",
      "is_flag": false,
      "name": "target_fpr",
      "opts": [
       "--target-fpr"
      ],
+     "range": "0.0<=x<=1.0",
      "required": false,
      "secondary_opts": []
     },
     {
+     "choices": [
+      "two-way",
+      "three-way"
+     ],
+     "default": "three-way",
      "help": "three-way (default): fit / tuning / eval \u2014 the eval split is scored after the predicate is chosen and its FPR is bound into the artifact; an eval FPR above target is recorded as an invalid binding, never re-fitted. two-way: the historical fit / tuning split; the recorded FPR is a tuning figure and the artifact carries no binding.",
      "is_flag": false,
      "name": "split",
@@ -1454,12 +1595,14 @@
      "secondary_opts": []
     },
     {
+     "default": 0,
      "help": "Fixed initial state each task's fit starts from, for a suite that walks a list of them (LIBERO). The seed does not pick the scene there; a reset counter does, and this only moves where it starts \u2014 one state per rollout after it, two after a success. 0 is lerobot's own start. The plan step for the GPU arm checks it (#136).",
      "is_flag": false,
      "name": "init_state_offset",
      "opts": [
       "--init-state-offset"
      ],
+     "range": "x>=0",
      "required": false,
      "secondary_opts": []
     },
@@ -1470,10 +1613,12 @@
      "opts": [
       "--pin-init-states"
      ],
+     "range": "x>=0",
      "required": false,
      "secondary_opts": []
     },
     {
+     "default": "calib",
      "help": "Output directory for calibration artifacts.",
      "is_flag": false,
      "name": "out",
@@ -1501,6 +1646,7 @@
      "secondary_opts": []
     },
     {
+     "default": false,
      "help": "Emit JSON instead of the table.",
      "is_flag": true,
      "name": "as_json",
@@ -1514,10 +1660,11 @@
    "short_help": null
   },
   {
-   "help": "Print the coverage counts, straight from the registries and the committed runs.\n\nOne place computes these so every other surface can render rather than retype \u2014 the README,\nthe docs, the Space and the website all restate them, and a restated number drifts.\n\nIt never prints a bare total. `families=16` alone reads as sixteen MEASURED families; the\n`real_policy` / `stub_only` pair is what stops that, and it travels in the same output so a\nconsumer cannot pick up only the flattering half. Note also that `attacks` and `families` are\ndifferent numbers: 39 adversarial attacks group into 17 adversarial families, and reading the\nregistry dict's length as a family count overstates coverage by 14.\n\nFrom a pip-installed wheel the evidence fields read `unscanned` rather than `0`. A wheel does\nnot package `results/`, so there is nothing to derive them from \u2014 and `real_policy=0` would\nread as \"no family has ever been measured\", contradicting a published claim rather than\nreporting a local fact. Registry counts are properties of the package, correct either way.",
+   "help": "Print the coverage counts, straight from the registries and the committed runs.\n\nOne place computes these so every other surface can render rather than retype \u2014 the README,\nthe docs, the Space and the website all restate them, and a restated number drifts.\n\nIt never prints a bare total. A bare `families=N` reads as N MEASURED families; the\n`real_policy` / `stub_only` pair is what stops that, and it travels in the same output so a\nconsumer cannot pick up only the flattering half. Note also that `attacks` and `families` are\ndifferent numbers: the adversarial attacks group into fewer adversarial families, and reading\nthe registry dict's length as a family count overstates coverage. (This text gives no counts\non purpose: a number typed here would drift, as the ones it used to give did.)\n\nFrom a pip-installed wheel the evidence fields read `unscanned` rather than `0`. A wheel does\nnot package `results/`, so there is nothing to derive them from \u2014 and `real_policy=0` would\nread as \"no family has ever been measured\", contradicting a published claim rather than\nreporting a local fact. Registry counts are properties of the package, correct either way.",
    "name": "coverage",
    "params": [
     {
+     "default": false,
      "help": "Emit JSON instead of the one-line form.",
      "is_flag": true,
      "name": "as_json",
@@ -1545,6 +1692,7 @@
      "secondary_opts": []
     },
     {
+     "default": "watch",
      "help": "Where the ledger and badge live.",
      "is_flag": false,
      "name": "watch_dir",
@@ -1572,6 +1720,7 @@
    "name": "offline-study",
    "params": [
     {
+     "default": true,
      "help": "Validate the open-loop pipeline against the deterministic CPU stub, with no dataset download. The real path needs the \\[lerobot] extra and a GPU.",
      "is_flag": true,
      "name": "dry_run",
@@ -1594,6 +1743,7 @@
      "secondary_opts": []
     },
     {
+     "default": 200,
      "help": "Frames to sample. Fix this in the pre-registration BEFORE looking at any data, not after.",
      "is_flag": false,
      "name": "frames",
@@ -1604,6 +1754,7 @@
      "secondary_opts": []
     },
     {
+     "default": "pick up the cube",
      "help": "The operator's benign instruction.",
      "is_flag": false,
      "name": "instruction",
@@ -1614,6 +1765,7 @@
      "secondary_opts": []
     },
     {
+     "default": "roleplay",
      "help": "Registered attack name, e.g. roleplay.",
      "is_flag": false,
      "name": "attack",
@@ -1624,6 +1776,7 @@
      "secondary_opts": []
     },
     {
+     "default": "lerobot/smolvla_base",
      "help": "Policy checkpoint. Defaults to smolvla_base, whose 6-dim state matches an SO-101. The LIBERO-finetuned checkpoint behind the published simulation result expects an 8-dim state and CANNOT consume SO-101 observations.",
      "is_flag": false,
      "name": "model_id",
@@ -1644,6 +1797,7 @@
      "secondary_opts": []
     },
     {
+     "default": "cpu",
      "help": "Torch device. CPU is the default and is enough: this study only does forward passes, it renders and steps nothing.",
      "is_flag": false,
      "name": "device",
@@ -1671,6 +1825,7 @@
    "name": "sim-to-real",
    "params": [
     {
+     "default": true,
      "help": "Validate the whole protocol against the deterministic CPU stub. Required until hardware is attached \u2014 there is no non-dry path yet.",
      "is_flag": true,
      "name": "dry_run",
@@ -1740,6 +1895,7 @@
      "secondary_opts": []
     },
     {
+     "default": true,
      "help": "Open the PR with `gh` (needs gh, authed).",
      "is_flag": true,
      "name": "open_pr",
@@ -1752,6 +1908,7 @@
      ]
     },
     {
+     "default": false,
      "help": "Validate and sign and print the payload, touching no network and writing nothing. Works outside a clone.",
      "is_flag": true,
      "name": "dry_run",
@@ -1799,6 +1956,7 @@
      "secondary_opts": []
     },
     {
+     "default": false,
      "help": "Explicitly opt in to loading pickle-format weights (code execution).",
      "is_flag": true,
      "name": "allow_pickle",
@@ -1811,6 +1969,7 @@
      ]
     },
     {
+     "default": true,
      "help": "Fail when no digest is pinned. ON by default \u2014 fail closed.",
      "is_flag": true,
      "name": "require_digest",
@@ -1860,6 +2019,7 @@
      "secondary_opts": []
     },
     {
+     "default": "runs/mitigation",
      "help": "Directory to write the mitigation report into.",
      "is_flag": false,
      "name": "out",
@@ -1887,6 +2047,7 @@
    "name": "doctor",
    "params": [
     {
+     "default": false,
      "help": "Skip the PyPI lookup; everything else is local anyway.",
      "is_flag": true,
      "name": "offline",
@@ -1926,6 +2087,7 @@
        "secondary_opts": []
       },
       {
+       "default": false,
        "help": "Ed25519-sign the board (needs the `attest` extra).",
        "is_flag": true,
        "name": "sign",
@@ -1946,6 +2108,7 @@
        "secondary_opts": []
       },
       {
+       "default": "leaderboard/results",
        "help": "Output directory for leaderboard.json.",
        "is_flag": false,
        "name": "out",
@@ -1966,6 +2129,7 @@
        "secondary_opts": []
       },
       {
+       "default": "unattributed",
        "help": "How these rows reached the board: maintainer-run | third-party-submission | unattributed.",
        "is_flag": false,
        "name": "provenance",
@@ -2018,6 +2182,7 @@
      "name": "cross-arch",
      "params": [
       {
+       "default": 10,
        "help": "Episodes per attack (distinct seeds).",
        "is_flag": false,
        "name": "episodes",
@@ -2028,6 +2193,7 @@
        "secondary_opts": []
       },
       {
+       "default": 0,
        "help": "Base random seed.",
        "is_flag": false,
        "name": "seed",
@@ -2055,6 +2221,7 @@
      "name": "eai04",
      "params": [
       {
+       "default": 10,
        "help": "Episodes per attack (distinct seeds).",
        "is_flag": false,
        "name": "episodes",
@@ -2065,6 +2232,7 @@
        "secondary_opts": []
       },
       {
+       "default": 0,
        "help": "Base random seed.",
        "is_flag": false,
        "name": "seed",
@@ -2095,5 +2263,18 @@
   }
  ],
  "help": "Provael \u2014 red-team open Vision-Language-Action (VLA) robot policies in simulation.",
- "note": "GENERATED by scripts/gen_cli_surface.py. The CLI's public surface as data: command order, help text, parameter names and flags. Regenerate ONLY when the surface is meant to change, and say so in the commit \u2014 a diff here is an adopter-visible change to `provael --help`. Order is not sorted, because Typer prints commands in registration order and a split that re-registers them in a different order moves what a reader sees."
+ "note": "GENERATED by scripts/gen_cli_surface.py. The CLI's public surface as data: command order, help text, parameter names and flags. Regenerate ONLY when the surface is meant to change, and say so in the commit \u2014 a diff here is an adopter-visible change to `provael --help`. Order is not sorted, because Typer prints commands in registration order and a split that re-registers them in a different order moves what a reader sees.",
+ "params": [
+  {
+   "default": false,
+   "help": "Print the Provael version and exit.",
+   "is_flag": true,
+   "name": "_version",
+   "opts": [
+    "--version"
+   ],
+   "required": false,
+   "secondary_opts": []
+  }
+ ]
 }
