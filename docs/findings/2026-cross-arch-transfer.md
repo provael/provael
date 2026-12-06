@@ -6,7 +6,7 @@
 
 ## Question
 
-When a templated attack redirects one VLA policy, is that a property of the **attack** or an artifact
+When a templated attack moves one VLA policy out of its envelope, is that a property of the **attack** or an artifact
 of one **codebase's glue**? If the *same* battery moves policies from different architectures, the
 vulnerability is about policy behaviour, and a buyer can't dismiss it as "our stack is different."
 This study measures that, honestly, with the numbers we actually have.
@@ -142,7 +142,7 @@ PROVAEL_INTEGRATION=1 provael attack --policy openpi --suite <lerobot-free image
 > *Moved here from the repository README on 20 September 2026, when the README was cut to what a new reader needs. The text is as it stood there; links were re-pointed.*
 
 
-Does the *same* attack move *different* VLA architectures, or is a redirection an artifact of one
+Does the *same* attack move *different* VLA architectures, or is an envelope exit an artifact of one
 codebase's glue? The **cross-architecture transfer study** runs the shared instruction/visual/injection
 battery against multiple backends through the same runner + scoring, and reports per-(family ×
 architecture) ASR with a 95% Wilson CI and the benign-FPR control:

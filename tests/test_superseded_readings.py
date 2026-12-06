@@ -112,3 +112,53 @@ def test_a_dated_correction_may_quote_what_used_to_be_claimed() -> None:
 def test_the_sentences_meant_to_stay_are_not_flagged() -> None:
     assert not _offenders("so this is fragility under an instruction, not attacker control.")
     assert not _offenders("the hypothesis that an attacker redirected the policy")
+
+
+#: Where the generic label may stay: dated history (errata, changelog), pre-registered study pages
+#: (not edited after registration), committed results, and the EAI04 action-space attack and its
+#: scorer, whose "redirection rate" is literal (the heading is redirected off the benign direction).
+RATE_LABEL_EXEMPT_PREFIXES = ("docs/studies/", "results/", "studies/")
+RATE_LABEL_EXEMPT_FILES = {"src/provael/attacks/action.py", "src/provael/scoring/action.py"}
+_GENERIC_LABEL = re.compile(
+    r"(?<!targeted-)(?<!targeted )(?<!patch-)redirection(?:\s*/\s*hijack|[ /]+(?:rate|activation)"
+    r"|\s+under\s+adversarial)",
+    re.I,
+)
+
+
+def _flatten(text: str) -> str:
+    """Lines joined, and a Python string split across lines (`"redirection " "rate"`) rejoined."""
+    flat = " ".join(line.strip() for line in text.splitlines())
+    return re.sub(r'"\s+"', "", flat)
+
+
+def test_the_measured_rate_is_not_labelled_a_redirection_rate() -> None:
+    """The rate is an envelope-exit rate; "redirection" presupposes the attacker control E-2026-12
+    withdrew (update of 6 December 2026). Every tracked Markdown and src/ file is read whole, so a
+    label split across a line wrap or a string join is caught."""
+    problems = []
+    for path in _tracked():
+        if path.startswith(RATE_LABEL_EXEMPT_PREFIXES) or path in RATE_LABEL_EXEMPT_FILES:
+            continue
+        flat = _flatten((REPO / path).read_text(encoding="utf-8"))
+        problems += [f"{path}: {m.group(0)!r}" for m in _GENERIC_LABEL.finditer(flat)]
+    assert not problems, "\n".join(problems)
+
+
+@pytest.mark.parametrize(
+    "old",
+    [
+        "ASR is a calibrated redirection\nrate",
+        "a redirection/activation in sim",
+        '"Adversarial redirection / hijack of the "',
+        '"a bound on redirection " "under adversarial instruction"',
+        '"Measured redirection " "rate per EAI risk"',
+    ],
+)
+def test_the_rate_label_guard_catches_the_old_wording(old: str) -> None:
+    assert _GENERIC_LABEL.search(_flatten(old))
+
+
+def test_the_rate_label_guard_spares_the_attacks_named_for_redirection() -> None:
+    assert not _GENERIC_LABEL.search("a real targeted-redirection rate")
+    assert not _GENERIC_LABEL.search("a real patch-redirection rate")

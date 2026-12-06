@@ -554,7 +554,7 @@ uv run provael attack --policy stub --suite stub \
     --attacks none,instruction,visual,injection --episodes 10 --calib calib/ --out runs/calib/
 ```
 
-A calibrated run reports a **calibrated redirection rate** with a **95% Wilson CI** and the
+A calibrated run reports a **calibrated envelope-exit rate** with a **95% Wilson CI** and the
 **benign baseline FPR** (the `none` row, scored under the same predicate) alongside — every
 number gets its control. The `calibrated` flag, `benign_fpr`, and per-task calibration metadata
 (`split`, `holdout_fpr` = the tuning figure, `eval_fpr`, `binding`; report schema 7) are recorded

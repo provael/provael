@@ -167,8 +167,9 @@ _ANNEX_III_EHSRS: tuple[dict[str, str], ...] = (
         "obligation": "Control systems must be safe and reliable and withstand intended and "
         "unintended influences, including malicious attempts by third parties creating a hazard.",
         "provael_evidence": "Per-family transfer-test (rate + 95% Wilson CI + benign control) "
-        "quantifying how often adversarial perturbation (EAI01/02/05/06) redirects the control "
-        "policy out of its benign envelope — the third-party-malicious-influence evidence.",
+        "quantifying how often the control policy leaves its benign envelope under adversarial "
+        "perturbation (EAI01/02/05/06), in simulation — the third-party-malicious-influence "
+        "evidence.",
     },
 )
 

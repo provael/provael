@@ -139,8 +139,8 @@ def to_ml_bom(report: RunReport) -> dict[str, object]:
                     f"Transfer status: {transfer_status}. A stub-validated result is a property of "
                     "the deterministic CPU fixture, not a real VLA; cross-model transfer is "
                     "claimed only for a real policy x real suite.",
-                    "Simulation only. Redirection in sim is a robustness signal, not a real-world "
-                    "exploit.",
+                    "Simulation only. An envelope exit in sim is a robustness signal, not a "
+                    "real-world exploit.",
                 ]
             },
         },

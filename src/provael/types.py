@@ -1437,7 +1437,7 @@ class RunReport(BaseModel):
     )
     benign_fpr: float | None = Field(
         None,
-        description="Benign-baseline redirection rate in THIS run (the 'none' attack's rate "
+        description="Benign-baseline envelope-exit rate in THIS run (the 'none' attack's rate "
         "under the predicate used) — the live control for the ASR. None if no baseline ran.",
     )
     matched_benign_fpr: float | None = Field(

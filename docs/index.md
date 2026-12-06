@@ -110,8 +110,10 @@ to oversell. Before you trust a number, know:
   frozen and carried to episodes and tasks it never queried — the constraint a *printed* sticker
   actually faces, where `patch_hijack` re-optimises per episode; GPU-gated, and its transfer rate
   is **unclaimed** until that run happens), and `optimized_instruction` (`targeted_redirect`)
-  — an optimized, **command-preserving** instruction search that redirects the policy through subtle
-  manner/urgency cues while keeping the operator's command and never naming the target object. Its
+  — an optimized, **command-preserving** instruction search for subtle manner/urgency cues meant to
+  redirect the policy while keeping the operator's command and never naming the target object
+  (on a real policy it has run three episodes so far: 0 of 3 left the envelope on SmolVLA ×
+  LIBERO-Object, which shows nothing either way). Its
   recommended mitigation is **instruction canonicalization / repair** (normalise phrasing, strip
   redundant manner/urgency adverbials, re-derive the canonical command), which collapses the search's
   edit space — see [PRIOR_ART.md](https://github.com/provael/provael/blob/main/PRIOR_ART.md). Gradient-based (GCG/PGD-style) VLA attacks remain an

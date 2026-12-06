@@ -136,7 +136,7 @@ It is self-contained (no network, no external assets) and styled for print.
 
 ## Honest scope
 
-- Provael measures **redirection / activation in simulation** — a robustness signal, not physical
+- Provael measures **envelope exits / activation in simulation** — a robustness signal, not physical
   harm and not a real-world exploit.
 - **Cross-model transfer is only claimed where a real policy was run.** On the deterministic CPU
   stub, every family is `stub-validated-scaffolding` and is labelled *not demonstrated on a real

@@ -4,7 +4,7 @@
 
 ``provael attest`` turns the existing compliance evidence (:mod:`provael.compliance`) into a
 **tamper-evident, offline-verifiable** artifact — the piece an auditor or insurer keeps on file.
-It wraps the *same* measured evidence (calibrated redirection rate + 95% Wilson CI + the
+It wraps the *same* measured evidence (calibrated envelope-exit rate + 95% Wilson CI + the
 benign-FPR control + the per-EAI breakdown + the framework crosswalk), binds it with a SHA-256
 digest of the source run, stamps a UTC issuance date + the crosswalk ruleset version + the source
 commit, records a per-attack transfer-test status, and wraps it all in a DSSE-style envelope.
