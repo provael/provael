@@ -1,0 +1,14 @@
+{
+  "name": "provael",
+  "displayName": "Provael",
+  "version": "0.48.0",
+  "description": "Red-team open Vision-Language-Action robot policies in simulation with Provael, read the evidence it writes without overstating it, and gate CI on it.",
+  "author": {
+    "name": "Provael",
+    "url": "https://www.provael.com"
+  },
+  "homepage": "https://github.com/provael/provael/blob/main/docs/agents.md",
+  "repository": "https://github.com/provael/provael",
+  "license": "Apache-2.0",
+  "keywords": ["robotics", "vla", "red-team", "evaluation", "sarif", "safety-evidence"]
+}

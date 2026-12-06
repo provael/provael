@@ -205,3 +205,32 @@ def test_an_alias_without_a_sitemap_is_an_error_not_a_silent_no_op(tmp_path: Pat
     (root / "latest" / "robots.txt").write_text("User-agent: *\n")
     with pytest.raises(SystemExit):
         stale_crawl_files(root, "latest")
+
+
+def test_the_llms_files_are_served_at_the_root_once_the_alias_has_them(tmp_path: Path) -> None:
+    """6 December 2026: docs.provael.com/llms.txt, where an agent asks for it.
+
+    The scripts/mkdocs_llmstxt.py hook writes llms.txt and llms-full.txt into each build, which
+    mike puts under the version path; like robots.txt, they are only useful at the host root.
+    """
+    root = _crawl(_pages(tmp_path))
+    (root / "latest" / "llms.txt").write_text("# Provael\n\n> Red-team VLA policies.\n")
+    (root / "latest" / "llms-full.txt").write_text("# Provael\n\nThe full text.\n")
+    assert {"llms.txt", "llms-full.txt"} <= set(stale_crawl_files(root, "latest"))
+    assert main(["--root", str(root)]) == 0
+    for name in ("llms.txt", "llms-full.txt"):
+        assert (root / name).read_bytes() == (root / "latest" / name).read_bytes(), name
+    assert main(["--root", str(root), "--check"]) == 0
+
+
+def test_an_alias_from_before_the_llms_plugin_is_not_an_error(tmp_path: Path) -> None:
+    """Until the first release that carries the plugin, `latest` has no llms.txt.
+
+    main deploys /dev/ and runs this against that older alias in the meantime, so an absent pair
+    must be skipped rather than fail the deploy; robots.txt and sitemap.xml stay required.
+    """
+    root = _crawl(_pages(tmp_path))
+    assert not (root / "latest" / "llms.txt").exists()
+    assert main(["--root", str(root)]) == 0
+    assert not (root / "llms.txt").exists()
+    assert main(["--root", str(root), "--check"]) == 0

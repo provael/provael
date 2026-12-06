@@ -47,7 +47,9 @@ root. So the root copies were whatever the last pre-versioning deploy left (2 Se
 that day, and missing every page added after it. That is the freeze described above, in the two
 files a search engine reads first. So every run also copies the alias's `robots.txt`,
 `sitemap.xml` and `sitemap.xml.gz` over the root's, byte for byte, and `--check` fails while they
-differ.
+differ. `llms.txt` and `llms-full.txt` (https://llmstxt.org/, written by the
+scripts/mkdocs_llmstxt.py hook) travel the same way for the same reason: an agent asks for
+/llms.txt at the host root, and mike leaves it only under the version path.
 
     python scripts/gen_root_stubs.py --root <gh-pages worktree> [--alias latest] [--check]
 """
@@ -69,7 +71,10 @@ MIKE_OWNED = frozenset({"index.html", "versions.json", ".nojekyll", "CNAME", ".g
 
 #: Files a crawler reads only at the host root, copied there from the alias (see the docstring).
 #: The first two every MkDocs build writes, so an alias without one is an error, not a no-op.
-CRAWL_FILES = ("robots.txt", "sitemap.xml", "sitemap.xml.gz")
+#: The llms pair is optional on purpose: only builds since scripts/mkdocs_llmstxt.py was wired
+#: (6 December 2026) write it, and until the first release after that the `latest` alias is an
+#: older build without it, which main's /dev/ deploy must not be failed for.
+CRAWL_FILES = ("robots.txt", "sitemap.xml", "sitemap.xml.gz", "llms.txt", "llms-full.txt")
 REQUIRED_CRAWL_FILES = frozenset({"robots.txt", "sitemap.xml"})
 
 _TEMPLATE = """<!DOCTYPE html>
