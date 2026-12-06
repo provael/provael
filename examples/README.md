@@ -28,6 +28,7 @@ and `PROVAEL_INTEGRATION=1`.
 | — | [hf/](hf/) | Push ASR onto a HF model card (eval-results) | < 1 s | CPU |
 | — | [gpu-ci/](gpu-ci/) | Fork-safe real-model GPU CI via Modal (measured ~$0.49 for a 16-episode run — [CHANGELOG 0.38.1](../CHANGELOG.md#0381--2026-08-31)) | ~40 min | GPU |
 | — | [supply-chain/](supply-chain/) | Verify the model (safetensors/Sigstore) + emit an ML-BOM | < 1 s | CPU |
+| — | [so101-bench/](so101-bench/) | The SO-101 bench's INA226 power logger: MicroPython for a Pi Pico and `provael power-trace`. **Never run on hardware** | per trial | Pico + INA226 + `[hardware]` |
 | — | [evidence/eu-ai-act-art15/](evidence/eu-ai-act-art15/) | Worked EU AI Act Art. 15 robustness evidence pack | < 1 s | CPU |
 | — | [runtime/](runtime/) | Action-stream firewall (defense) — ASR with vs. without | < 1 s | CPU |
 | — | [hf-space/](hf-space/) | Zero-install Gradio demo — run a scan in the browser | < 1 s | CPU |

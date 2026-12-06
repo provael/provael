@@ -285,6 +285,9 @@ ignore = []
 # and no user-supplied input. S603/S607 are about untrusted input and PATH ambiguity; pinning
 # absolute paths here would make the examples less portable and no safer.
 "examples/*" = ["S101", "S110", "S603", "S607"]
+# MicroPython, not CPython: %-formatting is the one string formatting every MicroPython port has,
+# so the f-strings UP031 asks for are not a safe rewrite on the Pico this file runs on.
+"examples/so101-bench/ina226_pico.py" = ["UP031"]
 "scripts/*" = ["S603", "S607"]
 
 [tool.mypy]
@@ -323,6 +326,9 @@ module = [
     # gymnasium arrives with the [lerobot] extra; the LIBERO adapter's fixed-horizon step batches
     # an observation through it lazily, the way lerobot's vector env does.
     "gymnasium.*",
+    # pyserial arrives with the [hardware] extra (through lerobot and feetech-servo-sdk); the
+    # power-trace recorder (provael.power_trace) imports it lazily, and it ships no type stubs.
+    "serial",
 ]
 ignore_missing_imports = true
 

@@ -97,7 +97,9 @@ def test_command_order_is_preserved_verbatim() -> None:
         "trust-key",  # builds the trust store strict `attest --verify` needs
         "validate", "calibrate", "workspace-bounds", "coverage",
         "watch",
-        "offline-study", "sim-to-real", "submit", "verify-checkpoint", "check-server",
+        "offline-study", "sim-to-real",
+        "power-trace",  # the SO-101 bench's INA226 logger (provael.power_trace)
+        "submit", "verify-checkpoint", "check-server",
         "mitigation", "doctor",
         "leaderboard", "study",
     ]

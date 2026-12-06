@@ -71,8 +71,8 @@ Every way a command can exit non-zero produces this shape:
   text also goes to stderr.
 - **A check that ran and failed** (`gate`, `attack --fail-on`, `report --baseline`,
   `verify-checkpoint`, `mitigation`, `attest --verify`, `leaderboard verify`, `submit`,
-  `sim-to-real`): an error with the command's usual code, beside the result whenever the command
-  had produced one before the check failed.
+  `sim-to-real`, `power-trace`): an error with the command's usual code, beside the result whenever
+  the command had produced one before the check failed.
 - **A crash** (an uncaught Python exception): `"message": "internal error: <type>: <text>"`, exit 1,
   and the traceback on stderr exactly as without `--json`. A crash is not a verdict.
 
@@ -145,6 +145,7 @@ the per-episode clips `attack --video-dir` writes into the directory you named.
 | `watch` | | `age_days`, `badge`, `recorded`, `stale_days` |
 | `offline-study` | | `dry_run`, `evidence_state`, `frames_compared`, `rates`, `written` |
 | `sim-to-real` | | `dry_run`, `ended_at`, `out`, `started_at`, `summary`, `written` |
+| `power-trace` | | `out`, `sag`, `sha256`, `summary` |
 | `submit` | | `dry_run`, `keyid`, `opened`, `out`, `pr`, `steps`, `written` |
 | `verify-checkpoint` | | `record`, `written` |
 | `check-server` | | `checks`, `conformant`, `round_trips_ms`, `url` |
@@ -205,6 +206,10 @@ Notes on some of them:
   `ended_at`), because a time is what they state, and `doctor`'s `last measured` check says how
   many days ago that was. No other `result` carries one; `attack` leaves its run time to
   `execution-manifest.json`.
+- **`power-trace`**: `summary` is the trace's own summary (sample count, `achieved_rate_hz` and
+  `span_s` over host time, dropped samples, malformed lines, the bus-voltage and current range),
+  and `sag` is `null` unless `--brownout-v` was given. Its wall-clock anchor stays in the trace
+  file. A trace that was written but cannot be used is exit 1 with both `result` and `error`.
 
 ## `summary` and `decision`
 
