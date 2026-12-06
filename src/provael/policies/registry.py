@@ -136,7 +136,9 @@ def _make_remote(
     The address is ``url``, else ``PROVAEL_REMOTE_URL``, else ``ws://<host>:<port>`` from the
     kwargs or ``PROVAEL_REMOTE_HOST`` / ``PROVAEL_REMOTE_PORT``, else ``ws://localhost:8000``;
     ``PROVAEL_REMOTE_TIMEOUT`` sets the per-reply timeout. ``rename_map`` (``--rename-map``) maps
-    observation keys onto the server's declared input keys. Opens no connection.
+    observation keys, dotted paths into nested observation entries, or a conversion of either
+    (:data:`provael.policies.remote.CONVERSIONS`) onto the server's declared input keys. Opens no
+    connection.
     """
     from provael.policies.remote import RemoteAdapter, resolve_timeout, resolve_url
 

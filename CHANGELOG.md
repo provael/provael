@@ -203,15 +203,29 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   describe the decoded messages. The encoding is openpi's msgpack-numpy convention, and a test holds
   the encoder to a transcription of openpi's codec byte for byte, so an openpi policy server given
   version 1 metadata should serve it (read from openpi's server source; no openpi server has been
-  run against Provael's client). On LIBERO the client can feed a server one camera and the
-  3-value end-effector position, not the wrist camera or the 8-value state openpi's LIBERO
-  example sends. The new `[remote]` extra (msgpack, websockets, CPU-only) installs
-  beside `[lerobot]`, which `[openpi]` cannot. `remote` is declared scaffolding: tested against the
+  run against Provael's client). On LIBERO the client feeds a server one camera and the 3-value
+  end-effector position by default; the wrist camera and the 8-value state openpi's LIBERO example
+  sends take a `--rename-map` entry each (next entry). The new `[remote]` extra (msgpack,
+  websockets, CPU-only) installs beside `[lerobot]`, which `[openpi]` cannot. `remote` is declared scaffolding: tested against the
   reference stub server and never against a real policy, so it records `policy_seed: null`,
   `stochastic: true` and no `deployed_policy`, and `watch/registry.json` goes from 8 registered
   policies and 3 scaffolding to 9 and 4, with `runnablePolicies` unchanged. Why: a policy had to be
   a Python adapter in Provael's own environment, which shut out a team whose policy runs in Go,
   Rust or C++, or in a Python stack that cannot share an environment with `[lerobot]`.
+
+- **`--policy remote` reads nested observation entries and LIBERO's 8-value state through
+  `--rename-map`.** A source may now be a dotted path (`raw.pixels.image2`, the LIBERO wrist
+  camera), whose value loses the batch axis of length 1 lerobot's vector env adds, or
+  `libero_state(raw.robot_state)`: end-effector position, orientation as axis-angle and the two
+  gripper joints, built as openpi's LIBERO example builds it. A top-level key of the exact name
+  still wins, a path that reaches nothing names where it stopped, and the path to the main frame's
+  raw copy (`raw.pixels.image`) is refused, because image attacks edit `image` and a server fed the
+  raw copy would see none of them. Paths apply only when an entry names one, so every request the
+  client sent before is unchanged; a test pins two by digest. Tested on a LIBERO-shaped observation
+  built without the simulator and against servers on a localhost port, one decoding with openpi's
+  codec; no openpi server and no LIBERO policy has been run through it. Why: an openpi-style LIBERO
+  server (agent view, wrist camera, 8-value state) could not be served, because the wrist frame
+  and the robot state sit inside `raw`, where the rename map could not reach.
 
 - **`provael check-server --url ws://…`** checks a running policy server against version 1: the
   handshake and metadata; one request per declared camera and state input, each response's shape,

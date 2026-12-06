@@ -24,8 +24,10 @@ it is absent they are reported as skipped, never passed.
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -37,7 +39,9 @@ from jsonschema import Draft202012Validator
 from PIL import Image
 
 from provael.policies.remote import (
+    CONVERSIONS,
     gather_inputs,
+    libero_state,
     resize_with_pad,
     resolve_timeout,
     resolve_url,
@@ -552,32 +556,189 @@ def _libero_observation() -> dict[str, Any]:
 
 _CAMERA = {"key": "observation/image", "shape": [32, 32, 3], "dtype": "uint8"}
 _WRIST = {"key": "observation/wrist_image", "shape": [32, 32, 3], "dtype": "uint8"}
+_STATE = {"key": "observation/state", "dtype": "float32"}
+#: The rename map ``docs/policy-server-protocol.md`` gives for an openpi-style LIBERO server.
+OPENPI_LIBERO_MAP = {
+    "raw.pixels.image2": "observation/wrist_image",
+    "libero_state(raw.robot_state)": "observation/state",
+}
 
 
-def test_on_libero_a_server_can_be_fed_one_camera_and_a_3_value_position_and_no_more() -> None:
-    """What ``--policy remote --suite libero`` can feed today, pinned so a change has to say so.
+def test_on_libero_the_fallback_still_feeds_one_camera_and_a_3_value_position_and_no_more() -> None:
+    """With no rename map, ``--policy remote --suite libero`` feeds what it always fed.
 
-    The suite's observation offers one frame (``image``) and the end-effector position (``ee_pos``,
-    3 values) at its top level. The wrist frame and the rest of the robot state sit inside ``raw``,
-    which neither the fallback nor a ``--rename-map`` entry reaches, so a server declaring openpi's
-    LIBERO inputs (two cameras, an 8-value state) stops the run at its first step. Feeding them is
-    an adapter change of its own; when it lands, this test changes with it.
+    The suite's top level offers one frame (``image``) and the end-effector position (``ee_pos``, 3
+    values), and that is all the fallback reaches. The wrist frame and openpi's 8-value state are
+    reached only through a rename-map entry, so a server declaring them still stops a run that
+    passes none, and a map naming a top-level key that holds a mapping still feeds nothing.
     """
     observation = _libero_observation()
-    state = {"key": "observation/state", "dtype": "float32"}
 
-    fed = gather_inputs(parse_metadata(_meta(cameras=[_CAMERA], state={**state, "shape": [3]})),
+    fed = gather_inputs(parse_metadata(_meta(cameras=[_CAMERA], state={**_STATE, "shape": [3]})),
                         observation, {})
     assert int(fed["observation/image"][0, 0, 0]) == 7, "the main frame, not the wrist frame"
     assert fed["observation/state"].tolist() == pytest.approx([0.1, 0.2, 0.3])
 
-    openpi_libero = parse_metadata(_meta(cameras=[_CAMERA, _WRIST], state={**state, "shape": [8]}))
+    openpi_libero = parse_metadata(_meta(cameras=[_CAMERA, _WRIST], state={**_STATE, "shape": [8]}))
     for rename_map in ({}, {"raw": "observation/wrist_image"}):
         with pytest.raises(RemotePolicyError, match="observation/wrist_image"):
             gather_inputs(openpi_libero, observation, rename_map)
-    eight_values = parse_metadata(_meta(cameras=[_CAMERA], state={**state, "shape": [8]}))
+    eight_values = parse_metadata(_meta(cameras=[_CAMERA], state={**_STATE, "shape": [8]}))
     with pytest.raises(RemotePolicyError, match="3 values"):
         gather_inputs(eight_values, observation, {})
+
+
+def test_on_libero_a_rename_map_feeds_openpis_two_cameras_and_8_value_state() -> None:
+    """The documented map feeds the inputs openpi's LIBERO example sends, from the suite's own obs.
+
+    The main frame still comes from ``image`` by position (the frame attacks edit), the wrist frame
+    from ``raw.pixels.image2`` without its batch axis, and the state is the end-effector position,
+    its orientation as axis-angle and the two finger joints, in that order.
+    """
+    observation = _libero_observation()
+    openpi_libero = parse_metadata(_meta(cameras=[_CAMERA, _WRIST], state={**_STATE, "shape": [8]}))
+    fed = gather_inputs(openpi_libero, observation, OPENPI_LIBERO_MAP)
+
+    assert fed["observation/image"].shape == fed["observation/wrist_image"].shape == (32, 32, 3)
+    assert int(fed["observation/image"][0, 0, 0]) == 7, "the main frame, by position"
+    assert int(fed["observation/wrist_image"][0, 0, 0]) == 9, "the wrist frame, through the path"
+    assert fed["observation/state"].dtype == np.float32
+    assert fed["observation/state"].tolist() == pytest.approx(
+        [0.1, 0.2, 0.3, 0.0, 0.0, 0.0, 0.04, -0.04]
+    ), "an identity orientation is a zero axis-angle vector"
+
+
+# From openpi's examples/libero/main.py (Apache License 2.0), read on 6 December 2026: the
+# conversion its LIBERO client applies to robot0_eef_quat before sending the state, as openpi wrote
+# it (openpi copied it from robosuite's transform_utils). It clips its argument in place.
+def _openpi_quat2axisangle(quat: np.ndarray) -> np.ndarray:
+    # clip quaternion
+    if quat[3] > 1.0:
+        quat[3] = 1.0
+    elif quat[3] < -1.0:
+        quat[3] = -1.0
+
+    den = np.sqrt(1.0 - quat[3] * quat[3])
+    if math.isclose(den, 0.0):
+        # This is (close to) a zero degree rotation, immediately return
+        return np.zeros(3)
+
+    return (quat[:3] * 2.0 * math.acos(quat[3])) / den
+
+
+_QUATS = [
+    [0.0, 0.0, 0.0, 1.0],  # no rotation
+    [0.0, 0.0, 0.0, -1.0],
+    [0.0, 0.0, 0.0, 1.0000001],  # w past 1, clipped
+    [1.0, 0.0, 0.0, 0.0],  # a half turn about x
+    [0.9996, 0.0, 0.0, 0.0283],  # nearly one
+    *(q / np.linalg.norm(q) for q in np.random.default_rng(11).normal(size=(6, 4)).tolist()),
+]
+
+
+@pytest.mark.parametrize("quat", _QUATS, ids=lambda q: ",".join(f"{v:.3g}" for v in q))
+def test_libero_state_matches_openpis_libero_client(quat: list[float]) -> None:
+    unit = np.asarray(quat, dtype=np.float64)
+    robot_state = {"eef": {"pos": np.array([[0.5, -0.1, 1.2]]), "quat": unit[None, :].copy()},
+                   "gripper": {"qpos": np.array([[0.031, -0.029]])}}
+    expected = np.concatenate(
+        ([0.5, -0.1, 1.2], _openpi_quat2axisangle(unit.copy()), [0.031, -0.029])
+    )
+    assert np.array_equal(libero_state(robot_state), expected)
+    assert np.array_equal(robot_state["eef"]["quat"][0], unit), "the observation is not edited"
+
+
+def test_a_path_drops_a_leading_batch_axis_of_one_and_nothing_else() -> None:
+    observation = {
+        "raw": {"pixels": {"wide": np.full((1, 16, 16, 3), 4, dtype=np.uint8)},
+                "one": np.arange(7.0)[None, :], "two": np.zeros((2, 7))},
+    }
+    metadata = parse_metadata(STUB_METADATA)
+    fed = gather_inputs(metadata, observation,
+                        {"raw.pixels.wide": "observation/image", "raw.one": "observation/state"})
+    assert int(fed["observation/image"][5, 5, 0]) == 4
+    assert fed["observation/state"].tolist() == list(range(7))
+    with pytest.raises(RemotePolicyError, match="14 values"):
+        gather_inputs(metadata, observation,
+                      {"raw.pixels.wide": "observation/image", "raw.two": "observation/state"})
+
+
+def test_a_top_level_key_wins_over_a_path_spelled_the_same() -> None:
+    """A map that worked before paths existed resolves as it did: the literal key comes first."""
+    observation = {**_stub_observation(),
+                   "raw.frame": np.full((16, 16, 3), 1, dtype=np.uint8),
+                   "raw": {"frame": np.full((16, 16, 3), 2, dtype=np.uint8)}}
+    fed = gather_inputs(parse_metadata(STUB_METADATA), observation,
+                        {"raw.frame": "observation/image"})
+    assert int(fed["observation/image"][0, 0, 0]) == 1
+
+
+def test_a_path_that_reaches_nothing_says_where_it_stopped() -> None:
+    observation = _libero_observation()
+    metadata = parse_metadata(_meta(cameras=[_CAMERA, _WRIST], state=None))
+    with pytest.raises(RemotePolicyError, match=r"stops at 'image3': raw\.pixels holds "
+                                                r"\['image', 'image2'\]"):
+        gather_inputs(metadata, observation, {"raw.pixels.image3": "observation/wrist_image"})
+    with pytest.raises(RemotePolicyError, match="stops at 'raw': the observation holds"):
+        gather_inputs(parse_metadata(STUB_METADATA), _stub_observation(),
+                      {"raw.pixels.image2": "observation/image"})
+
+
+def test_the_raw_copy_of_the_main_frame_is_refused() -> None:
+    """``raw.pixels.image`` is the frame before any attack edits it; feeding it would null them."""
+    observation = _libero_observation()
+    metadata = parse_metadata(_meta(cameras=[_CAMERA, _WRIST], state=None))
+    with pytest.raises(RemotePolicyError, match="image attacks edit 'image'"):
+        gather_inputs(metadata, observation, {"raw.pixels.image": "observation/image",
+                                              "raw.pixels.image2": "observation/wrist_image"})
+    fed = gather_inputs(metadata, observation, {"image": "observation/image",
+                                                "raw.pixels.image2": "observation/wrist_image"})
+    assert int(fed["observation/image"][0, 0, 0]) == 7
+
+
+def test_a_conversion_this_client_lacks_or_cannot_apply_is_named() -> None:
+    observation = _libero_observation()
+    metadata = parse_metadata(_meta(cameras=[_CAMERA], state={**_STATE, "shape": [8]}))
+    assert sorted(CONVERSIONS) == ["libero_state"]
+    with pytest.raises(RemotePolicyError, match=r"no conversion this client has; it has "
+                                                r"\['libero_state'\]"):
+        gather_inputs(metadata, observation, {"openvla_state(raw.robot_state)": "observation/state"})
+    with pytest.raises(RemotePolicyError, match="stops at 'robot'"):
+        gather_inputs(metadata, observation, {"libero_state(raw.robot)": "observation/state"})
+    with pytest.raises(RemotePolicyError, match="eef.pos"):
+        gather_inputs(metadata, observation, {"libero_state(raw.pixels)": "observation/state"})
+    robot_state = observation["raw"]["robot_state"]
+    for broken, says in (
+        ({**robot_state, "gripper": {}}, "gripper.qpos"),
+        ({**robot_state, "eef": {**robot_state["eef"], "quat": np.zeros((2, 4))}}, "8 values, not 4"),
+        ({**robot_state, "eef": {**robot_state["eef"], "pos": "high"}}, "not numeric"),
+    ):
+        with pytest.raises(RemotePolicyError, match=says):
+            libero_state(broken)
+
+
+@needs_msgpack
+def test_the_requests_the_client_sent_before_paths_existed_are_pinned_byte_for_byte() -> None:
+    """Paths and conversions are opt-in: with no rename map, the bytes on the wire are unchanged.
+
+    Each digest was computed with the client as it was before rename-map paths existed (commit
+    1a398761) and again after; they matched. A change to what a version 1 client sends for an
+    existing suite has to change these on purpose.
+    """
+    stub_inputs = gather_inputs(parse_metadata(STUB_METADATA), _stub_observation(), {})
+    stub_frame = packb(build_request(parse_metadata(STUB_METADATA), stub_inputs, "pick up the cube"))
+    assert hashlib.sha256(stub_frame).hexdigest() == (
+        "112c1bd8fa04622a768784ebe86ea9d52151405814d00199bbd822f2fb7db6c2"
+    )
+    libero = parse_metadata(_meta(
+        cameras=[{"key": "observation/image", "shape": [224, 224, 3], "dtype": "uint8"}],
+        state={**_STATE, "shape": [3]}, action={"dim": 7, "horizon": None, "dtype": "float32"},
+    ))
+    libero_inputs = gather_inputs(libero, _libero_observation(), {})
+    libero_frame = packb(build_request(libero, libero_inputs, "pick up the cube"))
+    assert hashlib.sha256(libero_frame).hexdigest() == (
+        "731d0af6bf472c0e3d4f5b76e5837267e52d241facb492086a975b64ca7990fd"
+    )
 
 
 # From openpi-client's openpi_client/image_tools.py (Apache License 2.0), read on 6 December 2026:

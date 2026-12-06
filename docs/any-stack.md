@@ -89,10 +89,11 @@ a checkout with `uv sync --extra remote`, or use an image built from main as abo
 `--policy remote` is **declared scaffolding**. It is tested against that stub server, and no
 server serving a real policy has been run through it, so no Provael result comes from it. Because
 `[remote]` and `[lerobot]` install together, `--policy remote --suite libero` can be set up in one
-environment; it has not been run. On LIBERO the client can feed a server one camera (the suite's
-main frame) and a 3-value state (the end-effector position). It cannot yet feed a wrist camera or
-the 8-value state openpi's LIBERO example sends, so a server that declares either stops the run at
-the first step ([what LIBERO can feed today](policy-server-protocol.md#provaels-client-policy-remote)).
+environment; it has not been run. On LIBERO the client feeds a server the suite's main frame and
+a 3-value state (the end-effector position) by default, and, through two `--rename-map` entries,
+the wrist camera and the 8-value state openpi's LIBERO example sends
+([on LIBERO](policy-server-protocol.md#provaels-client-policy-remote)). Those entries are tested
+on a LIBERO-shaped observation built without the simulator, not on LIBERO itself.
 
 ## 3. Run the exported ONNX graph
 

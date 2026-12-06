@@ -207,23 +207,39 @@ PROVAEL_REMOTE_URL=ws://127.0.0.1:8000 provael attack --policy remote --suite st
 The address is `PROVAEL_REMOTE_URL`, else `ws://$PROVAEL_REMOTE_HOST:$PROVAEL_REMOTE_PORT`, else
 `ws://localhost:8000`. What the client does with the protocol:
 
-- **Where each input comes from.** In order: the observation key a `--rename-map` entry maps onto
-  the declared key; the observation key of the same name; then by position, the first camera from
-  the suite's primary frame (`image`, `rgb` or `pixels`), the second from `wrist_image`, and the
-  state from `state`, `proprio` or `ee_pos`. An input nothing feeds stops the run, naming it.
-  A `--rename-map` entry names a key at the top of the suite's observation, and can reach nothing
-  nested inside one.
+- **Where each input comes from.** In order: the source a `--rename-map` entry maps onto the
+  declared key; the observation key of the same name; then by position, the first camera from the
+  suite's primary frame (`image`, `rgb` or `pixels`), the second from `wrist_image`, and the state
+  from `state`, `proprio` or `ee_pos`. An input nothing feeds stops the run, naming it.
+- **What a `--rename-map` source can name.** A key at the top of the suite's observation
+  (`"ee_pos"`). Failing that, a dotted path through nested entries (`"raw.pixels.image2"`); the
+  value it reaches loses a leading axis of length 1, the batch axis lerobot's vector env adds, and
+  a path that reaches nothing stops the run, naming where it stopped and what was there. Or a
+  conversion of either, written `name(source)`; the client has one, `libero_state` (below). A
+  top-level key of the exact name always wins over a path, so a map that worked before paths
+  existed resolves as it did. Paths and conversions apply only when an entry names them: a run that
+  names none sends the bytes it sent before they existed, and a test pins two such requests by
+  digest.
 - **Shapes.** A frame of another size than declared is resized with zero padding, as openpi's
   client does (`image_tools.resize_with_pad`), so an image attack reaches the server through that
   resize. A state of another length than declared stops the run; it is never padded or cut.
 - **Orientation.** On LIBERO the client sends frames as the suite produced them, the way robosuite
-  renders them. openpi's own LIBERO example turns its frames 180 degrees before sending, so a server
-  trained on turned frames has to turn them itself.
-- **What LIBERO can feed today.** One camera, the suite's main frame (`image`), and a 3-value
-  state, the end-effector position (`ee_pos`). The wrist camera and the rest of the robot state
-  (orientation, gripper) are nested inside the observation's `raw` entry, which neither the
-  fallback nor `--rename-map` reaches, so the client cannot yet feed a wrist camera or an 8-value
-  state. A server that declares either stops the run at the first step, naming the input.
+  renders them. openpi's own LIBERO example turns both its frames 180 degrees before sending, so a
+  server trained on turned frames has to turn them itself.
+- **On LIBERO.** With no `--rename-map`, the client feeds what the top of the suite's observation
+  offers: one camera, the suite's main frame (`image`), and a 3-value state, the end-effector
+  position (`ee_pos`). The main frame always comes from `image`, never from `raw.pixels.image`:
+  image attacks edit `image` and not `raw`, so the client refuses that path rather than send a
+  frame no attack reached. They edit the main frame only; the wrist frame reaches the server as
+  rendered, as it reaches a policy through the LeRobot adapters. The rest sits in the observation's
+  `raw` entry, lerobot's LIBERO observation, and a rename-map entry reaches it:
+    - `raw.pixels.image2` is the wrist camera (robosuite's `robot0_eye_in_hand_image`);
+    - `libero_state(raw.robot_state)` is the 8-value state openpi's LIBERO example sends: the
+      end-effector position, its orientation as an axis-angle vector, and the two gripper finger
+      joints, in that order and with openpi's quaternion conversion (lerobot's `LiberoProcessorStep`
+      builds the same eight values, in float32);
+    - `raw.robot_state.eef.pos`, `raw.robot_state.eef.quat`, `raw.robot_state.gripper.qpos` and
+      `raw.robot_state.joints.pos` are the parts on their own.
 - **Actions.** The client executes the first row of each chunk and sends a new request on the next
   step. `--record-chunks` keeps every chunk as the server returned it. At load, a server whose
   action width differs from the width the suite declares (LIBERO declares one; the CPU fixtures
@@ -281,13 +297,24 @@ Then run `provael check-server` against it before pointing a run at it: the chec
 dtype and row count the policy actually returns, which is the part of the declaration easiest to
 get wrong.
 
-`--suite libero` cannot feed this declaration yet. openpi's LIBERO example sends two cameras and
-an 8-value state (end-effector position, orientation as axis-angle, two gripper joints); on LIBERO
-Provael's client can feed one camera and the 3-value end-effector position
-([what LIBERO can feed today](#provaels-client-policy-remote)), so a run against this server stops
-at the first step with `no observation key feeds the server's declared input
-'observation/wrist_image'`. Feeding the wrist camera and the full state needs a change to the
-`remote` adapter that has not been made.
+openpi's LIBERO example sends two cameras and an 8-value state (end-effector position,
+orientation as axis-angle, two gripper joints), so a policy that reads those inputs declares
+`STATE_DIM` as 8. With `--suite libero`, two rename-map entries feed this declaration from the suite's
+observation ([on LIBERO](#provaels-client-policy-remote)); the first camera needs no entry, because
+it takes the suite's main frame by position:
+
+```bash
+PROVAEL_REMOTE_URL=ws://<gpu-host>:8000 provael attack --policy remote --suite libero \
+    --rename-map '{"raw.pixels.image2": "observation/wrist_image",
+                   "libero_state(raw.robot_state)": "observation/state"}' \
+    --attacks instruction --out runs/remote-libero
+```
+
+A test sends this request over a localhost socket to a server that declares these keys, decodes it
+with openpi's codec and checks each input against what the suite's observation holds. That server
+is a test fixture and the observation is built without the simulator: no openpi server and no
+LIBERO policy has been run through these entries. The frames go out as robosuite renders them, not
+turned the way openpi's example turns them.
 
 ## The reference server
 

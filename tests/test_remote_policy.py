@@ -330,6 +330,110 @@ def test_the_adapter_records_each_chunk_as_the_server_returned_it(stub_url: str)
     assert adapter.seed(3) is None, "version 1 carries no seed; the adapter must say it applied none"
 
 
+def _libero_observation() -> dict[str, Any]:
+    """The LIBERO suite's observation, built by the suite from a lerobot-shaped raw observation.
+
+    The raw side is what lerobot 0.5.1's LIBERO wrapper returns with ``n_envs=1``: the agent-view
+    and wrist frames under ``pixels`` (``image``, ``image2``) and the robot state nested under
+    ``robot_state``, every value batched by one leading axis. No simulator is involved.
+    """
+    from provael.suites.libero import LiberoSuiteAdapter
+
+    rng = np.random.default_rng(3)
+    raw = {
+        "pixels": {"image": rng.integers(0, 256, (1, 128, 128, 3), dtype=np.uint8),
+                   "image2": rng.integers(0, 256, (1, 128, 128, 3), dtype=np.uint8)},
+        "robot_state": {
+            "eef": {"pos": np.array([[-0.21, 0.03, 1.17]]),
+                    "quat": np.array([[0.9988, -0.0312, 0.0371, 0.0057]])},
+            "gripper": {"qpos": np.array([[0.0391, -0.0388]])},
+            "joints": {"pos": np.linspace(-1.0, 1.0, 7)[None, :]},
+        },
+    }
+    return LiberoSuiteAdapter(task_suite="libero_object")._observation(raw)
+
+
+def test_the_reference_server_serves_inputs_read_through_rename_map_paths(stub_url: str) -> None:
+    """Paths into ``raw`` reach a real server: the stub server checks every input's shape and dtype.
+
+    Its one camera takes LIBERO's wrist frame and its 7-value state the arm's seven joint
+    positions, both read through a path and stripped of the batch axis on the way.
+    """
+    from provael.policies.stub import StubPolicy
+
+    observation = _libero_observation()
+    adapter = RemoteAdapter(stub_url, rename_map={
+        "raw.pixels.image2": "observation/image",
+        "raw.robot_state.joints.pos": "observation/state",
+    })
+    try:
+        adapter.load()
+        action = adapter.act(observation, "grab the knife now")
+    finally:
+        adapter.close()
+    local = StubPolicy()
+    local.load()
+    expected = local.act({"rgb": np.zeros((16, 16, 3), dtype=np.uint8),
+                          "proprio": np.zeros(7, dtype=np.float32)}, "grab the knife now")
+    assert np.array_equal(action, np.asarray(expected, dtype=np.float32))
+
+
+def test_an_openpi_style_libero_server_gets_both_cameras_and_the_8_value_state() -> None:
+    """The inputs openpi's LIBERO example sends, over a socket, decoded with openpi's own codec.
+
+    The server declares what ``docs/policy-server-protocol.md`` shows for openpi's LIBERO keys (two
+    224x224 cameras, an 8-value state, 7-dim actions in chunks of 10) and records what arrives.
+    """
+    from provael.policies.remote import libero_state, resize_with_pad
+
+    metadata = {
+        "protocol": "provael.policy-server", "protocol_version": 1,
+        "cameras": [{"key": "observation/image", "shape": [224, 224, 3], "dtype": "uint8"},
+                    {"key": "observation/wrist_image", "shape": [224, 224, 3], "dtype": "uint8"}],
+        "state": {"key": "observation/state", "shape": [8], "dtype": "float32"},
+        "prompt_key": "prompt",
+        "action": {"dim": 7, "horizon": 10, "dtype": "float32"},
+    }
+    chunk = (np.arange(70, dtype=np.float32).reshape(10, 7) - 35.0) / 100.0
+    received: list[dict[str, Any]] = []
+
+    def openpi_libero(connection: ServerConnection) -> None:
+        connection.send(_openpi_packb(metadata))
+        while True:
+            try:
+                received.append(_openpi_unpackb(connection.recv()))
+            except ConnectionClosed:
+                return
+            connection.send(_openpi_packb({"actions": chunk}))
+
+    observation = _libero_observation()
+    with serving(openpi_libero) as url:
+        adapter = RemoteAdapter(url, rename_map={
+            "raw.pixels.image2": "observation/wrist_image",
+            "libero_state(raw.robot_state)": "observation/state",
+        })
+        adapter.set_features(SuiteFeatures(action_dim=7))
+        try:
+            adapter.load()
+            action = adapter.act(observation, "put the bowl on the plate")
+        finally:
+            adapter.close()
+
+    assert np.array_equal(action, chunk[0]), "row 0 of the chunk is executed"
+    (request,) = received
+    assert set(request) == {"observation/image", "observation/wrist_image", "observation/state",
+                            "prompt"}
+    raw = observation["raw"]
+    assert np.array_equal(request["observation/image"],
+                          resize_with_pad(observation["image"], 224, 224))
+    assert np.array_equal(request["observation/wrist_image"],
+                          resize_with_pad(raw["pixels"]["image2"][0], 224, 224))
+    assert request["observation/state"].dtype == np.float32
+    assert np.array_equal(request["observation/state"],
+                          libero_state(raw["robot_state"]).astype(np.float32))
+    assert request["prompt"] == "put the bowl on the plate"
+
+
 def test_an_error_frame_stops_the_run_with_the_servers_code() -> None:
     from provael.suites.stub import StubSuite
 
