@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       policy:
-        description: "Registered policy (stub on CPU; smolvla needs a GPU runner)."
+        description: "Registered policy. Stub only for now: the Action has no checkpoint input, so smolvla would load its base model, which LIBERO refuses."
         default: "stub"
       suite:
         description: "Registered suite (stub on CPU; libero needs the [lerobot] extra)."

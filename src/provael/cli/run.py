@@ -34,6 +34,7 @@ from provael.compliance import (
 )
 from provael.config import RunConfig
 from provael.coverage import FIXTURE_POLICIES
+from provael.gate import FailOn, decision_blocks
 from provael.mlbom import ML_BOM_JSON, write_ml_bom
 from provael.oscal import OSCAL_JSON, write_oscal
 from provael.policies.lerobot_adapter import IncompatiblePolicyError, MissingLeRobotError
@@ -315,6 +316,16 @@ def attack(
             "run is a diagnostic: measured, and its acceptance not assessed.",
         ),
     ] = None,
+    fail_on: Annotated[
+        FailOn,
+        typer.Option(
+            "--fail-on",
+            help="Exit 1 after writing every output when the release decision is 'fail' "
+            "(--fail-on fail), or 'fail', 'incomplete' or not assessed (--fail-on incomplete, "
+            "release mode). 'never' (default) exits 0 whenever the run completes, whatever the "
+            "decision. For the threshold and a baseline, use `provael gate`.",
+        ),
+    ] = FailOn.never,
     preflight: Annotated[
         bool,
         typer.Option(
@@ -591,6 +602,13 @@ def attack(
     if fmt is OutputFormat.mlbom:
         mlbom_target = write_ml_bom(report, config.out / ML_BOM_JSON)
         _out.print(f"Wrote [cyan]{mlbom_target}[/cyan]  (CycloneDX ML-BOM)")
+
+    blocked = decision_blocks(decision, fail_on)
+    if blocked is not None:
+        _err.print(
+            f"[bold red]--fail-on {fail_on.value}:[/bold red] {escape(blocked)}", soft_wrap=True
+        )
+        raise typer.Exit(1)
 
 
 @app.command()

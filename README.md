@@ -153,6 +153,8 @@ jobs:
 A pooled rate is descriptive; the decision is made under the protocol's own criteria — critical
 attacks and tasks on their own slices, `incomplete` where a slice did not run. Inputs, the defended
 arm, the regression gate and the self-maintaining baseline: [docs/quickstart.md](docs/quickstart.md#the-github-action-in-full).
+On GitLab, Azure, Jenkins or anywhere else, `provael gate --in <run>` applies the same rule and
+exits 1 when it fails ([docs/ci.md](docs/ci.md)).
 
 ## Evidence outputs
 

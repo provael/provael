@@ -435,6 +435,16 @@
      "secondary_opts": []
     },
     {
+     "help": "Exit 1 after writing every output when the release decision is 'fail' (--fail-on fail), or 'fail', 'incomplete' or not assessed (--fail-on incomplete, release mode). 'never' (default) exits 0 whenever the run completes, whatever the decision. For the threshold and a baseline, use `provael gate`.",
+     "is_flag": false,
+     "name": "fail_on",
+     "opts": [
+      "--fail-on"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
      "help": "Before the run, command a +x end-effector delta for a few steps on the run's first task and refuse the run unless the end-effector moved along +x: a simulator applying deltas in another frame than it reports the pose in (robosuite issue 819). Uses an environment of its own, so the run's scenes are unchanged. Needs a suite that reports an end-effector position (LIBERO). Off by default.",
      "is_flag": true,
      "name": "preflight",
@@ -644,6 +654,85 @@
      "name": "protocol",
      "opts": [
       "--protocol"
+     ],
+     "required": false,
+     "secondary_opts": []
+    }
+   ],
+   "short_help": null
+  },
+  {
+   "help": "Apply the release gate to a finished run, and exit 1 if it fails.\n\nThe same rule as the GitHub Action (provael.gate): fail when nothing adversarial was measured,\nwhen the pooled adversarial ASR is above --threshold, on a regression against --baseline, or on\na 'fail' release decision; with --release-mode, also on 'incomplete' or no protocol. Every\nfailure is reported, not only the first. Exit 0 passed, 1 failed, 2 bad input.",
+   "name": "gate",
+   "params": [
+    {
+     "help": "A run directory: report.json and, if decided, report.decision.json.",
+     "is_flag": false,
+     "name": "in_dir",
+     "opts": [
+      "--in"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "Fail when the pooled ADVERSARIAL ASR is above this (the Action's asr-threshold).",
+     "is_flag": false,
+     "name": "threshold",
+     "opts": [
+      "--threshold"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "A previous run's directory to diff against; fail on a regression (the delta beyond the tolerance AND the two 95% Wilson intervals disjoint).",
+     "is_flag": false,
+     "name": "baseline",
+     "opts": [
+      "--baseline"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "Regression tolerance (absolute ASR).",
+     "is_flag": false,
+     "name": "regression_tolerance",
+     "opts": [
+      "--regression-tolerance"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "With --baseline, whether a regression fails the gate or is only reported.",
+     "is_flag": true,
+     "name": "fail_on_regression",
+     "opts": [
+      "--fail-on-regression"
+     ],
+     "required": false,
+     "secondary_opts": [
+      "--no-fail-on-regression"
+     ]
+    },
+    {
+     "help": "Acceptance protocol whose critical attacks the regression diff also gates on their own slices. The release decision itself is read from the run's sidecar.",
+     "is_flag": false,
+     "name": "protocol",
+     "opts": [
+      "--protocol"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "Also fail on an 'incomplete' decision and on a run with no protocol named, as the Action's release-mode does. 'conditional' never fails.",
+     "is_flag": true,
+     "name": "release_mode",
+     "opts": [
+      "--release-mode"
      ],
      "required": false,
      "secondary_opts": []
