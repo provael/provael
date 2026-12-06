@@ -4,8 +4,10 @@
 # the Actions cache), red-team + diff against it, fail on a regression (delta beyond tolerance AND
 # 95% Wilson CIs disjoint), and — only when the gate passes — promote this run to the new baseline.
 # It is self-maintaining: the first run just establishes the baseline; every run after diffs against
-# it. Generic across the policy/suite abstraction, but stub × stub on CPU only for now: the Action
-# has no input yet for the checkpoint its attack step loads (docs/ci.md runs a real policy).
+# it. Generic across the policy/suite abstraction (stub × stub on CPU here). The Action's `model`
+# and `horizon` inputs (on main, not yet in a release) point it at a real checkpoint on a GPU
+# runner; generality is intended, CI runs it on the stub, and it has not been run on real
+# SmolVLA × LIBERO checkpoints.
 #
 # This copy self-tests the checked-out source (`install-spec: .[attest]`); a design partner copies
 # the job and swaps `uses: ./` for `uses: provael/provael@v0.48.0` (installs the pinned release).

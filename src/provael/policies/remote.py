@@ -7,7 +7,8 @@ over a WebSocket (``docs/policy-server-protocol.md``) and points ``--policy remo
 step, this adapter sends the server the declared camera frames, the declared state vector and the
 (possibly adversarial) instruction, and executes the first row of the action chunk it gets back.
 The encoding is openpi's msgpack-numpy convention, so an openpi policy server given version 1
-metadata can serve it; unlike ``--policy openpi`` no openpi package is needed on this side, and the
+metadata should serve it (read from openpi's server source; no openpi server has been run against
+this client); unlike ``--policy openpi`` no openpi package is needed on this side, and the
 ``[remote]`` extra (msgpack + websockets, CPU-only) installs beside ``[lerobot]``.
 
 SCOPE / HONESTY. Declared scaffolding, like ``openvla``, ``openpi`` and ``groot``: implemented and
@@ -30,7 +31,11 @@ frame at another size than declared is resized with zero padding the way openpi'
 (``openpi_client.image_tools.resize_with_pad``), so an image attack reaches the server through
 that resize. A state of another length than declared is refused, never padded or cut. On LIBERO the
 frame is robosuite's raw render, which openpi's own LIBERO example turns 180 degrees before sending;
-this adapter sends it as the suite produced it.
+this adapter sends it as the suite produced it. A rename-map entry names a top-level observation
+key, and on LIBERO those offer one camera (``image``) and the 3-value ``ee_pos``: the wrist frame
+and the rest of the robot state sit inside ``raw``, out of reach, so a server declaring a wrist
+camera or openpi's 8-value LIBERO state stops the run at its first step
+(``tests/test_remote_protocol.py`` pins this).
 
 TRANSPORT. One connection per run. Version 1 requests carry no episode boundary, so a server
 answers each request from that request alone. A timeout, a dropped connection or an error frame

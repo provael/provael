@@ -70,6 +70,10 @@ jobs:
   #     PYOPENGL_PLATFORM: egl
   #   steps:
   #     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+  #     # model, tasks, horizon and accelerator need the release after 0.48.0 (or, until it
+  #     # exists, a commit SHA from main). v0.48.0 has no such inputs: GitHub only warns
+  #     # "Unexpected input" and drops them, so the job falls back to lerobot/smolvla_base, which
+  #     # does not load on LIBERO, and 8-step episodes.
   #     - uses: provael/provael@v0.48.0
   #       with:
   #         # [lerobot] pins lerobot[smolvla,libero]==0.5.1, so LIBERO's simulator comes with it.

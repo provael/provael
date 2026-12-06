@@ -19,7 +19,8 @@
 # Jenkinsfile, circleci-provael.yml or buildkite-provael.yml beside this file).
 #
 # `provael attack` exits 0 whatever the release decision is, so the script reads the decision
-# itself. Both checks become one `provael gate` call in the release that ships that command.
+# itself. A `provael gate` command that would make both checks in one call is planned (in an
+# open pull request, not on main).
 set -euo pipefail
 
 # Pin the release; `:latest` moves. PROVAEL_IMAGE overrides it, e.g. for a mirror.

@@ -15,7 +15,8 @@
 #   --tasks libero_object/0 --horizon 280
 #
 # `provael attack` exits 0 whatever the release decision is, so the step reads the decision itself.
-# Both checks become one `provael gate` call in the release that ships that command.
+# A `provael gate` command that would make both checks in one call is planned (in an open pull
+# request, not on main).
 #
 # The command holds no `$`: Buildkite interpolates environment variables into pipeline.yml when it
 # is uploaded, so a shell variable here would need writing as `$$name`.

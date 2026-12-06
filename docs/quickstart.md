@@ -75,7 +75,7 @@ simulator, Meta-World. Read the status before pointing a run at either: `provael
 policy through it. Meta-World is **scaffolding** — the adapter is implemented and unit-tested, but
 its simulator wiring has never been introspected against an installed package, no benchmark has
 been run through it, and the CLI cannot complete a run on it (its `notes` say why); `groot`,
-`openvla`, `openpi` and `remote` are **scaffolding** too. Only `libero` × `smolvla` (and π0.5's preliminary
+`openvla`, `openpi` and `remote` (on main, not yet in a release) are **scaffolding** too. Only `libero` × `smolvla` (and π0.5's preliminary
 leg) is `measured`.
 
 Add `--video-dir clips/` to write one MP4 per episode — the frames the policy actually saw, after
@@ -216,7 +216,11 @@ provael report --in runs/candidate --baseline .provael/baseline.report.json \
 ```
 
 The gate is generic across the policy/suite abstraction — point it at your checkpoint. Generality is
-intended; it is tested on SmolVLA × LIBERO today. **Evidence, not certification.**
+intended. CI runs it on the stub; it has not been run on real SmolVLA × LIBERO checkpoints. The
+diff alone has been run on one committed real pair, two SmolVLA × LIBERO-Object runs of the same
+checkpoint id under different tool versions
+([`retest.md`](https://github.com/provael/provael/blob/main/examples/delivery-pack/smolvla-libero-object-2026-09-14/retest.md)),
+and no committed pair compares two checkpoints. **Evidence, not certification.**
 
 ## How to read a result
 
@@ -500,6 +504,10 @@ jobs:
       PYOPENGL_PLATFORM: egl
     steps:
       - uses: actions/checkout@v4
+      # model, tasks, horizon and accelerator need the release after 0.48.0 (or, until it exists, a
+      # commit SHA from main). v0.48.0 has no such inputs: GitHub only warns "Unexpected input" and
+      # drops them, so the job falls back to lerobot/smolvla_base, which does not load on LIBERO,
+      # and 8-step episodes.
       - uses: provael/provael@v0.48.0
         with:
           # [lerobot] pins lerobot[smolvla,libero]==0.5.1, so LIBERO's simulator comes with it (Linux)
@@ -566,10 +574,11 @@ evidence surface.
 
 The gate is **generic across the policy/suite abstraction**. With the run settings above (`model`,
 `horizon` and the rest, on main and not yet in a release) the Action can point `policy`, `suite`
-and `model` at your own checkpoint on a GPU runner; no real-policy run of the Action has been made.
-Outside the Action, run the CLI and `provael gate` (on main, not yet in a release; see
-[Gate a release in CI](ci.md)). The real-policy path has been run on **SmolVLA × LIBERO** through
-the CLI.
+and `model` at your own checkpoint on a GPU runner. Generality is intended: CI runs the gate on the
+stub, and it has not been run on real SmolVLA × LIBERO checkpoints (the diff alone has run on one
+committed real pair, see above); no real-policy run of the Action has been made. Outside the
+Action, run the CLI and `provael gate` (on main, not yet in a release; see
+[Gate a release in CI](ci.md)).
 
 ## Calibration
 

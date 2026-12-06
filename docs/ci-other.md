@@ -50,8 +50,8 @@ template carries the check. The exit codes it relies on:
 `release-mode: "false"`. A job that ships a release can fail on `incomplete` as well by changing
 `verdict == "fail"` to `verdict in ("fail", "incomplete")`.
 
-A `provael gate` command that makes both checks in one call is not in a release yet. When a release
-ships it, these templates switch to it.
+A `provael gate` command that would make both checks in one call is planned (in an open pull
+request, not on main). If a release ships it, these templates switch to it.
 
 ## What the consumer repository needs
 
