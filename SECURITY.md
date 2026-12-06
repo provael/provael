@@ -25,6 +25,11 @@ Please report security issues **privately — do not open a public issue**:
 - **Preferred:** open a [GitHub private security advisory](https://github.com/provael/provael/security/advisories/new).
 - **Email:** **hello@provael.com** — use this if you can't open an advisory.
 
+As of 6 December 2026 GitHub's private advisory form is not enabled for this repository
+(private vulnerability reporting is off), so a reporter outside the project cannot open one.
+Please use the e-mail address until this line is removed. Turning the form on is listed under
+*Proposed* below.
+
 <!-- This address must match the Contact: line in the website's .well-known/security.txt. The two
      disagreed (security.txt said hello@provael.com, this file said a gmail address), which leaves a
      researcher choosing between two channels with no way to tell which is monitored — at exactly
@@ -45,6 +50,72 @@ A machine-readable **security.txt** ([RFC 9116](https://www.rfc-editor.org/rfc/r
 - We follow a **90-day coordinated-disclosure window**: we'll confirm the issue, work a fix,
   and coordinate public disclosure (with credit) within 90 days of your report. If a fix ships
   earlier we disclose earlier; if more time is genuinely required we'll agree it with you.
+
+## What happens after you report
+
+The timeline above, as steps. This section adds no promise; anything that would is under
+*Proposed* below, and is not in force until the maintainer moves it up here.
+
+1. **Acknowledge.** Within the acknowledgement time above. One person handles every report: this
+   project has one maintainer.
+2. **Confirm.** The maintainer confirms the issue on the latest release. What is in scope is
+   stated above: the code, the package and the CI and release pipeline. Misuse of the tool is
+   [SAFETY.md](SAFETY.md)'s subject, and flaws in optional dependencies are tracked under
+   *Dependency advisories* below.
+3. **Fix.** Fixes land in the latest release (see *Supported versions*).
+4. **Disclose.** Public disclosure is coordinated with you, with credit unless you ask to stay
+   anonymous, within the 90-day window above. If a fix ships earlier, disclosure is earlier; if
+   more time is genuinely required, it is agreed with you.
+
+### Embargo
+
+Coordinated disclosure means the details stay out of public until the date agreed with you, so
+please keep them private until then. How the maintainer keeps his side of it is proposed below,
+not yet committed.
+
+### The GitHub Security Advisory and CVE route
+
+Once private vulnerability reporting is on, a report filed through GitHub's form stays private
+on GitHub as a draft advisory until it is published. Until then a report arrives by e-mail, and a
+maintainer can open a draft advisory from it himself. From a draft, a maintainer can open a
+temporary private fork to develop the fix, and can request a CVE ID from GitHub, which is a CVE
+Numbering Authority. Per [GitHub's documentation](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/about-repository-security-advisories)
+(read 6 December 2026), GitHub usually reviews a CVE request within 72 hours, and requesting one
+does not publish the advisory. That figure is GitHub's, not a commitment of this project.
+
+As of 6 December 2026 no advisory has been published for this repository.
+
+### Proposed (maintainer to decide)
+
+Nothing in this subsection is in force. Each item is a promise or a number this project has not
+made, written down so the maintainer can accept, change or delete it. An accepted item moves into
+the sections above, and this list shrinks.
+
+- **Enable private vulnerability reporting on this repository.** The *Preferred* route above links
+  to GitHub's advisory form, and GitHub shows outside researchers the *Report a vulnerability*
+  button only when the setting is on. The repository's API answered `"enabled": false` on
+  6 December 2026. This is a settings change, not a promise; until it is made, e-mail is the
+  route that works for everyone.
+- **An assessment target:** a written decision, in scope or not and why, with a severity, within
+  10 business days of acknowledgement. Today the file promises only that the issue is confirmed.
+- **Severity by CVSS:** each confirmed issue's advisory carries a CVSS v4.0 base score and vector.
+- **Fix targets by severity:** a release that fixes a critical or high issue within 30 days of the
+  assessment; medium and low issues in the next scheduled minor release, inside the 90-day window
+  either way.
+- **Status updates:** the reporter hears from the maintainer at least every 14 days until
+  disclosure, even when there is no news.
+- **A CVE for every confirmed issue** that affects a released version, requested through the
+  advisory, so downstream scanners see it.
+- **How the embargo is kept:** discussion stays in the private advisory or in e-mail; fixes are
+  developed in the advisory's temporary private fork; no public issue, pull request, branch name
+  or commit message describes the issue before the advisory is published; the advisory, the
+  release and the changelog entry go out together.
+- **If it goes public early:** if the issue becomes public or is exploited before a fix exists, the
+  disclosure date is agreed again with the reporter.
+- **Corrections:** a published number the issue made wrong is corrected in
+  [docs/errata.md](docs/errata.md) as well as in the advisory.
+- **When the window runs out:** if no fix has shipped by day 90, the advisory is published anyway,
+  with whatever mitigation exists, and the reporter is free to publish too.
 
 ## Regulatory context, stated so you know what we are and are not
 
@@ -91,9 +162,14 @@ We are not your CSIRT and cannot report on your behalf. The notification duty is
 
 ## Scope notes
 
-- The core installs no GPU/ML stack and makes no network calls; real policies and the LIBERO
-  simulator are isolated behind the optional `[lerobot]` extra and a `PROVAEL_INTEGRATION=1`
-  gate. Releases publish to PyPI via OIDC trusted publishing (no stored tokens).
+- The core installs no GPU/ML stack, and a stub run makes no network call
+  (`tests/test_no_network.py` runs the CLI with the network cut). Two commands reach out when you
+  ask them to: `provael doctor` asks PyPI for the newest version unless you pass `--offline`, and
+  `provael submit` pushes a branch and opens a pull request unless you pass `--dry-run`. There is
+  no telemetry and no analytics; every touchpoint is listed in
+  [docs/privacy.md](docs/privacy.md). Real policies and the LIBERO simulator are isolated behind
+  the optional `[lerobot]` extra and a `PROVAEL_INTEGRATION=1` gate. Releases publish to PyPI via
+  OIDC trusted publishing (no stored tokens).
 
 ### Verifying a release
 
@@ -122,7 +198,7 @@ as a claim about the GPU path.
 
 | path | downloads and egress | credentials |
 | --- | --- | --- |
-| **CPU CLI** (`pip install provael`, the `stub` / `reach` / `humanoid` suites, every export) | none at run time. `pip install` itself reaches PyPI once. | none read; the execution manifest's environment block is an allow-list (`provael.execution.ENV_ALLOWLIST`) and secrets never reach an artifact |
+| **CPU CLI** (`pip install provael`, the `stub` / `reach` / `humanoid` suites, every export) | none at run time, tested. `pip install` itself reaches PyPI once; `doctor` without `--offline` asks PyPI for the newest version, and `submit` without `--dry-run` pushes to your git remote and opens a pull request ([docs/privacy.md](docs/privacy.md)). | none read; the execution manifest's environment block is an allow-list (`provael.execution.ENV_ALLOWLIST`) and secrets never reach an artifact |
 | **optional model loaders** (`[lerobot]`, `[openvla]`, `[openpi]`, `[remote]`) | the Hugging Face Hub for the checkpoint the run names (and LeRobot's simulator assets); `[openpi]` opens a websocket to the policy server the operator configures, and so do `--policy remote` and `provael check-server` (`[remote]`, on main and not yet in a release, to the URL the operator names), sending that server the camera frames, state vector and instruction of each step and nothing else. Nothing else. | a Hub token if the checkpoint is gated, supplied by the operator's own environment; never logged, never written into `report.json` or the manifest |
 | **customer execution** (a paid assessment) | the customer's network, under the customer's policy; the isolated-environment variant limits egress to the checkpoint host — see [the procedure](docs/maintainers/private-assessment-procedure.md) | granted and revoked by the customer's access owner |
 

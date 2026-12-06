@@ -33,6 +33,7 @@ nav:
   - Quickstart: quickstart.md
   - CI outside GitHub: ci-other.md
   - First run, timed: first-run-transcript.md
+  - Offline and air-gapped install: offline-install.md
   - Examples gallery: examples.md
   - Use from a coding agent: agents.md
   - Notebooks:
@@ -129,11 +130,15 @@ nav:
       - Private assessment procedure: maintainers/private-assessment-procedure.md
       - Paid-run dependency licences: maintainers/paid-run-dependency-licences.md
       - Real-policy validation trigger: maintainers/real-policy-validation.md
+      - OpenSSF Baseline Level 1 (draft): maintainers/openssf-baseline.md
+      - Starter issues (drafts): maintainers/starter-issues.md
+      - Hugging Face benchmark dataset (draft): maintainers/hf-dataset-card.md
   - Changelog: changelog.md
   - Reproduce a result: reproduction-request.md
   - Errata: errata.md
   - FAQ: faq.md
   - Troubleshooting: troubleshooting.md
+  - Privacy and network use: privacy.md
   - Open-core promise: open-core-promise.md
   - Versioning and support (draft): support-policy.md
   - Roadmap: roadmap.md

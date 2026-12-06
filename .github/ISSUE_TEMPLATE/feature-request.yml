@@ -1,0 +1,74 @@
+name: Feature request
+description: Propose a change to Provael's CLI, reports, docs or integrations
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        **Do not upload private material here.** Private checkpoints, credentials, customer traces
+        and confidential findings never go into a public issue, pull request or gist — a public
+        commit is indexed within minutes. Use the monitored private contact, hello@provael.com
+        (see `docs/maintainers/private-assessment-procedure.md`).
+  - type: markdown
+    attributes:
+      value: |
+        Read **What is frozen, and why** in [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md) first.
+        Until the roadmap's proofs and a paid engagement exist, new attack families, crosswalks,
+        output formats, recipes and suites are not accepted unless a named prospect asked for one.
+        Reproductions, corrections, measurements of what is already registered, and reliability
+        work are welcome. A new attack family has its own form, *Contribute an attack family*.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do, and what stops you today. A concrete case beats a general wish.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: The change you have in mind, as specifically as you can. Commands, flags or output you would expect are useful.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of Provael
+      options:
+        - "CLI behaviour or flags"
+        - "reports and evidence outputs (report.json, SARIF, OSCAL, ML-BOM, attestation)"
+        - "scoring and statistics"
+        - "policy adapters or suites"
+        - "the GitHub Action, pre-commit hook or container image"
+        - "documentation"
+        - "reliability: install, errors, performance"
+        - "something else"
+    validations:
+      required: true
+  - type: dropdown
+    id: freeze
+    attributes:
+      label: Is it inside the freeze?
+      description: See CONTRIBUTING.md, "What is frozen, and why".
+      options:
+        - "no: it is a correction, reliability work, docs, or a measurement of something already registered"
+        - "yes: it adds an attack family, crosswalk, output format, recipe or suite, and a named prospect asked for it"
+        - "not sure"
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do instead today
+      description: The workaround you use now, if any.
+    validations:
+      required: false
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: "I would like to open the pull request myself (CONTRIBUTING.md has the gate and the DCO sign-off)"
+          required: false

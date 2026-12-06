@@ -90,6 +90,11 @@ was just rebuilt or re-stamped. The comment beside each `git commit` says which 
       `provael/website` and `provael/provael-api` the same evening — the website opened with 20,
       19 of them in build tooling)
 - [x] Dependabot security updates enabled (verified sattyamjjain 2026-09-20)
+- [ ] Private vulnerability reporting enabled. SECURITY.md's preferred route is GitHub's advisory
+      form, and outside researchers see its *Report a vulnerability* button only when this is on.
+      Read as off on 2026-12-06: `gh api repos/provael/provael/private-vulnerability-reporting`
+      answered `{"enabled":false}`. Settings, then Code security, then *Private vulnerability
+      reporting*; tick this row with your handle and date once it is on
 - [x] CodeQL default setup enabled for this repository (verified sattyamjjain 2026-09-20 —
       `code-scanning/default-setup` state `configured`, default suite); Scorecard runs weekly
       (`.github/workflows/scorecard.yml`) — re-read after the ruleset gains the PR and checks rules
