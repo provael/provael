@@ -37,7 +37,7 @@ provael report --in runs/art15 --format scorecard   --out scorecard.md         #
 | **data poisoning / model poisoning** | backdoor-trigger reproduction (`reproduce badvla`) — the threat-class run |
 | **resilience / fail-safe under manipulation** | EAI04 action-integrity (`freeze`, `trajectory_hijack`) ASR |
 | **consistent performance / accuracy declared** | benign-FPR control (the `none` baseline) + calibrated predicate |
-| **measurement methodology (no harmonised standard yet)** | calibrated redirection rate + Wilson CI, following **ISO/IEC TR 24029** empirical robustness |
+| **measurement methodology (no harmonised standard yet)** | calibrated envelope-exit rate + Wilson CI, following **ISO/IEC TR 24029** empirical robustness |
 
 > **No harmonised robustness standard exists yet** (CEN-CENELEC JTC 21 targets Q4 2026), so this
 > methodology follows ISO/IEC TR 24029 (statistical/empirical neural-network robustness). It is

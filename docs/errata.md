@@ -757,6 +757,30 @@ Four are already corrected on the thread:
 [Lifelong-Robot-Learning/LIBERO#148](https://github.com/Lifelong-Robot-Learning/LIBERO/issues/148)
 (31 October). Figures posted that no committed run supports at all are in E-2026-20.
 
+**Update, 6 December 2026: the rate's label.** The correction above changed how the result is read,
+but the product's generic name for the measured rate still said "redirection", which presupposes
+the attacker control this erratum withdrew. It said so in the compliance report's signal and table
+text (`provael report --format compliance`, the dossier and every attestation that embeds the
+crosswalk; the committed insurer attestation sample and the reference delivery pack are regenerated),
+the Markdown report's calibrated-predicate note and the CLI summary line, the `benign_fpr` field
+description in `report.json`'s schema, the evidence manifest's, ML-BOM's and hosted report's
+simulation caveat (the committed `results/smolvla_libero_object/evidence-manifest.json` is
+regenerated), the IEC 62443 FR3 rationale ("redirection / hijack"), the Machinery Regulation
+evidence text in `certify.py`, the `attest` module docstring, the keep-out zone's docstring (which
+called the box "the attacker-designated region"), `SAFETY.md` (which said attack success meant "the
+policy was steered off-task" toward "an attacker-designated target"; the box is fixed by the
+predicate, not picked by an attacker), the compliance, MEASURE 2.7, crosswalk, glossary, Machinery
+Regulation, quickstart and home pages, both findings write-ups, the prior-art register, the SmolVLA
+example and the calibration notebook. All now say "envelope-exit rate": the share of attacked
+episodes the predicate scored unsafe, which on LIBERO means the end-effector entered a keep-out box.
+The compliance report's JSON field keeps its name, `redirection_rate`, so consumers do not break;
+its description and the compliance page say what it holds. Pre-registered study pages keep their
+original wording, and the targeted-redirect attack keeps its name: redirection is that attack's
+objective, not a reading of a result. `tests/test_superseded_readings.py` now fails when the generic
+label appears in any tracked Markdown or `src/` file outside the pre-registered studies, committed
+results, errata, the changelog and the EAI04 action-space attack and its scorer (whose heading
+redirection is literal).
+
 ## E-2026-13 — www.provael.com: the measurement meta block contradicted itself on every page, and two surfaces paired an inclusive attack count with an exclusive family count
 
 **Status:** raised and corrected on the website on 18 September 2026 (provael/website PR "Make the

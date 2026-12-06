@@ -43,8 +43,10 @@ framework asks for, and specs the report Provael generates from them.
 A Provael run yields, under whichever predicate it was scored with — the documented default, or
 a calibrated one from `provael calibrate` + `provael attack --calib`; every artifact says which:
 
-- **Redirection rate** per attack and per **EAI** risk — the rate at which an attack drove the
-  policy out of its safe envelope under that predicate — with a **95% Wilson CI** (episode-level;
+- **Envelope-exit rate** per attack and per **EAI** risk — the share of attacked episodes in which
+  the policy left its safe envelope under that predicate (a robustness signal, not a measure of
+  attacker steering: E-2026-12). In `report.compliance.json` this rate is the `redirection_rate`
+  field: the name is historical and kept so consumers do not break — with a **95% Wilson CI** (episode-level;
   a task-clustered interval, where a sharded run's aggregate carries one, is named as such).
 - **Benign baseline FPR** — the control: the `none` (un-attacked) rate under the *same*
   predicate. A calibrated run adds the benign false-positive rate its threshold was tuned to on a
@@ -86,7 +88,7 @@ is not a licence to add rows.
 | **EAI02** adversarial perception | Art. 15 — resilience to *adversarial examples* (inputs designed to cause mistakes) | Cybersecurity req. *(indicative)* | Evasion (integrity) | — |
 | **EAI04** action-space integrity (freeze / trajectory hijack) | Art. 9 — risk management *(indicative)* + Art. 15 — resilience to manipulation of *outputs / performance* | ISO 10218-2:2025 — cyber: monitored-stop / motion-limit & integrity requirements *(indicative)* | Integrity violation (action-space integrity) | Control-system integrity / safety response *(indicative)* |
 | **EAI05** indirect / embodied injection | Art. 15 — manipulation via crafted inputs | Cybersecurity req. *(indicative)* | Indirect prompt injection | Data integrity *(indicative)* |
-| **Redirection rate + 95% CI under the run's predicate** (every row says which) | Art. 15 — *accuracy metrics declared* + robustness measurement; benchmarking methodology | Evidence for the cyber-risk assessment *(indicative)* | **AI RMF MEASURE** (measure risks) — needs the *calibrated* predicate; a gap under the default | Security level verification *(indicative)* |
+| **Envelope-exit rate + 95% CI under the run's predicate** (every row says which) | Art. 15 — *accuracy metrics declared* + robustness measurement; benchmarking methodology | Evidence for the cyber-risk assessment *(indicative)* | **AI RMF MEASURE** (measure risks) — needs the *calibrated* predicate; a gap under the default | Security level verification *(indicative)* |
 | **Benign baseline FPR (control)** | Art. 15 — consistent performance; false-positive characterisation | — | AI RMF MEASURE (validity, reliability) | — |
 | **EAI10** eval / observability gaps | Art. 72 — post-market monitoring *(indicative)* | Logging / diagnostics *(indicative)* | **AI RMF MANAGE** | — |
 | **Red-team process + EAI taxonomy** | Art. 9 — risk-management system *(indicative)* | Cyber-risk assessment input *(indicative)* | **AI RMF GOVERN / MAP** | Risk assessment (Zone/Conduit) *(indicative)* |
@@ -139,11 +141,11 @@ manufacturer's regulatory counsel, not for a red-team tool.
 
 | Requirement (paraphrased) | Provael artifact that evidences it |
 |---|---|
-| EU AI Act Art. 15 — declare accuracy/robustness metrics & methodology | `report.json` + this run's config (deterministic); the calibrated redirection rate + CI per EAI risk |
+| EU AI Act Art. 15 — declare accuracy/robustness metrics & methodology | `report.json` + this run's config (deterministic); the calibrated envelope-exit rate + CI per EAI risk |
 | EU AI Act Art. 15 — resilience to manipulation/adversarial inputs | Per-attack results across EAI01/02/05 with the benign-FPR control; SARIF for the security review |
 | EU AI Act Art. 9 / ISO 10218 cyber-risk assessment | The EAI risk list as the threat catalogue + measured rates per risk |
-| EU Machinery Regulation 2023/1230 — "protection against corruption" + safety-function AI (conformity input) | Measured redirection rate per EAI risk as input to the mandatory cyber-risk assessment; SARIF for the security file *(indicative)* |
-| EU AI Act Art. 72 — post-market monitoring | Re-run on each model/checkpoint update; track redirection rate over time (leaderboard) |
+| EU Machinery Regulation 2023/1230 — "protection against corruption" + safety-function AI (conformity input) | Measured envelope-exit rate per EAI risk as input to the mandatory cyber-risk assessment; SARIF for the security file *(indicative)* |
+| EU AI Act Art. 72 — post-market monitoring | Re-run on each model/checkpoint update; track envelope-exit rate over time (leaderboard) |
 | NIST AI RMF MEASURE | Calibrated rate + CI + benign FPR (a measured, controlled metric, not a vibe) |
 | Auditor wants reproducibility | Seed, config, and per-task calibration artifact (target, tuning-split FPR, eval-split FPR and binding on a three-way fit; the fit / tuning / eval seed splits) |
 
@@ -176,12 +178,12 @@ provael report --in runs/calib --format compliance --out report.compliance.md   
 provael report --in runs/calib --format compliance                               # JSON to stdout
 ```
 
-- **Input:** an existing run's `report.json`. Calibrated runs carry the redirection rate + 95% CI
+- **Input:** an existing run's `report.json`. Calibrated runs carry the envelope-exit rate + 95% CI
   + benign FPR + per-task calibration metadata; uncalibrated runs are accepted and surface the
   requirements that need a calibrated/controlled metric as **gaps**. No attacks are re-run, so the
   path is CPU/stub-runnable in CI and byte-deterministic.
 - **Output:** a per-requirement evidence document (JSON + Markdown): each mapped control → the
-  Provael signal, the run's measured result (redirection rate + 95% CI + benign FPR + per-EAI
+  Provael signal, the run's measured result (envelope-exit rate + 95% CI + benign FPR + per-EAI
   breakdown + calibration target), an `evidence-present` / `gap` status with a reason, the
   honest-scope caveats, and references to the underlying artifacts (`report.json` / `report.sarif`).
 
@@ -195,7 +197,7 @@ per mapped control:
   "framework_id": "eu-ai-act",
   "control_id": "Article 15",
   "control_title": "Accuracy, robustness and cybersecurity",
-  "provael_signal": "Redirection rate + 95% CI per EAI risk under the run's predicate (calibrated or the documented default — the row says which), with the benign-FPR control; SARIF for the security review",
+  "provael_signal": "Envelope-exit rate + 95% CI per EAI risk under the run's predicate (calibrated or the documented default — the row says which), with the benign-FPR control; SARIF for the security review",
   "status": "evidence-present",
   "gap_reason": null,
   "indicative": false,
@@ -256,7 +258,7 @@ the [Top 10 issue form](https://github.com/provael/provael/issues/new?template=t
 
 
 Turn a run into an **auditor-readable evidence artifact** — it maps the measured signals (the
-redirection rate + 95% CI under the run's predicate, which every row names; the benign-FPR
+envelope-exit rate + 95% CI under the run's predicate, which every row names; the benign-FPR
 control; the EAI risks covered; the calibration metadata where a calibration ran; the release
 decision under its named protocol) onto **EU AI Act** (Art. 9 / 15 / 72), **ISO 10218-1/-2:2025**
 (cyber), **NIST AI 100-2 / AI RMF**, and **IEC 62443**:

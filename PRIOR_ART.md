@@ -1200,7 +1200,7 @@ creeping overfitting, and data-source dependence. Two results land directly on t
 rate on LIBERO. If a language-blind 0.09B probe reaches near-SOTA task success on that suite, then
 LIBERO task success is a weaker signal about language grounding than its use implies — and an
 instruction-channel attack measured against it inherits that weakness. This does not invalidate the
-redirection rate, which scores a keep-out predicate rather than task success. It does mean the
+envelope-exit rate, which scores a keep-out predicate rather than task success. It does mean the
 suite carries less evidential weight than the word "LIBERO" suggests to a reader who has not read
 this paper.
 

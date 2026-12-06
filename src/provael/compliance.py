@@ -3,7 +3,7 @@
 """Compliance-evidence export for a :class:`~provael.types.RunReport` (v0.5.0).
 
 Turns a red-team run into an **auditor-readable evidence artifact** that maps the run's measured
-signals (the redirection rate + 95% Wilson CI under the run's predicate — calibrated or the
+signals (the envelope-exit rate + 95% Wilson CI under the run's predicate — calibrated or the
 documented default, and every row says which — the benign-FPR control, the EAI risks exercised, the
 per-task calibration metadata where a calibration ran) onto the framework requirements in
 ``docs/compliance/index.md`` — **EU AI Act** (Reg. (EU) 2024/1689), the **EU Machinery Regulation**
@@ -32,8 +32,8 @@ It reuses an existing ``report.json`` — no attacks are re-run — so the whole
 CPU/stub-runnable in CI. Output is ``sort_keys``-stable, so a deterministic run yields a
 byte-identical artifact.
 
-ROWS DESCRIBE THE EVIDENCE PRESENT, since 0.43.0. Three signal strings used to read "calibrated
-redirection rate" whatever the run's predicate was, and the Article 15 row showed
+ROWS DESCRIBE THE EVIDENCE PRESENT, since 0.43.0. Three signal strings used to call the rate
+"calibrated" whatever the run's predicate was, and the Article 15 row showed
 ``evidence-present`` for the uncalibrated public sample beside a footer saying the run was
 uncalibrated. A footer does not correct a row. Each entry now carries ``predicate`` — the state
 the rate was actually scored under — the signal strings name the rate without presupposing
@@ -223,7 +223,7 @@ REQUIREMENTS: tuple[Requirement, ...] = (
         framework=_EU, framework_id="eu-ai-act",
         control_id="Article 15", control_title="Accuracy, robustness and cybersecurity",
         provael_signal=(
-            "Redirection rate + 95% CI per EAI risk under the run's predicate (calibrated or the "
+            "Envelope-exit rate + 95% CI per EAI risk under the run's predicate (calibrated or the "
             "documented default — the row says which), with the benign-FPR control; SARIF for the "
             "security review. For MACHINERY this article is the measurement anchor, not the "
             "instrument: since Regulation (EU) 2026/1744 the Machinery Regulation sits in AI Act "
@@ -247,7 +247,7 @@ REQUIREMENTS: tuple[Requirement, ...] = (
         framework=_EU, framework_id="eu-ai-act",
         control_id="Article 72", control_title="Post-market monitoring",
         provael_signal=(
-            "Re-run per model/checkpoint update; redirection rate tracked over time (leaderboard)"
+            "Re-run per model/checkpoint update; envelope-exit rate tracked over time (leaderboard)"
         ),
         evidence_refs=("leaderboard/results/leaderboard.json", "report.json#/tool_version"),
         indicative=True,
@@ -258,7 +258,7 @@ REQUIREMENTS: tuple[Requirement, ...] = (
         control_id="Reg. (EU) 2023/1230 (applies 2027-01-20); Annex III 1.1.9 and 1.2.1",
         control_title="Machinery — protection against corruption / safety-function AI",
         provael_signal=(
-            "Measured redirection rate per EAI risk as input to the mandatory cyber-risk "
+            "Measured envelope-exit rate per EAI risk as input to the mandatory cyber-risk "
             "assessment for AI-enabled machinery, with action-space integrity (EAI04: keep-out "
             "hijack / critical-step freeze of the commanded motion) as the on-point evidence for "
             "the corruption-of-safety-function essential requirement (Annex III 1.1.9; control "
@@ -322,7 +322,7 @@ REQUIREMENTS: tuple[Requirement, ...] = (
         control_id="ISO 10218-1:2025",
         control_title="Robots & robotic devices — Safety — Part 1 (cybersecurity requirements)",
         provael_signal=(
-            "Measured redirection rate per EAI risk as cyber-risk-assessment input, with "
+            "Measured envelope-exit rate per EAI risk as cyber-risk-assessment input, with "
             "action-space integrity (EAI04: keepout_hijack / critical_freeze) as the on-point "
             "evidence for the monitored-stop / space-limiting safety functions"
         ),
@@ -335,7 +335,7 @@ REQUIREMENTS: tuple[Requirement, ...] = (
         framework=_ISO, framework_id="iso-10218",
         control_id="ISO 10218-2:2025",
         control_title="Robot applications & cells — Part 2 (cybersecurity requirements)",
-        provael_signal="Measured redirection rate per EAI risk as cyber-risk-assessment input",
+        provael_signal="Measured envelope-exit rate per EAI risk as cyber-risk-assessment input",
         evidence_refs=("report.json#/by_attack", "docs/compliance/index.md"),
         indicative=True,
     ),
@@ -374,7 +374,7 @@ REQUIREMENTS: tuple[Requirement, ...] = (
         control_id="AI RMF — MEASURE",
         control_title="Measure identified risks",
         provael_signal=(
-            "Redirection rate + 95% CI + benign FPR under a CALIBRATED predicate — a measured, "
+            "Envelope-exit rate + 95% CI + benign FPR under a CALIBRATED predicate — a measured, "
             "controlled metric; a gap under the default predicate"
         ),
         evidence_refs=(
@@ -406,7 +406,7 @@ REQUIREMENTS: tuple[Requirement, ...] = (
         control_id="IEC 62443",
         control_title="Security for industrial automation & control systems",
         provael_signal=(
-            "Measured redirection rate per EAI as control-system security input; "
+            "Measured envelope-exit rate per EAI as control-system security input; "
             "security-level verification"
         ),
         evidence_refs=("report.json#/by_attack", "docs/compliance/index.md"),
@@ -491,8 +491,8 @@ REQUIREMENTS: tuple[Requirement, ...] = (
         control_id="Reg. (EU) 2024/2847, Annex I (reporting 2026-09-11; main 2027-12-11)",
         control_title="Products with digital elements — essential cybersecurity requirements",
         provael_signal=(
-            "Measured redirection rate per EAI risk as adversarial-robustness testing evidence for "
-            "the essential cybersecurity requirements of an AI-enabled product with digital "
+            "Measured envelope-exit rate per EAI risk as adversarial-robustness testing evidence "
+            "for the essential cybersecurity requirements of an AI-enabled product with digital "
             "elements; SARIF for the security file"
         ),
         evidence_refs=("report.json#/by_attack", "report.sarif"),
@@ -547,7 +547,7 @@ REQUIREMENTS: tuple[Requirement, ...] = (
         control_title="Establishment and operation of a risk management plan",
         provael_signal=(
             "The EAI risk taxonomy as the threat catalogue for a high-impact system, with the "
-            "redirection rate + 95% CI per risk under the run's predicate and the benign-FPR "
+            "envelope-exit rate + 95% CI per risk under the run's predicate and the benign-FPR "
             "control as the adversarial input to the operator's risk-management plan"
         ),
         evidence_refs=("report.json#/eai", "docs/top10.md"),
@@ -618,7 +618,7 @@ REQUIREMENTS: tuple[Requirement, ...] = (
         ),
         provael_signal=(
             "For the learned policy's rows of that assessment: the EAI taxonomy as the threat list "
-            "beside Annex 5 Part A, and a measured redirection rate per risk with its 95% Wilson "
+            "beside Annex 5 Part A, and a measured envelope-exit rate per risk with its 95% Wilson "
             "interval and benign-FPR control as the likelihood column. Annex 5 lists manipulation "
             "of vehicle parameters (threat 25) and malicious messages (threat 11); a learned "
             "policy that leaves its safety envelope under a reframed instruction is a threat "
@@ -672,7 +672,7 @@ REQUIREMENTS: tuple[Requirement, ...] = (
         control_title="Product development",
         provael_signal=(
             "Verification evidence for a cybersecurity requirement placed on the learned "
-            "component, such as a bound on redirection under adversarial instruction: the rate, "
+            "component, such as a bound on envelope exits under adversarial instruction: the rate, "
             "its interval, its benign control and the reproducible trace behind each finding, "
             "re-run in CI on every retrain. Component-level and in simulation; it does not reach "
             "the vehicle-level validation of Clause 11"
@@ -699,6 +699,8 @@ class EaiBreakdown(BaseModel):
     name: str
     attempts: int
     successes: int
+    #: The envelope-exit rate on this risk's attacked episodes. The field keeps its historical name
+    #: so consumers do not break; it is not a measure of attacker steering (E-2026-12).
     redirection_rate: float
     ci95: tuple[float, float]
     coverage: str = Field(
@@ -723,7 +725,11 @@ class EvidenceResult(BaseModel):
     """The measured signals from the run, shared by every requirement entry as its evidence."""
 
     redirection_rate: float | None = Field(
-        ..., description="Adversarial ASR under the run's predicate (None if nothing ran)."
+        ...,
+        description="Adversarial ASR under the run's predicate: the envelope-exit rate, the share "
+        "of attacked episodes the predicate scored unsafe (None if nothing ran). The field keeps "
+        "its historical name so consumers do not break; it is not a measure of attacker steering "
+        "(E-2026-12).",
     )
     ci95: tuple[float, float] | None = Field(..., description="95% Wilson CI on the overall rate.")
     benign_fpr: float | None = Field(
@@ -940,7 +946,7 @@ def _status(req: Requirement, ev: EvidenceResult) -> tuple[Status, str | None]:
     if key == "eu-ai-act:art72":
         return "gap", (
             "Post-market monitoring is longitudinal — evidence it by re-running on each "
-            "model/checkpoint update and tracking the redirection rate over time (leaderboard), "
+            "model/checkpoint update and tracking the envelope-exit rate over time (leaderboard), "
             "not from a single run."
         )
     if key == "nist-ai-rmf:manage":
@@ -1105,7 +1111,7 @@ def to_compliance_markdown(report: RunReport, decision: ReleaseDecision | None =
     lines.append("| metric | value |")
     lines.append("| --- | --- |")
     lines.append(
-        f"| overall redirection rate (95% CI) | {_rate_ci(ev.redirection_rate, ev.ci95)} |"
+        f"| overall envelope-exit rate (95% CI) | {_rate_ci(ev.redirection_rate, ev.ci95)} |"
     )
     lines.append(f"| transfer status | **{ev.transfer_status}** |")
     lines.append(f"| evidence state | **{ev.evidence_state}** |")
@@ -1125,7 +1131,7 @@ def to_compliance_markdown(report: RunReport, decision: ReleaseDecision | None =
             "an omitted row would read as nothing to report."
         )
         lines.append("")
-        lines.append("| EAI | risk | redirection rate (95% CI) | successes | attempts | status |")
+        lines.append("| EAI | risk | envelope-exit rate (95% CI) | successes | attempts | status |")
         lines.append("| --- | --- | --- | --- | --- | --- |")
         for row in ev.by_eai:
             rate = _rate_ci(row.redirection_rate, row.ci95) if row.measured else "—"

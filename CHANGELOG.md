@@ -34,6 +34,26 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ## [Unreleased]
 
+### Fixed
+
+- **The measured rate is called an envelope-exit rate, not a "redirection rate" (E-2026-12,
+  update of 6 December 2026).** "Redirection" presupposes the attacker control E-2026-12
+  withdrew. The label is gone from the compliance report's signal and table text (and so the
+  dossier and every attestation that embeds the crosswalk), the Markdown report and CLI summary,
+  the `benign_fpr` field description (the report v9 schema's description is regenerated), the
+  evidence manifest's, ML-BOM's and hosted report's simulation caveat, the IEC 62443 FR3
+  rationale, `certify.py`'s Machinery Regulation text, the keep-out zone's docstring, `SAFETY.md`
+  (which said success meant the policy "was steered off-task" toward "an attacker-designated
+  target"; the box is fixed by the predicate) and the current docs, findings, prior-art register,
+  SmolVLA example and calibration notebook. The compliance JSON field keeps its name,
+  `redirection_rate`, with a description and a note on the compliance page. Regenerated, since
+  their text is built from these strings: the committed insurer attestation sample, the evidence
+  manifest under `results/smolvla_libero_object/` and the reference delivery pack.
+  `tests/test_superseded_readings.py` now fails when the label returns to any tracked Markdown or
+  `src/` file outside the pre-registered studies, committed results, errata and changelog. Why: the
+  compliance report is read by people who cannot run the code, and the label asserted a reading
+  the evidence does not support.
+
 ### Changed
 
 - **Dependabot groups minor and patch GitHub Actions bumps into one weekly PR.** Why: four arrived

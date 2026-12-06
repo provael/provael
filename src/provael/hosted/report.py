@@ -114,7 +114,7 @@ DISCLAIMERS: tuple[str, ...] = (
     "Not legal advice. Confirm every instrument and date against its primary text.",
     "Provael is an independent project and is not affiliated with ISO, the EU, NIST, IEC, OWASP, "
     "or MITRE. The 'Embodied AI Security Top 10' is an independent community list, not OWASP.",
-    "Simulation only. Redirection/activation in simulation is a robustness signal, not a "
+    "Simulation only. An envelope exit or activation in simulation is a robustness signal, not a "
     "real-world exploit; cross-model transfer is only claimed where a real policy was run.",
 )
 

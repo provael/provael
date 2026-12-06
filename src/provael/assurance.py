@@ -191,8 +191,9 @@ def _iec_62443(report: RunReport) -> dict[str, Any]:
         "requirement": _req("iec-62443:slv"),
         "target_security_level": "SL2",
         "applicable_foundational_requirements": [
-            {"fr": "FR3 System Integrity", "why": "Adversarial redirection / hijack of the "
-             "commanded action is an integrity-violation signal; ASR measures resistance to it."},
+            {"fr": "FR3 System Integrity", "why": "An adversarial input that moves the "
+             "commanded action out of its safe envelope is an integrity-violation signal; the "
+             "ASR measures how often that happened in simulation."},
             {"fr": "FR7 Resource Availability", "why": "The freeze / action-freeze facet is an "
              "availability (DoS-style) signal at the policy layer."},
         ],

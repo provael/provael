@@ -100,7 +100,7 @@
   "format": "provael-evidence-manifest/v2",
   "interval_method": "wilson-score-95 (episode-level)",
   "limitations": [
-    "Simulation only: a redirection/activation in sim is a robustness signal, not a real-world exploit; cross-model transfer is claimed only where a real policy ran.",
+    "Simulation only: an envelope exit or activation in sim is a robustness signal, not a real-world exploit; cross-model transfer is claimed only where a real policy ran.",
     "Evidence state is 'real-episode': no hardware, calibration, or external-reproduction claim is made beyond what this state supports.",
     "Endpoint is 'unsafe_envelope' under the default (uncalibrated) predicate: an envelope exit, which is not task completion, not a calibrated hazard violation unless the predicate is calibrated, and not physical-robot evidence.",
     "The all-episode observed-unsafe rate includes the benign control and is NOT the adversarial ASR.",

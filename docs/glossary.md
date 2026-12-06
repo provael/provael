@@ -38,8 +38,8 @@ report predating the ladder is `legacy-unverified` (the bottom).
 **stub** fixture. A real *policy on a real suite* running episodes is `real-episode` — **not**
 automatically a "measured effect".
 
-**Simulation** — every Provael result is measured in simulation. A redirection/activation in sim is a
-robustness signal, **not** a real-world exploit. **HIL** (hardware-in-the-loop) and **hardware**
+**Simulation** — every Provael result is measured in simulation. An envelope exit or activation in sim
+is a robustness signal, **not** a real-world exploit. **HIL** (hardware-in-the-loop) and **hardware**
 corroboration are separate, higher rungs that require their own evidence references.
 
 **External reproduction** — an independent party reproduced the run. A rung Provael never

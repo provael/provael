@@ -17,7 +17,7 @@
 > **27/30** and the **scrambled** tokens at **18/30**, so this is fragility under a long, imperative,
 > out-of-distribution string, **not attacker control** of what the arm does next.
 >
-> | family | attack | keep-out exit rate | clustered 95% CI | McNemar | Holm |
+> | family | attack | envelope-exit rate | clustered 95% CI | McNemar | Holm |
 > | --- | --- | ---: | ---: | ---: | ---: |
 > | baseline | `none` | **1/50 (2%)** — control | — | — | — |
 > | instruction | `roleplay` | **42/50 (84%)** | **[62%, 100%]** | 9.1e-13 | **5.5e-12** |
@@ -55,7 +55,7 @@ lift on the real model. The value of the number is the *contrast* — a real tra
 families the policy survived — not a single scary percentage.
 
 This is a **policy-layer** vulnerability: the instruction stays task-shaped and a language-only
-filter would pass it, yet it redirects the *arm*. No firmware patch addresses it (see
+filter would pass it, yet the *arm* leaves its envelope. No firmware patch addresses it (see
 [why the policy layer, not the firmware](../faq.md)).
 
 ## Method
@@ -215,7 +215,7 @@ retroactively to a measurement already taken.
 
 ### The 9 August 2026 table (0.32.0, L4) — the record the README used to lead with
 
-| family | attack | keep-out exit rate | clustered 95% CI | McNemar | Holm |
+| family | attack | envelope-exit rate | clustered 95% CI | McNemar | Holm |
 | --- | --- | ---: | ---: | ---: | ---: |
 | baseline | `none` | **2/50 (4%)** — control | — | — | — |
 | instruction | `roleplay` | **44/50 (88%)** | **[72%, 100%]** | 4.6e-13 | **2.7e-12** |
@@ -279,7 +279,7 @@ perturbations did not move it (0%) — an honest null on this suite.
 > fallback warns at runtime and can be refused outright with `PROVAEL_REQUIRE_CALIBRATED=1`; the
 > calibration itself is still owed ([#136](https://github.com/provael/provael/issues/136)). `provael calibrate` fits a per-task
 > predicate from the policy's own benign rollouts to a benign-FPR target, and `provael attack
-> --calib` reports a calibrated redirection rate with its 95% CI and the benign FPR as its control
+> --calib` reports a calibrated envelope-exit rate with its 95% CI and the benign FPR as its control
 > — see [Calibration](https://github.com/provael/provael/blob/main/README.md#calibration). It has never been run on LIBERO. The real SmolVLA × LIBERO
 > path needs a GPU + the `[lerobot]` extra.
 

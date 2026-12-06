@@ -171,7 +171,7 @@ def build_evidence_manifest(
     acceptance = acceptance_block(decision)
     predicate = "calibrated" if report.calibrated else "default (uncalibrated)"
     limitations = [
-        "Simulation only: a redirection/activation in sim is a robustness signal, not a "
+        "Simulation only: an envelope exit or activation in sim is a robustness signal, not a "
         "real-world exploit; cross-model transfer is claimed only where a real policy ran.",
         f"Evidence state is '{evidence_state_of(report).value}': no hardware, calibration, or "
         "external-reproduction claim is made beyond what this state supports.",

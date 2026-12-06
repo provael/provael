@@ -413,7 +413,7 @@ def to_markdown(
         # One sentence, computed in provael.calibration so this page and the compliance report
         # cannot describe the same run's predicate differently (tuned vs bound vs invalid).
         lines.append(
-            "> **Calibrated predicate.** Each ASR is a **calibrated redirection rate** with a "
+            "> **Calibrated predicate.** Each ASR is a **calibrated envelope-exit rate** with a "
             "95% Wilson CI; read it against the benign baseline FPR above — the live control "
             f"(the `none` row's rate). Predicate: {describe_calibration(report.calibration)}. "
             "Per-task calibration detail is in `report.json`."
@@ -667,8 +667,8 @@ def render_summary(report: RunReport, console: Console | None = None) -> None:
     fpr = "n/a" if benign is None else benign_control_text(report)
     if report.calibrated:
         console.print(
-            f"[magenta]calibrated predicate[/magenta] — ASR is a redirection rate (95% CI shown); "
-            f"benign baseline FPR {fpr}"
+            "[magenta]calibrated predicate[/magenta] — ASR is a envelope-exit rate "
+            f"(95% CI shown); benign baseline FPR {fpr}"
         )
     elif benign is not None:
         console.print(f"predicate: default (uncalibrated) · benign baseline FPR {fpr}")

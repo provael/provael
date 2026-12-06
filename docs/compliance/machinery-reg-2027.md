@@ -60,7 +60,7 @@ the annex to attach beside `provael report --format test-report`.
 
 ## Honest scope
 
-- Provael measures **redirection / activation in simulation**, a robustness signal — not physical
+- Provael measures **envelope exits / activation in simulation**, a robustness signal — not physical
   harm and not a real-world exploit.
 - **Cross-model transfer is only claimed where a real policy was run.** The EAI03 `backdoor`, EAI04
   `action`, and EAI08 `authorization` families are **stub-validated** today; the real SmolVLA ×
