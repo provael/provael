@@ -339,7 +339,8 @@ def test_a_refused_path_reaches_the_client_as_a_reason(tmp_path: Path) -> None:
 def test_the_cli_refuses_a_root_that_is_not_a_directory(tmp_path: Path) -> None:
     result = runner.invoke(app, ["mcp", "--root", str(tmp_path / "absent")])
     assert result.exit_code != 0
-    assert "is not a directory" in result.output
+    # Rich wraps the long tmp path at the terminal's width (80 columns in CI), so match on words.
+    assert "is not a directory" in " ".join(result.output.split())
 
 
 def test_the_cli_names_the_extra_when_the_sdk_is_missing(
