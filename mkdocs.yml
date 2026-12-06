@@ -71,6 +71,10 @@ nav:
       - Listings & PRs: standards/listings.md
   - Python API: python-api.md
   - CLI reference: cli.md
+  - Automation:
+      - Gate a release in CI: ci.md
+      - Exit codes: exit-codes.md
+      - Environment variables: environment.md
   - Glossary: glossary.md
   - Migration (schema v2): migration-v2.md
   - vs. LLM red-team tools: comparison.md

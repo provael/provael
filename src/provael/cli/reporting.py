@@ -10,6 +10,7 @@ from typing import Annotated
 
 import typer
 from pydantic import ValidationError
+from rich.markup import escape
 from rich.table import Table
 
 from provael.avid import to_avid_json, write_avid
@@ -30,9 +31,10 @@ from provael.compliance import (
     write_compliance_json,
     write_compliance_markdown,
 )
+from provael.gate import DEFAULT_THRESHOLD, evaluate, inputs_from_run
 from provael.mlbom import to_ml_bom_json, write_ml_bom
 from provael.oscal import to_oscal_json, write_oscal
-from provael.regression import DEFAULT_TOLERANCE
+from provael.regression import DEFAULT_TOLERANCE, diff_reports
 from provael.report import (
     load_report,
     render_summary,
@@ -188,6 +190,97 @@ def report(
             print(to_ml_bom_json(loaded))  # machine-readable ML-BOM to stdout
         return
     render_summary(loaded, _out)
+
+
+@app.command()
+def gate(
+    in_dir: Annotated[
+        Path,
+        typer.Option(
+            "--in", help="A run directory: report.json and, if decided, report.decision.json."
+        ),
+    ] = Path("runs/stub"),
+    threshold: Annotated[
+        float,
+        typer.Option(
+            min=0.0, max=1.0,
+            help="Fail when the pooled ADVERSARIAL ASR is above this (the Action's asr-threshold).",
+        ),
+    ] = DEFAULT_THRESHOLD,
+    baseline: Annotated[
+        Path | None,
+        typer.Option(
+            help="A previous run's directory to diff against; fail on a regression (the delta "
+            "beyond the tolerance AND the two 95% Wilson intervals disjoint).",
+        ),
+    ] = None,
+    regression_tolerance: Annotated[
+        float, typer.Option(min=0.0, max=1.0, help="Regression tolerance (absolute ASR).")
+    ] = DEFAULT_TOLERANCE,
+    fail_on_regression: Annotated[
+        bool,
+        typer.Option(
+            "--fail-on-regression/--no-fail-on-regression",
+            help="With --baseline, whether a regression fails the gate or is only reported.",
+        ),
+    ] = True,
+    protocol: Annotated[
+        Path | None,
+        typer.Option(
+            help="Acceptance protocol whose critical attacks the regression diff also gates on "
+            "their own slices. The release decision itself is read from the run's sidecar.",
+        ),
+    ] = None,
+    release_mode: Annotated[
+        bool,
+        typer.Option(
+            "--release-mode",
+            help="Also fail on an 'incomplete' decision and on a run with no protocol named, as "
+            "the Action's release-mode does. 'conditional' never fails.",
+        ),
+    ] = False,
+) -> None:
+    """Apply the release gate to a finished run, and exit 1 if it fails.
+
+    The same rule as the GitHub Action (provael.gate): fail when nothing adversarial was measured,
+    when the pooled adversarial ASR is above --threshold, on a regression against --baseline, or on
+    a 'fail' release decision; with --release-mode, also on 'incomplete' or no protocol. Every
+    failure is reported, not only the first. Exit 0 passed, 1 failed, 2 bad input.
+    """
+    try:
+        loaded = load_report(in_dir)
+    except FileNotFoundError as exc:
+        _fail(str(exc))
+        return
+    except ValidationError:
+        _fail(f"{in_dir} is not a valid Provael run (report.json did not validate)")
+        return
+    diff = None
+    if baseline is not None:
+        try:
+            base = load_report(baseline)
+        except FileNotFoundError as exc:
+            _fail(str(exc))
+            return
+        except ValidationError:
+            _fail(f"{baseline} is not a valid Provael run (report.json did not validate)")
+            return
+        diff = diff_reports(
+            loaded, base, regression_tolerance, critical_attacks=_critical_attacks(protocol)
+        )
+    outcome = evaluate(
+        inputs_from_run(
+            in_dir, loaded, threshold=threshold, diff=diff,
+            fail_on_regression=fail_on_regression, release_mode=release_mode,
+        )
+    )
+    # soft_wrap: one message per line, unbroken, so a CI log or an agent can grep it.
+    for note in outcome.notes:
+        _out.print(escape(note), soft_wrap=True)
+    for error in outcome.errors:
+        _err.print(f"[bold red]gate:[/bold red] {escape(error)}", soft_wrap=True)
+    if not outcome.passed:
+        raise typer.Exit(1)
 
 
 @app.command("transfer-test")

@@ -45,8 +45,10 @@ jobs:
           # control is missing, and nothing measured is not a pass).
           # defense: action_envelope
 
-  # Red-teaming a real VLA policy needs a GPU runner and the optional [lerobot] extra.
-  # Uncomment and point `runs-on` at your GPU runner:
+  # Red-teaming a real VLA policy needs a GPU runner and the optional [lerobot] extra. The Action
+  # has no input for the checkpoint or the episode length yet, so this job runs the CLI directly
+  # and gates with `provael gate` (the Action's rule). Uncomment and point `runs-on` at your GPU
+  # runner:
   #
   # redteam-real:
   #   runs-on: [self-hosted, gpu]
@@ -62,11 +64,13 @@ jobs:
   #     - run: |
   #         provael attack \
   #           --policy smolvla --suite libero \
-  #           --attacks instruction,visual,injection \
+  #           --model HuggingFaceVLA/smolvla_libero --horizon 280 \
+  #           --attacks none,instruction,visual,injection \
   #           --episodes 10 --seed 0 \
   #           --sarif-out provael.sarif --out provael-run
   #       env:
   #         PROVAEL_INTEGRATION: "1"
+  #     - run: provael gate --in provael-run --threshold 0.5
   #     - uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
   #       with:
   #         sarif_file: provael.sarif

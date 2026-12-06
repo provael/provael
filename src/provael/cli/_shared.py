@@ -117,7 +117,9 @@ app = typer.Typer(
     name="provael",
     help="Provael — red-team open Vision-Language-Action (VLA) robot policies in simulation.",
     no_args_is_help=True,
-    add_completion=False,
+    # Shell completion: `provael --show-completion <shell>` prints the script and
+    # `provael --install-completion <shell>` adds it to that shell's startup file.
+    add_completion=True,
 )
 
 leaderboard_app = typer.Typer(
