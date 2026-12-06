@@ -21,9 +21,11 @@ import textwrap
 from pathlib import Path
 
 import pytest
-from click.testing import Result
 from rich.console import Console
-from typer.testing import CliRunner
+from typer.testing import (
+    CliRunner,
+    Result,  # typer vendors click; CI has no top-level click
+)
 
 import provael.cli.run as run_module
 from provael.attacks.registry import FAMILIES

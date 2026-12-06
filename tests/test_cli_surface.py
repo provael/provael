@@ -125,3 +125,24 @@ def test_the_root_options_and_hidden_commands_are_captured() -> None:
         if root.get_command(ctx, name).hidden  # type: ignore[attr-defined]
     ]
     assert [c["name"] for c in data["commands"] if c.get("hidden")] == live
+
+
+def test_nothing_imports_a_top_level_click() -> None:
+    """typer vendors click as `typer._click` and ships no top-level `click`; CI has none installed.
+
+    A local environment can have `click` through another package, so `from click.testing import
+    Result` passed here and failed in CI with ModuleNotFoundError (#394, 6 December 2026). Import
+    from `typer` (e.g. `typer.testing.Result`) instead.
+    """
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    pattern = re.compile(r"^\s*(?:from\s+click[\s.]|import\s+click\b)", re.M)
+    offenders = [
+        str(path.relative_to(root))
+        for folder in ("src", "tests", "scripts")
+        for path in (root / folder).rglob("*.py")
+        if pattern.search(path.read_text(encoding="utf-8"))
+    ]
+    assert not offenders, f"top-level click imported in: {offenders}"
