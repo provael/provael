@@ -29,9 +29,16 @@ workflow's identity, not a key.
 
 ## The container image
 
-The image is multi-arch (amd64 and arm64). Every tag points at one image index, and the signature
-and both attestations are over that index digest, never over a tag. A tag can be moved after it was
-signed; a digest cannot. So resolve the tag first and verify the digest:
+The image is multi-arch (amd64 and arm64). `docker-publish.yml` runs when `release.yml` calls it,
+as that workflow's last job, after the GitHub release exists; a tag `release.yml` refuses gets no
+image. (On main and not yet in a release; up to and including 0.48.0 it ran on the tag push.) It
+runs as a reusable workflow from the tag's own commit, and Sigstore takes the certificate identity
+from the called workflow, so the identity below still names `docker-publish.yml` at the tag, not
+`release.yml`.
+
+Every tag points at one image index, and the signature and both attestations are over that index
+digest, never over a tag. A tag can be moved after it was signed; a digest cannot. So resolve the
+tag first and verify the digest:
 
 ```bash
 docker buildx imagetools inspect ghcr.io/provael/provael:X.Y.Z   # read the "Digest:" line
@@ -82,9 +89,10 @@ What to pin, for any other verifier:
 | Certificate identity (regexp) | `^https://github\.com/provael/provael/\.github/workflows/docker-publish\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$` |
 
 The regexp accepts version tags only. `docker-publish.yml` also has a manual `workflow_dispatch`
-button; an image pushed that way is signed too, but with a `refs/heads/...` identity, and it can be
-what `latest` points at. The regexp rejects it on purpose. Verify a version tag's digest, not
-`latest`.
+button. Pressed on a tag, it builds nothing unless that tag has a published GitHub release, and what
+it pushes then carries the same identity as the release's own run. Pressed on a branch, it pushes
+`latest` only, signed with a `refs/heads/...` identity; the regexp rejects that on purpose. Verify a
+version tag's digest, not `latest`.
 
 ## The PyPI package and the release assets
 

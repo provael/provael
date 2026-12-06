@@ -18,9 +18,11 @@ docker run --rm -v "$PWD/runs:/home/provael/runs" ghcr.io/provael/provael:latest
 ```
 
 It is the CPU core: the `provael` CLI as its entrypoint, an unprivileged user, amd64 and arm64,
-pushed to GHCR on each release tag. It has no GPU stack and no real simulator, so the suites it can
-run are the CPU fixtures (`stub`, `reach`, `humanoid`). A LIBERO run needs `provael[lerobot]` on
-Linux, outside the image.
+pushed to GHCR by the release workflow as its last job, once the release is published, so a tag
+that workflow refuses gets no image. (That ordering is on main and not yet in a release; images up
+to and including 0.48.0 were built on the tag push itself.) It has no GPU stack and no real
+simulator, so the suites it can run are the CPU fixtures (`stub`, `reach`, `humanoid`). A LIBERO
+run needs `provael[lerobot]` on Linux, outside the image.
 
 The Dockerfile on main also installs the `[remote]` extra (two small CPU packages, msgpack and
 websockets), so an image built from it can reach your policy server (section 2). Images are

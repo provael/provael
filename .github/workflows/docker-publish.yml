@@ -1,16 +1,45 @@
 name: docker-publish
 
-# Tags only, plus a manual button. NOT on every push to main: a `:latest` that moves with every
-# commit is a worse promise than no image, because the README tells strangers to run it and they
-# would each get a different build.
+# THE IMAGE FOLLOWS THE RELEASE; IT NEVER LEADS IT. Until 6 December 2026 this workflow ran on every
+# `v*` tag push, beside release.yml rather than after it. release.yml refuses some tags: a version
+# CHANGELOG.md does not document (scripts/check_changelog.py), a red test suite (which includes the
+# leaderboard's 14-day stamp), a lapsed OpenVEX review, a tag that disagrees with the packaged
+# version. The image for such a tag was still built, pushed to GHCR and, once signing landed,
+# signed: a verifiable artifact for a release that does not exist. Now release.yml calls this file
+# as its last job, after PyPI and the GitHub release, so a refused tag gets no image.
+#
+# WHY `workflow_call`, AND NOT THE OTHER TWO WAYS TO CHAIN ONE WORKFLOW TO ANOTHER:
+#
+#   * `release: published` would never fire. release.yml creates the release with GITHUB_TOKEN, and
+#     an event GITHUB_TOKEN causes starts no new workflow run (workflow_dispatch and
+#     repository_dispatch are GitHub's only exceptions).
+#   * `workflow_run` runs main's copy of this file in main's context: `github.ref` is
+#     refs/heads/main, so the signing certificate would stop naming the tag that
+#     docs/verify-release.md tells a verifier to pin, metadata-action would see no tag, and the job
+#     would have to check out a SHA read from the event payload. zizmor rates the trigger dangerous
+#     (dangerous-triggers), and ci.yml's zizmor note records that no workflow here runs on it.
+#   * `workflow_call` from a `./` path runs this file from the tag's own commit with the caller's
+#     `github` context, so `github.ref` is still refs/tags/vX.Y.Z, and the OIDC token's
+#     job_workflow_ref (what Sigstore's certificate identity is made from) still names
+#     docker-publish.yml at that tag. Only a workflow in this repository can call it with this
+#     repository's token; a fork that calls it runs in the fork, with the fork's token and packages.
+#
+# Plus a manual button, which the `release-exists` job below holds to the same rule: dispatched on a
+# tag, it builds nothing unless that tag has a published GitHub release. NOT on every push to main:
+# a `:latest` that moves with every commit is a worse promise than no image, because the README
+# tells strangers to run it and they would each get a different build.
+#
+# tests/test_docker_publish_signing.py holds these triggers, the call in release.yml, and the rule
+# that no `push:` trigger comes back.
 on:
-  push:
-    tags: ["v*"]
+  workflow_call:
   workflow_dispatch:
 
 # Least privilege at the top. `publish` opts into `packages: write` to push the image, `sbom` into
 # `packages: read` to pull it back, and `sign` into the three scopes signing needs. Neither the job
-# that runs the Dockerfile nor the one that parses the image ever holds an OIDC token.
+# that runs the Dockerfile nor the one that parses the image ever holds an OIDC token. Called from
+# release.yml, the calling job's permissions are a ceiling, and each job
+# here still narrows its own token to the block it declares.
 permissions:
   contents: read
 
@@ -21,8 +50,41 @@ permissions:
 # image to a stranger and as a smell to a diligence reader. Removed on 20 September 2026; the
 # decision is one registry, ghcr.io/provael/provael, matching the GitHub org that builds it.
 jobs:
+  # A TAG WITHOUT A RELEASE GETS NO IMAGE. Called from release.yml this always passes, since that
+  # job runs after `github-release` created the release; it exists for the manual button, which can
+  # be pressed on any ref. A branch is let through: what a branch build pushes is `latest` only,
+  # signed with a refs/heads/ identity that docs/verify-release.md's regexp rejects, as that page
+  # says.
+  release-exists:
+    name: a published GitHub release exists for this tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read  # read the release; nothing else
+    steps:
+      - name: Refuse a tag that has no published GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF}" != refs/tags/* ]]; then
+            echo "::notice::${GITHUB_REF} is not a tag, so there is no release to check"
+            exit 0
+          fi
+          if ! draft="$(gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --json isDraft --jq .isDraft)"; then
+            echo "::error::${GITHUB_REF_NAME} has no GitHub release. release.yml creates one only after every gate passes, and an image is never published for a tag it refused."
+            exit 1
+          fi
+          if [[ "${draft}" != "false" ]]; then
+            echo "::error::the GitHub release for ${GITHUB_REF_NAME} is a draft, not published"
+            exit 1
+          fi
+          echo "${GITHUB_REF_NAME} has a published GitHub release"
+
   publish:
     name: build and push ghcr.io/provael/provael
+    needs: release-exists
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
