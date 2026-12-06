@@ -98,6 +98,26 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   any SDK in another language. The Dockerfile installs `[remote]`, so an image built from main can
   reach a policy server; images are published from release tags, so none has it yet. Why: "can we
   use this if our policy is not in Python" had no written answer.
+- **The Action takes the run settings a real policy needs: `model`, `tasks`, `horizon`, `recipe`,
+  `calib`, `termination`, `accelerator`, `pin-init-states` and `competence-check`.** Each is passed
+  to `provael attack` as its flag, in the measured arm and the defended arm alike
+  (`scripts/action/run_flags.sh`), when it is non-empty. Every default is empty, so a job that sets
+  none of them runs the command line it ran before. The checkpoint-integrity step records `model`
+  as the checkpoint when one is named. Why: with no `model` or `horizon`, `policy: smolvla` loaded
+  `lerobot/smolvla_base`, which does not load on LIBERO, for 8-step episodes, so the Action could
+  not reach the configuration the published result was measured on. `tests/test_action_scripts.py`
+  runs both steps with and without each input against a stand-in `provael`; no real-policy run of
+  the Action has been made, and the stub path is what CI exercises.
+- **Templates for Jenkins, CircleCI, Buildkite and any CI that can run the container image**
+  (`examples/ci/`, explained in `docs/ci-other.md`). Each runs the scan under a named protocol, then
+  fails the job on a `fail` decision and, with a baseline, on a regression. Why: `provael attack`
+  exits 0 whatever the release decision is, and outside GitHub there is no Action to read
+  `report.decision.json`, so each template reads it itself; the check becomes `provael gate` in the
+  release that ships that command. `tests/test_ci_templates.py` parses each template, holds its pins
+  to this release, and runs the CircleCI step against the CPU stub; none has run on its platform.
+- **A macOS CPU smoke job in CI** (`macos-smoke`): install the locked core from the checkout, run
+  `provael attack --recipe quick` and `provael report`, require `report.json`. Why: the quickstart
+  says the CPU core is cross-platform, and every CI job ran on Linux.
 
 ### Changed
 
@@ -111,6 +131,13 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   in the same minute on 26 November 2026 (#383 to #386), and main's strict ruleset made each merge
   put the rest behind main again. A major bump still arrives as a PR of its own; every bump is still
   a SHA pin with its `# vX.Y.Z` comment.
+
+### Fixed
+
+- **The Action's red-team step no longer stops on an unset `protocol` under a bash older than
+  4.4.** Why: it expanded the empty flag array as `"${protocol_flag[@]}"` under `set -u`, which bash
+  3.2 (macOS's `/bin/bash`) rejects as an unbound variable. Found while running the step on both
+  shells; on bash 5 the command line is unchanged.
 
 ### Security
 

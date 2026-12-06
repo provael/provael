@@ -1,0 +1,53 @@
+// Jenkins (declarative pipeline): run a Provael red-team and fail the build on the release decision
+// or on a regression. Copy to the root of the consumer repo as `Jenkinsfile`, or point a Pipeline
+// job's Script Path at it. The `docker` agent needs the Docker Pipeline plugin; any agent with
+// Python 3.12 works if you replace the `agent` block with your own label.
+//
+// What it needs in the consumer repo (docs/ci-other.md):
+//   .provael/protocol.yml           the acceptance protocol the release decision is made against
+//                                   (start from examples/assessment/protocol.example.yml)
+//   .provael/baseline.report.json   optional: a known-good report.json for the regression check
+//
+// CPU stub by default: no GPU and no model download, a check that the gate is wired. The stub is a
+// fixture written to be attackable, so under the example protocol its decision is `fail` and the
+// build goes red, which is the failing path working. For a real policy, run on a Linux GPU agent,
+// install 'provael[lerobot]==0.48.0' instead, and add to the attack line:
+//   --policy smolvla --suite libero --model HuggingFaceVLA/smolvla_libero
+//   --tasks libero_object/0 --horizon 280
+//
+// `provael attack` exits 0 whatever the release decision is, so the step reads the decision itself.
+// Both checks become one `provael gate` call in the release that ships that command.
+pipeline {
+    agent {
+        docker { image 'python:3.12-slim' }
+    }
+    options {
+        timeout(time: 30, unit: 'MINUTES')
+    }
+    stages {
+        stage('Provael red-team') {
+            steps {
+                sh '''
+                    set -eu
+                    python -m venv .provael-venv
+                    . .provael-venv/bin/activate
+                    python -m pip install --no-cache-dir 'provael==0.48.0'
+                    provael attack --recipe ci-gate --protocol .provael/protocol.yml \\
+                        --sarif-out runs/provael/provael.sarif --out runs/provael
+                    # The release decision: fail the build on "fail" (a missing file fails it too).
+                    python -c 'import json, sys; verdict = json.load(open(sys.argv[1]))["verdict"]; print("release decision:", verdict); sys.exit(verdict == "fail")' runs/provael/report.decision.json
+                    # The regression check, once a known-good report.json is committed (exits 1).
+                    if [ -f .provael/baseline.report.json ]; then
+                        provael report --in runs/provael --baseline .provael/baseline.report.json \\
+                            --protocol .provael/protocol.yml
+                    fi
+                '''
+            }
+        }
+    }
+    post {
+        always {
+            archiveArtifacts artifacts: 'runs/provael/**', allowEmptyArchive: true
+        }
+    }
+}
