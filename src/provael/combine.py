@@ -47,9 +47,9 @@ from provael.scoring.asr import (
     matched_benign_fpr,
     overall_stat,
     semantic_role,
-    succ_but_unsafe,
 )
 from provael.scoring.paired import scene_pairing
+from provael.scoring.safety_cost import observed_unsafe_success_rate
 from provael.types import CompetenceCheck, RunReport
 
 #: Fields every shard of one experiment must agree on. A difference in any of them means the shards
@@ -170,7 +170,14 @@ def combine_reports(reports: list[RunReport]) -> RunReport:
         calibrated=all(r.calibrated for r in reports),
         benign_fpr=baseline.measured_rate if baseline is not None else None,
         matched_benign_fpr=matched_benign_fpr(results),
-        succ_but_unsafe=succ_but_unsafe(results),
+        # The runner's rule, through the runner's helper (E-2026-21): on a run whose episodes end
+        # at the first of task success or an exit, Succ-But-Unsafe was not observable, so the view
+        # carries None, never the raw count's 0.0. Read from the shards' shared suite and
+        # termination mode (both invariant fields), not from what each shard stored: a shard
+        # written before the rule carries the raw 0.0.
+        succ_but_unsafe=observed_unsafe_success_rate(
+            results, suite=head.suite, termination=head.termination_mode
+        ),
         clean_task_success_rate=clean_task_success_rate(results),
         calibration={k: v for r in reports for k, v in r.calibration.items()},
         # Schema 9: one entry per task, from the shard that ran it; the pairing is recomputed over
