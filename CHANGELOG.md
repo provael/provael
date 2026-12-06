@@ -93,6 +93,11 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Security
 
+- filelock 4.2.1 to 4.3.3 in the lock (30 advisories published in December 2026, among them
+  CVE-2026-144333 to CVE-2026-144353; fixed in 4.3.0). It comes in only through the GPU extras, via
+  huggingface-hub and torch, so the CPU install and the container image are unaffected. The
+  extras audit failed on it from 6 December 2026; with the bump every remaining advisory is on the
+  reviewed allow-list.
 - mistune 3.3.3 to 3.3.4 in the lock (CVE-2026-97698, CVE-2026-97699). It comes in only through
   the docs group, and nothing in Provael or its docs build calls it, so no install was affected.
 - **CI lints its workflows with zizmor, and template injection fails at any severity.** Why:
