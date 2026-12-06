@@ -188,12 +188,14 @@ SWEEP: list[tuple[str, str, list[str]]] = [
     ("dossier", "", ["dossier", "--in", "{run}", "--out", "{root}/dossier"]),
     ("certify", "", ["certify", "--in", "{run}", "--out", "{root}/certify"]),
     ("serve", "", ["serve", "--host", "0.0.0.0"]),  # noqa: S104 - refused before any bind
+    ("mcp", "", ["mcp"]),  # refused: on stdio, stdout is the protocol
     ("evidence-manifest", "", ["evidence-manifest", "--in", "{run}", "--commit", "abc1234",
                                "--out", "{root}/em.json"]),
     ("attest", "", ["attest", "--in", "{run}", "--no-sign", "--out", "{root}/att2",
                     "--commit", "abc1234"]),
     ("attest", "--verify", ["attest", "--verify", "{att}/attestation.json", "--integrity-only"]),
     ("attest", "--verify", ["attest", "--verify", "{att}/attestation.json"]),
+    ("validate", "", ["validate", "{run}/report.json"]),
     ("calibrate", "", ["calibrate", "--seeds", "6", "--out", "{root}/calib"]),
     ("workspace-bounds", "", ["workspace-bounds", "--runs", "{shard}"]),
     ("coverage", "", ["coverage"]),
@@ -202,6 +204,9 @@ SWEEP: list[tuple[str, str, list[str]]] = [
     ("sim-to-real", "", ["sim-to-real", "--out", "{root}/s2r"]),
     ("submit", "", ["submit", "{run}", "--submitted-by", "someone", "--dry-run"]),
     ("verify-checkpoint", "", ["verify-checkpoint", "--checkpoint", "someone/model"]),
+    # Port 9 (discard) on loopback: refused at once, so this is the unreachable error envelope.
+    ("check-server", "", ["check-server", "--url", "ws://127.0.0.1:9", "--connect-timeout", "1",
+                          "--timeout", "1"]),
     ("mitigation", "", ["mitigation", "--defended", "{run}", "--baseline", "{base}",
                         "--out", "{root}/mitigation"]),
     ("doctor", "", ["doctor", "--offline"]),

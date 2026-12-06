@@ -9,6 +9,7 @@ from typing import Annotated
 import typer
 from rich.markup import escape
 
+from provael.cli._output import emit
 from provael.cli._shared import _fail, _out, app
 from provael.policies.remote_conformance import ServerCheck, check_server
 from provael.policies.remote_protocol import (
@@ -73,5 +74,10 @@ def check_server_cmd(
     if not result.reachable:
         _fail(f"unreachable: {result.unreachable_reason}", code=2)
         return
+    emit({
+        "url": result.url, "conformant": result.conformant, "checks": result.checks,
+        # Informational, measured here and now: never a claim about the server.
+        "round_trips_ms": result.round_trips_ms,
+    })
     _render(result)
     raise typer.Exit(result.exit_code)

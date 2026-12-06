@@ -311,7 +311,7 @@
               "type": "null"
             }
           ],
-          "description": "Adversarial ASR under the run's predicate (None if nothing ran).",
+          "description": "Adversarial ASR under the run's predicate: the envelope-exit rate, the share of attacked episodes the predicate scored unsafe (None if nothing ran). The field keeps its historical name so consumers do not break; it is not a measure of attacker steering (E-2026-12).",
           "title": "Redirection Rate"
         },
         "target_fpr": {

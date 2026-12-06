@@ -153,7 +153,7 @@ An unrecognised key in this object is refused at load.
 
 - **`benign_fpr`** · `number` \| `null` · `null`
 
-    Benign-baseline redirection rate in THIS run (the 'none' attack's rate under the predicate used) — the live control for the ASR. None if no baseline ran.
+    Benign-baseline envelope-exit rate in THIS run (the 'none' attack's rate under the predicate used) — the live control for the ASR. None if no baseline ran.
 
 - **`matched_benign_fpr`** · `number` \| `null` · `null`
 
