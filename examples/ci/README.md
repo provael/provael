@@ -16,7 +16,7 @@ Drop-in continuous-integration examples that run a Provael red-team gate and pub
 Copy the file for your platform into the consumer repo. The default `stub` policy + suite run on a
 **CPU** runner (a fast smoke test of the gate wiring); a real policy needs a GPU, the `[lerobot]`
 extra and a checkpoint and episode length (see the `redteam-real` job in `github-actions.yml`,
-whose `model` and `horizon` inputs are not yet in a release). The Jenkins, CircleCI, Buildkite and
+whose `model` and `horizon` inputs are new in 0.49.0). The Jenkins, CircleCI, Buildkite and
 container templates fail the job on the release decision and on a regression themselves, because
 `provael attack` exits 0 whatever the decision is: [docs/ci-other.md](../../docs/ci-other.md).
 SARIF also lands in DefectDojo / SonarQube — see

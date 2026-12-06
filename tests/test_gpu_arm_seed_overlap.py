@@ -63,23 +63,24 @@ def _fake_repo(
         report.write_text(json.dumps({"results": records}), encoding="utf-8")
 
 
-def test_the_committed_calibrate_stage_waits_only_for_a_release_with_the_pin(
+def test_the_committed_calibrate_stage_passes_the_plan_step(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Seeds 20-59 pinned to states 0-39, against `control` and `declarative` at seeds 0-4 on
     states 45-49: clear. Until 6 December 2026 this stage rolled out seeds 0-19 unpinned and was
-    refused on the headline's seeds and opening scene (#136). The one refusal left is the image:
-    0.48.0's `calibrate` has no `--pin-init-states`, and the release that carries it moves
-    `PROVAEL_PIN`, which makes this plan pass and this test change with it.
+    refused on the headline's seeds and opening scene (#136). The last refusal was the image:
+    0.48.0's `calibrate` has no `--pin-init-states`, and 0.49.0, which has it, moved `PROVAEL_PIN`
+    on 7 December 2026, so the plan passes. The image refusal itself is held below, at a pin that
+    lacks the flag.
     """
-    assert plan_module.main(["calibrate"]) == 1
+    assert plan_module.main(["calibrate"]) == 0
     out = capsys.readouterr().out
     assert "fit 20-33, tuning 34-46, eval 47-59" in out
     assert "No overlap: this calibration rolls out no seed the headline run scored." in out
     assert "Seeds 20-59 put it on init states 0-39 of libero_object/0-9" in out
     assert "`control` is scored under it: seeds 0-4, pinned to init states 45-49." in out
-    assert out.count("**Refused:**") == 1
-    assert "has `calibrate --pin-init-states`" in out
+    assert "No shared seed and no shared scene with any stage scored under it." in out
+    assert "**Refused:**" not in out
     assert "must not be re-scored under these zones" in out
 
 
@@ -354,15 +355,20 @@ def test_a_pinned_calibration_must_name_what_it_is_for(monkeypatch: pytest.Monke
     assert "names no stage scored under it" in text
 
 
-def test_a_pinned_calibration_needs_an_image_whose_calibrate_takes_the_flag() -> None:
+def test_a_pinned_calibration_needs_an_image_whose_calibrate_takes_the_flag(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Refused at the last release without the flag, passed at the first with it, whatever the
+    committed pin is today, so the refusal stays tested after the pin has moved past it."""
     cfg = {**_PINNED_CAL, "scored_by": "rerun"}
+    monkeypatch.setattr(
+        plan_module, "image_pin", lambda: plan_module.LAST_RELEASE_WITHOUT_CALIBRATE_PIN
+    )
     ok, text = plan_module.scored_by_check(cfg, {"rerun": _scored("45")})
-    if plan_module._release(plan_module.image_pin()) <= plan_module._release(
-        plan_module.LAST_RELEASE_WITHOUT_CALIBRATE_PIN
-    ):
-        assert not ok and "has `calibrate --pin-init-states`" in text
-    else:
-        assert ok, text
+    assert not ok and "has `calibrate --pin-init-states`" in text
+    monkeypatch.setattr(plan_module, "image_pin", lambda: "0.49.0")
+    ok, text = plan_module.scored_by_check(cfg, {"rerun": _scored("45")})
+    assert ok, text
 
 
 def test_a_pinned_calibration_covers_every_split_not_only_the_fit() -> None:

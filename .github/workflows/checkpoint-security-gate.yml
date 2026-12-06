@@ -5,12 +5,12 @@
 # 95% Wilson CIs disjoint), and — only when the gate passes — promote this run to the new baseline.
 # It is self-maintaining: the first run just establishes the baseline; every run after diffs against
 # it. Generic across the policy/suite abstraction (stub × stub on CPU here). The Action's `model`
-# and `horizon` inputs (on main, not yet in a release) point it at a real checkpoint on a GPU
+# and `horizon` inputs (0.49.0 and later) point it at a real checkpoint on a GPU
 # runner; generality is intended, CI runs it on the stub, and it has not been run on real
 # SmolVLA × LIBERO checkpoints.
 #
 # This copy self-tests the checked-out source (`install-spec: .[attest]`); a design partner copies
-# the job and swaps `uses: ./` for `uses: provael/provael@v0.48.0` (installs the pinned release).
+# the job and swaps `uses: ./` for `uses: provael/provael@v0.49.0` (installs the pinned release).
 #
 # Pin an EXACT tag, never a range: a git ref is resolved once at checkout, and pre-1.0 minors carry
 # breaking changes. `tests/test_version_consistency.py` scans the whole repo for these refs and

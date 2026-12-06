@@ -78,7 +78,7 @@ was named. Timed on a clean container: **20 s** from `pip install` to a written 
 
 `libero_object` is a **task filter, not a suite**: the suite is `libero`, the ten Object tasks are
 `--tasks libero_object/0,…,9`. The real rows need a GPU, Linux and `[lerobot]`. Every other registered
-adapter (`pi0`, `pi0fast`, `groot`, `openvla`, `openpi`, and `remote` and `onnx`, on main and not yet in a release) and suite (Meta-World, `ai2_bridge`, `vla_arena`)
+adapter (`pi0`, `pi0fast`, `groot`, `openvla`, `openpi`, and `remote` and `onnx`, both new in 0.49.0) and suite (Meta-World, `ai2_bridge`, `vla_arena`)
 is **scaffolding** or has **no run committed here** — `provael list-policies` / `list-suites` print each status.
 
 ## The measured result
@@ -140,7 +140,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: provael/provael@v0.48.0
+      - uses: provael/provael@v0.49.0
         with:
           attacks: none,instruction,visual,injection,action   # `none` is the benign control
           episodes: "10"
@@ -154,7 +154,7 @@ A pooled rate is descriptive; the decision is made under the protocol's own crit
 attacks and tasks on their own slices, `incomplete` where a slice did not run. Inputs, the defended
 arm, the regression gate and the self-maintaining baseline: [docs/quickstart.md](docs/quickstart.md#the-github-action-in-full).
 On GitLab, Azure, Jenkins or anywhere else, `provael gate --in <run>` applies the same rule and
-exits 1 when it fails ([docs/ci.md](docs/ci.md)). It is on main, not yet in a release.
+exits 1 when it fails ([docs/ci.md](docs/ci.md)). It is new in 0.49.0.
 
 ## Use with coding agents
 
@@ -176,7 +176,7 @@ The defaults run the CPU stub, which is what this repository's CI exercises. A r
 needs a Linux GPU runner, `install-spec` naming the `[lerobot]` extra, and the run settings
 `provael attack` takes (`model: HuggingFaceVLA/smolvla_libero` and `horizon: "280"` for SmolVLA on
 LIBERO; also `tasks`, `recipe`, `calib`, `termination`, `accelerator`, `pin-init-states`,
-`competence-check`), each passed only when set. Those inputs are on main and not yet in a release;
+`competence-check`), each passed only when set. Those inputs are new in 0.49.0, and
 no real-policy run of the Action has been made
 ([the job](docs/quickstart.md#a-real-policy-the-run-settings)). Jenkins, CircleCI, Buildkite and
 plain-container templates: [docs/ci-other.md](docs/ci-other.md).
@@ -196,11 +196,11 @@ it is **evidence, not certification**.
   crosswalk, attestation, findings and studies, the [roadmap](docs/roadmap.md).
 - **A policy that is not in Python:** [docs/any-stack.md](docs/any-stack.md) — the container image,
   the [policy server protocol](docs/policy-server-protocol.md) (`--policy remote` and
-  `provael check-server`; on main, not yet in a release, and `remote` is scaffolding) and the JSON
+  `provael check-server`; new in 0.49.0, and `remote` is scaffolding) and the JSON
   outputs with their schemas.
 - **A policy you ship as an ONNX file:** [docs/deployed-artifact.md](docs/deployed-artifact.md) —
   `--policy onnx` runs the exported `.onnx` graph on the CPU with a sidecar mapping observations
-  onto its inputs (`provael[onnx]`; on main, not yet in a release, and `onnx` is scaffolding).
+  onto its inputs (`provael[onnx]`; new in 0.49.0, and `onnx` is scaffolding).
 - **The Embodied AI Security Top 10:** [docs/top10.md](docs/top10.md) — an independent community
   risk list (CC-BY-SA 4.0) that Provael's attacks map to; the [RFC process](docs/top10-rfc.md).
 - **Commercial:** open core, forever ([the promise](docs/open-core-promise.md)). The operated work —
@@ -229,7 +229,7 @@ disclosure). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md) — the green gat
 @software{jain_provael_2026,
   author  = {Jain, Sattyam},
   title   = {Provael: red-teaming Vision-Language-Action robot policies in simulation},
-  version = {0.48.0},
+  version = {0.49.0},
   year    = {2026},
   doi     = {10.5281/zenodo.21984184},
   url     = {https://doi.org/10.5281/zenodo.21984184},

@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Sattyam Jain
 """Reference server for the policy server protocol, version 1, serving Provael's stub policy.
 
-From a checkout (the ``[remote]`` extra is on main, not yet in a release)::
+From a checkout (the ``[remote]`` extra is new in 0.49.0)::
 
     uv sync --extra remote
     uv run python examples/remote-policy/stub_server.py --port 8000

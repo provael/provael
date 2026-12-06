@@ -20,8 +20,8 @@ GitLab CI and Azure Pipelines have their own files in the same
 
 ## What each template does
 
-1. Installs the pinned release (`provael==0.48.0`) or, in the container template, pulls the
-   matching image (`ghcr.io/provael/provael:0.48.0`), which needs no Python on the host.
+1. Installs the pinned release (`provael==0.49.0`) or, in the container template, pulls the
+   matching image (`ghcr.io/provael/provael:0.49.0`), which needs no Python on the host.
 2. Runs the scan under a named acceptance protocol, which writes `report.decision.json` beside
    `report.json`:
    `provael attack --recipe ci-gate --protocol .provael/protocol.yml --sarif-out runs/provael/provael.sarif --out runs/provael`
@@ -50,8 +50,10 @@ template carries the check. The exit codes it relies on:
 `release-mode: "false"`. A job that ships a release can fail on `incomplete` as well by changing
 `verdict == "fail"` to `verdict in ("fail", "incomplete")`.
 
-A `provael gate` command that would make both checks in one call is planned (in an open pull
-request, not on main). If a release ships it, these templates switch to it.
+`provael gate` (0.49.0) makes both checks in one call ([Gate a release in CI](ci.md)), and it also
+fails a run whose pooled adversarial ASR is above a threshold or that measured nothing
+adversarial. These four templates keep their two checks, so what fails them is the decision and
+the regression alone.
 
 ## What the consumer repository needs
 
@@ -71,10 +73,10 @@ a finding about any policy.
 
 The templates run the CPU stub: no GPU and no model download. For SmolVLA on LIBERO, use a Linux
 GPU agent and the pip templates (the container image carries the CPU core and not the `[lerobot]`
-extra; the [GPU image](any-stack.md#the-gpu-image) that adds it is on main, not yet in a release,
-and has not been run on a GPU by this project):
+extra; the [GPU image](any-stack.md#the-gpu-image) that adds it is new in 0.49.0 and has not been run
+on a GPU by this project):
 
-- install `'provael[lerobot]==0.48.0'`. The extra pins `lerobot[smolvla,libero]==0.5.1`, so LIBERO's
+- install `'provael[lerobot]==0.49.0'`. The extra pins `lerobot[smolvla,libero]==0.5.1`, so LIBERO's
   simulator comes with it, on Linux;
 - give the agent what LIBERO builds and renders with:
   [`examples/gpu-ci/modal_libero_suite.py`](https://github.com/provael/provael/blob/main/examples/gpu-ci/modal_libero_suite.py)

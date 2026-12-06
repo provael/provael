@@ -4,9 +4,9 @@ description: "What each provael exit status means, command by command, for CI sc
 
 # Exit codes
 
-!!! note "On main, not yet in a release"
-    `provael gate`, `provael attack --fail-on` and `provael attack --plan` are on main and not yet
-    in a release; 0.48.0 has none of them. Their rows below describe main.
+!!! note "New in 0.49.0"
+    `provael gate`, `provael attack --fail-on` and `provael attack --plan` are new in 0.49.0;
+    0.48.0 and earlier have none of them.
 
 A CI job or a coding agent decides what to do next from the exit status, so these codes are part
 of Provael's interface. They are listed here as they are today. Two of them mean more than one
@@ -67,7 +67,7 @@ To fail a job on a result, use `provael gate` (any CI system) or the GitHub Acti
 
 ## With `--json`
 
-`--json` (on main, not yet in a release) changes what a command prints, never its exit code.
+`--json` (from 0.49.0) changes what a command prints, never its exit code.
 When the code is not 0, the JSON document carries an `error` object whose `code` is the exit code,
 including for Click's usage errors (2) and an uncaught exception (1, with the traceback still on
 stderr). See [JSON output](json-output.md).

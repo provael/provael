@@ -4,10 +4,9 @@ description: "Fail a CI job on a Provael result: the GitHub Action, provael gate
 
 # Gate a release in CI
 
-!!! note "On main, not yet in a release"
-    `provael gate` and `provael attack --fail-on` are on main and not yet in a release:
-    `pip install provael` installs 0.48.0, which has neither. The GitHub Action's gate is
-    released.
+!!! note "New in 0.49.0"
+    `provael gate` and `provael attack --fail-on` are new in 0.49.0; 0.48.0 and earlier have
+    neither. The GitHub Action's gate is older.
 
 A Provael run measures. Something else has to decide whether that measurement fails the job.
 The GitHub Action and `provael gate` apply the rule below in full; `provael attack --fail-on`
@@ -77,6 +76,6 @@ The full list, command by command, is on [Exit codes](exit-codes.md).
 
 ## Reading the result from a script
 
-Every command takes `--json` (on main, not yet in a release). `provael gate --json` prints one JSON
+Every command takes `--json` (from 0.49.0). `provael gate --json` prints one JSON
 document on stdout, with `passed`, `errors` and `notes` under `result`, and an `error` object when
 it exits non-zero; the exit codes are the same. See [JSON output](json-output.md).

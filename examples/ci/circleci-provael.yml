@@ -9,13 +9,14 @@
 # CPU stub by default: no GPU and no model download, a check that the gate is wired. The stub is a
 # fixture written to be attackable, so under the example protocol its decision is `fail` and the
 # job goes red, which is the failing path working. For a real policy, use a Linux GPU resource
-# class, install 'provael[lerobot]==0.48.0' instead, and add to the attack line:
+# class, install 'provael[lerobot]==0.49.0' instead, and add to the attack line:
 #   --policy smolvla --suite libero --model HuggingFaceVLA/smolvla_libero
 #   --tasks libero_object/0 --horizon 280
 #
 # `provael attack` exits 0 whatever the release decision is, so the second step reads the decision
-# itself. A `provael gate` command that would make both checks in one call is planned (in an
-# open pull request, not on main).
+# itself. `provael gate` (0.49.0) makes both checks in one call and adds the Action's ASR threshold
+# and its nothing-measured rule; this template keeps the two checks, which fail on the decision
+# and the regression alone.
 version: 2.1
 
 jobs:
@@ -26,7 +27,7 @@ jobs:
       - checkout
       - run:
           name: Install Provael
-          command: python -m pip install --no-cache-dir 'provael==0.48.0'
+          command: python -m pip install --no-cache-dir 'provael==0.49.0'
       - run:
           name: Red-team, then fail on the release decision or a regression
           command: |

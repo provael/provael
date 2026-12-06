@@ -10,12 +10,13 @@ the release this tree builds, and the decision check they share fails on ``fail`
 decision file. The CircleCI job's scan-and-gate step is then run for real against the CPU stub,
 and the Jenkins and Buildkite steps are held to the same text, so that one run covers all three.
 
-WHY THE TEMPLATES CARRY THEIR OWN CHECK. In 0.48.0 ``provael attack`` exits 0 whatever the release
-decision is; the Action reads ``report.decision.json`` in ``scripts/action/enforce_gate.py``, and a
-template has no Action. Each template therefore reads the decision itself, and runs
-``provael report --baseline`` (which exits 1 on a regression). A ``provael gate`` command that
-would make both checks is planned (in an open pull request, not on main); if a release ships it,
-the templates and this file change with it.
+WHY THE TEMPLATES CARRY THEIR OWN CHECK. ``provael attack`` exits 0 whatever the release decision
+is unless ``--fail-on`` is set; the Action reads ``report.decision.json`` in
+``scripts/action/enforce_gate.py``, and a template has no Action. Each template therefore reads
+the decision itself, and runs ``provael report --baseline`` (which exits 1 on a regression).
+``provael gate`` (0.49.0) makes both checks in one call but also applies the Action's ASR threshold
+and nothing-measured rule, so these four keep their two checks, which fail on the decision and the
+regression alone.
 """
 
 from __future__ import annotations
@@ -209,7 +210,7 @@ def test_every_template_scans_then_checks_the_decision_and_the_baseline(path: Pa
     assert SCAN in flat, f"{path.name} does not run the scan under the protocol"
     assert text.count(DECISION_CHECK) == 1, f"{path.name} lost the release-decision check"
     assert REGRESSION_CHECK in flat, f"{path.name} lost the regression check"
-    assert "provael gate" in text, f"{path.name} does not mention the planned `provael gate`"
+    assert "provael gate" in text, f"{path.name} does not say how it differs from `provael gate`"
 
 
 def test_the_three_pip_templates_gate_with_one_text() -> None:

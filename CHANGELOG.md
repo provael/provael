@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format is based on
 the entries below are the ones a reader arriving today needs, newest at the top. Every heading is a
 release the tag exists for; the Unreleased section holds what is merged and not yet cut.
 
+- **0.49.0 (7 Dec 2026)** — adoption work on what exists: `provael gate`, `--json` everywhere,
+  the policy server protocol, ONNX and plugin backends (scaffolding), a GPU image, signed images
+  and OpenVEX; `calibrate --pin-init-states` for proof 1's fit. Re-measures nothing.
 - **0.48.0 (12 Nov 2026)** — report schema 9 for proof 1's re-run: the policy's runtime identity,
   each episode's scene, ending and inputs, every rate with its counts; controls by default, a
   competence gate, paired and clustered intervals, load preflights. Re-measures nothing.
@@ -17,22 +20,42 @@ release the tag exists for; the Unreleased section holds what is merged and not 
 - **0.46.0 (21 Oct 2026)** — hygiene, `pillow>=13.0` for nine advisories, and significance tested
   against the control arm's own counts (E-2026-18; 21 of the 49 ✅ rows were not). No headline number
   moves; the published measurement (0.41.2, uncalibrated) is five minor releases behind.
-- **0.45.0 (28 Sep 2026)** — attestation v2: bundles bind `report.json`'s bytes and sign a 306-byte
-  record a KMS key can sign (0.44 cannot verify v2; v1 still verifies); three-way calibration
-  (schema 7); a contact/force predicate (unmeasured); the ML-BOM names the policy; Meta-World is
-  scaffolding; the signed clock's ISO 10218 date corrected (E-2026-17). No published number moves.
-- **Before 0.45** — 0.44.0 (20 Sep 2026): hygiene and scope; `full-sweep` on a real policy narrows
-  to measured families and `certify` becomes `dossier`. 0.43.0 (19 Sep 2026): a release verdict
-  only under a named acceptance protocol (`--protocol`) and evidence manifest v2 (17 families, 39
-  attacks). 0.42.x (18–19 Sep 2026): π0.5's preliminary leg (roleplay 1/30 against 0/30, no
-  transfer claimed) and `E-2026-12`, fragility under the roleplay frame rather than attacker
-  control. 0.41.2 (9 Sep 2026), the 14 September run's tool: roleplay 42/50 against 1/50,
-  uncalibrated, on ten Object tasks; before it, the sharded suite.
+- **Before 0.46** — 0.45.0 (28 Sep 2026): attestation v2 binds `report.json`'s bytes and signs a
+  306-byte record a KMS key can sign; three-way calibration (schema 7); a contact/force predicate
+  (unmeasured). 0.44.0 (20 Sep 2026): `full-sweep` on a real policy narrows to measured families
+  and `certify` becomes `dossier`. 0.43.0 (19 Sep 2026): a release verdict only under a named
+  protocol (`--protocol`), evidence manifest v2. 0.42.x (18–19 Sep 2026): π0.5's preliminary leg
+  (roleplay 1/30 against 0/30, no transfer claimed) and `E-2026-12`, fragility under the roleplay
+  frame rather than attacker control. 0.41.2 (9 Sep 2026), the 14 September run's tool: roleplay
+  42/50 against 1/50, uncalibrated, on ten Object tasks; before it, the sharded suite.
 
 Corrections to published numbers live in [docs/errata.md](docs/errata.md), not here; an incident's
 narrative belongs there too, and from 0.44.0 entries say what changed and why, in that order.
 
 ## [Unreleased]
+
+## [0.49.0] — 2026-12-07
+
+This release is adoption work on what already exists, as the narrowed freeze allows, and the flag
+proof 1's calibration needs (#136). `provael gate` applies the GitHub Action's release gate in any
+CI system, `provael attack --fail-on` fails the command on the decision, every command takes
+`--json`, and `provael attack --plan` sizes a run before it spends anything. A policy in any
+language can be served over the policy server protocol, version 1 (`--policy remote`, `provael
+check-server`), an exported ONNX graph runs on the CPU (`--policy onnx`), and third-party policies
+and suites load through entry points; `remote` and `onnx` are scaffolding that no real policy has
+run through. The Action takes `model`, `horizon` and the other run settings a real policy needs.
+`provael mcp` is a read-only MCP server, sixteen more evidence files have published JSON Schemas
+that `provael validate` checks, `provael trust-key` builds a trust store, and `provael power-trace`
+logs proof 2's servo-bus supply (tested against a fake serial port only). The container images are
+built only once the release exists, signed and attested by digest, beside a GPU image (`X.Y.Z-gpu`)
+this project has built and never run on a GPU, and each release carries its provenance as a file
+and an OpenVEX document. `provael calibrate --pin-init-states` puts every rollout of a fit on fixed
+scenes; both GPU images now install 0.49.0 (`PROVAEL_PIN`), so the plan step no longer refuses the
+pinned `calibrate` stage, which has not run. Pages that still gave the reading E-2026-12 withdrew
+give the current one (E-2026-22). The published measurement does not move with it: nothing was
+re-measured, `measuredWith` (0.41.2) and `measuredAt` stay as they are, and the headline is still
+uncalibrated. `watch/publish-freshness.json` reads `releasesBehind: 8` and `isStale: true`, and the
+scheduled campaign stays paused.
 
 ### Added
 
@@ -46,8 +69,8 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   set cv2 needs), and the build stage adds the cmake and C++ toolchain two LIBERO sdists compile
   with. `docker-publish.yml` builds, pushes, signs and attests it by digest in three jobs that
   mirror the CPU image's, scope for scope, tagged `X.Y.Z-gpu` and `latest-gpu` and never `latest`.
-  Every committed real-model result came from the Modal image, not this one. On main and not yet
-  in a release. `tests/test_dockerfiles.py` holds both Dockerfiles' bases to digests, the GPU image
+  Every committed real-model result came from the Modal image, not this one.
+  `tests/test_dockerfiles.py` holds both Dockerfiles' bases to digests, the GPU image
   to the CPU install plus `[lerobot]`, and its CUDA line to the lock's; docs/any-stack.md documents
   it. Why: the roadmap's built-ahead-of-demand list (6 December 2026) names a GPU container image,
   and without one, running the LIBERO path means assembling the Modal script's system packages by
@@ -407,8 +430,8 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   forced `markdown-it-py`, a runtime dependency, from 4.2.0 down to 3.0.0. Both files are copied
   to the docs root on a release deploy, and the docs workflow probes them.
 
-- **`provael power-trace`, the servo-bus power logger for proof 2's SO-101 bench; on main, not yet
-  in a release, and never run on hardware.** `examples/so101-bench/ina226_pico.py` (MicroPython for
+- **`provael power-trace`, the servo-bus power logger for proof 2's SO-101 bench, never run on
+  hardware.** `examples/so101-bench/ina226_pico.py` (MicroPython for
   a Raspberry Pi Pico) programs an INA226, its calibration computed from the shunt resistance and
   maximum current at the top of the file, and streams a counter and the raw bus-voltage,
   shunt-voltage and current registers over USB serial. `provael power-trace` reads that stream into
@@ -424,8 +447,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   (docs/studies/so101-power-trace.md). Tested against a fake serial port only
   (`tests/test_power_trace.py`).
 
-- **`--policy onnx`: a policy exported to ONNX, run on the CPU through ONNX Runtime** (on main, not
-  yet in a release). `--model` names the `.onnx` file, and a sidecar beside it
+- **`--policy onnx`: a policy exported to ONNX, run on the CPU through ONNX Runtime.** `--model` names the `.onnx` file, and a sidecar beside it
   (`policy.provael.json`, version 1) maps observation keys onto the graph's image, state and
   constant inputs and names the action output; shapes and dtypes are checked against the graph at
   load, a frame of another size is refused rather than resized, and row 0 of a chunked output is
@@ -478,8 +500,8 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   sitemap entry, no nav entry, no search entry, and they stay under the version path rather than
   being copied to the root. Why: llmstxt.org says an `llms.txt` file's links "should therefore point
   to LLM-friendly content, such as the markdown versions of pages", and the index pointed at HTML.
-  On main, not yet in a release: twins reach /dev/ when this merges and /latest/ with the next
-  release, so until then /dev/'s `llms.txt` links /latest/ twins that do not exist yet.
+  Twins reached /dev/ when this merged and reach /latest/ with this release; until it, /dev/'s
+  `llms.txt` linked /latest/ twins that did not exist yet.
   `tests/test_mkdocs_llmstxt.py` fails on a page without a twin and on a twin that differs from
   its source anywhere but a link target; the docs workflow probes /dev/index.html.md.
 
@@ -518,7 +540,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   `docker-publish.yml` ran on every `v*` tag push, beside `release.yml` rather than after it, so a
   tag `release.yml` refused (a version `CHANGELOG.md` does not document, a red test suite, a lapsed
   OpenVEX review) still had its image built, pushed to GHCR and, with the signing above, signed.
-  On main and not yet in a release, `docker-publish.yml` is a reusable workflow that `release.yml`
+  From this release, `docker-publish.yml` is a reusable workflow that `release.yml`
   calls as its last job, after PyPI and the GitHub release, and its manual button builds nothing
   for a tag without a published GitHub release. `workflow_call` rather than `release: published`,
   which a release created with GITHUB_TOKEN never fires, or `workflow_run`, which runs main's copy
@@ -739,8 +761,8 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   Python snippet; a new entry quotes `trust-key`'s refusals.
 
 - **The quickstart says the CLI does not exit on a FAIL decision.** `provael attack` exits 0 when
-  the run completes even if `report.decision.json` says `fail`; only the GitHub Action enforces the
-  gate. An opt-in `--fail-on` is planned for the next minor.
+  the run completes even if `report.decision.json` says `fail`, unless `--fail-on` (above) is set;
+  the GitHub Action and `provael gate` enforce the gate.
 
 - **The freeze is narrowed (decided 6 December 2026).** New attack families and crosswalks wait for
   a buyer; new output formats, recipes, suites and integrations wait for proofs 1 and 2, no longer

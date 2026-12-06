@@ -13,7 +13,7 @@ Each body is ready to paste as it stands.
 
 ## 1. `submit --no-open-pr` pointed at a PR body it never printed (fixed, not to post)
 
-Fixed on main, not yet in a release. The last step `provael submit --no-open-pr` prints said
+Fixed in 0.49.0. The last step `provael submit --no-open-pr` prints said
 `--body <the summary above>` on a path that printed no summary, and the `gh`-missing path printed
 the body after the steps. Both paths now print the body below the steps, the step says
 `<the PR body below>`, and the steps are no longer hard-wrapped at 80 columns.
@@ -21,7 +21,7 @@ the body after the steps. Both paths now print the body below the steps, the ste
 
 ## 2. `test_offline_does_not_reach_pypi` tested nothing (fixed, not to post)
 
-Fixed on main, not yet in a release. `tests/test_doctor.py::test_offline_does_not_reach_pypi` used to
+Fixed in 0.49.0. `tests/test_doctor.py::test_offline_does_not_reach_pypi` used to
 patch `provael.cli.urlopen` only if that name existed, and it never did, so the test passed whatever
 `doctor` did. It now patches `urllib.request.urlopen`, the name `doctor` calls, with
 `monkeypatch.setattr`'s default `raising=True`, records any call, and fails when the `if offline:`

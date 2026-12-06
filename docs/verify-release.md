@@ -8,7 +8,7 @@ workflow's identity, not a key.
 
 !!! warning "Which releases carry what"
     The container image signature, its provenance and SBOM attestations, the `.intoto.jsonl`
-    provenance file and the OpenVEX document start with **the first release after 0.48.0**. No image
+    provenance file and the OpenVEX document start with **0.49.0**. No image
     pushed up to and including 0.48.0 is signed or attested, and no release up to and including
     0.48.0 has an `.intoto.jsonl` or an OpenVEX asset: the image commands and the `--bundle` command
     below fail for those, and they should. The release assets' attestations in GitHub's store and
@@ -21,23 +21,23 @@ workflow's identity, not a key.
 | PyPI wheel + sdist | PEP 740 attestations | `release.yml`, `publish-pypi` | see [SECURITY.md](https://github.com/provael/provael/blob/main/SECURITY.md#verifying-a-release) |
 | Release assets (wheel, sdist, SBOM, `SHA256SUMS`) | SLSA build provenance in GitHub's attestation store | `release.yml`, `github-release` | 0.42.0 onward, per SECURITY.md |
 | Release assets | `<asset>.sigstore.json` (cosign bundle) | `release.yml`, `github-release` | 0.44.0 onward, per SECURITY.md |
-| Release | `provael-X.Y.Z.intoto.jsonl` (the provenance above, as a file) | `release.yml`, `github-release` | the first release after 0.48.0 onward |
-| Release | `provael-X.Y.Z.openvex.json` (OpenVEX) | `release.yml`, from `vex/provael.openvex.json` | the first release after 0.48.0 onward |
-| Container image | cosign signature over the image digest | `docker-publish.yml`, `sign` (`sign-gpu` for `-gpu`) | the first release after 0.48.0 onward |
-| Container image | SLSA build provenance, pushed to GHCR and GitHub's store | `docker-publish.yml`, `sign` (`sign-gpu` for `-gpu`) | the first release after 0.48.0 onward |
-| Container image | CycloneDX SBOM attestation, pushed to GHCR and GitHub's store | `docker-publish.yml`, `sbom` and `sign` (`sbom-gpu` and `sign-gpu` for `-gpu`) | the first release after 0.48.0 onward |
+| Release | `provael-X.Y.Z.intoto.jsonl` (the provenance above, as a file) | `release.yml`, `github-release` | 0.49.0 onward |
+| Release | `provael-X.Y.Z.openvex.json` (OpenVEX) | `release.yml`, from `vex/provael.openvex.json` | 0.49.0 onward |
+| Container image | cosign signature over the image digest | `docker-publish.yml`, `sign` (`sign-gpu` for `-gpu`) | 0.49.0 onward |
+| Container image | SLSA build provenance, pushed to GHCR and GitHub's store | `docker-publish.yml`, `sign` (`sign-gpu` for `-gpu`) | 0.49.0 onward |
+| Container image | CycloneDX SBOM attestation, pushed to GHCR and GitHub's store | `docker-publish.yml`, `sbom` and `sign` (`sbom-gpu` and `sign-gpu` for `-gpu`) | 0.49.0 onward |
 
 ## The container images
 
 Two images share `ghcr.io/provael/provael`. `X.Y.Z` is the CPU core, multi-arch (amd64 and arm64).
-`X.Y.Z-gpu` adds the `[lerobot]` extra on a CUDA 12.8 runtime base, amd64 only; it is on main and
-not yet in a release, and this project has built it but never run it on a GPU
+`X.Y.Z-gpu` adds the `[lerobot]` extra on a CUDA 12.8 runtime base, amd64 only; it is new in
+0.49.0, and this project has built it but never run it on a GPU
 ([Provael from any stack](any-stack.md#the-gpu-image)). Each is signed and attested over its own
 digest by the same workflow identity, so every command below verifies either: resolve the tag you
 pulled.
 
 `docker-publish.yml` runs when `release.yml` calls it, as that workflow's last job, after the GitHub
-release exists; a tag `release.yml` refuses gets no image. (On main and not yet in a release; up to
+release exists; a tag `release.yml` refuses gets no image. (From 0.49.0; up to
 and including 0.48.0 it ran on the tag push.) It runs as a reusable workflow from the tag's own
 commit, and Sigstore takes the certificate identity from the called workflow, so the identity below
 still names `docker-publish.yml` at the tag, not `release.yml`.
@@ -135,7 +135,7 @@ made the attestation: one JSON line, one attestation whose subjects are the whee
 CycloneDX SBOM, the OpenVEX document and `SHA256SUMS`. It is copied into the release unchanged; it
 adds no signature of its own. `gh attestation verify --bundle` accepts a JSON-lines file.
 
-`SHA256SUMS` lists the wheel, the sdist, the SBOM and (from the first release after 0.48.0) the
+`SHA256SUMS` lists the wheel, the sdist, the SBOM and (from 0.49.0) the
 OpenVEX document, and is itself signed and attested, so once that one file is verified
 `sha256sum -c SHA256SUMS` checks the rest.
 

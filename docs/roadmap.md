@@ -18,12 +18,13 @@ publicly miss.
 1. **A calibrated predicate — target 24 October 2026, missed; new target 14 November 2026, missed;
    new target 15 December 2026**
    ([#136](https://github.com/provael/provael/issues/136)).
-   Status, 6 December 2026: the GPU arm's plan step refused the calibrate stage on the superseded
+   Status, 7 December 2026: the GPU arm's plan step refused the calibrate stage on the superseded
    headline's seeds and opening scene, and its tuning split, eval split and attacked arm walked on
    onto scenes nobody planned, which with 50 a task include the ones the re-run scores. The stage
-   now pins every rollout (`provael calibrate --pin-init-states`, on main and not yet in a release)
-   to scenes 0-39 at seeds 20-59, clear of the pinned re-run's seeds 0-4 and scenes 45-49, and
-   waits for the release that carries the flag. The 14 November date was missed, decided on
+   now pins every rollout (`provael calibrate --pin-init-states`, which ships in 0.49.0 on
+   7 December 2026) to scenes 0-39 at seeds 20-59, clear of the pinned re-run's seeds 0-4 and
+   scenes 45-49. Both GPU images install 0.49.0, so the plan step no longer refuses the stage; it
+   has not run. The 14 November date was missed, decided on
    10 November. Report schema 9
    (the policy's identity, the scene each pair starts from, how each episode ended and the
    predicate it was scored against) ships in 0.48.0 (12 November 2026), so the fit and the pinned
@@ -184,9 +185,9 @@ work is a customer protocol agreed before a paid run).
   here before its result is committed under `results/`.
 - **Policies:** `stub` (CPU); `smolvla`, `pi0`, `pi05`, `pi0fast`, `groot` (LeRobot); `openvla`
   (HF transformers); `openpi` (websocket client to a π0 policy *server*); `remote` (a client for
-  any policy served over the [policy server protocol](policy-server-protocol.md), on main and not
-  yet in a release); `onnx` (a policy exported to ONNX, run on the CPU by ONNX Runtime,
-  [deployed-artifact.md](deployed-artifact.md), on main and not yet in a release). Bring-your-own
+  any policy served over the [policy server protocol](policy-server-protocol.md), new in 0.49.0);
+  `onnx` (a policy exported to ONNX, run on the CPU by ONNX Runtime,
+  [deployed-artifact.md](deployed-artifact.md), new in 0.49.0). Bring-your-own
   via the `PolicyAdapter` ABC. **`groot`, `openvla`, `openpi`, `remote` and `onnx` are registered
   scaffolding** — no real policy has been run through any of them
   here, and `provael list-policies` says so per backend. `smolvla` (the ten-task suite) and
