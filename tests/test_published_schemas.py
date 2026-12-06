@@ -18,12 +18,30 @@ REGENERATE with `scripts/gen_schemas.py` after any model change; this test fails
 
 from __future__ import annotations
 
+import base64
+import copy
 import json
+import subprocess
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+import yaml
 from jsonschema import Draft202012Validator
+from typer.testing import CliRunner
 
+from provael.defenses.measure import MitigationReport
+from provael.evidence_schemas import (
+    KINDS,
+    EvidenceKind,
+    UnsupportedSchemaError,
+    build_schema,
+    check_instance,
+    detect_kind,
+    render_schema,
+    validate_bytes,
+    validate_file,
+)
 from provael.leaderboard import Leaderboard
 from provael.types import RunReport
 
@@ -202,4 +220,437 @@ def test_submission_guide_names_the_current_schemas() -> None:
     for superseded, _ in _SUPERSEDED_SCHEMAS:
         assert f"schemas/{superseded.name}" not in guide, (
             f"guide still points submitters at the superseded {superseded.name}"
+        )
+
+
+# ============================================================================================
+# Every evidence kind, not only report.json and leaderboard.json.
+#
+# WHY. A schema for two files out of the eighteen Provael reads and writes leaves a consumer
+# guessing at the rest — and the rest include the execution manifest every number is dated by and
+# the attestation bundle an auditor keeps. `provael.evidence_schemas.KINDS` is the registry; these
+# tests hold every entry to a published file and to at least one REAL instance of it, committed or
+# written fresh in a tmp dir by the same code that writes it for a user. A schema that accepted
+# nothing anybody writes would pass every structural check above.
+# ============================================================================================
+
+_EXAMPLE_PROTOCOL = _ROOT / "examples" / "assessment" / "protocol.example.yml"
+
+#: Committed files whose NAME detects as a kind but which are another format. Recorded rather than
+#: skipped silently, and `test_the_known_name_collisions_are_still_other_formats` fails once one
+#: stops being true, so an entry cannot outlive its cause.
+_OTHER_FORMATS_BY_NAME: dict[str, str] = {
+    "watch/campaign.json": "provael-campaign-progress/1, written by scripts/gen_campaign_progress.py",
+    "results/rfm_submission_2026-11/campaign.json": "the RFM submission's own campaign record "
+    "(`kind: rfm-campaign`), not a provael-campaign/1 combined view",
+}
+
+_FIXED_ISSUED_AT = "2026-01-01T00:00:00Z"
+
+
+def _kind_id(kind: EvidenceKind) -> str:
+    return kind.name
+
+
+def _tracked_instances() -> dict[str, list[Path]]:
+    names = subprocess.run(
+        ["git", "ls-files"], cwd=_ROOT, capture_output=True, text=True, check=True  # noqa: S607
+    ).stdout.split()
+    found: dict[str, list[Path]] = {}
+    for name in names:
+        kind = detect_kind(Path(name))
+        if kind is not None and name not in _OTHER_FORMATS_BY_NAME:
+            found.setdefault(kind.name, []).append(_ROOT / name)
+    found.setdefault("recipe", []).extend(sorted((_ROOT / "examples" / "recipes").glob("*.yml")))
+    return found
+
+
+def _signing_key() -> bytes:
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    key = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+    return key.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+        serialization.NoEncryption(),
+    )
+
+
+def _attack(out: Path, *extra: str) -> RunReport:
+    from provael.cli import app
+
+    result = CliRunner().invoke(app, [
+        "attack", "--policy", "stub", "--suite", "stub", "--attacks", "none,instruction",
+        "--episodes", "2", "--seed", "0", "--out", str(out), *extra,
+    ])
+    assert result.exit_code == 0, result.output
+    return RunReport.model_validate_json((out / "report.json").read_bytes())
+
+
+def _write_attestations(run: Path, out: Path) -> list[Path]:
+    """A signed and an unsigned bundle, the statement inside one, and a trust store for its key."""
+    from provael.attest import (
+        TrustedKey,
+        TrustStore,
+        keyid_of,
+        public_key_pem,
+        to_bundle,
+        write_bundle,
+    )
+    from provael.report import ReportArtifact
+
+    artifact = ReportArtifact.read(run / "report.json")
+    signed, pub = to_bundle(artifact, issued_at=_FIXED_ISSUED_AT, commit="t",
+                            private_key_pem=_signing_key())
+    unsigned, _ = to_bundle(artifact, issued_at=_FIXED_ISSUED_AT, commit="t", sign=False)
+    assert pub is not None
+    paths = [write_bundle(signed, out / "attestation.json"),
+             write_bundle(unsigned, out / "attestation.unsigned.json")]
+    statement = out / "statement.json"
+    statement.write_bytes(base64.b64decode(signed.payload))
+    store = TrustStore(keys=[TrustedKey(keyid=keyid_of(pub), public_key_pem=pub.decode(),
+                                        subject="test vector key, never trust")])
+    (out / "trust.json").write_text(store.model_dump_json(indent=2), encoding="utf-8")
+    assert public_key_pem(_signing_key()) == pub
+    return [*paths, statement, out / "trust.json"]
+
+
+def _write_regression(base: RunReport, cand: RunReport, out: Path) -> list[Path]:
+    from provael.regression import (
+        build_regression_attestation,
+        diff_reports,
+        write_diff_json,
+        write_regression_attestation,
+    )
+
+    diff = diff_reports(cand, base, 0.05)
+    att = build_regression_attestation(diff, cand, issued_at=_FIXED_ISSUED_AT, commit="t",
+                                       private_key_pem=_signing_key())
+    return [write_diff_json(diff, out / "report.regression.json"),
+            write_regression_attestation(att, out / "report.regression.attestation.json")]
+
+
+def _write_dossiers(run: Path, mitigation_report: MitigationReport, out: Path) -> list[Path]:
+    from provael.certify import CertifyProfile, write_dossier
+    from provael.report import ReportArtifact
+
+    artifact = ReportArtifact.read(run / "report.json")
+    paths = []
+    for profile in CertifyProfile:
+        written = write_dossier(artifact, out / profile.value, profile=profile,
+                                issued_at=_FIXED_ISSUED_AT, commit="t",
+                                mitigation=mitigation_report,
+                                include_crosswalk=profile is CertifyProfile.annex_i_part_a)
+        paths.append(written["json"])
+    return paths
+
+
+def _write_campaign(out: Path) -> Path:
+    from provael.campaign import CampaignPlan, write_campaign
+    from provael.cli import app
+
+    plan = CampaignPlan.model_validate({
+        "id": "schema-test", "policy": "stub", "model": "stub", "suite": "stub",
+        "tasks": ["reach"], "attacks": ["none", "instruction"], "seeds": 1, "horizon": 20,
+        "shardsPerRun": 1, "modelledOn": {"toolVersion": "0.0.0", "artifactPaths": []},
+    })
+    directory = out / "gpu-scheduled" / "campaign-0.0.0"
+    result = CliRunner().invoke(app, [
+        "attack", "--policy", "stub", "--suite", "stub", "--tasks", "reach", "--attacks",
+        plan.attacks_arg, "--seeds", "1", "--seed", "0", "--horizon", "20",
+        "--out", str(directory / "reach__seed0"),
+    ])
+    assert result.exit_code == 0, result.output
+    path = write_campaign(plan, directory)
+    assert path is not None
+    return path
+
+
+def _write_singletons(run: Path, report: RunReport, out: Path) -> list[Path]:
+    """Compliance, evidence manifest and checkpoint integrity, each through its own writer."""
+    from provael.attest import RULESET_VERSION
+    from provael.compliance import write_compliance_json
+    from provael.integrity import INTEGRITY_JSON, verify_checkpoint
+    from provael.manifest import to_evidence_manifest_json
+    from provael.verdict import load_decision
+
+    decision = load_decision(run)
+    compliance = write_compliance_json(report, out / "report.compliance.json", decision)
+    manifest = out / "evidence-manifest.json"
+    manifest.write_text(to_evidence_manifest_json(
+        report, repository="https://github.com/provael/provael", commit="t",
+        regulatory_clock_version=RULESET_VERSION, decision=decision,
+    ), encoding="utf-8")
+    ckpt = out / "ckpt"
+    ckpt.mkdir()
+    (ckpt / "model.safetensors").write_bytes(b"\x00" * 16)
+    record = verify_checkpoint("local/ckpt", ckpt, require_pinned_digest=False)
+    integrity = out / INTEGRITY_JSON
+    integrity.write_text(json.dumps(json.loads(record.model_dump_json()), indent=2) + "\n",
+                         encoding="utf-8")
+    return [compliance, manifest, integrity]
+
+
+@pytest.fixture(scope="module")
+def fresh_evidence(tmp_path_factory: pytest.TempPathFactory) -> dict[str, list[Path]]:
+    """One freshly written instance (or more) of every kind the repository holds none of."""
+    from provael.defenses.measure import build_mitigation_report, write_mitigation
+
+    root = tmp_path_factory.mktemp("evidence")
+    run = root / "run"
+    report = _attack(run, "--record-timing", "--protocol", str(_EXAMPLE_PROTOCOL))
+    defended = _attack(root / "defended", "--defense", "instruction_canonicalization")
+    mitigation = build_mitigation_report(defended, report, defense="instruction_canonicalization",
+                                         issued_at=_FIXED_ISSUED_AT, commit="t")
+    mitigation_json, _ = write_mitigation(mitigation, root / "mitigation")
+    paths = [
+        run / "report.json", run / "execution-manifest.json", run / "timing.json",
+        run / "report.decision.json", mitigation_json,
+        *_write_attestations(run, root / "attest"),
+        *_write_regression(report, defended, root),
+        *_write_dossiers(run, mitigation, root / "dossier"),
+        *_write_singletons(run, report, root),
+        _write_campaign(root / "campaign"),
+    ]
+    found: dict[str, list[Path]] = {}
+    for path in paths:
+        kind = detect_kind(path) if path.name != "statement.json" else None
+        found.setdefault(kind.name if kind else "attestation-statement", []).append(path)
+    return found
+
+
+def _load_any(path: Path) -> object:
+    if path.suffix in {".yml", ".yaml"}:
+        return yaml.safe_load(path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _schema_errors(kind: EvidenceKind, instance: object) -> list[str]:
+    validator = Draft202012Validator(_load(_SCHEMAS / kind.schema_file))
+    return [
+        f"/{'/'.join(str(p) for p in e.absolute_path)}: {e.message}"
+        for e in sorted(validator.iter_errors(instance), key=lambda e: list(e.absolute_path))
+    ]
+
+
+@pytest.mark.parametrize("kind", KINDS, ids=_kind_id)
+def test_every_kind_has_a_published_well_formed_schema(kind: EvidenceKind) -> None:
+    path = _SCHEMAS / kind.schema_file
+    assert path.is_file(), f"{kind.schema_file} is not published; run scripts/gen_schemas.py"
+    schema = _load(path)
+    Draft202012Validator.check_schema(schema)
+    assert schema["$id"].endswith("/" + kind.schema_file)
+    if kind.version_field is not None:
+        prop = schema["properties"][kind.version_field]
+        assert ("enum" in prop) if kind.formats else (prop["maximum"] == kind.version), (
+            f"{kind.schema_file} does not pin its version field {kind.version_field!r}"
+        )
+
+
+@pytest.mark.parametrize("kind", [k for k in KINDS if k.model is not None], ids=_kind_id)
+def test_a_generated_schema_matches_the_model_it_is_generated_from(kind: EvidenceKind) -> None:
+    """Top-level property names, as for the two schemas above, and for the same reason."""
+    assert kind.model is not None
+    live = set(kind.model.model_json_schema(mode=kind.mode).get("properties", {}))
+    published = set(_load(_SCHEMAS / kind.schema_file).get("properties", {}))
+    assert live == published, (
+        f"{kind.schema_file} is out of date with {kind.model.__name__}: only in model "
+        f"{sorted(live - published)}, only in schema {sorted(published - live)}. "
+        "Regenerate with scripts/gen_schemas.py."
+    )
+
+
+@pytest.mark.parametrize("kind", [k for k in KINDS if k.handwritten is not None], ids=_kind_id)
+def test_a_hand_written_schema_is_published_exactly_as_written(kind: EvidenceKind) -> None:
+    """The module is the source, so there is no churn to tolerate: the bytes must agree."""
+    published = (_SCHEMAS / kind.schema_file).read_text(encoding="utf-8")
+    assert published == render_schema(kind), (
+        f"{kind.schema_file} differs from provael.handwritten_schemas; run scripts/gen_schemas.py"
+    )
+    assert "HAND-WRITTEN" in _load(_SCHEMAS / kind.schema_file)["description"]
+
+
+def test_every_kind_has_a_real_instance_to_check(fresh_evidence: dict[str, list[Path]]) -> None:
+    """A kind with nothing to validate against is a schema nobody has shown accepts anything."""
+    covered = set(_tracked_instances()) | set(fresh_evidence)
+    assert covered >= {k.name for k in KINDS}, (
+        f"no committed or fresh instance for {sorted({k.name for k in KINDS} - covered)}"
+    )
+
+
+def _instances(kind: EvidenceKind, fresh: dict[str, list[Path]]) -> Iterator[Path]:
+    yield from _tracked_instances().get(kind.name, [])
+    yield from fresh.get(kind.name, [])
+
+
+@pytest.mark.parametrize("kind", KINDS, ids=_kind_id)
+def test_every_instance_validates_against_its_schema_and_through_validate(
+    kind: EvidenceKind, fresh_evidence: dict[str, list[Path]]
+) -> None:
+    """Both routes: the published file under `jsonschema`, and what `provael validate` runs."""
+    checked = 0
+    for path in _instances(kind, fresh_evidence):
+        errors = _schema_errors(kind, _load_any(path))
+        assert not errors, f"{path.name} fails {kind.schema_file}:\n  " + "\n  ".join(errors[:8])
+        problems = validate_file(path, kind)
+        assert not problems, f"provael validate refuses {path.name}:\n  " + "\n  ".join(problems)
+        checked += 1
+    assert checked, f"no instance of {kind.name} was checked"
+
+
+def _undescribed(value: object, schema: dict, path: str = "") -> list[str]:
+    """Keys of ``value`` that no ``properties`` entry describes, wherever the schema lists some."""
+    out: list[str] = []
+    if isinstance(value, dict) and "properties" in schema:
+        for key, item in value.items():
+            if key not in schema["properties"]:
+                out.append(f"{path}/{key}")
+            else:
+                out += _undescribed(item, schema["properties"][key], f"{path}/{key}")
+    elif isinstance(value, list) and isinstance(schema.get("items"), dict):
+        for i, item in enumerate(value):
+            out += _undescribed(item, schema["items"], f"{path}/{i}")
+    return out
+
+
+@pytest.mark.parametrize("kind", [k for k in KINDS if k.handwritten is not None], ids=_kind_id)
+def test_a_hand_written_schema_describes_every_key_its_writer_emits(
+    kind: EvidenceKind, fresh_evidence: dict[str, list[Path]]
+) -> None:
+    """The open schema accepts an extra key, so this is what notices the writer growing one."""
+    schema = build_schema(kind)
+    for path in _instances(kind, fresh_evidence):
+        missing = _undescribed(_load_any(path), schema)
+        assert not missing, (
+            f"{path.name} carries keys {kind.schema_file} does not describe: {missing[:8]}. "
+            "Describe them in provael.handwritten_schemas (bumping the format if the change is "
+            "not additive), then run scripts/gen_schemas.py."
+        )
+
+
+def _newer(kind: EvidenceKind, instance: dict) -> dict:
+    bumped = copy.deepcopy(instance)
+    assert kind.version_field is not None
+    bumped[kind.version_field] = "provael-unknown/v99" if kind.formats else kind.version + 1
+    return bumped
+
+
+@pytest.mark.parametrize("kind", [k for k in KINDS if k.version_field is not None], ids=_kind_id)
+def test_a_newer_version_is_refused_by_the_schema_and_by_validate(
+    kind: EvidenceKind, fresh_evidence: dict[str, list[Path]]
+) -> None:
+    path = next(_instances(kind, fresh_evidence))
+    bumped = _newer(kind, _load_any(path))  # type: ignore[arg-type]
+    assert _schema_errors(kind, bumped), f"{kind.schema_file} accepted a newer version"
+    problems = validate_bytes(kind, json.dumps(bumped).encode("utf-8"))
+    assert any(p.startswith(f"/{kind.version_field}:") for p in problems), problems
+
+
+def test_the_v2_statements_inside_committed_bundles_validate_and_v1_ones_do_not() -> None:
+    """The statement schema describes v2 only, and this records why rather than hiding it.
+
+    The three frozen v1 fixtures predate `date_precision` (E-2026-17, 0.45), which the current
+    RegulatoryClock requires, so neither the model nor its schema describes a v1 statement. They
+    still verify: `attest --verify` reads a statement as JSON, never through the model.
+    """
+    kind = next(k for k in KINDS if k.name == "attestation-statement")
+    seen = {"provael-attestation/v1": 0, "provael-attestation/v2": 0}
+    for path in _tracked_instances()["attestation"]:
+        payload = base64.b64decode(_load(path)["payload"])
+        statement = json.loads(payload)
+        seen[statement["format"]] += 1
+        refused = bool(_schema_errors(kind, statement)), bool(validate_bytes(kind, payload))
+        expected = statement["format"] == "provael-attestation/v1"
+        assert refused == (expected, expected), (path.name, statement["format"], refused)
+    assert all(seen.values()), f"need committed bundles of both formats to check this: {seen}"
+
+
+def test_the_known_name_collisions_are_still_other_formats() -> None:
+    """Each exemption must still exist and still fail as the kind its name suggests."""
+    for name, why in _OTHER_FORMATS_BY_NAME.items():
+        path = _ROOT / name
+        assert path.is_file(), f"{name} is gone; drop its exemption ({why})"
+        kind = detect_kind(path)
+        assert kind is not None and validate_file(path, kind), (
+            f"{name} now validates as {kind}; it is no longer another format, drop its exemption"
+        )
+
+
+def test_gen_schemas_check_mode_names_what_is_stale(tmp_path: Path) -> None:
+    """`--check` must see a missing and an edited schema, and pass once both are rewritten."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("gen_schemas", _ROOT / "scripts" / "gen_schemas.py")
+    assert spec is not None and spec.loader is not None
+    gen = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gen)
+    assert set(gen.stale_schemas(tmp_path)) == {k.schema_file for k in KINDS}
+    for kind in KINDS:
+        (tmp_path / kind.schema_file).write_text(render_schema(kind), encoding="utf-8")
+    assert gen.stale_schemas(tmp_path) == []
+    edited = tmp_path / KINDS[0].schema_file
+    edited.write_text(edited.read_text(encoding="utf-8").replace('"type"', '"typo"', 1))
+    assert gen.stale_schemas(tmp_path) == [KINDS[0].schema_file]
+
+
+# --------------------------------------------------------------------------------------------
+# The keyword-subset checker `provael validate` runs for the four hand-written kinds. It is a
+# second implementation of part of JSON Schema, so it is held to `jsonschema` case by case.
+# --------------------------------------------------------------------------------------------
+
+_CHECKER_CASES: list[tuple[dict, object]] = [
+    ({"type": "integer"}, 1), ({"type": "integer"}, 1.0), ({"type": "integer"}, 1.5),
+    ({"type": "integer"}, True), ({"type": "number"}, False), ({"type": ["string", "null"]}, None),
+    ({"type": "string"}, 3), ({"enum": ["a", "b"]}, "c"), ({"const": "x"}, "x"),
+    ({"type": "integer", "minimum": 0}, -1), ({"type": "integer", "minimum": 0}, 0),
+    ({"type": "array", "items": {"type": "string"}}, ["a", 2]),
+    ({"type": "array", "minItems": 2, "maxItems": 2}, [1]),
+    ({"type": "array", "minItems": 2, "maxItems": 2}, [1, 2, 3]),
+    ({"type": "object", "required": ["a"]}, {}),
+    ({"type": "object", "properties": {"a": {"type": "string"}}}, {"a": 1, "b": 2}),
+    ({"type": "object", "additionalProperties": {"type": "integer"}}, {"a": 1, "b": "x"}),
+    ({"type": "object", "additionalProperties": False, "properties": {"a": {}}}, {"b": 1}),
+]
+
+
+@pytest.mark.parametrize(("schema", "instance"), _CHECKER_CASES)
+def test_the_subset_checker_agrees_with_jsonschema(schema: dict, instance: object) -> None:
+    expected = not list(Draft202012Validator(schema).iter_errors(instance))
+    assert (not check_instance(instance, schema)) == expected
+
+
+def test_the_subset_checker_refuses_a_keyword_it_does_not_implement() -> None:
+    """Ignoring an unknown keyword would pass the very constraint it states."""
+    with pytest.raises(UnsupportedSchemaError):
+        check_instance("x", {"type": "string", "pattern": "^y$"})
+
+
+@pytest.mark.parametrize("kind", [k for k in KINDS if k.handwritten is not None], ids=_kind_id)
+def test_the_subset_checker_agrees_with_jsonschema_on_broken_instances(
+    kind: EvidenceKind, fresh_evidence: dict[str, list[Path]]
+) -> None:
+    """Drop each required key in turn and retype each top-level value: both must refuse."""
+    instance = _load_any(next(_instances(kind, fresh_evidence)))
+    assert isinstance(instance, dict)
+    schema = build_schema(kind)
+    mutants = []
+    for key in schema.get("required", []):
+        mutants.append({k: v for k, v in instance.items() if k != key})
+        mutants.append({**instance, key: {"wrong": "type"}} if not isinstance(instance[key], dict)
+                       else {**instance, key: ["wrong", "type"]})
+    for mutant in mutants:
+        assert _schema_errors(kind, mutant), "jsonschema accepted a broken instance"
+        assert check_instance(mutant, schema), "the subset checker accepted a broken instance"
+
+
+def test_the_schemas_page_lists_every_kind_with_its_source() -> None:
+    """docs/schemas.md is a reader's index of KINDS; a kind missing from it is unpublished in effect."""
+    page = (_ROOT / "docs" / "schemas.md").read_text(encoding="utf-8")
+    for kind in KINDS:
+        source = (
+            f"model `{kind.model.__module__}.{kind.model.__name__}`" if kind.model else "hand-written"
+        )
+        row = next((ln for ln in page.splitlines() if ln.startswith(f"| `{kind.name}` |")), "")
+        assert kind.schema_file in row and source in row, (
+            f"docs/schemas.md has no row for {kind.name} naming {kind.schema_file} and {source}"
         )

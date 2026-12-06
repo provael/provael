@@ -36,6 +36,35 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Added
 
+- **A published JSON Schema for every evidence file Provael writes or reads, not only
+  `report.json` and `leaderboard.json`.** Sixteen more under `schemas/`: the execution manifest,
+  the release decision, the compliance report, the attestation bundle and the v2 statement inside
+  it, the trust store, the mitigation report, the regression diff and its attestation, the
+  checkpoint-integrity record, the acceptance protocol, the recipe, and, hand-written because they
+  are built as plain dicts with no model, the evidence manifest, the dossier, the campaign view and
+  the timing sidecar. `scripts/gen_schemas.py` writes them all from one registry
+  (`provael.evidence_schemas.KINDS`) and gains `--check`; each schema caps or pins the file's own
+  version, and `tests/test_published_schemas.py` validates each against a committed file or one
+  written fresh by the same code a user runs. No serialised output changes; `report.v9` and
+  `leaderboard.v7` gain a `$comment` naming their model, and `leaderboard.v7` loses a stray leading
+  space in one description. Why: a consumer of the execution manifest every number is dated by,
+  or of the bundle an auditor keeps, had no machine-checkable contract for it.
+- **`provael validate <file>...`** checks evidence files against those schemas: the kind from the
+  file name or `--kind`, one line per file, exit 0 when all are valid, 1 when one is invalid, 2
+  when one could not be checked (2 outranks 1). It loads each file through the pydantic model its
+  schema comes from, and checks the four hand-written kinds with a checker that refuses any schema
+  keyword it does not implement; `jsonschema` stays a development dependency. `docs/schemas.md`
+  lists every kind and what is not covered. Why: the schemas are only useful in a gate if a gate
+  can run them without writing its own validator.
+- **`docs/attestation-format.md` states the v2 attestation byte by byte, with test vectors.** The
+  363-byte signed message, the 306-byte record inside it, the key id rule and the verification
+  order, plus a bundle signed with a published test key under `tests/vectors/attestation/`.
+  `tests/test_attestation_vectors.py` checks that Provael verifies the vectors, that the message
+  rebuilt from the page's rules is the one `attest.py` signs, and that `openssl` alone verifies
+  them and the page's `jq` and `openssl` recipe runs as written (skipped, not passed, where those
+  tools are missing). Why: a signature that only one implementation can check is one nobody else
+  can audit.
+
 - **The notebooks are rendered on the docs site, without being run.** An in-repo MkDocs hook,
   `scripts/docs_hooks/notebooks.py`, reads each `notebooks/*.ipynb` as JSON at build time and adds
   a page per notebook under a new Notebooks section: its Markdown, its code and any text output

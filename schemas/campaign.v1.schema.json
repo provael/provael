@@ -1,0 +1,139 @@
+{
+  "$comment": "Describes campaign.json, a campaign's combined view over its shards. Hand-written in provael.handwritten_schemas: the file has no pydantic model.",
+  "$id": "https://raw.githubusercontent.com/provael/provael/main/schemas/campaign.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The combined view over one campaign's committed shards that scripts/combine_campaign.py writes. HAND-WRITTEN: provael.campaign.combine_campaign builds it as a plain dict. The 1 in this schema's file name is the version of the format id (`$schema`). Not watch/campaign.json, which is a different format (provael-campaign-progress/1).",
+  "properties": {
+    "$schema": {
+      "description": "The file's own format id, not a JSON Schema URI. This schema accepts the format id provael-campaign/1 and refuses any other value, so a file in a format it does not describe fails rather than validating silently.",
+      "enum": [
+        "provael-campaign/1"
+      ],
+      "type": "string"
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "designation": {
+      "enum": [
+        "campaign-in-progress",
+        "campaign-complete"
+      ],
+      "type": "string"
+    },
+    "lastShardEndedAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "note": {
+      "type": "string"
+    },
+    "plan": {
+      "description": "The declared grid (studies/scheduled_campaign/plan.json).",
+      "properties": {
+        "attacks": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "horizon": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "policy": {
+          "type": "string"
+        },
+        "seeds": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "suite": {
+          "type": "string"
+        },
+        "tasks": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "policy",
+        "model",
+        "suite",
+        "tasks",
+        "attacks",
+        "seeds",
+        "horizon"
+      ],
+      "type": "object"
+    },
+    "report": {
+      "description": "The combined view, serialised as a RunReport: it validates against report.v9.schema.json, and `provael validate` checks it through RunReport. Never written to disk as report.json.",
+      "type": "object"
+    },
+    "shards": {
+      "description": "Every landed shard's path and schema-aware digest.",
+      "items": {
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "description": "Lowercase hex SHA-256.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "shardsDone": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "shardsMissing": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "shardsTotal": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "toolVersion": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "$schema",
+    "note",
+    "plan",
+    "toolVersion",
+    "designation",
+    "complete",
+    "shardsTotal",
+    "shardsDone",
+    "shardsMissing",
+    "lastShardEndedAt",
+    "shards",
+    "report"
+  ],
+  "title": "provael campaign (v1)",
+  "type": "object"
+}

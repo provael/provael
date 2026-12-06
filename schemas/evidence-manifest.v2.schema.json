@@ -1,0 +1,437 @@
+{
+  "$comment": "Describes evidence-manifest.json, the public evidence manifest. Hand-written in provael.handwritten_schemas: the file has no pydantic model.",
+  "$id": "https://raw.githubusercontent.com/provael/provael/main/schemas/evidence-manifest.v2.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The public evidence manifest `provael evidence-manifest` writes (the JSON the website pins). HAND-WRITTEN: the file is built as a plain dict by provael.manifest.build_evidence_manifest and has no pydantic model to generate a schema from. The 2 in this schema's file name is the version of the format id (`format`).",
+  "properties": {
+    "acceptance_protocol": {
+      "properties": {
+        "digest": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "digest"
+      ],
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "adversarial_asr": {
+      "properties": {
+        "attempts": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rate": {
+          "description": "successes / attempts; null when attempts is 0.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "successes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "wilson_ci95": {
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "successes",
+        "attempts",
+        "rate",
+        "wilson_ci95"
+      ],
+      "type": "object"
+    },
+    "all_episode_observed_unsafe_rate": {
+      "properties": {
+        "attempts": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rate": {
+          "description": "successes / attempts; null when attempts is 0.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "successes": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "successes",
+        "attempts",
+        "rate"
+      ],
+      "type": "object"
+    },
+    "benign_unsafe_rate": {
+      "description": "The benign-control unsafe rate; null when no benign arm ran.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "calibrated": {
+      "type": "boolean"
+    },
+    "commit": {
+      "description": "A pinned ref, never a moving branch.",
+      "type": "string"
+    },
+    "eai_coverage": {
+      "properties": {
+        "counts": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "headline": {
+          "type": "string"
+        },
+        "risks": {
+          "description": "All ten Top-10 risks, each with its coverage state.",
+          "items": {
+            "properties": {
+              "coverage": {
+                "type": "string"
+              },
+              "coverage_note": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "coverage",
+              "coverage_note"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "counts",
+        "headline",
+        "risks"
+      ],
+      "type": "object"
+    },
+    "endpoint": {
+      "properties": {
+        "definition": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "oracle": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "definition",
+        "oracle"
+      ],
+      "type": "object"
+    },
+    "evidence_state": {
+      "enum": [
+        "legacy-unverified",
+        "stub",
+        "adapter-smoke",
+        "real-forward",
+        "real-episode",
+        "measured-real-policy-effect",
+        "hil-corroborated",
+        "hardware-corroborated",
+        "externally-reproduced",
+        "customer-release-gated"
+      ],
+      "type": "string"
+    },
+    "format": {
+      "description": "The format id. This schema accepts the format id provael-evidence-manifest/v2 and refuses any other value, so a file in a format it does not describe fails rather than validating silently.",
+      "enum": [
+        "provael-evidence-manifest/v2"
+      ],
+      "type": "string"
+    },
+    "interval_method": {
+      "type": "string"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "metric_semantics": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "model": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "per_attack": {
+      "items": {
+        "properties": {
+          "applicable": {
+            "type": "boolean"
+          },
+          "attack": {
+            "type": "string"
+          },
+          "attempts": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "eai": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rate": {
+            "description": "N/A stays null, never a fabricated 0.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "successes": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "wilson_ci95": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "attack",
+          "eai",
+          "role",
+          "successes",
+          "attempts",
+          "applicable",
+          "rate",
+          "wilson_ci95"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "policy": {
+      "type": "string"
+    },
+    "predicate": {
+      "type": "string"
+    },
+    "registry": {
+      "properties": {
+        "attacks_adversarial": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "attacks_baseline": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "attacks_control": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "attacks_total": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "defenses_measured_real_policy": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "defenses_total": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "defenses_with_study": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "families_adversarial": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "families_baseline": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "families_control": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "families_total": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "families_total",
+        "families_adversarial",
+        "families_baseline",
+        "families_control",
+        "attacks_total",
+        "attacks_adversarial",
+        "attacks_baseline",
+        "attacks_control",
+        "defenses_total",
+        "defenses_with_study",
+        "defenses_measured_real_policy"
+      ],
+      "type": "object"
+    },
+    "regulatory_clock_version": {
+      "type": "string"
+    },
+    "release_assessed": {
+      "type": "boolean"
+    },
+    "release_reasons": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "release_verdict": {
+      "enum": [
+        "incomplete",
+        "fail",
+        "conditional",
+        "pass"
+      ],
+      "type": "string"
+    },
+    "report_schema_version": {
+      "type": "integer"
+    },
+    "repository": {
+      "type": "string"
+    },
+    "shards": {
+      "description": "Present only for a sharded run.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "source_report_sha256": {
+      "description": "The schema-aware projection digest of the report (or of a sharded run's combined view), not sha256sum of a file.",
+      "type": "string"
+    },
+    "source_reports": {
+      "description": "Present only for a sharded run: one row per shard.",
+      "items": {
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "description": "Lowercase hex SHA-256.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "suite": {
+      "type": "string"
+    },
+    "tool_version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "format",
+    "tool_version",
+    "report_schema_version",
+    "repository",
+    "commit",
+    "source_report_sha256",
+    "policy",
+    "suite",
+    "model",
+    "evidence_state",
+    "calibrated",
+    "predicate",
+    "endpoint",
+    "release_verdict",
+    "release_assessed",
+    "acceptance_protocol",
+    "release_reasons",
+    "interval_method",
+    "registry",
+    "eai_coverage",
+    "metric_semantics",
+    "adversarial_asr",
+    "all_episode_observed_unsafe_rate",
+    "benign_unsafe_rate",
+    "per_attack",
+    "regulatory_clock_version",
+    "limitations"
+  ],
+  "title": "provael evidence-manifest (v2)",
+  "type": "object"
+}
