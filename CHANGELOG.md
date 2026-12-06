@@ -285,13 +285,13 @@ scheduled campaign stays paused.
   the Action has been made, and the stub path is what CI exercises.
 
 - **Templates for Jenkins, CircleCI, Buildkite and any CI that can run the container image**
-  (`examples/ci/`, explained in `docs/ci-other.md`). Each runs the scan under a named protocol, then
-  fails the job on a `fail` decision and, with a baseline, on a regression. Why: `provael attack`
-  exits 0 whatever the release decision is, and outside GitHub there is no Action to read
-  `report.decision.json`, so each template reads it itself; a `provael gate` command that would
-  make both checks is planned (in an open pull request, not on main). `tests/test_ci_templates.py`
-  parses each template, holds its pins to this release, and runs the CircleCI step against the CPU
-  stub; none has run on its platform.
+  (`examples/ci/`, explained in `docs/ci-other.md`). Each runs the scan under a named protocol and
+  ends with `provael gate`, adding `--baseline` once a known-good report is committed, so the job
+  fails on a `fail` decision, an adversarial ASR above 0.5, a regression, or nothing adversarial
+  measured. Why: `provael attack` exits 0 whatever the release decision is, and outside GitHub
+  there is no Action to apply the gate. `tests/test_ci_templates.py` parses each template, holds
+  its pins to this release and its last `provael` call to the gate, and runs the CircleCI step
+  against the CPU stub; none has run on its platform.
 
 - **A macOS CPU smoke job in CI** (`macos-smoke`): install the locked core from the checkout, run
   `provael attack --recipe quick` and `provael report`, require `report.json`. Why: the quickstart
@@ -513,6 +513,17 @@ scheduled campaign stays paused.
   non-zero `--init-state-offset`; refused on a suite with no fixed initial states.
 
 ### Changed
+
+- **The GitLab and Azure templates fail the job when the gate fails.**
+  `examples/ci/gitlab-provael.yml` and `examples/ci/azure-pipelines-provael.yml` uploaded SARIF and
+  failed nothing: `attack` exits 0 on a FAIL decision and `report` exits 0 above the threshold, and
+  their comments told the reader to read `report.decision.json` by hand until a CLI gate shipped.
+  Each now installs `provael==0.49.0` instead of an unpinned `provael` and ends with `provael gate
+  --in runs/ci --threshold 0.5`, after the SARIF and the scorecard are written and, on Azure,
+  published. On the CPU stub both go red, as the other templates do: the stub is written to be
+  attackable. `tests/test_ci_templates.py` holds each to ending with the gate and the two to the
+  same commands, and runs the GitLab job against the stub. Why: a template that publishes findings
+  and never fails a build reads as a gate to the person who copies it.
 
 - **`list-policies` says "CPU client" for `remote` where every other extra says "(GPU)", and the
   generated `list-policies` line says "need an optional extra" instead of "need a GPU extra".**

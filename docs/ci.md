@@ -58,6 +58,11 @@ Its options mirror the Action's inputs: `--threshold`, `--baseline`, `--regressi
 also gates on their own slices) and `--release-mode`. The rule lives in one module,
 `provael.gate`, and a test holds it to the Action's own copy case by case.
 
+From 0.49.0 every template in
+[`examples/ci/`](https://github.com/provael/provael/tree/main/examples/ci) for a system other than
+GitHub (Jenkins, CircleCI, Buildkite, GitLab, Azure Pipelines and a plain-container script) ends
+with `provael gate`, so each applies this rule: [CI outside GitHub](ci-other.md).
+
 ## `provael attack --fail-on`
 
 `provael attack` exits 0 whenever the run completes, even when its release decision is `fail`.

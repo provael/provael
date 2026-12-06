@@ -1,8 +1,16 @@
-# Azure Pipelines: run a Provael red-team and render findings in the Scans tab.
+# Azure Pipelines: run a Provael red-team, render findings in the Scans tab, and fail the pipeline
+# when the gate fails.
 # Install the free "SARIF SAST Scans Tab" extension to view *.sarif from the CodeAnalysisLogs
 # artifact: https://marketplace.visualstudio.com/items?itemName=sariftools.scans
 #
 # CPU stub by default. For a real policy use a GPU agent + the [lerobot] extra.
+#
+# The pipeline ends with `provael gate`, the GitHub Action's rule as a command (docs/ci.md): it
+# exits 1 when nothing adversarial was measured or the pooled adversarial ASR is above --threshold.
+# Add `--baseline <a known-good report.json>` to fail on a regression as well, and run the scan with
+# `--protocol <file>` to fail on a `fail` release decision. On the CPU stub the pipeline goes red:
+# the stub is a fixture written to be attackable, so its adversarial ASR is above 0.5, which is the
+# failing path working, not a finding about any policy.
 trigger:
   - main
 pr:
@@ -16,20 +24,23 @@ steps:
     inputs:
       versionSpec: '3.12'
 
-  - script: pip install provael
+  - script: python -m pip install --no-cache-dir 'provael==0.49.0'
     displayName: Install Provael
 
-  # This step writes the SARIF and the scorecard but does NOT fail the pipeline: `report` exits 0
-  # above the threshold, and so does `attack` on a FAIL decision. Only the GitHub Action enforces
-  # the gate today (scripts/action/enforce_gate.py); read report.decision.json to gate here.
+  # Writes the SARIF and the scorecard. Neither command fails the pipeline: `report` exits 0 above
+  # the threshold, and `attack` exits 0 on a FAIL decision. The gate step below decides.
   - script: |
       provael attack --recipe ci-gate --format sarif --sarif-out "$(Build.ArtifactStagingDirectory)/provael.sarif" --out runs/ci
       provael report --in runs/ci --format scorecard --threshold 0.5
     displayName: Provael red-team scan
 
-  # Publish to the folder the SARIF Scans Tab reads.
+  # Publish to the folder the SARIF Scans Tab reads, before the gate, so the findings are there
+  # whichever way it goes.
   - task: PublishBuildArtifacts@1
     condition: always()
     inputs:
       PathtoPublish: '$(Build.ArtifactStagingDirectory)'
       ArtifactName: CodeAnalysisLogs
+
+  - script: provael gate --in runs/ci --threshold 0.5
+    displayName: Provael gate

@@ -1,27 +1,27 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Sattyam Jain
-"""The CI templates outside GitHub parse, name the current release, and fail the job on a ``fail``.
+"""The CI templates outside GitHub parse, name the current release, and end with ``provael gate``.
 
 WHY. ``examples/ci/`` held GitHub Actions, GitLab and Azure files, and nothing for Jenkins,
 CircleCI, Buildkite or a plain container. A template an adopter copies is only worth something if
 it runs, and nothing here can run a Jenkins controller or a CircleCI job. So this file checks what
 can be checked offline: each one parses as its format, each shell body passes ``bash -n``, each names
-the release this tree builds, and the decision check they share fails on ``fail`` and on a missing
-decision file. The CircleCI job's scan-and-gate step is then run for real against the CPU stub,
-and the Jenkins and Buildkite steps are held to the same text, so that one run covers all three.
+the release this tree builds, and each ends with ``provael gate``. The CircleCI job's scan-and-gate
+step is then run for real against the CPU stub, and the Jenkins and Buildkite steps are held to the
+same text, so that one run covers all three; the GitLab job is run the same way, and the Azure
+pipeline is held to its commands.
 
-WHY THE TEMPLATES CARRY THEIR OWN CHECK. ``provael attack`` exits 0 whatever the release decision
-is unless ``--fail-on`` is set; the Action reads ``report.decision.json`` in
-``scripts/action/enforce_gate.py``, and a template has no Action. Each template therefore reads
-the decision itself, and runs ``provael report --baseline`` (which exits 1 on a regression).
-``provael gate`` (0.49.0) makes both checks in one call but also applies the Action's ASR threshold
-and nothing-measured rule, so these four keep their two checks, which fail on the decision and the
-regression alone.
+WHY EVERY TEMPLATE ENDS WITH ``provael gate``. ``provael attack`` exits 0 whatever the release
+decision is unless ``--fail-on`` is set, and ``provael report`` exits 0 above a threshold, so a
+template that only scans fails nothing; GitLab's and Azure's did exactly that until 0.49.0. The
+four newer templates first read ``report.decision.json`` with a one-line Python check and ran
+``provael report --baseline``, and said they would switch once a release shipped ``provael gate``.
+0.49.0 ships it, so all six apply one rule, the Action's (``provael.gate``): the threshold, the
+regression, the release decision and nothing adversarial measured.
 """
 
 from __future__ import annotations
 
-import json
 import re
 import shutil
 import subprocess
@@ -42,17 +42,18 @@ CIRCLECI = CI / "circleci-provael.yml"
 BUILDKITE = CI / "buildkite-provael.yml"
 CONTAINER = CI / "container-provael.sh"
 TEMPLATES = (JENKINS, CIRCLECI, BUILDKITE, CONTAINER)
+#: The two SARIF-publishing templates: no protocol, a threshold, findings uploaded as SARIF.
+GITLAB = CI / "gitlab-provael.yml"
+AZURE = CI / "azure-pipelines-provael.yml"
+SARIF_TEMPLATES = (GITLAB, AZURE)
+ALL_TEMPLATES = (*TEMPLATES, *SARIF_TEMPLATES)
 DOC = ROOT / "docs" / "ci-other.md"
 EXAMPLE_PROTOCOL = ROOT / "examples" / "assessment" / "protocol.example.yml"
 
-#: The release-decision check every template carries, character for character: exit 1 on "fail",
-#: and a traceback (non-zero) when the decision file is missing.
-DECISION_CHECK = (
-    'import json, sys; verdict = json.load(open(sys.argv[1]))["verdict"]; '
-    'print("release decision:", verdict); sys.exit(verdict == "fail")'
-)
-REGRESSION_CHECK = "report --in runs/provael --baseline .provael/baseline.report.json"
 SCAN = "attack --recipe ci-gate --protocol .provael/protocol.yml"
+#: The gate the four protocol templates end with, with and without a committed baseline.
+GATE = "gate --in runs/provael --protocol .provael/protocol.yml"
+GATE_WITH_BASELINE = f"{GATE} --baseline .provael/baseline.report.json"
 #: A provael pin an adopter copies: a pip requirement or the container image tag.
 PIN = re.compile(
     r"provael(?:\[[\w,]+\])?==(\d+\.\d+\.\d+)|ghcr\.io/provael/provael:(\d+\.\d+\.\d+)"
@@ -172,7 +173,7 @@ def test_every_shell_body_parses(path: Path, tmp_path: Path) -> None:
 # --------------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("path", [*TEMPLATES, DOC], ids=lambda p: p.name)
+@pytest.mark.parametrize("path", [*TEMPLATES, *SARIF_TEMPLATES, DOC], ids=lambda p: p.name)
 def test_every_pin_names_the_current_release(path: Path) -> None:
     text = path.read_text(encoding="utf-8")
     pins = [a or b for a, b in PIN.findall(text)]
@@ -203,14 +204,23 @@ def test_every_install_spec_pin_names_the_current_release() -> None:
     assert not stale, f"this tree is {__version__}, but: {stale}"
 
 
+def _flat(path: Path) -> str:
+    """A protocol template's shell, as the shell sees it, continuations joined, on one line."""
+    return " ".join("\n".join(_shell_bodies(path)).replace("\\\n", " ").split())
+
+
 @pytest.mark.parametrize("path", TEMPLATES, ids=lambda p: p.name)
-def test_every_template_scans_then_checks_the_decision_and_the_baseline(path: Path) -> None:
-    text = path.read_text(encoding="utf-8")
-    flat = " ".join(text.replace("\\\n", " ").split())
+def test_every_protocol_template_scans_then_gates_with_and_without_a_baseline(path: Path) -> None:
+    """The scan writes the decision under the protocol; the gate reads it, gates the protocol's
+    critical attacks on their own slices in the regression diff, and diffs against the baseline
+    once one is committed. The one-line decision check the templates carried before is gone."""
+    flat = _flat(path)
     assert SCAN in flat, f"{path.name} does not run the scan under the protocol"
-    assert text.count(DECISION_CHECK) == 1, f"{path.name} lost the release-decision check"
-    assert REGRESSION_CHECK in flat, f"{path.name} lost the regression check"
-    assert "provael gate" in text, f"{path.name} does not say how it differs from `provael gate`"
+    assert "if [ -f .provael/baseline.report.json ]; then" in flat, f"{path.name} lost the branch"
+    assert GATE_WITH_BASELINE in flat, f"{path.name} does not gate against the baseline"
+    assert flat.count(GATE) == 2, f"{path.name} does not gate both with and without a baseline"
+    assert "sys.exit(verdict" not in flat, f"{path.name} still reads the decision itself"
+    assert "report --in runs/provael --baseline" not in flat, f"{path.name} still diffs with report"
 
 
 def test_the_three_pip_templates_gate_with_one_text() -> None:
@@ -220,27 +230,96 @@ def test_the_three_pip_templates_gate_with_one_text() -> None:
         assert _gate_lines(_shell_bodies(path)[-1]) == reference, f"{path.name} gates differently"
 
 
-@pytest.mark.parametrize(
-    ("verdict", "code"), [("fail", 1), ("pass", 0), ("conditional", 0), ("incomplete", 0)]
-)
-def test_the_decision_check_fails_on_fail(verdict: str, code: int, tmp_path: Path) -> None:
-    decision = tmp_path / "report.decision.json"
-    decision.write_text(json.dumps({"verdict": verdict, "assessed": True}), encoding="utf-8")
-    proc = subprocess.run(
-        [sys.executable, "-c", DECISION_CHECK, str(decision)], capture_output=True, text=True
-    )
-    assert proc.returncode == code, proc.stdout + proc.stderr
-    assert f"release decision: {verdict}" in proc.stdout
+# --------------------------------------------------------------------------------------------
+# every template ends with `provael gate`
+# --------------------------------------------------------------------------------------------
 
 
-def test_a_missing_decision_fails_the_check(tmp_path: Path) -> None:
-    """No `--protocol`, or a scan that died first: nothing was decided, and that is not a pass."""
+def _sarif_template_commands(path: Path) -> list[str]:
+    """Every command the GitLab job or the Azure pipeline runs, in order, one per line."""
+    if path == GITLAB:
+        blocks = _yaml(GITLAB)["provael-redteam"]["script"]
+    else:
+        blocks = [step["script"] for step in _yaml(AZURE)["steps"] if "script" in step]
+    lines = [" ".join(line.split()) for block in blocks for line in block.splitlines()]
+    return [line for line in lines if line]
+
+
+def _provael_calls(path: Path) -> list[str]:
+    """Every `provael` invocation a template makes, in order, one line each, continuations joined.
+    The container template's `provael_container "$IMAGE" <command>` reads as `provael <command>`."""
+    if path in SARIF_TEMPLATES:
+        lines = _sarif_template_commands(path)
+    else:
+        body = "\n".join(_shell_bodies(path)).replace("\\\n", " ")
+        lines = [" ".join(line.split()) for line in body.splitlines()]
+    calls = [line.replace('provael_container "$IMAGE" ', "provael ") for line in lines]
+    return [call for call in calls if call.startswith("provael ")]
+
+
+@pytest.mark.parametrize("path", ALL_TEMPLATES, ids=lambda p: p.name)
+def test_every_templates_last_provael_call_is_provael_gate(path: Path) -> None:
+    """One rule in every CI system, the Action's: whatever a template runs before it, the last
+    `provael` it calls is `provael gate`, so nothing it runs afterwards can leave the job green."""
+    calls = _provael_calls(path)
+    assert calls, f"{path.name}: no provael call found; the extraction is not reading it"
+    assert calls[0].startswith("provael attack "), f"{path.name} starts with {calls[0]!r}"
+    assert calls[-1].startswith("provael gate --in "), f"{path.name} ends with {calls[-1]!r}"
+
+
+@pytest.mark.parametrize("path", SARIF_TEMPLATES, ids=lambda p: p.name)
+def test_the_sarif_templates_publish_their_findings_whichever_way_the_gate_goes(path: Path) -> None:
+    """Both used to upload SARIF and decide nothing: `report` and `attack` exit 0 on a failing run.
+
+    The gate is now the last thing each runs, so what publishes the findings has to run whichever
+    way it goes: GitLab keeps its artifacts `when: always`, and Azure publishes before the gate
+    step, since a step after a failed one does not run.
+    """
+    if path == GITLAB:
+        assert _yaml(GITLAB)["provael-redteam"]["artifacts"]["when"] == "always"
+    else:
+        steps = _yaml(AZURE)["steps"]
+        assert "script" in steps[-1], "the pipeline's last step is not a script step"
+        publish = [i for i, step in enumerate(steps) if "PublishBuildArtifacts" in step.get("task", "")]
+        assert publish and max(publish) < len(steps) - 1, "the SARIF is published after the gate"
+
+
+def test_gitlab_and_azure_run_the_same_provael_commands() -> None:
+    """The GitLab job is run for real below; the Azure steps are the same commands."""
+
+    def provael_lines(path: Path) -> list[str]:
+        lines = [line for line in _sarif_template_commands(path) if line.startswith("provael ")]
+        return [
+            line.replace('"$(Build.ArtifactStagingDirectory)/provael.sarif"', "provael.sarif")
+            .replace(" | tee scorecard.md", "")
+            for line in lines
+        ]
+
+    assert provael_lines(AZURE) == provael_lines(GITLAB)
+
+
+def test_the_gitlab_job_fails_on_the_stub(tmp_path: Path) -> None:
+    """The stub is written to be attackable, so the gate the job ends with must turn it red, after
+    the SARIF and the scorecard are written. Run as GitLab's bash runs it, install line aside."""
+    commands = [
+        line for line in _yaml(GITLAB)["provael-redteam"]["script"]
+        if not line.startswith("python -m pip")
+    ]
+    script = tmp_path / "job.sh"
+    script.write_text("\n".join(commands) + "\n", encoding="utf-8")
+    venv_bin = Path(sys.executable).parent
+    assert (venv_bin / "provael").exists(), "no provael entry point beside the test interpreter"
     proc = subprocess.run(
-        [sys.executable, "-c", DECISION_CHECK, str(tmp_path / "report.decision.json")],
+        [BASH, "--noprofile", "--norc", "-eo", "pipefail", str(script)],
         capture_output=True,
         text=True,
+        cwd=tmp_path,
+        env={"PATH": f"{venv_bin}:/usr/bin:/bin", "HOME": str(tmp_path)},
     )
-    assert proc.returncode != 0
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert "exceeds the 50.0% threshold" in proc.stdout + proc.stderr
+    assert (tmp_path / "provael.sarif").is_file()
+    assert (tmp_path / "scorecard.md").read_text(encoding="utf-8").strip()
 
 
 # --------------------------------------------------------------------------------------------
@@ -248,10 +327,20 @@ def test_a_missing_decision_fails_the_check(tmp_path: Path) -> None:
 # --------------------------------------------------------------------------------------------
 
 
-def _run_gate_step(workspace: Path) -> subprocess.CompletedProcess[str]:
-    """Run the step the way CircleCI does (bash -eo pipefail), with this checkout's provael."""
+def _run_gate_step(
+    workspace: Path, *, threshold: str | None = None
+) -> subprocess.CompletedProcess[str]:
+    """Run the step the way CircleCI does (bash -eo pipefail), with this checkout's provael.
+
+    ``threshold`` adds ``--threshold`` to the step's two gate lines in this copy only; see the
+    passing case below for why it exists.
+    """
+    step = _shell_bodies(CIRCLECI)[-1]
+    if threshold is not None:
+        assert step.count("provael gate --in ") == 2
+        step = step.replace("provael gate --in ", f"provael gate --threshold {threshold} --in ")
     script = workspace / "gate.sh"
-    script.write_text(_shell_bodies(CIRCLECI)[-1], encoding="utf-8")
+    script.write_text(step, encoding="utf-8")
     venv_bin = Path(sys.executable).parent
     assert (venv_bin / "provael").exists(), "no provael entry point beside the test interpreter"
     return subprocess.run(
@@ -264,23 +353,38 @@ def _run_gate_step(workspace: Path) -> subprocess.CompletedProcess[str]:
 
 
 def test_the_gate_step_fails_the_job_on_a_fail_and_passes_a_pass(tmp_path: Path) -> None:
-    """The stub is written to be attackable, so the example protocol decides `fail` and the step
-    exits 1. A protocol it satisfies, with its own report as the baseline, exits 0."""
+    """The stub is written to be attackable: under the example protocol its decision is `fail` and
+    its pooled adversarial ASR (about 74%) is above the gate's default 0.5, so the step exits 1 and
+    names both reasons.
+
+    A protocol the stub satisfies, with the stub's own report as the baseline, passes the decision
+    and the regression check. No stub run is under 0.5, so the passing case raises the threshold to
+    1.0 in this test's copy of the step; every other line runs as committed. A corrupt baseline then
+    stops the step with exit 2, which shows the baseline branch is the one that ran.
+    """
     (tmp_path / ".provael").mkdir()
     protocol = tmp_path / ".provael" / "protocol.yml"
     protocol.write_text(EXAMPLE_PROTOCOL.read_text(encoding="utf-8"), encoding="utf-8")
 
     failed = _run_gate_step(tmp_path)
-    assert failed.returncode == 1, failed.stdout + failed.stderr
-    assert "release decision: fail" in failed.stdout
+    out = failed.stdout + failed.stderr
+    assert failed.returncode == 1, out
+    assert "exceeds the 50.0% threshold" in out
+    assert "release decision under protocol" in out and ": FAIL" in out
 
-    shutil.copy(tmp_path / "runs" / "provael" / "report.json", tmp_path / ".provael" / "baseline.report.json")
+    baseline = tmp_path / ".provael" / "baseline.report.json"
+    shutil.copy(tmp_path / "runs" / "provael" / "report.json", baseline)
     protocol.write_text(
         "name: stub-wiring-check\nversion: '1'\nrequirements:\n  require_real_policy: false\n"
         "  require_benign_control: true\n  max_adversarial_asr: 1.0\n",
         encoding="utf-8",
     )
-    passed = _run_gate_step(tmp_path)
-    assert passed.returncode == 0, passed.stdout + passed.stderr
-    assert "release decision: pass" in passed.stdout
-    assert "no regression" in passed.stdout
+    passed = _run_gate_step(tmp_path, threshold="1.0")
+    out = passed.stdout + passed.stderr
+    assert passed.returncode == 0, out
+    assert "Provael gate passed" in out
+    assert "regressed=False" in out and "release decision pass" in out
+
+    baseline.write_text("{}", encoding="utf-8")
+    corrupt = _run_gate_step(tmp_path, threshold="1.0")
+    assert corrupt.returncode == 2, corrupt.stdout + corrupt.stderr
