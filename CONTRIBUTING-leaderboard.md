@@ -76,6 +76,11 @@ check-jsonschema --schemafile \
   runs/repro/report.json
 ```
 
+On main (not yet in a release), `provael validate runs/repro/report.json` checks the file through
+the model the schema is generated from, without a second tool; [docs/schemas.md](docs/schemas.md)
+says how that differs from a JSON Schema validator and lists the schema for every other evidence
+file.
+
 They are **generated from the pydantic models**, not written by hand from example files, so they
 describe the contract rather than describing whatever happens to be committed today. Every artifact
 under `results/` and `leaderboard/` is validated against them in CI

@@ -48,6 +48,8 @@ _HISTORICAL = frozenset({"CHANGELOG.md"})
 #: rather than exempted: a fixture whose keyid drifted from its own key still fails here.
 _OWN_KEY_DIRS: dict[str, Path] = {
     "tests/fixtures/attestation_v1/": REPO / "tests" / "fixtures" / "attestation_v1" / "fixture.pub",
+    # The v2 test vectors (docs/attestation-format.md), signed with a key whose seed is public.
+    "tests/vectors/attestation/": REPO / "tests" / "vectors" / "attestation" / "attestation.pub",
 }
 
 

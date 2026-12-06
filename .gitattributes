@@ -4,3 +4,7 @@
 # -text turns end-of-line conversion off for these paths only; their diffs stay textual.
 report.json -text
 tests/fixtures/attestation_v1/** -text
+# The attestation test vectors are byte-bound the same way: message.bin is the exact signed
+# message, and every digest in vector.json is over these files as committed.
+tests/vectors/** -text
+tests/vectors/attestation/signature.bin binary

@@ -1,0 +1,69 @@
+{
+  "$comment": "Describes timing.json, the opt-in per-step timing sidecar. Hand-written in provael.handwritten_schemas: the file has no pydantic model.",
+  "$id": "https://raw.githubusercontent.com/provael/provael/main/schemas/timing.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The opt-in per-step timing sidecar `provael attack --record-timing` writes beside report.json. Wall clock, so it never enters the report. HAND-WRITTEN: provael.sidecars.TimingLog.to_json builds it as a plain dict. The 1 in this schema's file name is the version of the format id (`format`).",
+  "properties": {
+    "clock": {
+      "type": "string"
+    },
+    "episodes": {
+      "items": {
+        "properties": {
+          "attack": {
+            "type": "string"
+          },
+          "dispatched_ns": {
+            "description": "Per step: when its action went to the simulator.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "observed_ns": {
+            "description": "Per step: when its observation was in hand.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "result_index": {
+            "description": "Index into report.json's results.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "seed": {
+            "type": "integer"
+          },
+          "task": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result_index",
+          "task",
+          "attack",
+          "seed",
+          "observed_ns",
+          "dispatched_ns"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "format": {
+      "description": "The format id. This schema accepts the format id provael-timing/v1 and refuses any other value, so a file in a format it does not describe fails rather than validating silently.",
+      "enum": [
+        "provael-timing/v1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "format",
+    "clock",
+    "episodes"
+  ],
+  "title": "provael timing (v1)",
+  "type": "object"
+}
