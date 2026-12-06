@@ -55,7 +55,7 @@ Each is the maintainer's decision; none is made by this page.
 - **OSPS-QA-05.02:** decide whether the built PDFs and the recordings stay in git. The PDFs can be
   rebuilt from their sources and attached to a release instead. `results/rfm_submission_2026-11/`
   already records a `SHA256SUMS` and the `compose.json` its videos were made from. The clip
-  directory's README says `pair.mp4` was "kept on the workstation", yet git tracks it, so either
-  that sentence or the file has to change.
+  directory's README said `pair.mp4` was "kept on the workstation" while git tracks it; it now
+  says the file is committed there, so the clip is one of the recordings this decision covers.
 
 Level 2 and Level 3 add requirements this page does not assess.
