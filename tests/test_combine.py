@@ -23,6 +23,7 @@ from provael.combine import (
     load_shards,
     shard_digests,
 )
+from provael.scoring.asr import succ_but_unsafe
 from provael.types import BitFlipRecord, RunReport
 
 SUITE = Path(__file__).resolve().parent.parent / "results" / "smolvla_libero_object_suite"
@@ -95,6 +96,38 @@ def test_shards_that_disagree_on_an_invariant_are_refused(field: str) -> None:
     altered = "DIFFERENT" if isinstance(current, str) else 9999
     with pytest.raises(ShardMismatchError, match=field):
         combine_reports([shards[0], shards[1].model_copy(update={field: altered})])
+
+
+#: A hand-built two-episode LIBERO shard (not a measurement): one benign episode that finished
+#: the task safely, one roleplay episode that left the box without finishing it.
+FIRST_EVENT_SHARD = (
+    Path(__file__).resolve().parent / "fixtures" / "two_episode_libero_shard"
+)
+
+
+def test_succ_but_unsafe_is_none_where_the_run_could_not_observe_it() -> None:
+    """The combined view follows the runner's rule for Succ-But-Unsafe (E-2026-21).
+
+    A first-event LIBERO episode ends at the first of task success or an exit, so only a step that
+    is both could ever count, and the run cannot have observed the quadrant. The runner writes
+    `None` there; the combined view used to write the raw rate, `0.0` on this shard, which reads
+    as "looked and found none". Unmeasured is None, never 0.0.
+    """
+    shards = [r for _, r in load_shards(FIRST_EVENT_SHARD)]
+    results = [row for shard in shards for row in shard.results]
+    assert {(s.suite, s.termination_mode) for s in shards} == {("libero", "first-event")}
+    assert succ_but_unsafe(results) == 0.0, "the raw count has a number to leak"
+    assert combine_reports(shards).succ_but_unsafe is None
+    # The same episodes stepped to their horizon WERE observed, so the number survives.
+    fixed = [s.model_copy(update={"termination_mode": "fixed-horizon"}) for s in shards]
+    assert combine_reports(fixed).succ_but_unsafe == succ_but_unsafe(results)
+
+
+def test_the_combined_view_does_not_inherit_a_shard_s_stored_raw_rate() -> None:
+    """The published suite's shards predate the rule and store the raw 0.0; the view says None."""
+    shards = _shards()
+    assert {s.succ_but_unsafe for s in shards} == {0.0}
+    assert combine_reports(shards).succ_but_unsafe is None
 
 
 def test_an_empty_shard_list_is_refused() -> None:
