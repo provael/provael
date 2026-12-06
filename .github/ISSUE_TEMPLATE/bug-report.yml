@@ -1,0 +1,79 @@
+name: Bug report
+description: Provael crashed, refused something it should accept, or did something other than what its docs say
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        **Do not upload private material here.** Private checkpoints, credentials, customer traces
+        and confidential findings never go into a public issue, pull request or gist — a public
+        commit is indexed within minutes. Use the monitored private contact, hello@provael.com
+        (see `docs/maintainers/private-assessment-procedure.md`).
+  - type: markdown
+    attributes:
+      value: |
+        A **security vulnerability** goes to [SECURITY.md](../blob/main/SECURITY.md), not here.
+        A number that looks **over-claimed or computed wrong** has its own form, *Evidence defect*,
+        which is triaged first. A **usage question** fits
+        [Discussions](../discussions) better.
+  - type: input
+    id: version
+    attributes:
+      label: Provael version
+      description: The output of `provael version`. Please reproduce on the latest release first; earlier releases get no fixes.
+      placeholder: "e.g. 0.x.y"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How Provael is installed
+      options:
+        - "pip install provael (CPU core)"
+        - "pip install 'provael[lerobot]' (real policy / LIBERO)"
+        - "another extra: [openvla], [openpi], [attest], [hosted] or [hardware]"
+        - "the container image (ghcr.io/provael/provael)"
+        - "the GitHub Action (provael/provael)"
+        - "a source checkout (uv sync)"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran and what it did. Paste the error or the wrong output as text, not a screenshot.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: What should have happened, and where the docs or `--help` say so, if they do.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The exact commands, from a clean shell. A stub run (`--policy stub --suite stub`) that shows the bug is the fastest to fix.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: provael doctor --offline
+      description: Paste the output. It shows the Python version, the platform, and which backends and suites can run on this install.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: "I reproduced this on the latest release on PyPI, or I say above why I could not"
+          required: true
+        - label: "This report contains no private checkpoint, credential, customer trace or confidential finding"
+          required: true
