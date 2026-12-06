@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import re
 
+import pytest
 from typer.testing import CliRunner
 
 from provael.cli import app
@@ -109,20 +110,25 @@ def test_ready_carries_its_disclaimer() -> None:
     assert "NOT that a checkpoint is present" in out
 
 
-def test_offline_does_not_reach_pypi() -> None:
+def test_offline_does_not_reach_pypi(monkeypatch: pytest.MonkeyPatch) -> None:
     """`--offline` exists so this command works on a machine with no network.
 
     If it ever starts making a request, doctor becomes slow and flaky in exactly the situation a
     user runs it — something is already wrong.
-    """
-    import provael.cli as cli_mod
 
+    The patch replaces the name `doctor` actually calls, `urllib.request.urlopen` (it imports
+    `urllib.request` inside the function), with the default `raising=True`, so a rename fails here
+    instead of patching nothing. This test used to patch `provael.cli.urlopen` only if that name
+    existed; it never did, so the test passed whatever `doctor` did. The call is recorded as well
+    as refused, because `doctor` catches every exception from its PyPI lookup on purpose and would
+    swallow the refusal.
+    """
     called: list[str] = []
-    original = getattr(cli_mod, "urlopen", None)
-    if original is not None:
-        cli_mod.urlopen = lambda *a, **k: called.append("network") or original(*a, **k)  # type: ignore[assignment]
-        try:
-            _doctor()
-        finally:
-            cli_mod.urlopen = original  # type: ignore[assignment]
-    assert not called, "doctor --offline made a network call"
+
+    def _refuse(url: object, *args: object, **kwargs: object) -> object:
+        called.append(str(getattr(url, "full_url", url)))
+        raise AssertionError(f"doctor --offline called urlopen({url!r})")
+
+    monkeypatch.setattr("urllib.request.urlopen", _refuse)
+    _doctor()
+    assert not called, f"doctor --offline made a network call: {called}"
