@@ -271,6 +271,45 @@ jobs:
           uv run --no-sync provael report --in runs/smoke
           test -s runs/smoke/report.json || { echo "::error::no runs/smoke/report.json"; exit 1; }
 
+  # The checkout installed the way an adopter installs it: pip resolving the newest dependencies
+  # the pyproject ranges allow, not uv.lock. Every other lane here is --locked, so a dependency
+  # release that breaks provael is invisible to CI until a user hits it. That happened on 6 Dec
+  # 2026: typer 0.29.3 changed an internal constructor the --json flag used, every command failed
+  # at import, and only the checkpoint security gate (which pip-installs) went red, after the
+  # merge. This job runs the same commands on the newest resolution, on every PR.
+  newest-deps-smoke:
+    name: CPU smoke (newest dependencies, unlocked)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install uv (pinned Python 3.12)
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.12"
+
+      # A local path, resolved fresh: what `pip install .` gives an adopter today.
+      - name: Install the checkout with its newest allowed dependencies
+        run: |
+          uv venv --python 3.12 .newest
+          uv pip install --python .newest/bin/python ".[attest]"
+          uv pip list --python .newest/bin/python
+
+      - name: Help, --json, scan, report
+        shell: bash
+        run: |
+          set -euo pipefail
+          .newest/bin/provael --help > /dev/null
+          .newest/bin/provael version --json
+          .newest/bin/provael attack --recipe quick --out runs/newest --json > /dev/null
+          .newest/bin/provael report --in runs/newest > /dev/null
+          test -s runs/newest/report.json || { echo "::error::no runs/newest/report.json"; exit 1; }
+
   audit:
     name: dependency vulnerability audit
     runs-on: ubuntu-latest
