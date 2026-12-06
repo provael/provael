@@ -198,7 +198,9 @@ The field is optional and registered under schema 6, so an older `report.json` s
 still digests to its own bytes — an attestation issued before 0.42.0 keeps verifying. Where an
 adapter cannot resolve a part it records `null`, never a guess; the scaffolding adapters
 (`openvla`, `openpi`, `groot`) have never run and record nothing, and `remote` (on main, not yet
-in a release) records nothing because it cannot see what its server runs.
+in a release) records nothing because it cannot see what its server runs. `onnx` (also on main,
+not yet in a release) records the `.onnx` file's sha256 as `weights_digest` (`null` when its
+weights sit in external-data files) and its sidecar's digest as `preprocessor_digest`.
 
 ### A bound predicate is signed over as a different thing (schema 7)
 

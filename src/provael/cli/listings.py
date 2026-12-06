@@ -34,6 +34,7 @@ from provael.plugins import (
 )
 from provael.policies.registry import (
     CPU_CLIENT_EXTRAS,
+    CPU_LOCAL_EXTRAS,
     POLICIES,
     available_policies,
     policy_listing,
@@ -69,8 +70,13 @@ def list_policies() -> None:
     table.add_column("status", no_wrap=True)
     table.add_column("notes")
     for row in rows:
-        # "(GPU)" is not true of a CPU client: the policy runs in the operator's own server.
-        hardware = "CPU client, policy in your server" if row.extra in CPU_CLIENT_EXTRAS else "GPU"
+        # "(GPU)" is not true of a CPU client (the policy runs in the operator's own server) nor
+        # of `onnx`, which runs the exported graph here, on the CPU.
+        hardware = (
+            "CPU client, policy in your server" if row.extra in CPU_CLIENT_EXTRAS
+            else "CPU, in this process" if row.extra in CPU_LOCAL_EXTRAS
+            else "GPU"
+        )
         note = (
             escape(f"requires `provael[{row.extra}]` ({hardware})") if row.extra else "CPU, no deps"
         )

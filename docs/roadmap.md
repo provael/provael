@@ -185,8 +185,10 @@ work is a customer protocol agreed before a paid run).
 - **Policies:** `stub` (CPU); `smolvla`, `pi0`, `pi05`, `pi0fast`, `groot` (LeRobot); `openvla`
   (HF transformers); `openpi` (websocket client to a π0 policy *server*); `remote` (a client for
   any policy served over the [policy server protocol](policy-server-protocol.md), on main and not
-  yet in a release). Bring-your-own via the `PolicyAdapter` ABC. **`groot`, `openvla`, `openpi`
-  and `remote` are registered scaffolding** — no real policy has been run through any of them
+  yet in a release); `onnx` (a policy exported to ONNX, run on the CPU by ONNX Runtime,
+  [deployed-artifact.md](deployed-artifact.md), on main and not yet in a release). Bring-your-own
+  via the `PolicyAdapter` ABC. **`groot`, `openvla`, `openpi`, `remote` and `onnx` are registered
+  scaffolding** — no real policy has been run through any of them
   here, and `provael list-policies` says so per backend. `smolvla` (the ten-task suite) and
   `pi05` (a three-seed preliminary leg on the same tasks, 18 September 2026) have committed
   real-model results.

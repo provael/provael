@@ -1,6 +1,7 @@
 {
   "policy backends": [
     "groot",
+    "onnx",
     "openpi",
     "openvla",
     "pi0",

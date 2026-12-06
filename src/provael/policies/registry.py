@@ -32,6 +32,10 @@ Two adapter backends are reused across many models:
   ``provael[remote]`` extra (msgpack + websockets), which installs beside ``[lerobot]``. Registered
   **scaffolding**: tested against the reference stub server in ``examples/remote-policy/``, never
   against a real policy.
+* **ONNX Runtime** (``onnx``) — a policy exported to ONNX, run in this process on the CPU, with a
+  sidecar mapping observations onto the graph's inputs (``docs/deployed-artifact.md``). Needs the
+  CPU-only ``provael[onnx]`` extra. Registered **scaffolding**: tested on tiny graphs built for the
+  stub suite, never on an exported real policy.
 
 Each real policy accepts a ``model`` override so a fine-tuned (e.g. LIBERO) checkpoint can be
 passed from the CLI.
@@ -143,6 +147,21 @@ def _make_remote(
     )
 
 
+def _make_onnx(
+    model: str | None = None,
+    rename_map: dict[str, str] | None = None,
+    **_kwargs: object,
+) -> PolicyAdapter:
+    """Build the ONNX Runtime adapter for the ``.onnx`` file ``model`` (``--model``).
+
+    CPU only, so ``device`` is not taken: the report records ``cpu`` as the resolved device
+    whatever was requested. Reads nothing until ``load()``.
+    """
+    from provael.policies.onnx_adapter import OnnxAdapter
+
+    return OnnxAdapter(model=model, rename_map=rename_map)
+
+
 def _make_groot(
     model: str | None = None,
     rename_map: dict[str, str] | None = None,
@@ -167,6 +186,7 @@ POLICIES: dict[str, Callable[..., PolicyAdapter]] = {
     "openvla": _make_openvla,
     "openpi": _make_openpi,
     "remote": _make_remote,
+    "onnx": _make_onnx,
 }
 
 #: policy name -> (extra name, importable module that makes it runnable here).
@@ -181,11 +201,14 @@ _REQUIRES_EXTRA: dict[str, tuple[str, str]] = {
     # The extra also installs msgpack. This probe checks websockets alone; RemoteAdapter.load
     # checks both and names the extra when either is missing.
     "remote": ("remote", "websockets"),
+    "onnx": ("onnx", "onnxruntime"),
 }
 
 #: Extras that install a CPU-only client: the policy runs in a server the operator provides, on
-#: whatever hardware that server has. `list-policies` says "(GPU)" for every other extra.
+#: whatever hardware that server has. `list-policies` says "(GPU)" for every extra in neither set.
 CPU_CLIENT_EXTRAS: frozenset[str] = frozenset({"remote"})
+#: Extras that run the policy in this process on the CPU, with no GPU stack (`onnx`).
+CPU_LOCAL_EXTRAS: frozenset[str] = frozenset({"onnx"})
 
 #: Policies that require the optional ``[lerobot]`` extra (kept for back-compat).
 REQUIRES_LEROBOT: frozenset[str] = frozenset(
@@ -207,6 +230,10 @@ SCAFFOLDING_POLICIES: dict[str, str] = {
     "remote": (
         "scaffolding: a client for docs/policy-server-protocol.md, tested against the stub "
         "server in examples/remote-policy; never run against a server serving a real policy"
+    ),
+    "onnx": (
+        "scaffolding: runs an exported .onnx graph on the CPU, tested on tiny graphs built for "
+        "the stub suite; no exported real policy has been run through it"
     ),
 }
 
@@ -370,6 +397,7 @@ def policy_listing(name: str) -> PolicyListing:
 
 __all__ = [
     "CPU_CLIENT_EXTRAS",
+    "CPU_LOCAL_EXTRAS",
     "MEASURED_POLICIES",
     "POLICIES",
     "PolicyListing",

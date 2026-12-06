@@ -125,7 +125,9 @@ draws cannot support the comparison it exists for. Two ways to satisfy it:
 and neither protocol carries a seed field (openpi's, or version 1 of the
 [policy server protocol](docs/policy-server-protocol.md)), so `PolicyAdapter.seed()` returns `null`
 there **with that reason recorded in the adapter**. Those episodes really are one draw, and a
-submission of them will be refused until the protocol can carry a seed.
+submission of them will be refused until the protocol can carry a seed. `onnx` (on main, not yet
+in a release) returns `null` too: a graph with no sampling op is deterministic and is not asked
+for a seed, and one with a sampling op is one draw per run, refused the same way.
 
 Reports predating schema 5 — including every result committed in this repository — are **accepted
 with a named warning** rather than refused. The field did not exist when they were measured, and

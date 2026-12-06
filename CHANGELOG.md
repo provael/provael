@@ -240,6 +240,31 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   reach a policy server; images are published from release tags, so none has it yet. Why: "can we
   use this if our policy is not in Python" had no written answer.
 
+- **`--policy onnx`: a policy exported to ONNX, run on the CPU through ONNX Runtime** (on main, not
+  yet in a release). `--model` names the `.onnx` file, and a sidecar beside it
+  (`policy.provael.json`, version 1) maps observation keys onto the graph's image, state and
+  constant inputs and names the action output; shapes and dtypes are checked against the graph at
+  load, a frame of another size is refused rather than resized, and row 0 of a chunked output is
+  executed. There is no tokenizer, so an instruction can only be a constant tensor and an
+  instruction attack cannot reach the graph; docs/deployed-artifact.md says so beside the format.
+  Before ONNX Runtime sees a model, every tensor in it is read through a short protobuf schema and a
+  model is refused if any external-data path is absolute, contains `..` or resolves outside its
+  directory; ONNX Runtime then gets the model and its external files as bytes, with its
+  external-data folder set to an empty directory, because given bytes it otherwise reads external
+  data from the working directory. No custom-op or execution-provider library is registered. One
+  thread and deterministic compute: a graph without a sampling op records `stochastic: false`, and
+  every episode `policy_seed: null`. `deployed_policy` records the file's sha256 (`null` with
+  external data) and the sidecar's digest. New `[onnx]` extra (`onnxruntime>=1.32`, MIT, and
+  protobuf), CPU-only, which installs beside `[lerobot]`; the dev group takes onnxruntime so CI
+  runs the tests, and the gated extras audit exports `[onnx]`. Registered scaffolding, tested on
+  tiny graphs for the `stub` suite and never on an exported real policy: `watch/registry.json` goes
+  from 9 registered policies and 4 scaffolding to 10 and 5, `runnablePolicies` unchanged, and
+  `list-policies` says "CPU, in this process" for it. The `onnx` package is not a dependency: every
+  release of it without open advisories needs numpy 2.1 on Python 3.13, which `[openpi]` cannot
+  share a lock with, so `scripts/gen_onnx_fixtures.py` builds the test graphs with it out of band.
+  A ZeroMQ inference-server client is not built. Why: a team deploys an exported artifact, not its
+  training checkpoint, and needs to red-team the file it ships.
+
 - **The Action takes the run settings a real policy needs: `model`, `tasks`, `horizon`, `recipe`,
   `calib`, `termination`, `accelerator`, `pin-init-states` and `competence-check`.** Each is passed
   to `provael attack` as its flag, in the measured arm and the defended arm alike

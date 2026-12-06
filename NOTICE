@@ -42,6 +42,17 @@ they are listed here because a Provael run that uses them produces results the p
     https://github.com/python-websockets/websockets
     Installed by the [remote] extra. The policy server protocol's transport.
 
+  onnxruntime (Microsoft)               MIT License
+    https://github.com/microsoft/onnxruntime
+    Installed by the [onnx] extra. Runs an exported policy graph (`--policy onnx`) on the CPU.
+    src/provael/policies/onnx_adapter.py restates the field numbers of the ONNX format's protobuf
+    schema (onnx/onnx.proto, Apache License 2.0, https://github.com/onnx/onnx) for the messages
+    that lead to a tensor, to read external-data paths; the onnx package itself is not installed.
+
+  protobuf (Google)                     BSD 3-Clause License
+    https://github.com/protocolbuffers/protobuf
+    Installed by the [onnx] extra (an onnxruntime dependency). Parses the graph before it runs.
+
 One third-party file is checked into this repository outside the Python package:
 
   paper/spais/neurips_2026.sty          NeurIPS 2026 LaTeX style file, used under its authors'

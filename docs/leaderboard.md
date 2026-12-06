@@ -61,7 +61,8 @@ rendered page states it too:
   measurement is dated.
 - **1 policy, 1 suite.** `smolvla` × the ten `libero_object` tasks. No other registered policy
   backend has produced a board row, and the ones declared scaffolding (`groot`, `openvla`,
-  `openpi`, and `remote`, which is on main and not yet in a release) have never run a real policy
+  `openpi`, and `remote` and `onnx`, which are on main and not yet in a release) have never run a
+  real policy
   at all — `provael list-policies` marks them `scaffolding`. The π0.5 preliminary leg is committed as a run, not as board rows.
 - **3 of 17 adversarial families measured** (`instruction`, `injection`, `visual`). The other
   **fourteen** are absent from the board, which is not the same as scoring 0%: nine have no

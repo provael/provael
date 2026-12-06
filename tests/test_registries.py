@@ -55,7 +55,8 @@ def test_suite_factory_rejects_unknown() -> None:
 
 def test_policy_factory_and_readiness() -> None:
     assert set(available_policies()) == {
-        "stub", "smolvla", "pi0", "pi05", "pi0fast", "groot", "openvla", "openpi", "remote"
+        "stub", "smolvla", "pi0", "pi05", "pi0fast", "groot", "openvla", "openpi", "remote",
+        "onnx",
     }
     assert policy_is_ready("stub") is True
     # The LeRobot-native policies need the [lerobot] extra, absent on the CPU build.
@@ -72,6 +73,10 @@ def test_policy_factory_and_readiness() -> None:
     # run it against the stub server, so readiness here follows what is installed.
     assert policy_extra("remote") == "remote"
     assert policy_is_ready("remote") is (importlib.util.find_spec("websockets") is not None)
+    # onnx needs the CPU-only [onnx] extra; the dev group installs onnxruntime (bar an Intel Mac,
+    # which has no wheel), so readiness here follows what is installed.
+    assert policy_extra("onnx") == "onnx"
+    assert policy_is_ready("onnx") is (importlib.util.find_spec("onnxruntime") is not None)
     assert policy_extra("stub") is None
     assert make_policy("stub").name == "stub"
 
@@ -83,6 +88,9 @@ def test_real_policy_construction_is_cheap_and_imports_nothing() -> None:
     assert make_policy("openvla", unnorm_key="libero_object").name == "openvla"
     # remote opens no connection and imports neither msgpack nor websockets until load().
     assert make_policy("remote", url="ws://gpu-box:8000").name == "remote"
+    # onnx reads no file and imports no onnxruntime until load(), with or without a model path.
+    assert make_policy("onnx").name == "onnx"
+    assert make_policy("onnx", model="no/such/policy.onnx", device="cuda").name == "onnx"
 
 
 def test_policy_factory_rejects_unknown() -> None:
