@@ -204,6 +204,10 @@ SWEEP: list[tuple[str, str, list[str]]] = [
     ("watch", "", ["watch", "--record", "{run}", "--dir", "{root}/watch", "--commit", "abc1234"]),
     ("offline-study", "", ["offline-study", "--out", "{root}/offline"]),
     ("sim-to-real", "", ["sim-to-real", "--out", "{root}/s2r"]),
+    # No device here: refused (exit 2) for want of pyserial, or for the port that does not exist.
+    ("power-trace", "", ["power-trace", "--port", "{root}/no-such-port", "--out", "{root}/pt.json",
+                         "--trial", "sweep", "--seconds", "1", "--shunt-ohm", "0.002",
+                         "--max-current-a", "20"]),
     ("submit", "", ["submit", "{run}", "--submitted-by", "someone", "--dry-run"]),
     ("verify-checkpoint", "", ["verify-checkpoint", "--checkpoint", "someone/model"]),
     # Port 9 (discard) on loopback: refused at once, so this is the unreachable error envelope.

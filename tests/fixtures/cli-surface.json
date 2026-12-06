@@ -2349,6 +2349,105 @@
    "short_help": null
   },
   {
+   "help": "Record one trial's servo-bus voltage and current from an INA226 on a Raspberry Pi Pico.\n\nReads the lines examples/so101-bench/ina226_pico.py prints and writes one trace file: every\nsample's raw registers with the host time it arrived, the rate actually achieved, dropped and\nmalformed lines counted (never repaired), and the calibration constants, under a sha256 of its\nown content. It records; it moves nothing. Needs pyserial, from the \\[hardware] extra.\n\nNever run against a device yet. Check it against a multimeter first:\ndocs/studies/so101-power-trace.md.\n\nExits 1 when the trace was written but cannot be used: no samples, device calibration\nconstants that differ from these, or none reported at all.",
+   "name": "power-trace",
+   "params": [
+    {
+     "help": "Serial device the Pico enumerates as (/dev/ttyACM0 on Linux, /dev/tty.usbmodem... on macOS, COM3 on Windows).",
+     "is_flag": false,
+     "name": "port",
+     "opts": [
+      "--port"
+     ],
+     "required": true,
+     "secondary_opts": []
+    },
+    {
+     "help": "Trace file to write (provael-power-trace/v1 JSON). Refused if it exists: a trial's trace is never overwritten.",
+     "is_flag": false,
+     "name": "out",
+     "opts": [
+      "--out"
+     ],
+     "required": true,
+     "secondary_opts": []
+    },
+    {
+     "help": "The trial this trace belongs to, as the bench log names it.",
+     "is_flag": false,
+     "name": "trial",
+     "opts": [
+      "--trial"
+     ],
+     "required": true,
+     "secondary_opts": []
+    },
+    {
+     "help": "How long to record. Ctrl-C stops sooner, and the trace records that it was interrupted.",
+     "is_flag": false,
+     "name": "seconds",
+     "opts": [
+      "--seconds"
+     ],
+     "required": true,
+     "secondary_opts": []
+    },
+    {
+     "help": "Shunt resistance in ohms: SHUNT_OHM in ina226_pico.py.",
+     "is_flag": false,
+     "name": "shunt_ohm",
+     "opts": [
+      "--shunt-ohm"
+     ],
+     "required": true,
+     "secondary_opts": []
+    },
+    {
+     "help": "Maximum expected current in amperes: MAX_CURRENT_A in ina226_pico.py.",
+     "is_flag": false,
+     "name": "max_current_a",
+     "opts": [
+      "--max-current-a"
+     ],
+     "required": true,
+     "secondary_opts": []
+    },
+    {
+     "help": "Apply the pre-registered sag rule at this bus voltage: report whether any sample fell below it. No default: the protocol fixes the threshold before the first trial.",
+     "is_flag": false,
+     "name": "brownout_v",
+     "opts": [
+      "--brownout-v"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "default": 115200,
+     "help": "Baud rate (USB serial on the Pico ignores it).",
+     "is_flag": false,
+     "name": "baud",
+     "opts": [
+      "--baud"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "default": false,
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
+    }
+   ],
+   "short_help": null
+  },
+  {
    "help": "Validate, sign and submit a run to the public leaderboard \u2014 the whole path, one command.\n\nThree steps that were three documents: validate the report against the submission schema,\nEd25519-sign it so the numbers are tamper-evident in transit, and open the PR. The submission\nmachinery has existed since the board did and has never been exercised by an outsider, which\nis the kind of thing a five-step README causes.\n\nNothing here is privileged: it runs against a fork the same way it runs for the maintainer, and\nevery step prints the command it ran so a submitter can do it by hand instead. If `gh` is\nmissing or unauthenticated the command still validates and signs, then prints the exact\nremaining steps rather than failing at the end with the work thrown away.",
    "name": "submit",
    "params": [

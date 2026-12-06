@@ -13,8 +13,10 @@ The overloads, stated plainly:
 
 * **1** is a check that ran and failed (``provael gate``, ``attack --fail-on``, a
   ``report --baseline`` regression, ``leaderboard verify``), but also a ``submit`` step that
-  failed, an ``sim-to-real --dry-run`` that produced a malformed artifact set, and any uncaught
-  Python exception: a traceback on stderr means a crash, not a verdict.
+  failed, an ``sim-to-real --dry-run`` that produced a malformed artifact set, a ``power-trace``
+  that wrote a trace it cannot use (no samples, or the device's calibration constants unconfirmed
+  or different), and any uncaught Python exception: a traceback on stderr means a crash, not a
+  verdict.
 * **2** is bad input or usage (click's own usage errors and most refusals), but also a check that
   failed in ``verify-checkpoint``, ``mitigation`` (a defense rejected for its benign cost),
   ``submit`` (a report that does not validate) and ``offline-study`` (an artifact that failed its

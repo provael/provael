@@ -36,6 +36,23 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Added
 
+- **`provael power-trace`, the servo-bus power logger for proof 2's SO-101 bench; on main, not yet
+  in a release, and never run on hardware.** `examples/so101-bench/ina226_pico.py` (MicroPython for
+  a Raspberry Pi Pico) programs an INA226, its calibration computed from the shunt resistance and
+  maximum current at the top of the file, and streams a counter and the raw bus-voltage,
+  shunt-voltage and current registers over USB serial. `provael power-trace` reads that stream into
+  one `provael-power-trace/v1` file per trial: host monotonic time per line, the rate actually
+  achieved, dropped samples (counter gaps), counter resets and malformed lines counted and never
+  repaired, the calibration constants checked against the ones the device reports, and a sha256 of
+  the content that `read_trace` verifies. `--brownout-v` applies the pre-registered sag rule at a
+  threshold the caller gives; there is no default. It refuses a shunt that saturates below the
+  maximum current (the common 0.1 ohm module at 0.8192 A). pyserial is imported lazily and comes
+  with the `[hardware]` extra; the CPU build refuses with exit 2. Nothing binds a trace to a run
+  yet: Provael has no physical trial record. Why: the protocol cannot score a trial without its
+  supply-voltage trace, and the logger has to pass a multimeter check before the first one
+  (docs/studies/so101-power-trace.md). Tested against a fake serial port only
+  (`tests/test_power_trace.py`).
+
 - **`provael mcp`, a read-only Model Context Protocol server over stdio, behind a new `[mcp]`
   extra** (the official MCP Python SDK, `mcp>=2.3`, MIT). Six tools: `version`, `list_policies`,
   `list_suites`, `list_attacks`, `coverage` and `run_summary`, the last reading an existing run's

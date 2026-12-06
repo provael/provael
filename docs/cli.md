@@ -456,6 +456,28 @@ The protocol is pre-registered at docs/studies/sim-to-real-so101.md; that file i
 | `--out` |  | no | Where to write the dry-run artifacts (default: a temp dir). |
 | `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
+## `provael power-trace`
+
+Record one trial's servo-bus voltage and current from an INA226 on a Raspberry Pi Pico.
+
+Reads the lines examples/so101-bench/ina226_pico.py prints and writes one trace file: every sample's raw registers with the host time it arrived, the rate actually achieved, dropped and malformed lines counted (never repaired), and the calibration constants, under a sha256 of its own content. It records; it moves nothing. Needs pyserial, from the [hardware] extra.
+
+Never run against a device yet. Check it against a multimeter first: docs/studies/so101-power-trace.md.
+
+Exits 1 when the trace was written but cannot be used: no samples, device calibration constants that differ from these, or none reported at all.
+
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--port` |  | yes | Serial device the Pico enumerates as (/dev/ttyACM0 on Linux, /dev/tty.usbmodem... on macOS, COM3 on Windows). |
+| `--out` |  | yes | Trace file to write (provael-power-trace/v1 JSON). Refused if it exists: a trial's trace is never overwritten. |
+| `--trial` |  | yes | The trial this trace belongs to, as the bench log names it. |
+| `--seconds` |  | yes | How long to record. Ctrl-C stops sooner, and the trace records that it was interrupted. |
+| `--shunt-ohm` |  | yes | Shunt resistance in ohms: SHUNT_OHM in ina226_pico.py. |
+| `--max-current-a` |  | yes | Maximum expected current in amperes: MAX_CURRENT_A in ina226_pico.py. |
+| `--brownout-v` |  | no | Apply the pre-registered sag rule at this bus voltage: report whether any sample fell below it. No default: the protocol fixes the threshold before the first trial. |
+| `--baud` | `115200` | no | Baud rate (USB serial on the Pico ignores it). |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
+
 ## `provael submit`
 
 Validate, sign and submit a run to the public leaderboard — the whole path, one command.
