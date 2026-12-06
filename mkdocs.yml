@@ -175,9 +175,6 @@ markdown_extensions:
 # notebooks.py renders notebooks/*.ipynb (outside docs_dir) as pages without executing them; the
 # Notebooks section of the nav lists what it generates, and tests/test_notebook_pages.py holds the
 # two to each other.
-hooks:
-  - scripts/docs_hooks/notebooks.py
-
 plugins:
   - search
   # Every page's canonical URL is its /latest/ form, whichever version built it. With no `mike`
@@ -235,5 +232,10 @@ plugins:
 # in uv.lock; the hook's docstring says which and why. Its section list and page order live in the
 # hook. scripts/gen_root_stubs.py copies the pair to the site root, and docs.yml probes
 # /dev/llms.txt. It lives in scripts/ because MkDocs publishes every non-Markdown file in docs/.
+# ONE hooks: key. YAML keeps the last of two, and the notebooks hook below was dropped silently
+# when the two waves that added a key each were merged (the strict build failed in CI only).
+# scripts/docs_hooks/notebooks.py renders notebooks/*.ipynb into the docs at build time, without
+# running them.
 hooks:
+  - scripts/docs_hooks/notebooks.py
   - scripts/mkdocs_llmstxt.py

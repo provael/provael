@@ -274,3 +274,28 @@ def test_every_crosswalk_page_says_it_is_a_reference_mapping() -> None:
         assert any("Reference crosswalk — a proposed mapping, not a feature." in line for line in head), (
             f"{page.relative_to(DOCS.parent)} does not open with the reference-crosswalk note"
         )
+
+
+def test_mkdocs_yml_has_no_duplicate_key() -> None:
+    """A YAML mapping that names a key twice keeps the last value and drops the first, silently.
+
+    Found 6 Dec 2026: two branches each added a top-level ``hooks:`` key; merged, the notebooks hook
+    vanished and its five pages left the nav, which the strict build reported only in CI.
+    """
+
+    class _Strict(yaml.SafeLoader):
+        pass
+
+    def _mapping(loader: yaml.SafeLoader, node: yaml.MappingNode) -> dict[object, object]:
+        seen: set[object] = set()
+        for key_node, _ in node.value:
+            key = loader.construct_object(key_node)
+            assert key not in seen, f"mkdocs.yml line {key_node.start_mark.line + 1}: {key!r} again"
+            seen.add(key)
+        return yaml.SafeLoader.construct_mapping(loader, node)
+
+    _Strict.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _mapping)
+    # mkdocs.yml uses !!python/name tags for Material's extensions; they are not executed here.
+    _Strict.add_multi_constructor("tag:yaml.org,2002:python/", lambda *_: None)
+    _Strict.add_multi_constructor("!", lambda *_: None)
+    yaml.load((REPO / "mkdocs.yml").read_text(encoding="utf-8"), Loader=_Strict)  # noqa: S506
