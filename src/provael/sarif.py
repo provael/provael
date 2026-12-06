@@ -41,6 +41,9 @@ from provael.verdict import ReleaseDecision, acceptance_block, release_verdict
 #: episode-level Wilson score for the task-clustered interval a sharded run's aggregate carries.
 INTERVAL_METHOD = "wilson-score-95 (episode-level)"
 
+#: The file ``provael attack --format sarif`` writes into its output directory.
+SARIF_FILE = "report.sarif"
+
 #: SARIF schema + tool identity.
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 SARIF_VERSION = "2.1.0"
@@ -284,6 +287,7 @@ def write_sarif(report: RunReport, path: Path, decision: ReleaseDecision | None 
 
 __all__ = [
     "LEVEL_BASIS",
+    "SARIF_FILE",
     "SARIF_SCHEMA",
     "SARIF_VERSION",
     "TOOL_NAME",

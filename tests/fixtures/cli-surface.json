@@ -453,6 +453,16 @@
      ],
      "required": false,
      "secondary_opts": []
+    },
+    {
+     "help": "Print what the run would do and exit 0, without running it: the arms and their roles, episodes, seeds, an upper bound on rollout steps, the extras, GPU and network it needs, and the files it writes. Loads no policy or suite, downloads nothing and writes nothing. A configuration the run refuses from its flags alone exits 2 here too; refusals made while the policy or suite loads are not checked.",
+     "is_flag": true,
+     "name": "plan",
+     "opts": [
+      "--plan"
+     ],
+     "required": false,
+     "secondary_opts": []
     }
    ],
    "short_help": null

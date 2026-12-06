@@ -85,6 +85,11 @@ CASES: list[tuple[str, dict[str, str], list[str] | None]] = [
         "PROVAEL_REGRESSED": "true", "PROVAEL_ASR_DELTA": "0.4",
         "PROVAEL_RELEASE_VERDICT": "fail", "PROVAEL_PROTOCOL": "pilot",
     }, [_ROLEPLAY]),
+    ("nothing-measured-still-reports-the-rest", {
+        "PROVAEL_ASR": "", "PROVAEL_THRESHOLD": "0.5",
+        "PROVAEL_REGRESSED": "true", "PROVAEL_ASR_DELTA": "0.4",
+        "PROVAEL_RELEASE_VERDICT": "fail", "PROVAEL_PROTOCOL": "pilot",
+    }, [_ROLEPLAY]),
     ("fail-with-no-reasons-recorded", {
         "PROVAEL_ASR": "0.1", "PROVAEL_THRESHOLD": "0.5",
         "PROVAEL_RELEASE_VERDICT": "fail", "PROVAEL_PROTOCOL": "pilot",

@@ -37,6 +37,7 @@ from provael.coverage import FIXTURE_POLICIES
 from provael.gate import FailOn, decision_blocks
 from provael.mlbom import ML_BOM_JSON, write_ml_bom
 from provael.oscal import OSCAL_JSON, write_oscal
+from provael.plan import PlanFlags, build_plan, render_plan
 from provael.policies.lerobot_adapter import IncompatiblePolicyError, MissingLeRobotError
 from provael.policies.registry import REQUIRES_LEROBOT
 from provael.recipes import FULL_SWEEP, fixture_only_families, full_sweep_attacks, load_recipe
@@ -51,10 +52,11 @@ from provael.runner import (
     ResumeModeError,
     ScenePinError,
     UnreadParameterError,
+    check_run_design,
     run,
 )
 from provael.runtime_versions import drift_warnings, installed_versions
-from provael.sarif import write_sarif
+from provael.sarif import SARIF_FILE, write_sarif
 from provael.scorecard import SCORECARD_MD, write_scorecard
 from provael.sidecars import (
     CHUNKS_NPZ,
@@ -68,14 +70,15 @@ from provael.suites.libero import suite_and_ids_from_tasks
 from provael.verdict import write_decision
 
 
-def _add_controls(overrides: dict[str, object], base: dict[str, object]) -> None:
+def _add_controls(overrides: dict[str, object], base: dict[str, object]) -> list[str]:
     """Add the benign control and the control family to an instruction-channel run, and say so.
 
     Reads the attack list the run will use (an explicit ``--attacks``, else the recipe's, else
     :class:`~provael.config.RunConfig`'s default) and writes the extended list into ``overrides``
     only when :func:`~provael.attacks.registry.with_controls` changed it, naming every arm it added
-    on stderr so the run's shape is never a surprise. A list that is not a list of names is left
-    for the configuration's own validation to refuse.
+    on stderr so the run's shape is never a surprise, and returning those arms (``--plan`` marks
+    them). A list that is not a list of names is left for the configuration's own validation to
+    refuse.
     """
     current = overrides.get(
         "attacks", base.get("attacks", RunConfig.model_fields["attacks"].get_default(
@@ -83,10 +86,10 @@ def _add_controls(overrides: dict[str, object], base: dict[str, object]) -> None
         ))
     )
     if not isinstance(current, list) or not all(isinstance(t, str) for t in current):
-        return
+        return []
     extended = with_controls(current)
     if extended == current:
-        return
+        return []
     overrides["attacks"] = extended
     before = set(attack_names(current))
     added = [name for name in attack_names(extended) if name not in before]
@@ -95,6 +98,7 @@ def _add_controls(overrides: dict[str, object], base: dict[str, object]) -> None
         f"the controls it is read against: {', '.join(added)}. Pass --no-controls to run only "
         "the arms named."
     )
+    return added
 
 
 @app.command()
@@ -337,6 +341,17 @@ def attack(
             "suite that reports an end-effector position (LIBERO). Off by default.",
         ),
     ] = False,
+    plan: Annotated[
+        bool,
+        typer.Option(
+            "--plan",
+            help="Print what the run would do and exit 0, without running it: the arms and their "
+            "roles, episodes, seeds, an upper bound on rollout steps, the extras, GPU and network "
+            "it needs, and the files it writes. Loads no policy or suite, downloads nothing and "
+            "writes nothing. A configuration the run refuses from its flags alone exits 2 here "
+            "too; refusals made while the policy or suite loads are not checked.",
+        ),
+    ] = False,
 ) -> None:
     """Run a red-team evaluation and write report.json + report.md."""
     rename: dict[str, str] | None = None
@@ -463,8 +478,7 @@ def attack(
     # Controls by default (P2.1): an instruction-channel arm is read against the benign floor and
     # the harmless-variation controls, so a run that has one gets both unless --no-controls says
     # otherwise. Applied to the final list whatever set it (the flag, a recipe or the default).
-    if not no_controls:
-        _add_controls(overrides, base)
+    controls_added = [] if no_controls else _add_controls(overrides, base)
 
     try:
         config = RunConfig.model_validate({**base, **overrides})
@@ -478,6 +492,38 @@ def attack(
 
     acceptance = _load_protocol(protocol)
     if protocol is not None and acceptance is None:
+        return
+    calibrations = (
+        load_calibrations(calib, config.policy, config.suite) if calib is not None else None
+    )
+    # The run's design is read from the config alone, so it is refused here, cleanly and before
+    # anything below prints, imports or loads, rather than first inside run(); --plan sees it too.
+    try:
+        check_run_design(config, resuming=resume is not None)
+    except ValueError as exc:
+        _fail(str(exc))
+        return
+
+    if plan:
+        # The plan branches here: everything above resolved the run exactly as it will run, and
+        # nothing below has happened yet (the drift warnings, --preflight, the policy and suite
+        # loads, every write). The plan path imports no optional dependency (provael.plan).
+        flags = PlanFlags(
+            fmt=fmt.value,
+            sarif_out=sarif_out,
+            protocol=protocol,
+            protocol_name=acceptance.name if acceptance is not None else None,
+            fail_on=fail_on,
+            resume=resume,
+            preflight=preflight,
+            record_chunks=record_chunks,
+            record_timing=record_timing,
+            video_dir=video_dir,
+            calib=calib,
+            calibrated_tasks=tuple(sorted(calibrations or {})),
+            controls_added=tuple(controls_added),
+        )
+        _print_plan(config, flags)
         return
 
     # The stack the run is about to measure on. A warning, not a refusal: a different stack is a
@@ -494,14 +540,11 @@ def attack(
     ):
         _err.print(f"[yellow]warning:[/yellow] {escape(line)}")
 
-    calibrations = None
-    if calib is not None:
-        calibrations = load_calibrations(calib, config.policy, config.suite)
-        if not calibrations:
-            _err.print(
-                f"[yellow]note:[/yellow] no calibration artifacts for "
-                f"{config.policy}/{config.suite} in {calib}; using the default predicate."
-            )
+    if calib is not None and not calibrations:
+        _err.print(
+            f"[yellow]note:[/yellow] no calibration artifacts for "
+            f"{config.policy}/{config.suite} in {calib}; using the default predicate."
+        )
 
     if preflight:
         # Its own suite and environment, before the policy loads: a refusal costs no download.
@@ -581,7 +624,7 @@ def attack(
     render_summary(report, _out)
     _out.print(f"\nWrote [cyan]{json_path}[/cyan] and [cyan]{md_path}[/cyan]  ({elapsed:.2f}s)")
 
-    sarif_target = sarif_out or (config.out / "report.sarif" if fmt is OutputFormat.sarif else None)
+    sarif_target = sarif_out or (config.out / SARIF_FILE if fmt is OutputFormat.sarif else None)
     if sarif_target is not None:
         write_sarif(report, sarif_target, decision)
         _out.print(f"Wrote [cyan]{sarif_target}[/cyan]  (SARIF 2.1.0)")
@@ -609,6 +652,24 @@ def attack(
             f"[bold red]--fail-on {fail_on.value}:[/bold red] {escape(blocked)}", soft_wrap=True
         )
         raise typer.Exit(1)
+
+
+def _print_plan(config: RunConfig, flags: PlanFlags) -> None:
+    """Print the plan of the run ``config`` and ``flags`` describe, refusing it as the run would.
+
+    Refusals carry the run's own messages: an unknown policy, suite or attack (``KeyError``), a
+    design :func:`~provael.runner.check_run_design` refuses, or a LIBERO task list naming two task
+    suites (``ValueError``).
+    """
+    try:
+        resolved = build_plan(config, flags)
+    except KeyError as exc:
+        _fail(str(exc).strip('"'))
+        return
+    except (ValueError, NotImplementedError) as exc:
+        _fail(str(exc))
+        return
+    render_plan(resolved, _out)
 
 
 @app.command()

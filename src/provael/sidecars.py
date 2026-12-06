@@ -33,6 +33,9 @@ import numpy.typing as npt
 #: Sidecar file names, written beside ``report.json``.
 CHUNKS_NPZ = "chunks.npz"
 TIMING_JSON = "timing.json"
+#: The defense's raw -> canonical audit trail, written beside ``report.json`` when a run has a
+#: ``--defense`` (``provael.cli._shared._write_defense_log``).
+DEFENSE_LOG_JSONL = "defense-log.jsonl"
 
 #: Format labels, so a future layout is a new label rather than a silent reinterpretation.
 CHUNKS_FORMAT = "provael-chunks/v1"
@@ -223,6 +226,7 @@ def write_timing(log: TimingLog, out_dir: Path) -> tuple[Path, str]:
 __all__ = [
     "CHUNKS_FORMAT",
     "CHUNKS_NPZ",
+    "DEFENSE_LOG_JSONL",
     "TIMING_FORMAT",
     "TIMING_JSON",
     "ChunkLog",

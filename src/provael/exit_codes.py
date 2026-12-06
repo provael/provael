@@ -16,8 +16,9 @@ The overloads, stated plainly:
   failed, an ``sim-to-real --dry-run`` that produced a malformed artifact set, and any uncaught
   Python exception: a traceback on stderr means a crash, not a verdict.
 * **2** is bad input or usage (click's own usage errors and most refusals), but also a check that
-  failed in ``verify-checkpoint``, ``mitigation`` (a defense rejected for its benign cost) and
-  ``submit`` (a report that does not validate).
+  failed in ``verify-checkpoint``, ``mitigation`` (a defense rejected for its benign cost),
+  ``submit`` (a report that does not validate) and ``offline-study`` (an artifact that failed its
+  own shape check).
 * **3 to 10** are ``attest --verify`` only, one per distinguishable verification failure
   (:mod:`provael.attest`).
 """

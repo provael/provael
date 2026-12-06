@@ -133,8 +133,8 @@ the load:
 This shows where the integrity step sits. The Action has no input yet for the checkpoint its
 attack step loads, so with `policy: smolvla` it would load the base model, which Provael refuses
 on LIBERO. To red-team the checkpoint you verified, run `provael verify-checkpoint` and
-`provael attack --model <checkpoint>` in your own steps, then `provael gate`
-([Gate a release in CI](ci.md)).
+`provael attack --policy smolvla --suite libero --model <checkpoint>` in your own steps, then
+`provael gate` (on main, not yet in a release; see [Gate a release in CI](ci.md)).
 
 ## What lands in the evidence pack
 
