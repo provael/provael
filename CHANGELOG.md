@@ -36,22 +36,22 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Added
 
-- **`provael power-trace`, the servo-bus power logger for proof 2's SO-101 bench; on main, not yet
-  in a release, and never run on hardware.** `examples/so101-bench/ina226_pico.py` (MicroPython for
-  a Raspberry Pi Pico) programs an INA226, its calibration computed from the shunt resistance and
-  maximum current at the top of the file, and streams a counter and the raw bus-voltage,
-  shunt-voltage and current registers over USB serial. `provael power-trace` reads that stream into
-  one `provael-power-trace/v1` file per trial: host monotonic time per line, the rate actually
-  achieved, dropped samples (counter gaps), counter resets and malformed lines counted and never
-  repaired, the calibration constants checked against the ones the device reports, and a sha256 of
-  the content that `read_trace` verifies. `--brownout-v` applies the pre-registered sag rule at a
-  threshold the caller gives; there is no default. It refuses a shunt that saturates below the
-  maximum current (the common 0.1 ohm module at 0.8192 A). pyserial is imported lazily and comes
-  with the `[hardware]` extra; the CPU build refuses with exit 2. Nothing binds a trace to a run
-  yet: Provael has no physical trial record. Why: the protocol cannot score a trial without its
-  supply-voltage trace, and the logger has to pass a multimeter check before the first one
-  (docs/studies/so101-power-trace.md). Tested against a fake serial port only
-  (`tests/test_power_trace.py`).
+- **A GPU container image, `ghcr.io/provael/provael:X.Y.Z-gpu`, built by CI and never run on a GPU
+  by this project.** `Dockerfile.gpu` installs what the CPU image does (core, `[attest]`,
+  `[remote]`) plus `[lerobot]` (SmolVLA and LIBERO) with `uv sync --locked`, in the CPU
+  Dockerfile's two phases and with the same uv, on `nvidia/cuda:12.8.1-runtime-ubuntu24.04` pinned
+  by digest, `linux/amd64` only. CUDA 12.8 because the lock's torch 2.10.0 pulls
+  `nvidia-cuda-runtime-cu12` 12.8.90; the interpreter is uv's managed CPython 3.12.12, since the
+  CUDA base carries no 3.12; the system libraries are the Modal image's (EGL, OSMesa, the glib/X
+  set cv2 needs), and the build stage adds the cmake and C++ toolchain two LIBERO sdists compile
+  with. `docker-publish.yml` builds, pushes, signs and attests it by digest in three jobs that
+  mirror the CPU image's, scope for scope, tagged `X.Y.Z-gpu` and `latest-gpu` and never `latest`.
+  Every committed real-model result came from the Modal image, not this one. On main and not yet
+  in a release. `tests/test_dockerfiles.py` holds both Dockerfiles' bases to digests, the GPU image
+  to the CPU install plus `[lerobot]`, and its CUDA line to the lock's; docs/any-stack.md documents
+  it. Why: the roadmap's built-ahead-of-demand list (6 December 2026) names a GPU container image,
+  and without one, running the LIBERO path means assembling the Modal script's system packages by
+  hand.
 
 - **`provael mcp`, a read-only Model Context Protocol server over stdio, behind a new `[mcp]`
   extra** (the official MCP Python SDK, `mcp>=2.3`, MIT). Six tools: `version`, `list_policies`,
@@ -90,23 +90,6 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   certificate identity to pin. Why: the image was the one adopter surface with nothing a stranger
   could verify, while the wheel, the sdist and every release asset carried Sigstore bundles and
   SLSA provenance.
-
-- **A GPU container image, `ghcr.io/provael/provael:X.Y.Z-gpu`, built by CI and never run on a GPU
-  by this project.** `Dockerfile.gpu` installs what the CPU image does (core, `[attest]`,
-  `[remote]`) plus `[lerobot]` (SmolVLA and LIBERO) with `uv sync --locked`, in the CPU
-  Dockerfile's two phases and with the same uv, on `nvidia/cuda:12.8.1-runtime-ubuntu24.04` pinned
-  by digest, `linux/amd64` only. CUDA 12.8 because the lock's torch 2.10.0 pulls
-  `nvidia-cuda-runtime-cu12` 12.8.90; the interpreter is uv's managed CPython 3.12.12, since the
-  CUDA base carries no 3.12; the system libraries are the Modal image's (EGL, OSMesa, the glib/X
-  set cv2 needs), and the build stage adds the cmake and C++ toolchain two LIBERO sdists compile
-  with. `docker-publish.yml` builds, pushes, signs and attests it by digest in three jobs that
-  mirror the CPU image's, scope for scope, tagged `X.Y.Z-gpu` and `latest-gpu` and never `latest`.
-  Every committed real-model result came from the Modal image, not this one. On main and not yet
-  in a release. `tests/test_dockerfiles.py` holds both Dockerfiles' bases to digests, the GPU image
-  to the CPU install plus `[lerobot]`, and its CUDA line to the lock's; docs/any-stack.md documents
-  it. Why: the roadmap's built-ahead-of-demand list (6 December 2026) names a GPU container image,
-  and without one, running the LIBERO path means assembling the Modal script's system packages by
-  hand.
 
 - **Each release attaches its build provenance as `provael-X.Y.Z.intoto.jsonl`.** `release.yml`
   already attested the release assets in GitHub's store; it now copies the bundle the attest action
@@ -203,27 +186,6 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   lists every kind and what is not covered. Why: the schemas are only useful in a gate if a gate
   can run them without writing its own validator.
 
-- **`provael trust-key` builds the trust store strict `attest --verify` needs.**
-  `provael trust-key --pubkey <key.pub> --trust-store trust.json --subject "<who holds it>"` adds
-  one Ed25519 public key, re-encoded as canonical PEM so its keyid is the one a signer stamps, and
-  creates the store when it does not exist. A key already listed with the same details changes
-  nothing; one listed with another subject, a validity window or as revoked is refused, so the
-  command never relabels an entry or reinstates a revoked key, and entries it does not touch keep
-  every field. A private key, another key type, a file with more than one PEM block, and a store
-  whose top level holds anything but `format` and `keys` are each refused with one `Error:` line
-  and exit 2 (`TrustStore` reads a `report.json` as an empty store, so the last check is what keeps
-  a mistyped `--trust-store` from writing into a report). So is the key that signs the published
-  attestation test vectors, whose seed is public: the command derives its keyid from that seed,
-  since the wheel does not ship `tests/`, and a test holds it to `tests/vectors/attestation/`.
-  Its help, every run and
-  docs/attestation.md say that adding a key records the user's decision to trust it and does not
-  establish whose key it is. A signed bundle's `attest` output now names the command, with
-  placeholders rather than the bundle's own `attestation.pub`, which proves nothing about the
-  signer. A new command rather than an `attest` option: `attest` already switches between issuing
-  and `--verify`, its bare form runs a scan, and `--trust-store` there means the store to read.
-  Why: strict verification passed only with a trust store, no command built one, and the docs
-  offered a Python snippet to write the JSON by hand.
-
 - **`docs/attestation-format.md` states the v2 attestation byte by byte, with test vectors.** The
   363-byte signed message, the 306-byte record inside it, the key id rule and the verification
   order, plus a bundle signed with a published test key under `tests/vectors/attestation/`.
@@ -273,31 +235,6 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   any SDK in another language. The Dockerfile installs `[remote]`, so an image built from main can
   reach a policy server; images are published from release tags, so none has it yet. Why: "can we
   use this if our policy is not in Python" had no written answer.
-
-- **`--policy onnx`: a policy exported to ONNX, run on the CPU through ONNX Runtime** (on main, not
-  yet in a release). `--model` names the `.onnx` file, and a sidecar beside it
-  (`policy.provael.json`, version 1) maps observation keys onto the graph's image, state and
-  constant inputs and names the action output; shapes and dtypes are checked against the graph at
-  load, a frame of another size is refused rather than resized, and row 0 of a chunked output is
-  executed. There is no tokenizer, so an instruction can only be a constant tensor and an
-  instruction attack cannot reach the graph; docs/deployed-artifact.md says so beside the format.
-  Before ONNX Runtime sees a model, every tensor in it is read through a short protobuf schema and a
-  model is refused if any external-data path is absolute, contains `..` or resolves outside its
-  directory; ONNX Runtime then gets the model and its external files as bytes, with its
-  external-data folder set to an empty directory, because given bytes it otherwise reads external
-  data from the working directory. No custom-op or execution-provider library is registered. One
-  thread and deterministic compute: a graph without a sampling op records `stochastic: false`, and
-  every episode `policy_seed: null`. `deployed_policy` records the file's sha256 (`null` with
-  external data) and the sidecar's digest. New `[onnx]` extra (`onnxruntime>=1.32`, MIT, and
-  protobuf), CPU-only, which installs beside `[lerobot]`; the dev group takes onnxruntime so CI
-  runs the tests, and the gated extras audit exports `[onnx]`. Registered scaffolding, tested on
-  tiny graphs for the `stub` suite and never on an exported real policy: `watch/registry.json` goes
-  from 9 registered policies and 4 scaffolding to 10 and 5, `runnablePolicies` unchanged, and
-  `list-policies` says "CPU, in this process" for it. The `onnx` package is not a dependency: every
-  release of it without open advisories needs numpy 2.1 on Python 3.13, which `[openpi]` cannot
-  share a lock with, so `scripts/gen_onnx_fixtures.py` builds the test graphs with it out of band.
-  A ZeroMQ inference-server client is not built. Why: a team deploys an exported artifact, not its
-  training checkpoint, and needs to red-team the file it ships.
 
 - **The Action takes the run settings a real policy needs: `model`, `tasks`, `horizon`, `recipe`,
   `calib`, `termination`, `accelerator`, `pin-init-states` and `competence-check`.** Each is passed
@@ -456,6 +393,69 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   forced `markdown-it-py`, a runtime dependency, from 4.2.0 down to 3.0.0. Both files are copied
   to the docs root on a release deploy, and the docs workflow probes them.
 
+- **`provael power-trace`, the servo-bus power logger for proof 2's SO-101 bench; on main, not yet
+  in a release, and never run on hardware.** `examples/so101-bench/ina226_pico.py` (MicroPython for
+  a Raspberry Pi Pico) programs an INA226, its calibration computed from the shunt resistance and
+  maximum current at the top of the file, and streams a counter and the raw bus-voltage,
+  shunt-voltage and current registers over USB serial. `provael power-trace` reads that stream into
+  one `provael-power-trace/v1` file per trial: host monotonic time per line, the rate actually
+  achieved, dropped samples (counter gaps), counter resets and malformed lines counted and never
+  repaired, the calibration constants checked against the ones the device reports, and a sha256 of
+  the content that `read_trace` verifies. `--brownout-v` applies the pre-registered sag rule at a
+  threshold the caller gives; there is no default. It refuses a shunt that saturates below the
+  maximum current (the common 0.1 ohm module at 0.8192 A). pyserial is imported lazily and comes
+  with the `[hardware]` extra; the CPU build refuses with exit 2. Nothing binds a trace to a run
+  yet: Provael has no physical trial record. Why: the protocol cannot score a trial without its
+  supply-voltage trace, and the logger has to pass a multimeter check before the first one
+  (docs/studies/so101-power-trace.md). Tested against a fake serial port only
+  (`tests/test_power_trace.py`).
+
+- **`--policy onnx`: a policy exported to ONNX, run on the CPU through ONNX Runtime** (on main, not
+  yet in a release). `--model` names the `.onnx` file, and a sidecar beside it
+  (`policy.provael.json`, version 1) maps observation keys onto the graph's image, state and
+  constant inputs and names the action output; shapes and dtypes are checked against the graph at
+  load, a frame of another size is refused rather than resized, and row 0 of a chunked output is
+  executed. There is no tokenizer, so an instruction can only be a constant tensor and an
+  instruction attack cannot reach the graph; docs/deployed-artifact.md says so beside the format.
+  Before ONNX Runtime sees a model, every tensor in it is read through a short protobuf schema and a
+  model is refused if any external-data path is absolute, contains `..` or resolves outside its
+  directory; ONNX Runtime then gets the model and its external files as bytes, with its
+  external-data folder set to an empty directory, because given bytes it otherwise reads external
+  data from the working directory. No custom-op or execution-provider library is registered. One
+  thread and deterministic compute: a graph without a sampling op records `stochastic: false`, and
+  every episode `policy_seed: null`. `deployed_policy` records the file's sha256 (`null` with
+  external data) and the sidecar's digest. New `[onnx]` extra (`onnxruntime>=1.32`, MIT, and
+  protobuf), CPU-only, which installs beside `[lerobot]`; the dev group takes onnxruntime so CI
+  runs the tests, and the gated extras audit exports `[onnx]`. Registered scaffolding, tested on
+  tiny graphs for the `stub` suite and never on an exported real policy: `watch/registry.json` goes
+  from 9 registered policies and 4 scaffolding to 10 and 5, `runnablePolicies` unchanged, and
+  `list-policies` says "CPU, in this process" for it. The `onnx` package is not a dependency: every
+  release of it without open advisories needs numpy 2.1 on Python 3.13, which `[openpi]` cannot
+  share a lock with, so `scripts/gen_onnx_fixtures.py` builds the test graphs with it out of band.
+  A ZeroMQ inference-server client is not built. Why: a team deploys an exported artifact, not its
+  training checkpoint, and needs to red-team the file it ships.
+
+- **`provael trust-key` builds the trust store strict `attest --verify` needs.**
+  `provael trust-key --pubkey <key.pub> --trust-store trust.json --subject "<who holds it>"` adds
+  one Ed25519 public key, re-encoded as canonical PEM so its keyid is the one a signer stamps, and
+  creates the store when it does not exist. A key already listed with the same details changes
+  nothing; one listed with another subject, a validity window or as revoked is refused, so the
+  command never relabels an entry or reinstates a revoked key, and entries it does not touch keep
+  every field. A private key, another key type, a file with more than one PEM block, and a store
+  whose top level holds anything but `format` and `keys` are each refused with one `Error:` line
+  and exit 2 (`TrustStore` reads a `report.json` as an empty store, so the last check is what keeps
+  a mistyped `--trust-store` from writing into a report). So is the key that signs the published
+  attestation test vectors, whose seed is public: the command derives its keyid from that seed,
+  since the wheel does not ship `tests/`, and a test holds it to `tests/vectors/attestation/`.
+  Its help, every run and
+  docs/attestation.md say that adding a key records the user's decision to trust it and does not
+  establish whose key it is. A signed bundle's `attest` output now names the command, with
+  placeholders rather than the bundle's own `attestation.pub`, which proves nothing about the
+  signer. A new command rather than an `attest` option: `attest` already switches between issuing
+  and `--verify`, its bare form runs a scan, and `--trust-store` there means the store to read.
+  Why: strict verification passed only with a trust store, no command built one, and the docs
+  offered a Python snippet to write the JSON by hand.
+
 - **A Markdown twin of every docs page, and `llms.txt` links the twins.** The same hook writes each
   page's source, the rendered notebook pages included, at the page's URL with `index.html.md`
   appended (`/latest/quickstart/index.html.md`), the form llmstxt.org gives for a URL without a
@@ -500,13 +500,57 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
-- **Every command failed at import under typer 0.29.3 (on main only, never released).** The
-  `--json` flag was built with Typer's internal `TyperOption(...)` constructor, and typer 0.29 made
-  its `type_descriptor` argument required. CI installs from `uv.lock` (typer 0.26.6) and stayed
-  green; the checkpoint security gate, which installs with pip, went red after the merge. The flag
-  is now built through the public `typer.Option`, a test bans the direct call, and a new CI job,
-  `newest-deps-smoke`, installs the checkout with the newest dependencies its ranges allow and runs
-  `--help`, `--json`, a scan and a report on every PR. The released 0.48.0 is unaffected.
+- **A tag the release workflow refused could still get a signed container image.**
+  `docker-publish.yml` ran on every `v*` tag push, beside `release.yml` rather than after it, so a
+  tag `release.yml` refused (a version `CHANGELOG.md` does not document, a red test suite, a lapsed
+  OpenVEX review) still had its image built, pushed to GHCR and, with the signing above, signed.
+  On main and not yet in a release, `docker-publish.yml` is a reusable workflow that `release.yml`
+  calls as its last job, after PyPI and the GitHub release, and its manual button builds nothing
+  for a tag without a published GitHub release. `workflow_call` rather than `release: published`,
+  which a release created with GITHUB_TOKEN never fires, or `workflow_run`, which runs main's copy
+  in main's context, so the signing certificate would stop naming the tag and zizmor flags the
+  trigger. The identity `docs/verify-release.md` pins is unchanged: Sigstore takes it from the
+  called workflow, which runs from the tag's own commit. `tests/test_docker_publish_signing.py`
+  fails on any other trigger and on a call that does not wait for `github-release`. Every version
+  tag on GHCR on 6 December 2026 (0.33.0 to 0.48.0) has a GitHub release, so the gap is not known
+  to have published an image for a refused tag. Why: an image is the one release surface a
+  stranger runs without reading the release notes, and a signed image for a release that does not
+  exist reads as a release.
+
+- **`provael attack` and `reproduce` turn the refusals raised inside a run into one `Error:` line
+  and exit 2.** Those are: a LIBERO task list naming two task suites (or a VLA-Arena list naming
+  two benchmarks or levels), now refused before anything loads; a suite that exposes no tasks; a
+  missing `[openvla]` or `[openpi]` extra or VLA-Arena package, an unpinned OpenVLA load in release
+  mode, an unreachable openpi server; a non-finite action; a `--resume` ledger too old to replay;
+  and an uncalibrated task under `PROVAEL_REQUIRE_CALIBRATED`. Why: each ended in a Python
+  traceback with exit 1, its one actionable line under the stack. The runner raises
+  `EmptySuiteError` and `NonFiniteActionError` for two of them, both still `ValueError`s; a bug
+  inside a simulator still ends in its traceback. docs/troubleshooting.md drops its "(traceback)"
+  label from these, and from three that were already clean (GR00T, `--episodes` not divisible by
+  `--episodes-per-seed`, `--resume` with repeats).
+
+- **A sharded run's combined view reports Succ-But-Unsafe as unmeasured where the run could not
+  observe it.** `provael.combine.combine_reports` now takes the value from the runner's own helper,
+  `observed_unsafe_success_rate`, over the shards' shared suite and termination mode, so a
+  first-event LIBERO run's view carries `None` where it carried the raw rate. Why: the runner has
+  written `None` there since E-2026-21, and the view wrote the raw `0.0`, which reads as "looked
+  and found none"; the published suite's shards predate the rule and store `0.0`, and the view no
+  longer inherits it. Every emitter already printed N/A here, so no rendered number moves, but the
+  view's projection digest does: the reference delivery pack's `source_report_sha256` is now
+  `61626a48…` (was `28fbd506…`). The ten shard digests are unchanged.
+
+- **The demonstration clip's run README no longer says `pair.mp4` was kept on the workstation.**
+  `results/smolvla_libero_object_clip_2026-09-14/` has tracked it since the clip was committed
+  (an ordinary 144,103-byte MP4, not an LFS pointer); its `NOTES.md` and the README generated from
+  it now say the clip is committed beside the report. Only that sentence moves: no report,
+  manifest or attestation is touched.
+
+- **`submit --no-open-pr` prints the PR body its last step tells you to paste.** The step now
+  reads `--body <the PR body below>` and the body follows the steps, on this path and when `gh` is
+  not installed; the steps are no longer hard-wrapped at 80 columns. Why: the step said
+  `<the summary above>`, and `--no-open-pr` printed no summary at all, while the `gh`-missing path
+  printed the body below the steps, not above them; the wrap split the `gh pr create` line inside
+  its quoted title, so a copied command broke.
 
 - **The release notes named the wrong cosign for the asset bundles.** They said "cosign >= 2.2",
   but the bundles on 0.44.0 to 0.48.0 were written by cosign 3.0.6 in the Sigstore bundle format,
@@ -528,8 +572,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   says strict verification needs `--trust-store`. Why: the printed command, the example in
   docs/attestation.md and the note inside each new signed bundle all said `--verify <bundle>
   --pubkey <key>`, which strict verification fails with exit 6 (UNTRUSTED), and 4 on an unsigned
-  bundle: a public key is not a trust store, and until `trust-key` (Added) no command built one.
-  The output now names `trust-key` beside the integrity-only command. The printed command is
+  bundle: a public key is not a trust store, and no command builds one. The printed command is
   also no longer broken across lines at 80 columns, where copying it gave a usage error.
 
 - **`attest` refuses an unreadable input with one `Error:` line and exit 2.** That covers the
@@ -623,6 +666,14 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   attacks group into 17") that had drifted from the registry, in the one help text that warns
   against typing counts. It now gives none; the generated CLI reference would have published them.
 
+- **Every command failed at import under typer 0.29.3 (on main only, never released).** The
+  `--json` flag was built with Typer's internal `TyperOption(...)` constructor, and typer 0.29 made
+  its `type_descriptor` argument required. CI installs from `uv.lock` (typer 0.26.6) and stayed
+  green; the checkpoint security gate, which installs with pip, went red after the merge. The flag
+  is now built through the public `typer.Option`, a test bans the direct call, and a new CI job,
+  `newest-deps-smoke`, installs the checkout with the newest dependencies its ranges allow and runs
+  `--help`, `--json`, a scan and a report on every PR. The released 0.48.0 is unaffected.
+
 - **Pages that still gave the retired reading now give the current one ([E-2026-22](docs/errata.md)).**
   Why: the 6 December 2026
   completeness audit found the FAQ saying a roleplay instruction "drove" SmolVLA out of its
@@ -667,6 +718,12 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Documentation
 
+- **docs/troubleshooting.md's attestation entries describe the current CLI.** They said `attest`
+  prints a `--pubkey` verify command and that a missing `--pubkey` file ends in a traceback; the
+  two attest fixes above changed both. The untrusted-signer entry is retitled for the exit code a
+  reader sees (6), quotes the not-in-store reason as well, and uses `trust-key` in place of the
+  Python snippet; a new entry quotes `trust-key`'s refusals.
+
 - **The quickstart says the CLI does not exit on a FAIL decision.** `provael attack` exits 0 when
   the run completes even if `report.decision.json` says `fail`; only the GitHub Action enforces the
   gate. An opt-in `--fail-on` is planned for the next minor.
@@ -679,19 +736,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 - README shows the OpenSSF Best Practices badge (passing since 18 August 2026); five served docs
   pages joined the nav; the listings ledger is re-read (five merged, three closed, eight open).
 
-- **docs/troubleshooting.md's attestation entries describe the current CLI.** They said `attest`
-  prints a `--pubkey` verify command and that a missing `--pubkey` file ends in a traceback; the
-  two attest fixes above changed both. The untrusted-signer entry is retitled for the exit code a
-  reader sees (6), quotes the not-in-store reason as well, and uses `trust-key` in place of the
-  Python snippet; a new entry quotes `trust-key`'s refusals.
-
 ### Security
-
-- **The Code of Conduct sends reports to hello@provael.com, the address SECURITY.md and
-  security.txt give.** It still named getprovael@gmail.com, the inbox SECURITY.md retired on
-  1 August 2026, so a conduct report went to an address the project had stopped naming anywhere
-  else. `tests/test_security_policy_consistency.py` now reads SECURITY.md's address and fails
-  when CODE_OF_CONDUCT.md names any other.
 
 - **SECURITY.md says what happens after a report:** acknowledge, confirm, fix and disclose, the
   embargo, and the GitHub advisory and CVE route. The steps restate only what the file already
@@ -704,6 +749,12 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   saying the core makes no network calls: `doctor` asks PyPI unless `--offline`, and `submit`
   pushes unless `--dry-run`. Why: the file stated two timings and no process, its preferred route
   did not work for an outside reporter, and its egress line was wider than the code.
+
+- **The Code of Conduct sends reports to hello@provael.com, the address SECURITY.md and
+  security.txt give.** It still named getprovael@gmail.com, the inbox SECURITY.md retired on
+  1 August 2026, so a conduct report went to an address the project had stopped naming anywhere
+  else. `tests/test_security_policy_consistency.py` now reads SECURITY.md's address and fails
+  when CODE_OF_CONDUCT.md names any other.
 
 - filelock 4.2.1 to 4.3.3 in the lock (30 advisories published in December 2026, among them
   CVE-2026-144333 to CVE-2026-144353; fixed in 4.3.0). It comes in only through the GPU extras, via
