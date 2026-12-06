@@ -97,6 +97,9 @@ What `trust-key` does with the file:
 - It reads only an Ed25519 public key in PEM (SubjectPublicKeyInfo) form. A private key, another
   key type, a file with more than one PEM block, or anything else is refused with one `Error:` line
   and exit 2, and nothing is written.
+- It refuses the key that signs the published attestation test vectors
+  ([Attestation format](attestation-format.md#test-vectors)), the same way: that key's seed is
+  public, so anyone can sign with it.
 - It stores the key re-encoded in canonical PEM form, so the keyid it records is the one a signer
   stamps even if your copy has Windows line endings or blank lines around it.
 - Adding a key the store already lists, with the same details, changes nothing. A key listed with

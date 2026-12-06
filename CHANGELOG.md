@@ -178,7 +178,10 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   every field. A private key, another key type, a file with more than one PEM block, and a store
   whose top level holds anything but `format` and `keys` are each refused with one `Error:` line
   and exit 2 (`TrustStore` reads a `report.json` as an empty store, so the last check is what keeps
-  a mistyped `--trust-store` from writing into a report). Its help, every run and
+  a mistyped `--trust-store` from writing into a report). So is the key that signs the published
+  attestation test vectors, whose seed is public: the command derives its keyid from that seed,
+  since the wheel does not ship `tests/`, and a test holds it to `tests/vectors/attestation/`.
+  Its help, every run and
   docs/attestation.md say that adding a key records the user's decision to trust it and does not
   establish whose key it is. A signed bundle's `attest` output now names the command, with
   placeholders rather than the bundle's own `attestation.pub`, which proves nothing about the

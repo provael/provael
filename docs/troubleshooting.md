@@ -859,6 +859,13 @@ the `-----BEGIN PUBLIC KEY-----` block `openssl pkey -in <private key> -pubout` 
 Ed25519 key. Nothing is written when it is refused.
 
 ```text
+<path> is the published test-vector key (keyid <keyid>): its seed is public with Provael's attestation test vectors, so anyone can sign with it, and a trust store must never list it
+```
+
+The key in `tests/vectors/attestation/` signs the test vectors and nothing else. Its seed is
+published, so a signature from it proves nothing; use the public half of a real signer's key.
+
+```text
 keyid <keyid> is already in <path>, and that entry differs in <fields>; trust-key never edits or reinstates an entry, so change it by hand if you mean to
 ```
 

@@ -32,6 +32,7 @@ from provael.attest import (
     load_bundle,
     load_trust_store,
     public_key_pem,
+    published_test_keyid,
     to_bundle,
     verify_bundle,
     verify_exit_code,
@@ -562,7 +563,8 @@ def trust_key(
 
     Adding a key the store already lists, with the same details, changes nothing. A key listed with
     other details (another label, a validity window, revoked) is refused: this command never edits
-    or reinstates an entry.
+    or reinstates an entry. The key that signs Provael's published attestation test vectors is
+    refused outright, since its private half is public.
     """
     label = subject.strip()
     if not label:
@@ -570,6 +572,7 @@ def trust_key(
         return
     try:
         canonical = ed25519_public_key_pem(_read_input(pubkey, "public key"))
+        test_keyid = published_test_keyid()
         document = _trust_store_document(trust_store)
     except (_UnreadableInputError, MissingAttestExtraError) as exc:
         _fail(str(exc))
@@ -580,6 +583,13 @@ def trust_key(
     entry = TrustedKey(
         keyid=keyid_of(canonical), public_key_pem=canonical.decode("ascii"), subject=label
     )
+    if entry.keyid == test_keyid:
+        _fail(
+            f"{pubkey} is the published test-vector key (keyid {entry.keyid}): its seed is "
+            "public with Provael's attestation test vectors, so anyone can sign with it, and a "
+            "trust store must never list it"
+        )
+        return
     existing = TrustStore.model_validate(document).find(entry.keyid)
     if existing is not None and existing != entry:
         differs = [name for name in TrustedKey.model_fields

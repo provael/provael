@@ -13,6 +13,8 @@ the docs carried a Python snippet to write one. What is held here:
 * a file that is not an Ed25519 public key, or a store that is not a trust store, is one `Error:`
   line and exit 2, and nothing is written; a `report.json` named as the store is left untouched,
   which is the case a permissive parse once let through;
+* the key that signs the published attestation test vectors, whose seed is public, is refused
+  however it is encoded, and the key the product refuses is held to the committed vector files;
 * the help says the command records a decision, and does not establish whose key it is.
 """
 
@@ -28,12 +30,15 @@ from typer.testing import CliRunner, Result
 from provael.attest import (
     EXIT_OK,
     EXIT_UNTRUSTED_SIGNER,
+    PUBLISHED_TEST_KEY_SEED,
     TRUST_STORE_FORMAT,
     AttestationBundle,
+    ed25519_public_key_pem,
     generate_private_key_pem,
     keyid_of,
     load_trust_store,
     public_key_pem,
+    published_test_keyid,
 )
 from provael.cli import app
 
@@ -290,6 +295,54 @@ def test_a_report_named_as_the_store_is_never_written(tmp_path: Path) -> None:
         f"{report} is not a trust store: its top level must hold only format and keys"
     )
     assert report.read_bytes() == before
+
+
+#: Where the published attestation test vectors live; their key is the one no store may list.
+VECTORS = Path(__file__).resolve().parent / "vectors" / "attestation"
+
+
+def _vector_refusal(pub: Path) -> str:
+    keyid = keyid_of(ed25519_public_key_pem(pub.read_bytes()))
+    return (
+        f"{pub} is the published test-vector key (keyid {keyid}): its seed is public with "
+        "Provael's attestation test vectors, so anyone can sign with it, and a trust store must "
+        "never list it"
+    )
+
+
+def test_the_refused_key_is_the_one_the_committed_vectors_are_signed_with() -> None:
+    """The product derives the key from its seed (the wheel does not ship tests/); this holds that
+    derivation to the committed vector files, so the refusal cannot quietly guard another key."""
+    pub = (VECTORS / "attestation.pub").read_bytes()
+    vector = json.loads((VECTORS / "vector.json").read_text(encoding="utf-8"))
+    bundle = AttestationBundle.model_validate_json((VECTORS / "attestation.json").read_text())
+    assert published_test_keyid() == keyid_of(pub) == vector["keyid"]
+    assert bundle.signatures[0].keyid == published_test_keyid()
+    assert vector["seed_hex"] == PUBLISHED_TEST_KEY_SEED.hex()
+
+
+def test_the_published_test_vector_key_is_refused(tmp_path: Path) -> None:
+    """docs/attestation-format.md: "Never put its key id in a trust store." Its seed is public."""
+    pub = VECTORS / "attestation.pub"
+    store = tmp_path / "trust.json"
+    assert _refusal(_trust(pub, store)) == _vector_refusal(pub)
+    assert not store.exists()
+
+
+def test_the_test_vector_key_is_refused_in_any_encoding_and_in_any_store(tmp_path: Path) -> None:
+    """Compared by keyid after re-encoding, so CRLF does not slip it past; and refused before the
+    store is read for it, so a store that already lists it gets no "already there" pass."""
+    crlf = tmp_path / "vector-crlf.pub"
+    crlf.write_bytes((VECTORS / "attestation.pub").read_bytes().replace(b"\n", b"\r\n"))
+    store = tmp_path / "trust.json"
+    pem = (VECTORS / "attestation.pub").read_text()
+    store.write_text(json.dumps({"format": TRUST_STORE_FORMAT, "keys": [{
+        "keyid": keyid_of(pem.encode()), "public_key_pem": pem,
+        "subject": "Example Org release key", "status": "active",
+    }]}))
+    before = store.read_bytes()
+    assert _refusal(_trust(crlf, store)) == _vector_refusal(crlf)
+    assert store.read_bytes() == before
 
 
 def test_an_empty_subject_is_refused(tmp_path: Path) -> None:

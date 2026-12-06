@@ -114,7 +114,7 @@ statement, so regenerating them changes every digest below, and the test checks 
 files rather than a regeneration.
 
 The key is public on purpose. Its seed is the 32 bytes `00 01 02 … 1f`, so anyone can sign with
-it. Never put its key id in a trust store.
+it. Never put its key id in a trust store; `provael trust-key` refuses it.
 
 | File | What it is |
 | --- | --- |
