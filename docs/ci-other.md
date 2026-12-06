@@ -71,7 +71,8 @@ a finding about any policy.
 
 The templates run the CPU stub: no GPU and no model download. For SmolVLA on LIBERO, use a Linux
 GPU agent and the pip templates (the container image carries the CPU core and not the `[lerobot]`
-extra):
+extra; the [GPU image](any-stack.md#the-gpu-image) that adds it is on main, not yet in a release,
+and has not been run on a GPU by this project):
 
 - install `'provael[lerobot]==0.48.0'`. The extra pins `lerobot[smolvla,libero]==0.5.1`, so LIBERO's
   simulator comes with it, on Linux;

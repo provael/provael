@@ -193,14 +193,14 @@ attestations only.
 
 From the first release after 0.48.0, each release also carries the provenance attestation as a
 file, `provael-X.Y.Z.intoto.jsonl`, and an OpenVEX document, `provael-X.Y.Z.openvex.json`, stating
-for each dependency advisory on the reviewed allow-list whether the release is affected; and the
-container image carries a keyless cosign signature, SLSA provenance and a CycloneDX SBOM
-attestation, by digest. The image is built only after the release it belongs to is published, so a
-tag the release workflow refuses has none. No release or image up to and including 0.48.0 carries
-any of these. The
-`.sigstore.json` bundles are in the format cosign 3 writes: cosign 3.x reads them by default, cosign
-2.4 or later needs `--new-bundle-format`. [docs/verify-release.md](docs/verify-release.md) has the
-commands and the identity to pin.
+for each dependency advisory on the reviewed allow-list whether the release is affected; and each
+container image (`X.Y.Z`, and the GPU image `X.Y.Z-gpu`, which is on main and not yet in a
+release) carries a keyless cosign signature, SLSA provenance and a CycloneDX SBOM attestation, by
+digest. The images are built only after the release they belong to is published, so a tag the
+release workflow refuses has none. No release or image up to and including 0.48.0 carries any of
+these. The `.sigstore.json` bundles are in the format cosign 3 writes: cosign 3.x reads them by
+default, cosign 2.4 or later needs `--new-bundle-format`.
+[docs/verify-release.md](docs/verify-release.md) has the commands and the identity to pin.
 
 ### Network egress, by path
 

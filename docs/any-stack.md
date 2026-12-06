@@ -22,7 +22,7 @@ pushed to GHCR by the release workflow as its last job, once the release is publ
 that workflow refuses gets no image. (That ordering is on main and not yet in a release; images up
 to and including 0.48.0 were built on the tag push itself.) It has no GPU stack and no real
 simulator, so the suites it can run are the CPU fixtures (`stub`, `reach`, `humanoid`). A LIBERO
-run needs `provael[lerobot]` on Linux, outside the image.
+run needs `provael[lerobot]` on Linux, outside this image, or the GPU image below.
 
 The Dockerfile on main also installs the `[remote]` extra (two small CPU packages, msgpack and
 websockets), so an image built from it can reach your policy server (section 2). Images are
@@ -36,6 +36,30 @@ docker run --rm --network host provael check-server --url ws://127.0.0.1:8000
 # Docker Desktop (macOS, Windows): the host is host.docker.internal
 docker run --rm provael check-server --url ws://host.docker.internal:8000
 ```
+
+### The GPU image
+
+`Dockerfile.gpu` builds a second image: the CPU image's install plus the `[lerobot]` extra (SmolVLA
+and the LIBERO simulator), on NVIDIA's CUDA 12.8 runtime base (Ubuntu 24.04), for `linux/amd64`
+only. The release workflow publishes it beside the CPU image as `ghcr.io/provael/provael:X.Y.Z-gpu`
+and `latest-gpu`, signed and attested by digest the same way ([Verify a release](verify-release.md)).
+It is on main and not yet in a release, so no `-gpu` tag exists yet.
+
+**It has not been run on a GPU by this project.** The release workflow builds it on a runner with
+no GPU, and every committed real-model result under `results/` came from the Modal image defined in
+[`examples/gpu-ci/modal_libero_suite.py`](https://github.com/provael/provael/blob/main/examples/gpu-ci/modal_libero_suite.py),
+not from this one. Its system packages mirror that image's, translated to Ubuntu's names. Run
+`doctor` on your GPU host before anything else:
+
+```bash
+docker run --rm --gpus all -v provael-cache:/home/provael/.cache \
+  -v "$PWD/runs:/home/provael/runs" ghcr.io/provael/provael:X.Y.Z-gpu doctor
+```
+
+It needs the NVIDIA Container Toolkit on the host. The image asks the toolkit for the `graphics`
+driver capability as well as `compute` and `utility`, so MuJoCo can render offscreen through EGL
+(`MUJOCO_GL=egl` is set). The SmolVLA checkpoint and LIBERO's asset bundle download into
+`/home/provael/.cache` on first use; the named volume keeps them between runs.
 
 ## 2. Serve your policy over the policy server protocol
 
@@ -118,4 +142,5 @@ pre-commit hook) run the same CLI, whatever language the repository they run in 
 - **No client for a ZeroMQ inference server**, of the kind vla.cpp-style C++ runtimes expose. A
   policy served from another process speaks the policy server protocol (section 2), or is exported
   and run as an ONNX graph (section 3).
-- **No GPU stack or real simulator in the container image.**
+- **No GPU stack or real simulator in the CPU container image.** The GPU image carries both and
+  has not been run on a GPU by this project.

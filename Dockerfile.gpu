@@ -1,0 +1,106 @@
+# GPU Provael image: the CPU image's install (core + [attest] + [remote]) plus the [lerobot] extra
+# (SmolVLA x LIBERO), on a CUDA runtime base. linux/amd64 only.
+#   docker build -f Dockerfile.gpu -t provael:gpu .
+#   docker run --rm --gpus all provael:gpu doctor
+#
+# BUILT BY CI, NEVER RUN ON A GPU BY THIS PROJECT. docker-publish.yml builds it and pushes it as
+# ghcr.io/provael/provael:X.Y.Z-gpu once a release has been cut. No measurement under results/ was
+# made in this image: every committed real-model run came from the Modal image defined in
+# examples/gpu-ci/modal_libero_suite.py (Debian, pip, no CUDA base). Until a run made in this image
+# is committed, treat it as packaging that has been built, not as a measured environment.
+#
+# BOTH BASES ARE PINNED BY DIGEST, for the reason the CPU Dockerfile gives: a tag is a moving
+# pointer, and "which base did this run on" has to have one answer. Each digest is a multi-arch
+# index; this file is built for linux/amd64 only, because torch's CUDA wheels in uv.lock exist for
+# x86_64 Linux only (the nvidia-*-cu12 packages are marked platform_machine == 'x86_64').
+#
+# THE CUDA VERSION FOLLOWS THE LOCK. uv.lock pins torch 2.10.0, which on x86_64 Linux pulls
+# nvidia-cuda-runtime-cu12 12.8.90, so the base is CUDA 12.8 (its cudart is 12.8.90 too). torch
+# loads its own CUDA libraries from those wheels; the base supplies the NVIDIA container runtime's
+# environment (NVIDIA_VISIBLE_DEVICES, NVIDIA_REQUIRE_CUDA) and a matching CUDA userspace. Move
+# this pin when the lock's torch moves to another CUDA line. To refresh, resolve the tag and confirm
+# the media type is an index:
+#   crane digest nvidia/cuda:12.8.1-runtime-ubuntu24.04
+#   docker buildx imagetools inspect nvidia/cuda@sha256:ebef3c... | head -3   # must say "Index"
+
+# uv 0.9.18 (the same pin and digest as the CPU Dockerfile). Only its uv binary is used here.
+FROM ghcr.io/astral-sh/uv@sha256:0b074d1ae15f5c3f1861354917d356e5afbd5a4c53c1190e81ad2f2add46e45b AS uv
+
+# nvidia/cuda:12.8.1-runtime-ubuntu24.04, resolved 2026-12-06. The build stage runs on the same base
+# as the runtime, so the two packages compiled from source below link against the libraries they
+# will run with.
+FROM nvidia/cuda@sha256:ebef3c171eeef0298e4eb2e4be843105edf3b8b0ac45e0b43acee358e8046867 AS build
+
+# cmake and a C++ toolchain are NOT optional. egl-probe and hf-egl-probe, two packages deep in the
+# LIBERO chain, ship as sdists only (uv.lock lists no wheel for either) and their setup.py shells out
+# to cmake to compile a small EGL probe; evdev compiles a C extension. lerobot's own `cmake` pip
+# dependency does not help, because a build runs before anything is installed. The Modal image
+# apt-installs the same set for the same reason. None of it reaches the runtime stage.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential cmake libegl-dev ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=uv /usr/local/bin/uv /usr/local/bin/uv
+
+# THE INTERPRETER IS UV'S MANAGED CPYTHON, PINNED TO A PATCH RELEASE. The CUDA base carries no
+# Python 3.12, and the CPU image's interpreter (Debian's, in the uv image) is built for another
+# distribution. uv 0.9.18 checks the download against the SHA-256 it ships with, and installs it
+# under /opt/python, a path the runtime stage copies, so the venv's interpreter link resolves there
+# too. `manual` lets this one explicit install fetch it; no `uv sync` below may download another.
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_INSTALL_DIR=/opt/python \
+    UV_PYTHON_PREFERENCE=only-managed \
+    UV_PYTHON_DOWNLOADS=manual \
+    UV_PYTHON=3.12.12
+RUN uv python install 3.12.12
+
+WORKDIR /app
+
+# Two phases, as in the CPU Dockerfile: the first layer's cache key covers only the lockfile, the
+# second only the project. The extras are the CPU image's two plus [lerobot]. `--locked` refuses a
+# lockfile that disagrees with pyproject.toml, so the image is the lock's resolution and nothing
+# newer. One thing the lock does not cover: the build requirements of the sdists above (setuptools
+# and friends) are resolved when they are built, not read from uv.lock.
+COPY pyproject.toml uv.lock README.md ./
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-dev --extra attest --extra remote --extra lerobot --no-install-project
+
+COPY src ./src
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-dev --extra attest --extra remote --extra lerobot --no-editable
+
+# --- runtime: the same CUDA base, the interpreter and the venv, no build tooling ---
+FROM nvidia/cuda@sha256:ebef3c171eeef0298e4eb2e4be843105edf3b8b0ac45e0b43acee358e8046867 AS runtime
+
+# MuJoCo needs a GL stack to render even offscreen: EGL (libegl1, the glvnd loader the NVIDIA
+# driver's EGL plugs into) is the GPU path, OSMesa the software fallback. The glib/X set is for
+# cv2: hf-libero depends on the full opencv-python, which wins over lerobot's headless build and
+# then cannot import without libgthread and friends. This is the runtime half of the Modal image's
+# apt list, with Ubuntu 24.04's package names.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libegl1 libgl1 libosmesa6 libglib2.0-0t64 libsm6 libxext6 libxrender1 libfontconfig1 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=build /opt/python /opt/python
+COPY --from=build /app/.venv /app/.venv
+
+# `graphics` is added to the base's compute,utility so the NVIDIA container runtime mounts the
+# driver's EGL library; without it MUJOCO_GL=egl finds no GPU device to render on.
+ENV PATH="/app/.venv/bin:$PATH" \
+    MUJOCO_GL=egl \
+    PYOPENGL_PLATFORM=egl \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics
+
+# The same unprivileged user and writable working directory as the CPU image. The SmolVLA checkpoint
+# (Hugging Face cache) and LIBERO's asset bundle both land under /home/provael/.cache, so mount a
+# volume there to keep them between runs:
+#   docker run --rm --gpus all -v provael-cache:/home/provael/.cache \
+#     -v "$PWD/runs:/home/provael/runs" ghcr.io/provael/provael:X.Y.Z-gpu doctor
+RUN useradd --create-home --uid 10001 provael
+USER provael
+WORKDIR /home/provael
+
+ENTRYPOINT ["provael"]
+CMD ["--help"]

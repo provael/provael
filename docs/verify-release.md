@@ -1,7 +1,7 @@
 # Verify a release
 
 Provael ships the same release on three surfaces: the PyPI package, the GitHub Release assets and
-the container image on GHCR. This page lists what each one carries that you can check, the exact
+the container images on GHCR. This page lists what each one carries that you can check, the exact
 commands to check it, and which releases carry it. Every signature and attestation here is made
 keyless by a GitHub Actions workflow in `provael/provael` through Sigstore, so what you pin is that
 workflow's identity, not a key.
@@ -23,25 +23,32 @@ workflow's identity, not a key.
 | Release assets | `<asset>.sigstore.json` (cosign bundle) | `release.yml`, `github-release` | 0.44.0 onward, per SECURITY.md |
 | Release | `provael-X.Y.Z.intoto.jsonl` (the provenance above, as a file) | `release.yml`, `github-release` | the first release after 0.48.0 onward |
 | Release | `provael-X.Y.Z.openvex.json` (OpenVEX) | `release.yml`, from `vex/provael.openvex.json` | the first release after 0.48.0 onward |
-| Container image | cosign signature over the image digest | `docker-publish.yml`, `sign` | the first release after 0.48.0 onward |
-| Container image | SLSA build provenance, pushed to GHCR and GitHub's store | `docker-publish.yml`, `sign` | the first release after 0.48.0 onward |
-| Container image | CycloneDX SBOM attestation, pushed to GHCR and GitHub's store | `docker-publish.yml`, `sbom` and `sign` | the first release after 0.48.0 onward |
+| Container image | cosign signature over the image digest | `docker-publish.yml`, `sign` (`sign-gpu` for `-gpu`) | the first release after 0.48.0 onward |
+| Container image | SLSA build provenance, pushed to GHCR and GitHub's store | `docker-publish.yml`, `sign` (`sign-gpu` for `-gpu`) | the first release after 0.48.0 onward |
+| Container image | CycloneDX SBOM attestation, pushed to GHCR and GitHub's store | `docker-publish.yml`, `sbom` and `sign` (`sbom-gpu` and `sign-gpu` for `-gpu`) | the first release after 0.48.0 onward |
 
-## The container image
+## The container images
 
-The image is multi-arch (amd64 and arm64). `docker-publish.yml` runs when `release.yml` calls it,
-as that workflow's last job, after the GitHub release exists; a tag `release.yml` refuses gets no
-image. (On main and not yet in a release; up to and including 0.48.0 it ran on the tag push.) It
-runs as a reusable workflow from the tag's own commit, and Sigstore takes the certificate identity
-from the called workflow, so the identity below still names `docker-publish.yml` at the tag, not
-`release.yml`.
+Two images share `ghcr.io/provael/provael`. `X.Y.Z` is the CPU core, multi-arch (amd64 and arm64).
+`X.Y.Z-gpu` adds the `[lerobot]` extra on a CUDA 12.8 runtime base, amd64 only; it is on main and
+not yet in a release, and this project has built it but never run it on a GPU
+([Provael from any stack](any-stack.md#the-gpu-image)). Each is signed and attested over its own
+digest by the same workflow identity, so every command below verifies either: resolve the tag you
+pulled.
+
+`docker-publish.yml` runs when `release.yml` calls it, as that workflow's last job, after the GitHub
+release exists; a tag `release.yml` refuses gets no image. (On main and not yet in a release; up to
+and including 0.48.0 it ran on the tag push.) It runs as a reusable workflow from the tag's own
+commit, and Sigstore takes the certificate identity from the called workflow, so the identity below
+still names `docker-publish.yml` at the tag, not `release.yml`.
 
 Every tag points at one image index, and the signature and both attestations are over that index
 digest, never over a tag. A tag can be moved after it was signed; a digest cannot. So resolve the
 tag first and verify the digest:
 
 ```bash
-docker buildx imagetools inspect ghcr.io/provael/provael:X.Y.Z   # read the "Digest:" line
+docker buildx imagetools inspect ghcr.io/provael/provael:X.Y.Z       # read the "Digest:" line
+docker buildx imagetools inspect ghcr.io/provael/provael:X.Y.Z-gpu   # the GPU image's own digest
 ```
 
 **Signature** (cosign 3.x; the workflow signs with cosign 3.1.4, whose `sign` and `verify` both
@@ -91,8 +98,8 @@ What to pin, for any other verifier:
 The regexp accepts version tags only. `docker-publish.yml` also has a manual `workflow_dispatch`
 button. Pressed on a tag, it builds nothing unless that tag has a published GitHub release, and what
 it pushes then carries the same identity as the release's own run. Pressed on a branch, it pushes
-`latest` only, signed with a `refs/heads/...` identity; the regexp rejects that on purpose. Verify a
-version tag's digest, not `latest`.
+`latest` and `latest-gpu` only, signed with a `refs/heads/...` identity; the regexp rejects that
+on purpose. Verify a version tag's digest, not `latest`.
 
 ## The PyPI package and the release assets
 
