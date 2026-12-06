@@ -5,8 +5,9 @@ the code on 6 December 2026. Whether and when to post them is the maintainer's d
 does, none of them exists as a GitHub issue.
 
 All seven are tests or reliability fixes, so they sit inside what CONTRIBUTING.md's *What is frozen,
-and why* still accepts. Every label named below already exists on the repository. Issue 2 builds
-on `tests/test_no_network.py`, which arrives with the same change as this page.
+and why* still accepts. Every label named below already exists on the repository. Issue 2 was fixed
+on main before it was posted, so it is no longer one to post; it keeps its number so that the
+references between drafts still hold.
 
 Each body is ready to paste as it stands.
 
@@ -44,34 +45,13 @@ same with `shutil.which` patched to return `None` and `--open-pr`.
 Done when both cases pass and `make check` is green.
 ````
 
-## 2. `test_offline_does_not_reach_pypi` tests nothing
+## 2. `test_offline_does_not_reach_pypi` tested nothing (fixed, not to post)
 
-Labels: `good first issue`, `bug`
-
-````markdown
-`tests/test_doctor.py::test_offline_does_not_reach_pypi` (line 112) means to prove that
-`provael doctor --offline` makes no network call. It patches `provael.cli.urlopen` only if that
-attribute exists (line 121). It does not: `doctor` imports `urllib.request` inside the function.
-So the patch never happens, the list it asserts on is always empty, and the test passes whatever
-`doctor` does.
-
-`tests/test_no_network.py` now runs `doctor --offline` with sockets and name lookups refused and
-recorded, and it proves its own guard works by catching `doctor`'s PyPI lookup when `--offline` is
-left off.
-
-What to change: delete the vacuous test, or rewrite it on top of `network_cut()` from
-`tests/test_no_network.py`. If you reuse the helper, move it into `tests/conftest.py` or a small
-helper module rather than importing one test file from another.
-
-Files: `tests/test_doctor.py`, and `tests/test_no_network.py` / `tests/conftest.py` if you move
-the helper.
-
-Test to add: none beyond the rewrite. Check it the honest way: comment out the `if offline:`
-branch in `src/provael/cli/doctor.py` so the lookup always runs, and confirm the new test fails.
-Put the branch back before you commit.
-
-Done when the test fails with the branch removed and passes with it restored.
-````
+Fixed on main, not yet in a release. `tests/test_doctor.py::test_offline_does_not_reach_pypi` used to
+patch `provael.cli.urlopen` only if that name existed, and it never did, so the test passed whatever
+`doctor` did. It now patches `urllib.request.urlopen`, the name `doctor` calls, with
+`monkeypatch.setattr`'s default `raising=True`, records any call, and fails when the `if offline:`
+branch in `src/provael/cli/doctor.py` is removed.
 
 ## 3. `scripts/check_issue_labels.py` has no negative test
 
