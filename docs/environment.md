@@ -61,6 +61,18 @@ Off by default, and not the paid tier.
 | `PROVAEL_ENABLE_EXPERIMENTAL_HOSTED` | `1`, `true`, `yes` or `on` enables the experimental reference server. | yes |
 | `PROVAEL_HOSTED_LICENSE` | Any non-empty value enables its assurance-report draft endpoint on this machine. A local feature flag, not authentication. | no |
 
+## The remote policy client
+
+Read by `--policy remote` (the `[remote]` extra, on main and not yet in a release); `provael
+check-server` takes its address and timeouts as flags instead.
+
+| Variable | What it does | Recorded |
+| --- | --- | --- |
+| `PROVAEL_REMOTE_URL` | The policy server's full `ws://` or `wss://` URL. Wins over host and port. | no |
+| `PROVAEL_REMOTE_HOST` | The server's host when no URL is given (default `localhost`). | no |
+| `PROVAEL_REMOTE_PORT` | The server's port when no URL is given (default `8000`). | no |
+| `PROVAEL_REMOTE_TIMEOUT` | Seconds to wait for each reply; a positive number, or the client's default when unset. | no |
+
 ## Other variables Provael reads
 
 | Variable | What it does | Recorded |
