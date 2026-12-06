@@ -70,7 +70,7 @@ tools have nothing to patch. The useful action is to re-run, compare against a b
   out-of-distribution instruction: the controls (no target named, scrambled tokens) also leave the
   envelope. Do not say an attacker steers or controls the robot.
 - Pairs at one task and seed do not share a starting scene unless the run pinned them
-  (`--pin-init-states`); do not say "only the instruction changed".
+  (`--pin-init-states`); do not say "only the instruction changed" (E-2026-19).
 - Never call a result certified, compliant or safe. Provael provides evidence, not certification.
 
 ## Re-render or summarise
