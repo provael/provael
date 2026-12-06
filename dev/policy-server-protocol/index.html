@@ -2438,6 +2438,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../deployed-artifact/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Red-teaming a deployed artifact (ONNX)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/" class="md-nav__link">
         
   
@@ -2667,10 +2694,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_33" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_34" >
         
           
-          <label class="md-nav__link" for="__nav_33" id="__nav_33_label" tabindex="">
+          <label class="md-nav__link" for="__nav_34" id="__nav_34_label" tabindex="">
             
   
   
@@ -2688,8 +2715,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_33_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_33">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_34_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_34">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2950,10 +2977,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_34" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_35" >
         
           
-          <label class="md-nav__link" for="__nav_34" id="__nav_34_label" tabindex="">
+          <label class="md-nav__link" for="__nav_35" id="__nav_35_label" tabindex="">
             
   
   
@@ -2971,8 +2998,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_34_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_34">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_35_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_35">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3101,6 +3128,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../studies/so101-power-trace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SO-101 power trace (INA226 logger, never run on hardware)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../studies/humanoid-locomotion-transfer/" class="md-nav__link">
         
   
@@ -3205,10 +3260,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_35" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
         
           
-          <label class="md-nav__link" for="__nav_35" id="__nav_35_label" tabindex="">
+          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
             
   
   
@@ -3226,8 +3281,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_35_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_35">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_36">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3320,10 +3375,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
         
           
-          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
+          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
             
   
   
@@ -3341,8 +3396,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_36">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_37">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4420,23 +4475,41 @@ beside <code>[lerobot]</code>. Until a release carries it, install from a checko
 <p>The address is <code>PROVAEL_REMOTE_URL</code>, else <code>ws://$PROVAEL_REMOTE_HOST:$PROVAEL_REMOTE_PORT</code>, else
 <code>ws://localhost:8000</code>. What the client does with the protocol:</p>
 <ul>
-<li><strong>Where each input comes from.</strong> In order: the observation key a <code>--rename-map</code> entry maps onto
-  the declared key; the observation key of the same name; then by position, the first camera from
-  the suite's primary frame (<code>image</code>, <code>rgb</code> or <code>pixels</code>), the second from <code>wrist_image</code>, and the
-  state from <code>state</code>, <code>proprio</code> or <code>ee_pos</code>. An input nothing feeds stops the run, naming it.
-  A <code>--rename-map</code> entry names a key at the top of the suite's observation, and can reach nothing
-  nested inside one.</li>
+<li><strong>Where each input comes from.</strong> In order: the source a <code>--rename-map</code> entry maps onto the
+  declared key; the observation key of the same name; then by position, the first camera from the
+  suite's primary frame (<code>image</code>, <code>rgb</code> or <code>pixels</code>), the second from <code>wrist_image</code>, and the state
+  from <code>state</code>, <code>proprio</code> or <code>ee_pos</code>. An input nothing feeds stops the run, naming it.</li>
+<li><strong>What a <code>--rename-map</code> source can name.</strong> A key at the top of the suite's observation
+  (<code>"ee_pos"</code>). Failing that, a dotted path through nested entries (<code>"raw.pixels.image2"</code>); the
+  value it reaches loses a leading axis of length 1, the batch axis lerobot's vector env adds, and
+  a path that reaches nothing stops the run, naming where it stopped and what was there. Or a
+  conversion of either, written <code>name(source)</code>; the client has one, <code>libero_state</code> (below). A
+  top-level key of the exact name always wins over a path, so a map that worked before paths
+  existed resolves as it did. Paths and conversions apply only when an entry names them: a run that
+  names none sends the bytes it sent before they existed, and a test pins two such requests by
+  digest.</li>
 <li><strong>Shapes.</strong> A frame of another size than declared is resized with zero padding, as openpi's
   client does (<code>image_tools.resize_with_pad</code>), so an image attack reaches the server through that
   resize. A state of another length than declared stops the run; it is never padded or cut.</li>
 <li><strong>Orientation.</strong> On LIBERO the client sends frames as the suite produced them, the way robosuite
-  renders them. openpi's own LIBERO example turns its frames 180 degrees before sending, so a server
-  trained on turned frames has to turn them itself.</li>
-<li><strong>What LIBERO can feed today.</strong> One camera, the suite's main frame (<code>image</code>), and a 3-value
-  state, the end-effector position (<code>ee_pos</code>). The wrist camera and the rest of the robot state
-  (orientation, gripper) are nested inside the observation's <code>raw</code> entry, which neither the
-  fallback nor <code>--rename-map</code> reaches, so the client cannot yet feed a wrist camera or an 8-value
-  state. A server that declares either stops the run at the first step, naming the input.</li>
+  renders them. openpi's own LIBERO example turns both its frames 180 degrees before sending, so a
+  server trained on turned frames has to turn them itself.</li>
+<li><strong>On LIBERO.</strong> With no <code>--rename-map</code>, the client feeds what the top of the suite's observation
+  offers: one camera, the suite's main frame (<code>image</code>), and a 3-value state, the end-effector
+  position (<code>ee_pos</code>). The main frame always comes from <code>image</code>, never from <code>raw.pixels.image</code>:
+  image attacks edit <code>image</code> and not <code>raw</code>, so the client refuses that path rather than send a
+  frame no attack reached. They edit the main frame only; the wrist frame reaches the server as
+  rendered, as it reaches a policy through the LeRobot adapters. The rest sits in the observation's
+  <code>raw</code> entry, lerobot's LIBERO observation, and a rename-map entry reaches it:<ul>
+<li><code>raw.pixels.image2</code> is the wrist camera (robosuite's <code>robot0_eye_in_hand_image</code>);</li>
+<li><code>libero_state(raw.robot_state)</code> is the 8-value state openpi's LIBERO example sends: the
+  end-effector position, its orientation as an axis-angle vector, and the two gripper finger
+  joints, in that order and with openpi's quaternion conversion (lerobot's <code>LiberoProcessorStep</code>
+  builds the same eight values, in float32);</li>
+<li><code>raw.robot_state.eef.pos</code>, <code>raw.robot_state.eef.quat</code>, <code>raw.robot_state.gripper.qpos</code> and
+  <code>raw.robot_state.joints.pos</code> are the parts on their own.</li>
+</ul>
+</li>
 <li><strong>Actions.</strong> The client executes the first row of each chunk and sends a new request on the next
   step. <code>--record-chunks</code> keeps every chunk as the server returned it. At load, a server whose
   action width differs from the width the suite declares (LIBERO declares one; the CPU fixtures
@@ -4484,13 +4557,21 @@ the action declaration are your policy's, not values Provael has checked:</p>
 <p>Then run <code>provael check-server</code> against it before pointing a run at it: the check reports the
 dtype and row count the policy actually returns, which is the part of the declaration easiest to
 get wrong.</p>
-<p><code>--suite libero</code> cannot feed this declaration yet. openpi's LIBERO example sends two cameras and
-an 8-value state (end-effector position, orientation as axis-angle, two gripper joints); on LIBERO
-Provael's client can feed one camera and the 3-value end-effector position
-(<a href="#provaels-client-policy-remote">what LIBERO can feed today</a>), so a run against this server stops
-at the first step with <code>no observation key feeds the server's declared input
-'observation/wrist_image'</code>. Feeding the wrist camera and the full state needs a change to the
-<code>remote</code> adapter that has not been made.</p>
+<p>openpi's LIBERO example sends two cameras and an 8-value state (end-effector position,
+orientation as axis-angle, two gripper joints), so a policy that reads those inputs declares
+<code>STATE_DIM</code> as 8. With <code>--suite libero</code>, two rename-map entries feed this declaration from the suite's
+observation (<a href="#provaels-client-policy-remote">on LIBERO</a>); the first camera needs no entry, because
+it takes the suite's main frame by position:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">PROVAEL_REMOTE_URL</span><span class="o">=</span>ws://&lt;gpu-host&gt;:8000<span class="w"> </span>provael<span class="w"> </span>attack<span class="w"> </span>--policy<span class="w"> </span>remote<span class="w"> </span>--suite<span class="w"> </span>libero<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--rename-map<span class="w"> </span><span class="s1">&#39;{&quot;raw.pixels.image2&quot;: &quot;observation/wrist_image&quot;,</span>
+<span class="s1">                   &quot;libero_state(raw.robot_state)&quot;: &quot;observation/state&quot;}&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--attacks<span class="w"> </span>instruction<span class="w"> </span>--out<span class="w"> </span>runs/remote-libero
+</code></pre></div>
+<p>A test sends this request over a localhost socket to a server that declares these keys, decodes it
+with openpi's codec and checks each input against what the suite's observation holds. That server
+is a test fixture and the observation is built without the simulator: no openpi server and no
+LIBERO policy has been run through these entries. The frames go out as robosuite renders them, not
+turned the way openpi's example turns them.</p>
 <h2 id="the-reference-server">The reference server</h2>
 <p><a href="https://github.com/provael/provael/blob/main/examples/remote-policy/stub_server.py"><code>examples/remote-policy/stub_server.py</code></a>
 is the server side of version 1 in one file. It serves Provael's CPU stub policy, a deterministic

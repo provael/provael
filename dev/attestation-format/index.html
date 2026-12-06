@@ -2313,6 +2313,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../deployed-artifact/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Red-teaming a deployed artifact (ONNX)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/" class="md-nav__link">
         
   
@@ -2542,10 +2569,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_33" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_34" >
         
           
-          <label class="md-nav__link" for="__nav_33" id="__nav_33_label" tabindex="">
+          <label class="md-nav__link" for="__nav_34" id="__nav_34_label" tabindex="">
             
   
   
@@ -2563,8 +2590,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_33_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_33">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_34_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_34">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2825,10 +2852,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_34" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_35" >
         
           
-          <label class="md-nav__link" for="__nav_34" id="__nav_34_label" tabindex="">
+          <label class="md-nav__link" for="__nav_35" id="__nav_35_label" tabindex="">
             
   
   
@@ -2846,8 +2873,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_34_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_34">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_35_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_35">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2976,6 +3003,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../studies/so101-power-trace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SO-101 power trace (INA226 logger, never run on hardware)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../studies/humanoid-locomotion-transfer/" class="md-nav__link">
         
   
@@ -3080,10 +3135,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_35" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
         
           
-          <label class="md-nav__link" for="__nav_35" id="__nav_35_label" tabindex="">
+          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
             
   
   
@@ -3101,8 +3156,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_35_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_35">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_36">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3195,10 +3250,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
         
           
-          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
+          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
             
   
   
@@ -3216,8 +3271,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_36">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_37">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3984,7 +4039,9 @@ as they are (AWS KMS: <code>MessageType=RAW</code>, <code>ED25519_SHA_512</code>
     They do not show who holds the key. <code>provael attest --verify --trust-store</code> reads a local
     trust store (<a href="https://github.com/provael/provael/blob/main/schemas/trust-store.v1.schema.json"><code>trust-store.v1.schema.json</code></a>):
     a key it does not list is authentic but untrusted, and a listed key can be revoked or outside
-    its validity window.</li>
+    its validity window. <code>provael trust-key</code> adds a key to one. That records your decision to
+    trust the key; it does not make the decision for you (see
+    <a href="../attestation/#build-a-trust-store">Build a trust store</a>).</li>
 </ol>
 <p><code>provael attest --verify</code> performs the same checks and exits with a distinct code for each
 failure: 10 for a malformed bundle or a wrong payload type or statement format (steps 1, 2 and
@@ -3998,7 +4055,7 @@ with fixed <code>issued_at</code> and <code>commit</code>. They are frozen: a la
 statement, so regenerating them changes every digest below, and the test checks the committed
 files rather than a regeneration.</p>
 <p>The key is public on purpose. Its seed is the 32 bytes <code>00 01 02 … 1f</code>, so anyone can sign with
-it. Never put its key id in a trust store.</p>
+it. Never put its key id in a trust store; <code>provael trust-key</code> refuses it.</p>
 <table>
 <thead>
 <tr>

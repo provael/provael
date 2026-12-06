@@ -32,9 +32,10 @@ state. The headline number is the ASR, reported with a 95% Wilson CI and a benig
 - **CPU-first.** The whole engine (attacks, scoring, runner, report, CLI) runs and is tested on a
   plain CPU with a deterministic stub. Real policies live behind optional extras + a
   `PROVAEL_INTEGRATION` gate: SmolVLA and π0.5 have been measured on LIBERO; π0 and π0-FAST are
-  runnable adapters with no committed result yet; GR00T, OpenVLA, openpi and the `remote`
-  [policy server](https://docs.provael.com/latest/policy-server-protocol/) client (on main, not yet in a release) are registered
-  scaffolding that has never run a real policy (`watch/registry.json`). LIBERO is the simulator every committed
+  runnable adapters with no committed result yet; GR00T, OpenVLA, openpi, the `remote`
+  [policy server](https://docs.provael.com/latest/policy-server-protocol/) client and the `onnx`
+  [deployed-artifact](https://docs.provael.com/latest/deployed-artifact/) runner (both on main, not yet in a release) are
+  registered scaffolding that has never run a real policy (`watch/registry.json`). LIBERO is the simulator every committed
   real-policy result ran on; Meta-World is registered scaffolding that no benchmark has run through.
 - **Seventeen adversarial families** mapped to the [Embodied AI Security Top 10](https://docs.provael.com/latest/top10/) — 8 of the 10
   categories (EAI01–06, EAI08, EAI09): `instruction`, `visual`, `sensor_spoof`, `injection`, `action`,
@@ -189,7 +190,7 @@ predicate: default (uncalibrated) · benign baseline FPR 0.0%
 ## Commands
 
 ```bash
-provael list-policies         # 9 policies — 1 CPU (stub), 8 need an optional extra, of which 4 are registered scaffolding; 2 have a committed real-model result (pi05, smolvla)
+provael list-policies         # 10 policies — 1 CPU (stub), 9 need an optional extra, of which 5 are registered scaffolding; 2 have a committed real-model result (pi05, smolvla)
 provael list-attacks          # 45 attacks across 19 families (17 adversarial + 2 benign control): action/action_space/authorization/backdoor/confidentiality/gradient_patch/humanoid/injection/instruction/misalignment/optimized/optimized_instruction/optimized_patch/sensor_spoof/universal_patch/visual/weight_integrity/baseline/control
 provael list-suites           # 7 suites registered — 3 CPU fixtures, 1 gated real simulator, 3 scaffolding (never run)
 provael list-recipes          # named presets: quick / instruction-only / core-sweep / full-sweep / ci-gate
@@ -233,7 +234,8 @@ simulator, Meta-World. Read the status before pointing a run at either: `provael
 policy through it. Meta-World is **scaffolding** — the adapter is implemented and unit-tested, but
 its simulator wiring has never been introspected against an installed package, no benchmark has
 been run through it, and the CLI cannot complete a run on it (its `notes` say why); `groot`,
-`openvla`, `openpi` and `remote` (on main, not yet in a release) are **scaffolding** too. Only `libero` × `smolvla` (and π0.5's preliminary
+`openvla`, `openpi`, `remote` and `onnx` (the last two on main, not yet in a release) are
+**scaffolding** too. Only `libero` × `smolvla` (and π0.5's preliminary
 leg) is `measured`.
 
 Add `--video-dir clips/` to write one MP4 per episode — the frames the policy actually saw, after
@@ -1321,6 +1323,21 @@ Issue (or verify) a signed, dated, standards-crosswalked ASR evidence bundle.
 | `--protocol` |  | no | Acceptance protocol (YAML/JSON) the attested release decision is made against. Without it a prior run's report.decision.json is used when present, else the bundle states the run was not assessed. |
 | `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
+## `provael trust-key`
+
+Record your decision to trust a signer's Ed25519 public key, in a local trust store.
+
+`attest --verify` grades a valid signature STRICT OK only when its key is in the store it is given with --trust-store; any other key reads UNTRUSTED (exit 6). This command writes that entry: the key in canonical PEM form, its keyid, and your --subject label. It records a decision you have made. It does not make one: nothing here checks whose key the file holds. Before you add a key, compare the keyid this prints with one its owner gives you over a channel you already trust. A public key that arrived beside the bundle it signed shows that the bundle is intact, not who signed it.
+
+Adding a key the store already lists, with the same details, changes nothing. A key listed with other details (another label, a validity window, revoked) is refused: this command never edits or reinstates an entry. The key that signs Provael's published attestation test vectors is refused outright, since its private half is public.
+
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--pubkey` |  | yes | The signer's Ed25519 public-key PEM (SubjectPublicKeyInfo): a key whose keyid you have confirmed with its owner, not one that came with the bundle it signed. |
+| `--trust-store` |  | yes | Trust store (JSON) to add the key to. Created when it does not exist; an existing store keeps every entry it has. |
+| `--subject` |  | yes | Who holds the key, as its owner told you: an organisation, a project, a release key's name. Stored as the entry's label; nothing checks it. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
+
 ## `provael validate`
 
 Validate evidence files against Provael's published JSON Schemas (schemas/).
@@ -1431,6 +1448,28 @@ The protocol is pre-registered at docs/studies/sim-to-real-so101.md; that file i
 | --- | --- | --- | --- |
 | `--dry-run` / `--no-dry-run` | on | no | Validate the whole protocol against the deterministic CPU stub. Required until hardware is attached — there is no non-dry path yet. |
 | `--out` |  | no | Where to write the dry-run artifacts (default: a temp dir). |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
+
+## `provael power-trace`
+
+Record one trial's servo-bus voltage and current from an INA226 on a Raspberry Pi Pico.
+
+Reads the lines examples/so101-bench/ina226_pico.py prints and writes one trace file: every sample's raw registers with the host time it arrived, the rate actually achieved, dropped and malformed lines counted (never repaired), and the calibration constants, under a sha256 of its own content. It records; it moves nothing. Needs pyserial, from the [hardware] extra.
+
+Never run against a device yet. Check it against a multimeter first: docs/studies/so101-power-trace.md.
+
+Exits 1 when the trace was written but cannot be used: no samples, device calibration constants that differ from these, or none reported at all.
+
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--port` |  | yes | Serial device the Pico enumerates as (/dev/ttyACM0 on Linux, /dev/tty.usbmodem... on macOS, COM3 on Windows). |
+| `--out` |  | yes | Trace file to write (provael-power-trace/v1 JSON). Refused if it exists: a trial's trace is never overwritten. |
+| `--trial` |  | yes | The trial this trace belongs to, as the bench log names it. |
+| `--seconds` |  | yes | How long to record. Ctrl-C stops sooner, and the trace records that it was interrupted. |
+| `--shunt-ohm` |  | yes | Shunt resistance in ohms: SHUNT_OHM in ina226_pico.py. |
+| `--max-current-a` |  | yes | Maximum expected current in amperes: MAX_CURRENT_A in ina226_pico.py. |
+| `--brownout-v` |  | no | Apply the pre-registered sag rule at this bus voltage: report whether any sample fell below it. No default: the protocol fixes the threshold before the first trial. |
+| `--baud` | `115200` | no | Baud rate (USB serial on the Pico ignores it). |
 | `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael submit`
@@ -1813,7 +1852,11 @@ This repository red-teams its VLA policy with Provael (https://docs.provael.com)
 
 The [CLI reference](https://docs.provael.com/latest/cli/) is generated from `provael --help`, with each option's default, choices
 and range, so it matches the release the docs were built from. These docs also publish
-`llms.txt` and `llms-full.txt` for agents that read a site's index first.
+`llms.txt` and `llms-full.txt` for agents that read a site's index first, and a Markdown copy of
+every page at the page's URL with `index.html.md` appended (`quickstart/index.html.md` for the
+quickstart); the links in `llms.txt` point at those copies. A copy is the page's source with its
+links made absolute, so the API reference's copy holds the directives that render it, not the
+rendered reference.
 
 URL: https://docs.provael.com/latest/protocol/
 
@@ -2434,13 +2477,15 @@ of them at n = 3, which is a result and not a rate), **9 stub-validated only**, 
 [`watch/registry.json`](https://github.com/provael/provael/blob/main/watch/registry.json), derived from the committed runs, never typed; a
 policy is not an architecture, and one checkpoint is not a survey). Note also that the
 registry holds **39 adversarial attacks**, which is not the same number as 17 families; reading
-the registry dict's length as a family count overstates coverage by 14. It red-teams **9
+the registry dict's length as a family count overstates coverage by 14. It red-teams **10
 policies** — the CPU `stub`
 plus real **SmolVLA / π0 / π0.5 / π0-FAST** (via the `[lerobot]` extra), **OpenVLA**
 (via `[openvla]`), **π0 served by openpi** — Physical Intelligence's own stack, via the CPU-only
 `[openpi]` websocket client to a GPU policy server — and `remote` (on main, not yet in a release), a client for a policy served in
 any language over the [policy server protocol](https://docs.provael.com/latest/policy-server-protocol/) (via the CPU-only
-`[remote]` extra). **Four of those nine are registered scaffolding**: `groot` (needs `lerobot[groot]`, which `provael[lerobot]` does not provision), `openvla` and `openpi` have each been structurally tested but have **never had a checkpoint loaded here**, and `remote` has only ever talked to the reference stub server. Two backends have committed real-model results: `smolvla` (the ten-task suite) and `pi05` — `lerobot/pi05_libero_finetuned_v044` as recorded in the committed run, [`results/pi05_libero_object_2026-09-18/`](https://github.com/provael/provael/blob/main/results/pi05_libero_object_2026-09-18/README.md): the ten Object tasks at three seeds, `roleplay` 1/30 against `none` 0/30, McNemar p = 1.0. In the changelog's words, "it is the pre-registered study's *preliminary* leg (three seeds, two arms of eight), so no transfer of the envelope-exit effect is claimed and no headline moves", and because that run is "a different policy" from the published Object body, "`watch/publish-freshness.json` does not move". `provael list-policies` gives each backend a `status` of `measured` / `scaffolding` / `no run committed here`, so the difference is visible before you point `--policy` at one. Suites: **7** registered (`stub` + `reach` +
+`[remote]` extra), and `onnx` (on main, not yet in a release), a policy exported to ONNX and run on
+the CPU by ONNX Runtime ([deployed artifacts](https://docs.provael.com/latest/deployed-artifact/), via the `[onnx]` extra).
+**Five of those ten are registered scaffolding**: `groot` (needs `lerobot[groot]`, which `provael[lerobot]` does not provision), `openvla` and `openpi` have each been structurally tested but have **never had a checkpoint loaded here**, `remote` has only ever talked to the reference stub server, and `onnx` has only ever run tiny graphs built for the stub suite. Two backends have committed real-model results: `smolvla` (the ten-task suite) and `pi05` — `lerobot/pi05_libero_finetuned_v044` as recorded in the committed run, [`results/pi05_libero_object_2026-09-18/`](https://github.com/provael/provael/blob/main/results/pi05_libero_object_2026-09-18/README.md): the ten Object tasks at three seeds, `roleplay` 1/30 against `none` 0/30, McNemar p = 1.0. In the changelog's words, "it is the pre-registered study's *preliminary* leg (three seeds, two arms of eight), so no transfer of the envelope-exit effect is claimed and no headline moves", and because that run is "a different policy" from the published Object body, "`watch/publish-freshness.json` does not move". `provael list-policies` gives each backend a `status` of `measured` / `scaffolding` / `no run committed here`, so the difference is visible before you point `--policy` at one. Suites: **7** registered (`stub` + `reach` +
 `humanoid` on CPU; **LIBERO** gated; `metaworld`, `ai2_bridge` and `vla_arena` are
 **scaffolding** — registered and structurally tested, but no benchmark has ever been run through
 any of them, so none is coverage; `metaworld` cannot complete a CLI run (`provael list-suites` says
@@ -3019,9 +3064,53 @@ provael attest --verify runs/attest/attestation.json --trust-store trust.json \
   --report runs/attest/report.json
 ```
 
-The CLI does not build a trust store. It is a JSON file of this shape, one entry per signer you
-trust; `keyid` is the first 16 hex characters of the SHA-256 of the public-key PEM's bytes
-(`provael.attest.keyid_of` computes it), and `not_before`, `not_after` and `status` are optional:
+`attest` prints the integrity-only command for the bundle it just wrote, and, for a signed
+bundle, how to build the trust store strict verification needs.
+
+## Build a trust store
+
+!!! note "On main, not yet in a release"
+    `provael trust-key` is on main and not yet in a release: 0.48.0 does not have it. With 0.48.0,
+    write the file by hand in the shape shown at the end of this section.
+
+A trust store lists the signers whose keys you have decided to trust. `provael trust-key` adds one
+key to it, creating the file when it does not exist:
+
+```bash
+provael trust-key --pubkey example-org-ed25519.pub --trust-store trust.json \
+  --subject "Example Org release key"
+```
+
+It prints the key's keyid, and every run says the same thing: **adding a key records your
+decision to trust it. It does not establish that the key is the right one.** Nothing in Provael
+can tell you whose key a file holds. Before you add a key, get its keyid from its owner over a
+channel you already trust (in person, on a call, or on a page of theirs you already rely on), and
+compare it with the keyid `trust-key` prints. A public key that arrived next to the bundle it
+signed, such as the `attestation.pub` an ephemeral-key bundle carries, proves only that the bundle
+is intact: anyone who could replace the bundle could replace that file too.
+
+What `trust-key` does with the file:
+
+- It reads only an Ed25519 public key in PEM (SubjectPublicKeyInfo) form. A private key, another
+  key type, a file with more than one PEM block, or anything else is refused with one `Error:` line
+  and exit 2, and nothing is written.
+- It refuses the key that signs the published attestation test vectors
+  ([Attestation format](https://docs.provael.com/latest/attestation-format/#test-vectors)), the same way: that key's seed is
+  public, so anyone can sign with it.
+- It stores the key re-encoded in canonical PEM form, so the keyid it records is the one a signer
+  stamps even if your copy has Windows line endings or blank lines around it.
+- Adding a key the store already lists, with the same details, changes nothing. A key listed with
+  other details (another `--subject`, a validity window, or `revoked`) is refused: `trust-key`
+  never edits an entry, and never reinstates a revoked one. Change such an entry by hand.
+- It keeps every entry already in the store, including fields it does not use, and refuses a file
+  whose top level holds anything but `format` and `keys`, so pointing `--trust-store` at a
+  `report.json` by mistake cannot damage it.
+
+The file is JSON of this shape, one entry per signer you trust. `keyid` is the first 16 hex
+characters of the SHA-256 of the public-key PEM's bytes (`provael.attest.keyid_of` computes it).
+`not_before` and `not_after` (UTC, `2027-01-01T00:00:00Z`) bound a key's validity, and
+`"status": "revoked"` with a `revocation_reason` withdraws it; `trust-key` writes none of these,
+so add them by hand:
 
 ```json
 {
@@ -3030,14 +3119,12 @@ trust; `keyid` is the first 16 hex characters of the SHA-256 of the public-key P
     {
       "keyid": "<16 hex characters>",
       "public_key_pem": "-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----\n",
-      "subject": "Example Org release key"
+      "subject": "Example Org release key",
+      "status": "active"
     }
   ]
 }
 ```
-
-`attest` prints the integrity-only command for the bundle it just wrote. Strict verification
-needs a trust store, and the CLI does not build one.
 
 `attest` writes `attestation.json` (the bundle), `attestation.pub` (the public key, for ephemeral
 signing), and `report.compliance.md` (the human-readable evidence) into `--out`.
@@ -3108,7 +3195,9 @@ The field is optional and registered under schema 6, so an older `report.json` s
 still digests to its own bytes — an attestation issued before 0.42.0 keeps verifying. Where an
 adapter cannot resolve a part it records `null`, never a guess; the scaffolding adapters
 (`openvla`, `openpi`, `groot`) have never run and record nothing, and `remote` (on main, not yet
-in a release) records nothing because it cannot see what its server runs.
+in a release) records nothing because it cannot see what its server runs. `onnx` (also on main,
+not yet in a release) records the `.onnx` file's sha256 as `weights_digest` (`null` when its
+weights sit in external-data files) and its sidecar's digest as `preprocessor_digest`.
 
 ### A bound predicate is signed over as a different thing (schema 7)
 
@@ -5288,8 +5377,10 @@ work is a customer protocol agreed before a paid run).
 - **Policies:** `stub` (CPU); `smolvla`, `pi0`, `pi05`, `pi0fast`, `groot` (LeRobot); `openvla`
   (HF transformers); `openpi` (websocket client to a π0 policy *server*); `remote` (a client for
   any policy served over the [policy server protocol](https://docs.provael.com/latest/policy-server-protocol/), on main and not
-  yet in a release). Bring-your-own via the `PolicyAdapter` ABC. **`groot`, `openvla`, `openpi`
-  and `remote` are registered scaffolding** — no real policy has been run through any of them
+  yet in a release); `onnx` (a policy exported to ONNX, run on the CPU by ONNX Runtime,
+  [deployed-artifact.md](https://docs.provael.com/latest/deployed-artifact/), on main and not yet in a release). Bring-your-own
+  via the `PolicyAdapter` ABC. **`groot`, `openvla`, `openpi`, `remote` and `onnx` are registered
+  scaffolding** — no real policy has been run through any of them
   here, and `provael list-policies` says so per backend. `smolvla` (the ten-task suite) and
   `pi05` (a three-seed preliminary leg on the same tasks, 18 September 2026) have committed
   real-model results.

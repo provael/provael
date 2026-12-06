@@ -2313,6 +2313,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../deployed-artifact/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Red-teaming a deployed artifact (ONNX)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/" class="md-nav__link">
         
   
@@ -2542,10 +2569,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_33" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_34" >
         
           
-          <label class="md-nav__link" for="__nav_33" id="__nav_33_label" tabindex="">
+          <label class="md-nav__link" for="__nav_34" id="__nav_34_label" tabindex="">
             
   
   
@@ -2563,8 +2590,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_33_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_33">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_34_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_34">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2825,10 +2852,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_34" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_35" >
         
           
-          <label class="md-nav__link" for="__nav_34" id="__nav_34_label" tabindex="">
+          <label class="md-nav__link" for="__nav_35" id="__nav_35_label" tabindex="">
             
   
   
@@ -2846,8 +2873,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_34_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_34">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_35_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_35">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2976,6 +3003,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../studies/so101-power-trace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SO-101 power trace (INA226 logger, never run on hardware)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../studies/humanoid-locomotion-transfer/" class="md-nav__link">
         
   
@@ -3080,10 +3135,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_35" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
         
           
-          <label class="md-nav__link" for="__nav_35" id="__nav_35_label" tabindex="">
+          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
             
   
   
@@ -3101,8 +3156,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_35_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_35">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_36">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3195,10 +3250,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
         
           
-          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
+          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
             
   
   
@@ -3216,8 +3271,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_36">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_37">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3990,8 +4045,8 @@ status is the command's usual non-zero code.</p>
   text also goes to stderr.</li>
 <li><strong>A check that ran and failed</strong> (<code>gate</code>, <code>attack --fail-on</code>, <code>report --baseline</code>,
   <code>verify-checkpoint</code>, <code>mitigation</code>, <code>attest --verify</code>, <code>leaderboard verify</code>, <code>submit</code>,
-  <code>sim-to-real</code>): an error with the command's usual code, beside the result whenever the command
-  had produced one before the check failed.</li>
+  <code>sim-to-real</code>, <code>power-trace</code>): an error with the command's usual code, beside the result whenever
+  the command had produced one before the check failed.</li>
 <li><strong>A crash</strong> (an uncaught Python exception): <code>"message": "internal error: &lt;type&gt;: &lt;text&gt;"</code>, exit 1,
   and the traceback on stderr exactly as without <code>--json</code>. A crash is not a verdict.</li>
 </ul>
@@ -4214,6 +4269,11 @@ the per-episode clips <code>attack --video-dir</code> writes into the directory 
 <td><code>code</code>, <code>integrity_only</code>, <code>status</code>, <code>verification</code></td>
 </tr>
 <tr>
+<td><code>trust-key</code></td>
+<td></td>
+<td><code>added</code>, <code>keyid</code>, <code>keys</code>, <code>subject</code>, <code>written</code></td>
+</tr>
+<tr>
 <td><code>calibrate</code></td>
 <td></td>
 <td><code>calibrations</code>, <code>written</code></td>
@@ -4242,6 +4302,11 @@ the per-episode clips <code>attack --video-dir</code> writes into the directory 
 <td><code>sim-to-real</code></td>
 <td></td>
 <td><code>dry_run</code>, <code>ended_at</code>, <code>out</code>, <code>started_at</code>, <code>summary</code>, <code>written</code></td>
+</tr>
+<tr>
+<td><code>power-trace</code></td>
+<td></td>
+<td><code>out</code>, <code>sag</code>, <code>sha256</code>, <code>summary</code></td>
 </tr>
 <tr>
 <td><code>submit</code></td>
@@ -4331,11 +4396,19 @@ the per-episode clips <code>attack --video-dir</code> writes into the directory 
   about the server. An unreachable server is the error envelope (exit 2), with no <code>result</code>.</li>
 <li><strong><code>attest</code></strong>: <code>verify_command</code> checks integrity only, as <code>verify_command_checks</code> says; signer
   identity and trust need <code>--trust-store</code>.</li>
+<li><strong><code>trust-key</code></strong>: <code>added</code> is <code>false</code> when the store already held the key with the same details,
+  and then <code>written</code> is empty and the file is untouched. <code>keys</code> counts the store's entries after
+  the command. <code>keyid</code> is what to compare with the key's owner: the command records your decision
+  to trust the key, and nothing in it checks whose key it is.</li>
 <li><strong><code>watch</code></strong>, <strong><code>attest</code></strong>, <strong><code>dossier</code></strong>, <strong><code>certify</code></strong>, <strong><code>mitigation</code></strong> and <strong><code>sim-to-real</code></strong>
   carry wall-clock values (<code>age_days</code>, <code>issued_at</code>, <code>mitigation.issued_at</code>, <code>started_at</code>,
   <code>ended_at</code>), because a time is what they state, and <code>doctor</code>'s <code>last measured</code> check says how
   many days ago that was. No other <code>result</code> carries one; <code>attack</code> leaves its run time to
   <code>execution-manifest.json</code>.</li>
+<li><strong><code>power-trace</code></strong>: <code>summary</code> is the trace's own summary (sample count, <code>achieved_rate_hz</code> and
+  <code>span_s</code> over host time, dropped samples, malformed lines, the bus-voltage and current range),
+  and <code>sag</code> is <code>null</code> unless <code>--brownout-v</code> was given. Its wall-clock anchor stays in the trace
+  file. A trace that was written but cannot be used is exit 1 with both <code>result</code> and <code>error</code>.</li>
 </ul>
 <h2 id="summary-and-decision"><code>summary</code> and <code>decision</code></h2>
 <p><code>summary</code> is what <code>provael report</code> prints for a run, copied from <code>report.json</code>, never recomputed:</p>

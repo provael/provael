@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Using Provael when your policy is written in Go, Rust, C++ or anything other than Python: the container image, the policy server protocol, the JSON outputs and their schemas, and what is not provided.">
+        <meta name="description" content="Using Provael when your policy is written in Go, Rust, C++ or anything other than Python: the container image, the policy server protocol, an exported ONNX graph, the JSON outputs and their schemas, and what is not provided.">
       
       
       
@@ -16,7 +16,7 @@
         <link rel="prev" href="../policy-server-protocol/">
       
       
-        <link rel="next" href="../plugins/">
+        <link rel="next" href="../deployed-artifact/">
       
       
         
@@ -2239,6 +2239,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="1. Run Provael from the container image">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-gpu-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The GPU image
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2253,10 +2270,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-read-the-json-outputs" class="md-nav__link">
+  <a href="#3-run-the-exported-onnx-graph" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Read the JSON outputs
+        3. Run the exported ONNX graph
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-read-the-json-outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Read the JSON outputs
       
     </span>
   </a>
@@ -2278,6 +2306,33 @@
   
 </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployed-artifact/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Red-teaming a deployed artifact (ONNX)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2518,10 +2573,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_33" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_34" >
         
           
-          <label class="md-nav__link" for="__nav_33" id="__nav_33_label" tabindex="">
+          <label class="md-nav__link" for="__nav_34" id="__nav_34_label" tabindex="">
             
   
   
@@ -2539,8 +2594,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_33_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_33">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_34_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_34">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2801,10 +2856,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_34" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_35" >
         
           
-          <label class="md-nav__link" for="__nav_34" id="__nav_34_label" tabindex="">
+          <label class="md-nav__link" for="__nav_35" id="__nav_35_label" tabindex="">
             
   
   
@@ -2822,8 +2877,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_34_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_34">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_35_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_35">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2952,6 +3007,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../studies/so101-power-trace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SO-101 power trace (INA226 logger, never run on hardware)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../studies/humanoid-locomotion-transfer/" class="md-nav__link">
         
   
@@ -3056,10 +3139,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_35" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
         
           
-          <label class="md-nav__link" for="__nav_35" id="__nav_35_label" tabindex="">
+          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
             
   
   
@@ -3077,8 +3160,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_35_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_35">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_36">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3171,10 +3254,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
         
           
-          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
+          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
             
   
   
@@ -3192,8 +3275,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_36">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_37">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3795,6 +3878,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="1. Run Provael from the container image">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-gpu-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The GPU image
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3809,10 +3909,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-read-the-json-outputs" class="md-nav__link">
+  <a href="#3-run-the-exported-onnx-graph" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Read the JSON outputs
+        3. Run the exported ONNX graph
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-read-the-json-outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Read the JSON outputs
       
     </span>
   </a>
@@ -3860,9 +3971,11 @@ what you can use today and what you cannot.</p>
 docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/runs:/home/provael/runs&quot;</span><span class="w"> </span>ghcr.io/provael/provael:latest<span class="w"> </span>attack<span class="w"> </span>--recipe<span class="w"> </span>quick
 </code></pre></div>
 <p>It is the CPU core: the <code>provael</code> CLI as its entrypoint, an unprivileged user, amd64 and arm64,
-pushed to GHCR on each release tag. It has no GPU stack and no real simulator, so the suites it can
-run are the CPU fixtures (<code>stub</code>, <code>reach</code>, <code>humanoid</code>). A LIBERO run needs <code>provael[lerobot]</code> on
-Linux, outside the image.</p>
+pushed to GHCR by the release workflow as its last job, once the release is published, so a tag
+that workflow refuses gets no image. (That ordering is on main and not yet in a release; images up
+to and including 0.48.0 were built on the tag push itself.) It has no GPU stack and no real
+simulator, so the suites it can run are the CPU fixtures (<code>stub</code>, <code>reach</code>, <code>humanoid</code>). A LIBERO
+run needs <code>provael[lerobot]</code> on Linux, outside this image, or the GPU image below.</p>
 <p>The Dockerfile on main also installs the <code>[remote]</code> extra (two small CPU packages, msgpack and
 websockets), so an image built from it can reach your policy server (section 2). Images are
 published from release tags, and no release includes this yet. Until one does, build the image
@@ -3873,6 +3986,24 @@ docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </
 <span class="c1"># Docker Desktop (macOS, Windows): the host is host.docker.internal</span>
 docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>provael<span class="w"> </span>check-server<span class="w"> </span>--url<span class="w"> </span>ws://host.docker.internal:8000
 </code></pre></div>
+<h3 id="the-gpu-image">The GPU image</h3>
+<p><code>Dockerfile.gpu</code> builds a second image: the CPU image's install plus the <code>[lerobot]</code> extra (SmolVLA
+and the LIBERO simulator), on NVIDIA's CUDA 12.8 runtime base (Ubuntu 24.04), for <code>linux/amd64</code>
+only. The release workflow publishes it beside the CPU image as <code>ghcr.io/provael/provael:X.Y.Z-gpu</code>
+and <code>latest-gpu</code>, signed and attested by digest the same way (<a href="../verify-release/">Verify a release</a>).
+It is on main and not yet in a release, so no <code>-gpu</code> tag exists yet.</p>
+<p><strong>It has not been run on a GPU by this project.</strong> The release workflow builds it on a runner with
+no GPU, and every committed real-model result under <code>results/</code> came from the Modal image defined in
+<a href="https://github.com/provael/provael/blob/main/examples/gpu-ci/modal_libero_suite.py"><code>examples/gpu-ci/modal_libero_suite.py</code></a>,
+not from this one. Its system packages mirror that image's, translated to Ubuntu's names. Run
+<code>doctor</code> on your GPU host before anything else:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--gpus<span class="w"> </span>all<span class="w"> </span>-v<span class="w"> </span>provael-cache:/home/provael/.cache<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/runs:/home/provael/runs&quot;</span><span class="w"> </span>ghcr.io/provael/provael:X.Y.Z-gpu<span class="w"> </span>doctor
+</code></pre></div>
+<p>It needs the NVIDIA Container Toolkit on the host. The image asks the toolkit for the <code>graphics</code>
+driver capability as well as <code>compute</code> and <code>utility</code>, so MuJoCo can render offscreen through EGL
+(<code>MUJOCO_GL=egl</code> is set). The SmolVLA checkpoint and LIBERO's asset bundle download into
+<code>/home/provael/.cache</code> on first use; the named volume keeps them between runs.</p>
 <h2 id="2-serve-your-policy-over-the-policy-server-protocol">2. Serve your policy over the policy server protocol</h2>
 <p>The <a href="../policy-server-protocol/">policy server protocol</a> is the language-neutral way in. You run a
 WebSocket server next to your policy. It sends a metadata frame declaring its camera and state
@@ -3894,11 +4025,20 @@ a checkout with <code>uv sync --extra remote</code>, or use an image built from 
 <p><code>--policy remote</code> is <strong>declared scaffolding</strong>. It is tested against that stub server, and no
 server serving a real policy has been run through it, so no Provael result comes from it. Because
 <code>[remote]</code> and <code>[lerobot]</code> install together, <code>--policy remote --suite libero</code> can be set up in one
-environment; it has not been run. On LIBERO the client can feed a server one camera (the suite's
-main frame) and a 3-value state (the end-effector position). It cannot yet feed a wrist camera or
-the 8-value state openpi's LIBERO example sends, so a server that declares either stops the run at
-the first step (<a href="../policy-server-protocol/#provaels-client-policy-remote">what LIBERO can feed today</a>).</p>
-<h2 id="3-read-the-json-outputs">3. Read the JSON outputs</h2>
+environment; it has not been run. On LIBERO the client feeds a server the suite's main frame and
+a 3-value state (the end-effector position) by default, and, through two <code>--rename-map</code> entries,
+the wrist camera and the 8-value state openpi's LIBERO example sends
+(<a href="../policy-server-protocol/#provaels-client-policy-remote">on LIBERO</a>). Those entries are tested
+on a LIBERO-shaped observation built without the simulator, not on LIBERO itself.</p>
+<h2 id="3-run-the-exported-onnx-graph">3. Run the exported ONNX graph</h2>
+<p>If the policy you ship is an ONNX file, whatever framework trained it, Provael can run that file
+itself, on the CPU through ONNX Runtime, with no server: <code>--policy onnx --model policy.onnx</code>, and a
+small sidecar JSON beside it mapping observations onto the graph's inputs. Frames and state vectors
+are supported; a tokenizer is not, so an instruction can only be a fixed tensor and instruction
+attacks cannot reach the graph. It needs <code>provael[onnx]</code> (on main, not yet in a release) and is
+<strong>declared scaffolding</strong>, run only on tiny test graphs.
+<a href="../deployed-artifact/">Red-teaming a deployed artifact</a> has the sidecar format and what is refused.</p>
+<h2 id="4-read-the-json-outputs">4. Read the JSON outputs</h2>
 <p>Every run writes plain files any language can read, and the ones a downstream tool parses have
 published, versioned JSON Schemas under
 <a href="https://github.com/provael/provael/tree/main/schemas"><code>schemas/</code></a> or follow a third-party format.
@@ -3960,7 +4100,13 @@ pre-commit hook) run the same CLI, whatever language the repository they run in 
   committed under <code>results/</code>.</li>
 <li><strong>No authentication, no seed and no episode boundary in protocol version 1.</strong> Each remote episode
   is one draw, recorded as <code>policy_seed: null</code>.</li>
-<li><strong>No GPU stack or real simulator in the container image.</strong></li>
+<li><strong>No measured result through <code>onnx</code></strong>, which is scaffolding for the same reason, and no ONNX
+  Runtime in the container image.</li>
+<li><strong>No client for a ZeroMQ inference server</strong>, of the kind vla.cpp-style C++ runtimes expose. A
+  policy served from another process speaks the policy server protocol (section 2), or is exported
+  and run as an ONNX graph (section 3).</li>
+<li><strong>No GPU stack or real simulator in the CPU container image.</strong> The GPU image carries both and
+  has not been run on a GPU by this project.</li>
 </ul>
 
 

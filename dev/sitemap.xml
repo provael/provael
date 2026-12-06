@@ -69,6 +69,10 @@
          <lastmod>2026-12-06</lastmod>
     </url>
     <url>
+         <loc>https://docs.provael.com/latest/deployed-artifact/</loc>
+         <lastmod>2026-12-06</lastmod>
+    </url>
+    <url>
          <loc>https://docs.provael.com/latest/environment/</loc>
          <lastmod>2026-12-06</lastmod>
     </url>
@@ -378,6 +382,10 @@
     </url>
     <url>
          <loc>https://docs.provael.com/latest/studies/sim-to-real-so101/</loc>
+         <lastmod>2026-12-06</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.provael.com/latest/studies/so101-power-trace/</loc>
          <lastmod>2026-12-06</lastmod>
     </url>
     <url>
