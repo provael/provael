@@ -5,45 +5,19 @@ the code on 6 December 2026. Whether and when to post them is the maintainer's d
 does, none of them exists as a GitHub issue.
 
 All seven are tests or reliability fixes, so they sit inside what CONTRIBUTING.md's *What is frozen,
-and why* still accepts. Every label named below already exists on the repository. Issue 2 was fixed
-on main before it was posted, so it is no longer one to post; it keeps its number so that the
-references between drafts still hold.
+and why* still accepts. Every label named below already exists on the repository. Issues 1 and 2
+were fixed on main before they were posted, so five remain to post; the two keep their numbers so
+that the references between drafts still hold.
 
 Each body is ready to paste as it stands.
 
-## 1. `submit --no-open-pr` points at a PR body it never prints
+## 1. `submit --no-open-pr` pointed at a PR body it never printed (fixed, not to post)
 
-Labels: `good first issue`, `bug`
-
-````markdown
-`provael submit <run> --submitted-by <you> --no-open-pr` stages the submission and prints the
-commands to finish it by hand. The last one is:
-
-    gh pr create --repo provael/provael --title '...' --body <the summary above>
-
-Nothing above it is a summary: on this path the command prints "Submission staged. To open the
-PR:" and the steps, and stops. The `gh is not installed` path has the opposite problem: it prints
-the body after the steps, under "PR body (copy from here)", so "above" points the wrong way.
-
-The step list is built once in `src/provael/cli/submit.py` (the `steps` list, around line 193) and
-printed on both paths (the `if not open_pr:` branch around line 207, and the `shutil.which("gh")`
-branch after it). A comment beside the second path already explains why a reference to text that
-was never printed is a problem.
-
-What to change: print the PR body on the `--no-open-pr` path too, the way the `gh`-missing path
-does, and make the step's wording match where the body actually appears on both paths.
-
-Files: `src/provael/cli/submit.py`, a new `tests/test_submit_cli.py`, and a line in `CHANGELOG.md`
-under `[Unreleased]` (the changelog gate requires one for a change under `src/`).
-
-Test to add: in a temporary git repository (`git init` in `tmp_path`, then `monkeypatch.chdir`),
-make a stub run with `provael attack --recipe quick --out run`, then invoke `submit run
---submitted-by tester --no-open-pr`. Assert the output contains the body's first line
-("Leaderboard submission from") and does not contain `<the summary above>`. A second case does the
-same with `shutil.which` patched to return `None` and `--open-pr`.
-
-Done when both cases pass and `make check` is green.
-````
+Fixed on main, not yet in a release. The last step `provael submit --no-open-pr` prints said
+`--body <the summary above>` on a path that printed no summary, and the `gh`-missing path printed
+the body after the steps. Both paths now print the body below the steps, the step says
+`<the PR body below>`, and the steps are no longer hard-wrapped at 80 columns.
+`tests/test_submit_cli.py` holds both paths to it.
 
 ## 2. `test_offline_does_not_reach_pypi` tested nothing (fixed, not to post)
 
