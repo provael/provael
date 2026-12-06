@@ -138,6 +138,7 @@ the per-episode clips `attack --video-dir` writes into the directory you named.
 | `attest` | | `commit`, `decision`, `issued_at`, `report_sha256`, `signature`, `summary`, `verify_command`, `verify_command_checks`, `written` |
 | `validate` | | `files` |
 | `attest` | `--verify` | `code`, `integrity_only`, `status`, `verification` |
+| `trust-key` | | `added`, `keyid`, `keys`, `subject`, `written` |
 | `calibrate` | | `calibrations`, `written` |
 | `workspace-bounds` | | the artifact, as is |
 | `coverage` | | the artifact, as is |
@@ -195,6 +196,10 @@ Notes on some of them:
   about the server. An unreachable server is the error envelope (exit 2), with no `result`.
 - **`attest`**: `verify_command` checks integrity only, as `verify_command_checks` says; signer
   identity and trust need `--trust-store`.
+- **`trust-key`**: `added` is `false` when the store already held the key with the same details,
+  and then `written` is empty and the file is untouched. `keys` counts the store's entries after
+  the command. `keyid` is what to compare with the key's owner: the command records your decision
+  to trust the key, and nothing in it checks whose key it is.
 - **`watch`**, **`attest`**, **`dossier`**, **`certify`**, **`mitigation`** and **`sim-to-real`**
   carry wall-clock values (`age_days`, `issued_at`, `mitigation.issued_at`, `started_at`,
   `ended_at`), because a time is what they state, and `doctor`'s `last measured` check says how

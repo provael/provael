@@ -195,6 +195,8 @@ SWEEP: list[tuple[str, str, list[str]]] = [
                     "--commit", "abc1234"]),
     ("attest", "--verify", ["attest", "--verify", "{att}/attestation.json", "--integrity-only"]),
     ("attest", "--verify", ["attest", "--verify", "{att}/attestation.json"]),
+    ("trust-key", "", ["trust-key", "--pubkey", "{lb}/leaderboard.pub",
+                       "--trust-store", "{root}/trust.json", "--subject", "Sweep signer"]),
     ("validate", "", ["validate", "{run}/report.json"]),
     ("calibrate", "", ["calibrate", "--seeds", "6", "--out", "{root}/calib"]),
     ("workspace-bounds", "", ["workspace-bounds", "--runs", "{shard}"]),

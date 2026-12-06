@@ -93,7 +93,9 @@ def test_command_order_is_preserved_verbatim() -> None:
         "transfer-test", "export", "compose-video", "dossier",
         "certify",  # hidden, deprecated alias of dossier; due out in 0.46.0, missed, now 0.50.0
         "serve", "mcp",
-        "evidence-manifest", "attest", "validate", "calibrate", "workspace-bounds", "coverage",
+        "evidence-manifest", "attest",
+        "trust-key",  # builds the trust store strict `attest --verify` needs
+        "validate", "calibrate", "workspace-bounds", "coverage",
         "watch",
         "offline-study", "sim-to-real", "submit", "verify-checkpoint", "check-server",
         "mitigation", "doctor",

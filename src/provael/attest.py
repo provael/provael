@@ -499,6 +499,43 @@ def keyid_of(public_key_pem_bytes: bytes) -> str:
     return _keyid(public_key_pem_bytes)
 
 
+def ed25519_public_key_pem(pem: bytes) -> bytes:
+    """``pem`` re-encoded as the canonical Ed25519 SubjectPublicKeyInfo PEM, or :class:`ValueError`.
+
+    A keyid is the SHA-256 of the PEM's bytes, and a signer stamps the keyid of this canonical
+    encoding (:func:`to_bundle` derives it the same way). The same key saved with CRLF line ends or
+    a blank line around it is other bytes, so hashing the file as given would record a keyid no
+    signature ever carries: the key is re-encoded before it is hashed. A file holding more than one
+    PEM block is refused rather than read for its first, so a trust decision is never recorded for
+    a key the caller did not mean; a private key is refused, since a trust store holds public keys
+    only. The :class:`ValueError`'s text says which of these it was, and never quotes the file.
+    """
+    try:
+        from cryptography.exceptions import UnsupportedAlgorithm
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    except ImportError as exc:  # pragma: no cover - exercised via the CLI error path
+        raise MissingAttestExtraError(
+            "Reading a key needs the `attest` extra: pip install 'provael[attest]'."
+        ) from exc
+    blocks = pem.count(b"-----BEGIN ")
+    if blocks == 0:
+        raise ValueError("it holds no PEM block")
+    if blocks > 1:
+        raise ValueError(f"it holds {blocks} PEM blocks, and a trust-store entry is one key")
+    if b"PRIVATE KEY-----" in pem:
+        raise ValueError("it is a private key, and a trust store holds public keys only")
+    try:
+        key = serialization.load_pem_public_key(pem)
+    except (ValueError, TypeError, UnsupportedAlgorithm) as exc:
+        raise ValueError("it is not a public-key PEM") from exc
+    if not isinstance(key, Ed25519PublicKey):
+        raise ValueError(f"it is not an Ed25519 key ({type(key).__name__})")
+    return key.public_bytes(
+        serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+    )
+
+
 def _within_window(now: str | None, not_before: str | None, not_after: str | None) -> bool | None:
     """Whether ``now`` (ISO-8601, …Z) is within [not_before, not_after]; None if uncheckable.
 
@@ -1314,6 +1351,7 @@ __all__ = [
     "TrustStore",
     "load_trust_store",
     "keyid_of",
+    "ed25519_public_key_pem",
     "verify_exit_code",
     "EXIT_OK",
     "EXIT_DIGEST_MISMATCH",

@@ -95,7 +95,9 @@ library's rendering of them.
     They do not show who holds the key. `provael attest --verify --trust-store` reads a local
     trust store ([`trust-store.v1.schema.json`](https://github.com/provael/provael/blob/main/schemas/trust-store.v1.schema.json)):
     a key it does not list is authentic but untrusted, and a listed key can be revoked or outside
-    its validity window.
+    its validity window. `provael trust-key` adds a key to one. That records your decision to
+    trust the key; it does not make the decision for you (see
+    [Build a trust store](attestation.md#build-a-trust-store)).
 
 `provael attest --verify` performs the same checks and exits with a distinct code for each
 failure: 10 for a malformed bundle or a wrong payload type or statement format (steps 1, 2 and

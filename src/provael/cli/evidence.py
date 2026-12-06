@@ -1,17 +1,19 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Sattyam Jain
-"""`evidence-manifest` and `attest`: the signed-evidence path."""
+"""`evidence-manifest`, `attest` and `trust-key`: the signed-evidence path."""
 
 from __future__ import annotations
 
+import json
 import shlex
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 from pydantic import ValidationError
+from rich.markup import escape
 
 from provael import __version__
 from provael.assurance import AssuranceProfile, build_assurance
@@ -20,9 +22,13 @@ from provael.attest import (
     ATTESTATION_PUB,
     EXIT_OK,
     RULESET_VERSION,
+    TRUST_STORE_FORMAT,
     AttestationBundle,
     MissingAttestExtraError,
+    TrustedKey,
     TrustStore,
+    ed25519_public_key_pem,
+    keyid_of,
     load_bundle,
     load_trust_store,
     public_key_pem,
@@ -483,14 +489,21 @@ def _verify_command(bundle_path: Path, report_path: Path) -> str:
     )
 
 
+#: How `attest` names the way to build a trust store. Placeholders, never this bundle's own key:
+#: attestation.pub travels with the bundle, so trusting it would establish nothing about who signed.
+_TRUST_KEY_COMMAND = (
+    "provael trust-key --pubkey <signer's public key> --trust-store <file> --subject <who holds it>"
+)
+
+
 def _print_verify_hint(bundle_path: Path, report_path: Path, *, signed: bool) -> None:
     """Print a command that passes on the bundle just written, labelled with what it shows.
 
     The hint was ``--verify <bundle> --pubkey <key>``, which strict verification fails with exit 6
-    (UNTRUSTED): a public key is not a trust store, and strict grading needs one. Nothing in the
-    CLI builds a trust store, so the hint is the integrity-only check, named as one, and a signed
-    bundle's hint says what strict verification needs. The command is printed alone on its line
-    and never wrapped, because it is what gets copied.
+    (UNTRUSTED): a public key is not a trust store, and strict grading needs one. So the hint is
+    the integrity-only check, named as one, and a signed bundle's hint says what strict
+    verification needs and how a verifier records a key they have checked (`trust-key`). Each
+    command is printed alone on its line and never wrapped, because it is what gets copied.
     """
     command = _verify_command(bundle_path, report_path)
     _out.print(
@@ -501,5 +514,152 @@ def _print_verify_hint(bundle_path: Path, report_path: Path, *, signed: bool) ->
     if signed:
         _out.print(
             "Strict verification also needs --trust-store <file> holding the signer's key; without "
-            "one, a valid signature reads UNTRUSTED (exit 6)."
+            "one, a valid signature reads UNTRUSTED (exit 6). To record a key whose keyid you have "
+            "confirmed with its owner (never one that came with the bundle):"
         )
+        _out.print(_TRUST_KEY_COMMAND, markup=False, highlight=False, soft_wrap=True)
+
+
+# -- trust-key ---------------------------------------------------------------------------------
+
+
+@app.command(name="trust-key")
+def trust_key(
+    pubkey: Annotated[
+        Path,
+        typer.Option(
+            "--pubkey",
+            help="The signer's Ed25519 public-key PEM (SubjectPublicKeyInfo): a key whose keyid "
+            "you have confirmed with its owner, not one that came with the bundle it signed.",
+        ),
+    ],
+    trust_store: Annotated[
+        Path,
+        typer.Option(
+            "--trust-store",
+            help="Trust store (JSON) to add the key to. Created when it does not exist; an "
+            "existing store keeps every entry it has.",
+        ),
+    ],
+    subject: Annotated[
+        str,
+        typer.Option(
+            "--subject",
+            help="Who holds the key, as its owner told you: an organisation, a project, a release "
+            "key's name. Stored as the entry's label; nothing checks it.",
+        ),
+    ],
+) -> None:
+    """Record your decision to trust a signer's Ed25519 public key, in a local trust store.
+
+    `attest --verify` grades a valid signature STRICT OK only when its key is in the store it is
+    given with --trust-store; any other key reads UNTRUSTED (exit 6). This command writes that
+    entry: the key in canonical PEM form, its keyid, and your --subject label. It records a
+    decision you have made. It does not make one: nothing here checks whose key the file holds.
+    Before you add a key, compare the keyid this prints with one its owner gives you over a channel
+    you already trust. A public key that arrived beside the bundle it signed shows that the bundle
+    is intact, not who signed it.
+
+    Adding a key the store already lists, with the same details, changes nothing. A key listed with
+    other details (another label, a validity window, revoked) is refused: this command never edits
+    or reinstates an entry.
+    """
+    label = subject.strip()
+    if not label:
+        _fail("--subject is empty: name whose key this is")
+        return
+    try:
+        canonical = ed25519_public_key_pem(_read_input(pubkey, "public key"))
+        document = _trust_store_document(trust_store)
+    except (_UnreadableInputError, MissingAttestExtraError) as exc:
+        _fail(str(exc))
+        return
+    except ValueError as exc:
+        _fail(f"{pubkey} is not an Ed25519 public-key PEM: {exc}")
+        return
+    entry = TrustedKey(
+        keyid=keyid_of(canonical), public_key_pem=canonical.decode("ascii"), subject=label
+    )
+    existing = TrustStore.model_validate(document).find(entry.keyid)
+    if existing is not None and existing != entry:
+        differs = [name for name in TrustedKey.model_fields
+                   if getattr(existing, name) != getattr(entry, name)]
+        _fail(
+            f"keyid {entry.keyid} is already in {trust_store}, and that entry differs in "
+            f"{', '.join(differs)}; trust-key never edits or reinstates an entry, so change it by "
+            "hand if you mean to"
+        )
+        return
+    added = existing is None
+    if added:
+        document.setdefault("keys", []).append(entry.model_dump(mode="json", exclude_none=True))
+        _write_trust_store(trust_store, document)
+    _report_trust_key(trust_store, entry, added=added, keys=len(document["keys"]))
+
+
+def _trust_store_document(path: Path) -> dict[str, Any]:
+    """The store at ``path`` as parsed JSON, a new empty store when no file is there, or
+    :class:`_UnreadableInputError`.
+
+    The parsed document, not a re-serialised :class:`TrustStore`, is what gets written back, so an
+    entry's fields this version does not model survive an added key. The document is validated
+    first, by the same parse :func:`provael.attest.load_trust_store` makes, and a store in another
+    format is refused rather than extended with v1 entries.
+
+    That parse alone is not enough to write to the file: :class:`TrustStore` ignores keys it does
+    not model and defaults the two it does, so a ``report.json`` reads as an empty store, and
+    ``--trust-store`` pointed at one by mistake would append a ``keys`` list to the report. A
+    document whose top level holds anything but ``format`` and ``keys`` is refused.
+    """
+    if not path.exists():
+        return {"format": TRUST_STORE_FORMAT, "keys": []}
+    try:
+        text = path.read_text(encoding="utf-8")
+        store = TrustStore.model_validate_json(text)
+        document = json.loads(text)
+    # OSError covers a directory; JSON, UTF-8 and schema failures are all ValueErrors.
+    except (OSError, ValueError) as exc:
+        raise _UnreadableInputError(f"{path} is not a readable trust store") from exc
+    if not isinstance(document, dict) or not document or set(document) - {"format", "keys"}:
+        raise _UnreadableInputError(
+            f"{path} is not a trust store: its top level must hold only format and keys"
+        )
+    if store.format != TRUST_STORE_FORMAT:
+        raise _UnreadableInputError(
+            f"{path} is a trust store in format {store.format!r}, and trust-key writes only "
+            f"{TRUST_STORE_FORMAT}"
+        )
+    document.setdefault("format", TRUST_STORE_FORMAT)
+    return document
+
+
+def _write_trust_store(path: Path, document: dict[str, Any]) -> None:
+    """Write ``document`` to ``path`` as two-space JSON, or refuse with one ``Error:`` line."""
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    except OSError as exc:
+        _fail(f"{path} could not be written ({exc.strerror or exc})")
+
+
+def _report_trust_key(path: Path, entry: TrustedKey, *, added: bool, keys: int) -> None:
+    """What `trust-key` did, for a person and for ``--json``, with the decision it records."""
+    emit({
+        "added": added, "keyid": entry.keyid, "keys": keys, "subject": entry.subject,
+        "written": [path] if added else [],
+    })
+    where = escape(str(path))
+    if added:
+        _out.print(f"added keyid {entry.keyid} to {where} as {escape(repr(entry.subject))} "
+                   f"({keys} key{'s' if keys != 1 else ''})")
+    else:
+        _out.print(f"keyid {entry.keyid} is already in {where} as {escape(repr(entry.subject))}; "
+                   "nothing written")
+    _err.print(f"[yellow]note:[/yellow] this records your decision to trust keyid {entry.keyid}. "
+               "Nothing here checked whose key it is: confirm the keyid with its owner over a "
+               "channel you already trust.")
+    _out.print("Strict verification with this store:")
+    _out.print(
+        f"provael attest --verify <attestation.json> --trust-store {shlex.quote(str(path))}",
+        markup=False, highlight=False, soft_wrap=True,
+    )

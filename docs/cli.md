@@ -329,6 +329,21 @@ Issue (or verify) a signed, dated, standards-crosswalked ASR evidence bundle.
 | `--protocol` |  | no | Acceptance protocol (YAML/JSON) the attested release decision is made against. Without it a prior run's report.decision.json is used when present, else the bundle states the run was not assessed. |
 | `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
+## `provael trust-key`
+
+Record your decision to trust a signer's Ed25519 public key, in a local trust store.
+
+`attest --verify` grades a valid signature STRICT OK only when its key is in the store it is given with --trust-store; any other key reads UNTRUSTED (exit 6). This command writes that entry: the key in canonical PEM form, its keyid, and your --subject label. It records a decision you have made. It does not make one: nothing here checks whose key the file holds. Before you add a key, compare the keyid this prints with one its owner gives you over a channel you already trust. A public key that arrived beside the bundle it signed shows that the bundle is intact, not who signed it.
+
+Adding a key the store already lists, with the same details, changes nothing. A key listed with other details (another label, a validity window, revoked) is refused: this command never edits or reinstates an entry.
+
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--pubkey` |  | yes | The signer's Ed25519 public-key PEM (SubjectPublicKeyInfo): a key whose keyid you have confirmed with its owner, not one that came with the bundle it signed. |
+| `--trust-store` |  | yes | Trust store (JSON) to add the key to. Created when it does not exist; an existing store keeps every entry it has. |
+| `--subject` |  | yes | Who holds the key, as its owner told you: an organisation, a project, a release key's name. Stored as the entry's label; nothing checks it. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
+
 ## `provael validate`
 
 Validate evidence files against Provael's published JSON Schemas (schemas/).
