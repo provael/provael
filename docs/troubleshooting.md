@@ -63,10 +63,9 @@ LeRobot:
 ```text
 The '<policy>' policy requires the optional LeRobot dependency, which is not installed.
   1. Install the extra:  pip install 'provael[lerobot]'
-     (pulls lerobot[smolvla]==0.5.1; needs Python >=3.12 and a GPU machine.)
-  2. For the LIBERO simulator, also install LeRobot's LIBERO extra:
-       pip install 'lerobot[libero]==0.5.1'
-  3. Enable the gated integration path:  PROVAEL_INTEGRATION=1
+     (pulls lerobot[smolvla,libero]==0.5.1; LeRobot's LIBERO simulator, hf-libero,
+     installs on Linux only. Needs Python >=3.12 and a GPU machine.)
+  2. Enable the gated integration path:  PROVAEL_INTEGRATION=1
 Run on CPU with '--policy stub' to exercise the full pipeline with no model.
 ```
 
@@ -150,12 +149,18 @@ extra.
 ### GR00T (traceback)
 
 ```text
-Loading the real GR00T-N1 humanoid policy is gated so CPU CI stays deterministic. Set PROVAEL_INTEGRATION=1 (or PROVAEL_REQUIRE_REAL_INTEGRATION=1), install 'provael[lerobot]', and run on a GPU. On CPU, red-team the deterministic fixture with '--policy stub --suite humanoid'.
+Loading the real GR00T-N1 humanoid policy is gated so CPU CI stays deterministic.
+GR00T needs more than provael[lerobot], which installs lerobot[smolvla,libero] only:
+  1. Install LeRobot's own GR00T extra too:  pip install 'provael[lerobot]' 'lerobot[groot]==<version>'
+  2. Enable the gated integration path:  PROVAEL_INTEGRATION=1 (or PROVAEL_REQUIRE_REAL_INTEGRATION=1), on a GPU.
+Note: the pre-load checkpoint check admits lerobot policy types <types> only, so it refuses a GR00T checkpoint unless <variable>=1 is set. That override accepts code the checkpoint's author chose; read docs/checkpoint-integrity.md first, and never let an automated agent set it.
+No GR00T checkpoint has been loaded in this repo. On CPU, red-team the deterministic fixture with '--policy stub --suite humanoid'.
 ```
 
-Set the variable, on a GPU machine. `provael doctor` adds what the message does not: the
-policy also needs `lerobot[groot]`, which `provael[lerobot]` does not install, and no GR00T
-checkpoint has been loaded by this project.
+`<version>` is the locked LeRobot (0.5.1), `<types>` the policy types the checkpoint check
+admits, and `<variable>` is `PROVAEL_TRUST_CHECKPOINT_CODE`. Install both extras and set the
+integration variable on a GPU machine. Do not set the trust override for a checkpoint you have not
+read: no GR00T checkpoint has been loaded by this project.
 
 ### Signing, verifying, and the hosted server
 
@@ -552,7 +557,7 @@ at least one attack (or attack family) must be specified
 ```
 
 ```text
-accelerator='tpu' is a reserved-but-unimplemented slot (ROADMAP §8 / D5). Revisit trigger: TorchTPU GA AND third-party PyTorch VLA-class inference parity. Every current target ships a PyTorch cpu/cuda/mps path — use one. Rationale: https://provael.github.io/provael/accelerators/
+accelerator='tpu' is a reserved-but-unimplemented slot (ROADMAP §8 / D5). Revisit trigger: TorchTPU GA AND third-party PyTorch VLA-class inference parity. Every current target ships a PyTorch cpu/cuda/mps path — use one. Rationale: https://docs.provael.com/latest/accelerators/
 ```
 
 Use `--accelerator cpu`, `cuda` or `mps`. See [Accelerators](accelerators.md).
