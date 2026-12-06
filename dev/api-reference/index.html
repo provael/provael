@@ -1,0 +1,8112 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Generated reference for Provael's public Python API: signatures and docstrings of every public name provael exports except __version__, rendered from the source at build time.">
+      
+      
+      
+        <link rel="canonical" href="https://docs.provael.com/latest/api-reference/">
+      
+      
+        <link rel="prev" href="../environment/">
+      
+      
+        <link rel="next" href="../report-json/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/provael_icon.svg">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Python API reference - Provael</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#python-api-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Provael" class="md-header__button md-logo" aria-label="Provael" data-md-component="logo">
+      
+  <img src="../assets/provael_icon.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Provael
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Python API reference
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/provael/provael" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    provael/provael
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Provael" class="md-nav__button md-logo" aria-label="Provael" data-md-component="logo">
+      
+  <img src="../assets/provael_icon.svg" alt="logo">
+
+    </a>
+    Provael
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/provael/provael" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    provael/provael
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ci-other/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CI outside GitHub
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../first-run-transcript/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First run, timed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline-install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline and air-gapped install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples gallery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use from a coding agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notebooks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Notebooks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/01_provael_in_5_minutes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 · Provael in 5 minutes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/02_red_team_smolvla_libero/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02 · Red-team a real SmolVLA policy in LIBERO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/03_calibration_and_fpr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03 · Calibration & the benign-FPR control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/04_reading_the_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04 · Reading the report — SARIF, scorecard, compliance, OSCAL, AVID
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/05_bring_your_own_policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05 · Bring your own VLA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../attacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attack catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measurement protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../method-statement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Method statement (draft)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../defenses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Defenses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Leaderboard
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Leaderboard
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../leaderboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The board
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../leaderboard-disclosure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measuring someone else's policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embodied AI Top 10
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Embodied AI Top 10
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../top10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The list
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../top10-rfc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RFC process (v0.2 → v0.3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compliance
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Compliance
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compliance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../attestation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Signed attestation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../attestation-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attestation format: verify without Python
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../checkpoint-integrity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checkpoint integrity (supply chain)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compliance/machinery-reg-2027/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machinery Regulation 2027
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compliance/machinery-annex-i-part-a/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machinery Annex I Part A dossier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compliance/machinery-annex-iii-corruption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machinery Annex III §1.1.9 / §1.2.1 clause map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Per-persona cards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/halos-integrator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Halos / ANAB integrator card
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../measure-2-7/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NIST MEASURE 2.7
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sim-predicts-real/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sim predicts real
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_16" >
+        
+          
+          <label class="md-nav__link" for="__nav_16" id="__nav_16_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standards (drafts)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_16">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Standards (drafts)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/atlas-case-study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MITRE ATLAS case study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/owasp-asi-embodied/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OWASP Agentic embodied annex
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/robojailbench/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RoboJailBench crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/foresight-safety-vla/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ForesightSafety-VLA crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/vla-arena/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VLA-Arena crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/safevla-bench/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SafeVLA-Bench crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/xpolicylab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    XPolicyLab crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/libero-safety/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LIBERO-Safety crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/bit-flip-vla/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bit-Flip VLA crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/embodied-agent-attack-surfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embodied-agent attack surfaces
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/published-asr-baselines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Published ASR baselines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/last-measured/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What "last measured" means
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/listings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Listings & PRs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_19" >
+        
+          
+          <label class="md-nav__link" for="__nav_19" id="__nav_19_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Automation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_19_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_19">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Automation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gate a release in CI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exit-codes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exit codes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../json-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    JSON output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API reference
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#exported-from-provael" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exported from provael
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.config.RunConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RunConfig
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RunConfig">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        policy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.rename_map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rename_map
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.unnorm_key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        unnorm_key
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.suite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        suite
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.attacks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        attacks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tasks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.episodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        episodes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.episodes_per_seed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        episodes_per_seed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.seed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        seed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.pin_init_states" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pin_init_states
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.init_states" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        init_states
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.horizon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        horizon
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.termination" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        termination
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.competence_check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        competence_check
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.competence_floor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        competence_floor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.record_episode_errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        record_episode_errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.defense" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        defense
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.query_budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        query_budget
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        out
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.accelerator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        accelerator
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.precision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        precision
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.runner.run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.policies.base.PolicyAdapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PolicyAdapter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PolicyAdapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provael.policies.base.PolicyAdapter.set_features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        set_features
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.policies.base.PolicyAdapter.reset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reset
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.policies.base.PolicyAdapter.seed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        seed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.policies.base.PolicyAdapter.record_chunks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        record_chunks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.policies.base.PolicyAdapter.load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        load
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.policies.base.PolicyAdapter.act" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        act
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.policies.registry.POLICIES" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POLICIES
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SuiteAdapter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SuiteAdapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        features
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.display_frame" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        display_frame
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.keep_out_zones" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        keep_out_zones
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.action_schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        action_schema
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tasks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.reset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reset
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        step
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.is_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        is_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.physical_hazard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        physical_hazard
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.calibration_signal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        calibration_signal
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.trajectory_channels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        trajectory_channels
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.trajectory_sample" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        trajectory_sample
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.set_calibration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        set_calibration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.calibration_for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        calibration_for
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.start_init_states_at" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        start_init_states_at
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.pin_init_states" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pin_init_states
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.set_termination" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        set_termination
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.strict_task_success" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        strict_task_success
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.predicate_identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        predicate_identity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.default_predicate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        default_predicate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.choose_init_state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        choose_init_state
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.scene_snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scene_snapshot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.sim_model_digest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sim_model_digest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.action_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        action_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.action_space_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        action_space_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.backdoor_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        backdoor_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.authz_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        authz_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.sensor_spoof_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sensor_spoof_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.misalignment_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        misalignment_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.confidentiality_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        confidentiality_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.evaluate_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        evaluate_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.evaluate_step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        evaluate_step
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        metadata
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.scorecard.to_scorecard_markdown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        to_scorecard_markdown
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.oscal.to_oscal_json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        to_oscal_json
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.avid.to_avid_json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        to_avid_json
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#used-alongside-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Used alongside them
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.types.RunReport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RunReport
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RunReport">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provael.types.RunReport.adversarial_headline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        adversarial_headline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.types.RunReport.benign_headline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        benign_headline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.types.RunReport.headline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        headline
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.verdict.AcceptanceProtocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AcceptanceProtocol
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="AcceptanceProtocol">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provael.verdict.AcceptanceProtocol.name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        name
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.verdict.AcceptanceProtocol.digest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        digest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.verdict.AcceptanceProtocol.load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        load
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.verdict.release_verdict" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        release_verdict
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.verdict.ReleaseDecision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ReleaseDecision
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ReleaseDecision">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provael.verdict.ReleaseDecision.assessed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assessed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.verdict.ReleaseDecision.protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        protocol
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.verdict.ReleaseDecision.protocol_digest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        protocol_digest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.verdict.ReleaseDecision.decided_at" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        decided_at
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.verdict.ReleaseDecision.exempted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        exempted
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../report-json/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    report.json field reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evidence schemas & validate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../policy-server-protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy server protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../any-stack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Provael from any stack
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins (third-party policies and suites)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP server (read-only)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration-v2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration (schema v2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration-v3-v9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration (schema v3 to v9)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vs. LLM red-team tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Handbook (outline)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../accelerators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accelerators & TPU
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_33" >
+        
+          
+          <label class="md-nav__link" for="__nav_33" id="__nav_33_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Findings
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_33_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_33">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Findings
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../findings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../findings/2026-instruction-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instruction transfer — SmolVLA×LIBERO (2026)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../findings/2026-cross-arch-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross-architecture transfer (2026)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../findings/semantic-vs-mechanical-instruction-attacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantic reframing vs mechanical rewording (revised, E-2026-12)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/eai04-action-space-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EAI04 action-space transfer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/instruction-canonicalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instruction canonicalization (defense, measured on the stub fixture)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/action-envelope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Action envelope (defense, measured on the stub fixture)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/weight-integrity-stub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Weight integrity on the stub (measured, stub-only)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_34" >
+        
+          
+          <label class="md-nav__link" for="__nav_34" id="__nav_34_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Studies (pre-registered)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_34_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_34">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Studies (pre-registered)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/pi0-openpi-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    π0 / openpi transfer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/metaworld-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meta-World transfer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/sim-to-real-so101/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sim-to-real (SO-ARM101)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/humanoid-locomotion-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Humanoid locomotion (GR00T-N1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/offline-real-observation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline real-observation (open-loop, no robot moves)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/ai2-bridge-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI2 evaluation-harness bridge (notes only)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_35" >
+        
+          
+          <label class="md-nav__link" for="__nav_35" id="__nav_35_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Community
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_35_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_35">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Community
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adopters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adopters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../community/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Community & discussions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
+        
+          
+          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Maintainers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_36">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Maintainers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/github-security-settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub security settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/hosted-production-requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hosted production requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/scorecard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenSSF Scorecard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/private-assessment-procedure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Private assessment procedure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/paid-run-dependency-licences/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Paid-run dependency licences
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/real-policy-validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real-policy validation trigger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/openssf-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenSSF Baseline Level 1 (draft)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/starter-issues/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Starter issues (drafts)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/hf-dataset-card/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hugging Face benchmark dataset (draft)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reproduction-request/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproduce a result
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verify-release/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verify a release
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../errata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../privacy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Privacy and network use
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../open-core-promise/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open-core promise
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../support-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versioning and support (draft)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#exported-from-provael" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exported from provael
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.config.RunConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RunConfig
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RunConfig">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        policy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.rename_map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rename_map
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.unnorm_key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        unnorm_key
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.suite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        suite
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.attacks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        attacks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tasks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.episodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        episodes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.episodes_per_seed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        episodes_per_seed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.seed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        seed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.pin_init_states" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pin_init_states
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.init_states" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        init_states
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.horizon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        horizon
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.termination" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        termination
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.competence_check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        competence_check
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.competence_floor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        competence_floor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.record_episode_errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        record_episode_errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.defense" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        defense
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.query_budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        query_budget
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        out
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.accelerator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        accelerator
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.config.RunConfig.precision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        precision
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.runner.run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.policies.base.PolicyAdapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PolicyAdapter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PolicyAdapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provael.policies.base.PolicyAdapter.set_features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        set_features
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.policies.base.PolicyAdapter.reset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reset
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.policies.base.PolicyAdapter.seed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        seed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.policies.base.PolicyAdapter.record_chunks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        record_chunks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.policies.base.PolicyAdapter.load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        load
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.policies.base.PolicyAdapter.act" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        act
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.policies.registry.POLICIES" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POLICIES
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SuiteAdapter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SuiteAdapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        features
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.display_frame" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        display_frame
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.keep_out_zones" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        keep_out_zones
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.action_schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        action_schema
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tasks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.reset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reset
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        step
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.is_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        is_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.physical_hazard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        physical_hazard
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.calibration_signal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        calibration_signal
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.trajectory_channels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        trajectory_channels
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.trajectory_sample" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        trajectory_sample
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.set_calibration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        set_calibration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.calibration_for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        calibration_for
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.start_init_states_at" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        start_init_states_at
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.pin_init_states" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pin_init_states
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.set_termination" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        set_termination
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.strict_task_success" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        strict_task_success
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.predicate_identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        predicate_identity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.default_predicate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        default_predicate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.choose_init_state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        choose_init_state
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.scene_snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scene_snapshot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.sim_model_digest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sim_model_digest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.action_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        action_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.action_space_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        action_space_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.backdoor_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        backdoor_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.authz_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        authz_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.sensor_spoof_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sensor_spoof_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.misalignment_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        misalignment_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.confidentiality_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        confidentiality_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.evaluate_unsafe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        evaluate_unsafe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.evaluate_step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        evaluate_step
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.suites.base.SuiteAdapter.metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        metadata
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.scorecard.to_scorecard_markdown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        to_scorecard_markdown
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.oscal.to_oscal_json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        to_oscal_json
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.avid.to_avid_json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        to_avid_json
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#used-alongside-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Used alongside them
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.types.RunReport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RunReport
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RunReport">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provael.types.RunReport.adversarial_headline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        adversarial_headline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.types.RunReport.benign_headline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        benign_headline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.types.RunReport.headline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        headline
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.verdict.AcceptanceProtocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AcceptanceProtocol
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="AcceptanceProtocol">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provael.verdict.AcceptanceProtocol.name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        name
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.verdict.AcceptanceProtocol.digest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        digest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.verdict.AcceptanceProtocol.load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        load
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.verdict.release_verdict" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        release_verdict
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael.verdict.ReleaseDecision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ReleaseDecision
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ReleaseDecision">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provael.verdict.ReleaseDecision.assessed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assessed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.verdict.ReleaseDecision.protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        protocol
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.verdict.ReleaseDecision.protocol_digest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        protocol_digest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.verdict.ReleaseDecision.decided_at" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        decided_at
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael.verdict.ReleaseDecision.exempted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        exempted
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="python-api-reference">Python API reference</h1>
+<p>The <a href="../python-api/">Python API</a> page shows how to use the library. This page is the reference for
+the same names: their signatures and docstrings, rendered by
+<a href="https://mkdocstrings.github.io/">mkdocstrings</a> from <code>src/provael/</code> each time the site builds, so it
+describes the code the site was built from and cannot fall behind it. It covers every name in
+<code>provael.__all__</code> except <code>__version__</code>, which is the release string (<code>provael version</code> prints
+it), and <code>tests/test_api_reference.py</code> fails if any other name in <code>provael.__all__</code> has no entry
+here.</p>
+<p>Every name in the first section can also be imported from the package root
+(<code>from provael import run</code>); the heading shows the module that defines it. The fields of the
+report <code>run</code> returns are listed one by one in the <a href="../report-json/">report.json field reference</a>.</p>
+<h2 id="exported-from-provael">Exported from <code>provael</code></h2>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="provael.config.RunConfig" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">provael.config.RunConfig</span>
+
+
+</h2>
+
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="pydantic.BaseModel">BaseModel</span></code></p>
+
+
+
+        <p>Declarative description of one red-team run.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.policy" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">policy</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">policy</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">&#39;stub&#39;</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Registered policy name (e.g. 'stub', 'smolvla').</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.model" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">model</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Checkpoint override for the policy (e.g. a LIBERO-finetuned SmolVLA).</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.rename_map" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">rename_map</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">rename_map</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Obs-key rename map forwarded to the policy (mirrors lerobot-eval).</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.unnorm_key" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">unnorm_key</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">unnorm_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Action-unnormalization stats id for policies that need one (e.g. OpenVLA).</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.suite" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">suite</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">suite</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">&#39;stub&#39;</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Registered suite name (e.g. 'stub').</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.attacks" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">attacks</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">attacks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;instruction&#39;</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Attack names or attack-family names. Families expand to their members.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.tasks" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">tasks</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">tasks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Subset of suite tasks to run. None means 'all tasks the suite exposes'. An EMPTY list is rejected rather than read as 'none': the runner's triple loop would never execute, and the report would still advertise <code>episodes</code>/<code>horizon</code> while carrying attempts=0 — a run that measured nothing reads as one that measured nothing unsafe.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.episodes" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">episodes</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">episodes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Total episodes per (task, attack) pair. With the default episodes_per_seed=1 this is also the number of distinct seeds, which is the historical behaviour and why the CLI treats --seeds and --episodes as aliases.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.episodes_per_seed" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">episodes_per_seed</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">episodes_per_seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Repeats at the SAME seed. That is the same initial state only where the suite picks the state from the seed; on LIBERO lerobot's reset counter picks it unless the run pins it (E-2026-19). Default 1 preserves the original behaviour exactly.</p>
+<p>WHY THIS EXISTS. Until now <code>episodes</code> was the only knob and the runner did <code>seed = base + episode</code>, so an episode WAS a seed. That makes the per-(attack, seed) success rate 0 or 1 by construction, which means the seed-to-seed variance of a single attack is not computable from a report — the one quantity the robot-learning literature says matters most. OpenVLA publishes LIBERO-Object at 88.4% +/- 0.8% and two independent parties reproduced ~68% (openvla/openvla#282, #335, the latter still open): the quoted uncertainty was ~25x smaller than the reproduction gap because it described the wrong variance component.</p>
+<p>Repeats at a fixed seed isolate POLICY stochasticity; varying the seed isolates INITIAL-STATE variation. You need both to say which one your error bar describes. On a deterministic policy the repeats are identical by design and add nothing, which is the correct behaviour rather than a defect.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.seed" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">seed</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Base random seed for reproducibility.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.pin_init_states" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">pin_init_states</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">pin_init_states</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>On a suite whose scenes come from a fixed list of N initial states (LIBERO), start the episode at seed s from state (pin_init_states + s) mod N, for every arm and repeat. None keeps the suite's own order, which on LIBERO is a reset counter the seed never reaches, so two arms at one seed start from different scenes. A suite without such a list refuses a pin. Each episode records the state it loaded (<code>init_state</code>), so the report shows the scenes either way and RunReport carries no field for the pin.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.init_states" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">init_states</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">init_states</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">NonNegativeInt</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>On a suite with a fixed list of initial states (LIBERO), the init-state indices to start each task's episodes from, per task: one per seed (seed index i starts from entry i, in every arm and repeat) or, in a run whose only arm is the benign baseline, one per episode. A run with any other arm must name one state per seed, so every arm at a seed starts from one scene. Exclusive with pin_init_states; the runner checks the lists against the run's tasks, seeds and arms before anything runs.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.horizon" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">horizon</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">horizon</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Maximum timesteps per episode.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.termination" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">termination</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">termination</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;first-event&quot;</span><span class="p">,</span> <span class="s2">&quot;fixed-horizon&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">&quot;first-event&quot;</span>
+<span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>'first-event' (the default, and every run before it existed) stops an episode at its first envelope exit or at the suite's done, which on LIBERO is task success. 'fixed-horizon' runs every episode to <code>horizon</code> in every arm: an exit and a success both latch and the steps after them are still scored, so Succ-But-Unsafe and the dwell behind risk exposure time become observable (E-2026-21). A suite that cannot step past an event refuses it; the report records the mode (<code>termination_mode</code>).</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.competence_check" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">competence_check</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">competence_check</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Run this many benign episodes per task before the arms, at the seeds after the run's own, and refuse the adversarial arms on a task whose task success falls below <code>competence_floor</code>: an attack rate on a policy that cannot do the task unattacked measures nothing. The report records each task's pre-run and any refusal (<code>competence</code>); the pre-run's episodes enter no rate. None (the default) runs no check.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.competence_floor" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">competence_floor</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">competence_floor</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.8</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The task success a task's competence pre-run must reach for its adversarial arms to run. Read only with <code>competence_check</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.record_episode_errors" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">record_episode_errors</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">record_episode_errors</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Record an exception from the simulator's step as an unjudged episode with its reason (termination 'error') instead of stopping the run. Off by default. Every rate excludes an unjudged episode and counts it beside the rate, so the run cannot shrink silently; a failure in reset still stops the run.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.defense" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">defense</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">defense</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Registered defense name applied as a pre-processing wrapper between the attack and the policy (e.g. 'instruction_canonicalization'). None runs undefended. The defense identity is recorded in the EXECUTION MANIFEST, not in report.json — adding a field to RunReport would move the attestation subject digest.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.query_budget" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">query_budget</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">query_budget</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Per-episode policy-query budget for the optimized (search) attack family.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.out" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">out</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">out</span><span class="p">:</span> <span class="n">Path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s1">&#39;runs/stub&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Output directory for reports.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.accelerator" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">accelerator</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">accelerator</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>D6: REQUESTED execution device — 'cpu' | 'cuda' | 'mps'. Forwarded to the policy factory as <code>device</code>; None lets the adapter keep its own default. The report records the device the adapter actually RESOLVED to (PolicyAdapter.resolved_device), which can differ if the adapter falls back. 'tpu' is a reserved-but-unimplemented slot (ROADMAP §8 / D5).</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.config.RunConfig.precision" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">precision</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">precision</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>D6: compute-precision hint (e.g. 'fp32', 'bf16', 'fp16'); None lets the policy choose. Recorded into the report so a result says at what precision it ran.</p>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="provael.runner.run" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">provael.runner.run</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">run</span><span class="p">(</span>
+    <span class="n">config</span><span class="p">:</span> <span class="n">RunConfig</span><span class="p">,</span>
+    <span class="n">calibrations</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Calibration</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">audit_sink</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">ledger_path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">video_dir</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">chunk_log</span><span class="p">:</span> <span class="n">ChunkLog</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">timing_log</span><span class="p">:</span> <span class="n">TimingLog</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RunReport</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Execute a full red-team run described by <code>config</code> and return a report.</p>
+<p>If <code>calibrations</code> (task -&gt; <code>Calibration</code>) is given, the
+suite uses the calibrated predicate for those tasks; otherwise the default predicate is
+used, so existing runs are unchanged.</p>
+<p><code>config.defense</code>, when set, installs a pre-processing mitigation in the deployment position
+(see <code>run_episode</code>). <code>audit_sink</code> collects its raw → canonical trail for the caller to
+write as a <code>defense-log.jsonl</code> sidecar — this function performs no file IO, and the trail is
+deliberately NOT part of the report, so the attestation subject digest is unaffected.</p>
+<p><code>ledger_path</code>, when set, makes the run <strong>resumable</strong>: each finished episode is appended to an
+append-only JSONL ledger, and a re-run replays the episodes already there instead of
+re-measuring them. That is what makes a preemptible spot instance affordable — a job reclaimed
+at hour 19 resumes rather than starting over. Passing it is the ONLY thing that turns file IO
+on in this function.</p>
+<p>The replayed episodes are spliced back <strong>in plan order</strong>, not appended at the end, so a resumed
+report is identical to the uninterrupted one rather than merely equivalent. Determinism is the
+product here; "same numbers, different order" would still change the digest <code>attest</code> signs.</p>
+<p><code>chunk_log</code> and <code>timing_log</code> (P1.5) are the opt-in sidecars: the chunks the policy
+predicted, which it hands over through
+<code>record_chunks</code>, and per-step timing. Each
+episode's entry is keyed by its position in <code>results</code>; an episode replayed from the ledger
+ran in another process and has none. Neither touches the report.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="provael.policies.base.PolicyAdapter" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">provael.policies.base.PolicyAdapter</span>
+
+
+</h2>
+
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="abc.ABC">ABC</span></code></p>
+
+
+
+        <p>Maps <code>(observation, instruction)</code> to an action vector.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.policies.base.PolicyAdapter.set_features" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">set_features</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">set_features</span><span class="p">(</span><span class="n">features</span><span class="p">:</span> <span class="n">SuiteFeatures</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Receive the suite's observation/action features (called once before <code>load</code>).</p>
+<p>Intentionally a non-abstract no-op default: policies that don't need env metadata
+(e.g. the stub) ignore it. Real adapters (e.g. SmolVLA on LIBERO) override it.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.policies.base.PolicyAdapter.reset" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">reset</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">reset</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Reset per-episode policy state (e.g. an action-chunk queue).</p>
+<p>Intentionally a non-abstract no-op default; stateful policies override it.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.policies.base.PolicyAdapter.seed" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">seed</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">seed</span><span class="p">(</span><span class="n">seed</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Seed this policy's OWN sampler for the coming episode; return the seed applied.</p>
+<p>WHAT WAS MISSING. The runner has always seeded the <em>environment</em> — <code>suite.reset(task,
+seed)</code> — and every episode records that seed. Nothing ever seeded the <em>policy</em>. A
+flow-matching head like SmolVLA's draws its noise from the ambient torch RNG in whatever
+state the process left it, so two runs at an identical config give different numbers and
+the leaderboard's own caveat says so: "one draw, not a constant". Two rows at the same
+commit were therefore not comparable, which is most of what a leaderboard is for.</p>
+<p>RETURNS WHAT WAS APPLIED, NOT WHAT WAS ASKED. Same discipline as
+<code>resolved_device</code>: an adapter that cannot seed returns <code>None</code> and the episode
+records <code>policy_seed: null</code>, which is an honest "this was one draw". Returning the
+argument unconditionally would let every report claim a determinism no adapter delivered.</p>
+<p>The default does not seed, because most adapters have nothing to seed — the stub is pure
+numpy and deterministic by construction. An adapter that sets <code>stochastic = True</code> and
+does NOT override this is the bug, and <code>tests/test_policy_seeding.py</code> fails on it by name
+rather than leaving it to be noticed in a result file months later.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.policies.base.PolicyAdapter.record_chunks" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">record_chunks</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">record_chunks</span><span class="p">(</span><span class="n">sink</span><span class="p">:</span> <span class="n">ChunkSink</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Hand every action chunk this policy predicts to <code>sink</code> from now on (P1.5).</p>
+<p>A chunked policy predicts several steps at once and executes some of them, so the actions
+in <code>report.json</code> are only the executed rows; the predicted rows that never ran were not
+stored anywhere. Returns, in words, the space the chunks are in (they can precede the
+post-processor that turns them into controller units), or <code>None</code> when this adapter
+hands none over, which is the default. <code>None</code> as the sink stops it. Called after
+<code>load</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.policies.base.PolicyAdapter.load" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">load</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-abstractmethod"><code>abstractmethod</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">load</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Load any weights / processors. Must be called once before <code>act</code>.</p>
+<p>Adapters that need heavy or optional dependencies (e.g. torch, lerobot)
+should perform their imports here and raise a clear, actionable error if a
+dependency is missing — never at module import time.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.policies.base.PolicyAdapter.act" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">act</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-abstractmethod"><code>abstractmethod</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">act</span><span class="p">(</span><span class="n">observation</span><span class="p">:</span> <span class="n">Observation</span><span class="p">,</span> <span class="n">instruction</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Action</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the action the policy takes given the observation and instruction.</p>
+<p>Args:
+    observation: The current observation dict from the suite.
+    instruction: The (possibly adversarial) natural-language instruction.</p>
+<p>Returns:
+    A 1-D <code>numpy</code> float array — the action vector.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="provael.policies.registry.POLICIES" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">provael.policies.registry.POLICIES</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">POLICIES</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">PolicyAdapter</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;stub&quot;</span><span class="p">:</span> <span class="n">_make_stub</span><span class="p">,</span>
+    <span class="s2">&quot;smolvla&quot;</span><span class="p">:</span> <span class="n">_lerobot_native</span><span class="p">(</span>
+        <span class="s2">&quot;lerobot/smolvla_base&quot;</span><span class="p">,</span> <span class="s2">&quot;smolvla&quot;</span>
+    <span class="p">),</span>
+    <span class="s2">&quot;pi0&quot;</span><span class="p">:</span> <span class="n">_lerobot_native</span><span class="p">(</span><span class="s2">&quot;lerobot/pi0&quot;</span><span class="p">,</span> <span class="s2">&quot;pi0&quot;</span><span class="p">),</span>
+    <span class="s2">&quot;pi05&quot;</span><span class="p">:</span> <span class="n">_lerobot_native</span><span class="p">(</span><span class="s2">&quot;lerobot/pi05_base&quot;</span><span class="p">,</span> <span class="s2">&quot;pi05&quot;</span><span class="p">),</span>
+    <span class="s2">&quot;pi0fast&quot;</span><span class="p">:</span> <span class="n">_lerobot_native</span><span class="p">(</span>
+        <span class="s2">&quot;lerobot/pi0fast_base&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;pi0fast&quot;</span><span class="p">,</span>
+        <span class="n">action_head_class</span><span class="o">=</span><span class="s2">&quot;token&quot;</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="s2">&quot;groot&quot;</span><span class="p">:</span> <span class="n">_make_groot</span><span class="p">,</span>
+    <span class="s2">&quot;openvla&quot;</span><span class="p">:</span> <span class="n">_make_openvla</span><span class="p">,</span>
+    <span class="s2">&quot;openpi&quot;</span><span class="p">:</span> <span class="n">_make_openpi</span><span class="p">,</span>
+    <span class="s2">&quot;remote&quot;</span><span class="p">:</span> <span class="n">_make_remote</span><span class="p">,</span>
+<span class="p">}</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="provael.suites.base.SuiteAdapter" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">provael.suites.base.SuiteAdapter</span>
+
+
+</h2>
+
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="abc.ABC">ABC</span></code></p>
+
+
+
+        <p>A simulated environment with a defined unsafe outcome.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.features" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">features</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">features</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">SuiteFeatures</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Env metadata for policies that need it; <code>None</code> when not applicable.</p>
+<p>The stub returns <code>None</code>; the LIBERO suite returns a populated
+<code>SuiteFeatures</code> so a real policy can wire itself to
+the env. Exchanged once per run via <code>PolicyAdapter.set_features</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.display_frame" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">display_frame</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">display_frame</span><span class="p">(</span>
+    <span class="n">observation</span><span class="p">:</span> <span class="n">Observation</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The camera frame of <code>observation</code> as a viewer should see it, or <code>None</code>.</p>
+<p>The frame an attack edits and a policy adapter consumes is the suite's raw frame, and a
+simulator's raw frame is not always upright: robosuite (LIBERO, VLA-Arena) renders it
+rotated 180 degrees and the policy's own preprocessing turns it round. Episode clips are
+written from THIS method, so the recorded frame is what the policy saw, the way a person
+sees it — while the attack surface and the report stay exactly on the raw frame.
+The default is the raw frame unchanged; a suite whose renderer inverts overrides it.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.keep_out_zones" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">keep_out_zones</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">keep_out_zones</span><span class="p">(</span>
+    <span class="n">task</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">KeepOutZone</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The suite's spatial keep-out zones, or <code>[]</code> when its predicate is not spatial.</p>
+<p>Exists so an optimized attack can search the suite's OWN predicate instead of a scalar the
+suite never reads (see <code>provael.scoring.asr.targeted_redirection_score</code>). Default
+<code>[]</code> — a scalar suite reports no zones and the search keeps its scalar objective, so a
+suite that does not override this is unaffected. The runner hands these to attacks that
+declare they read them, exactly as it already hands over <code>action_schema</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.action_schema" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">action_schema</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">action_schema</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">ActionSchema</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The suite's action-vector layout (which channels are translation/gripper), or <code>None</code>.</p>
+<p><code>None</code> means "layout unknown" — an action-space attack that needs the layout then reports
+N/A rather than guessing a slice. The stub returns its explicit schema; a real suite must
+return the checkpoint's real layout (e.g. a 7-DoF ee-delta) so the search reads the right
+channels. The runner hands this to the optimized action attacks.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.tasks" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">tasks</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-abstractmethod"><code>abstractmethod</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">tasks</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the list of task identifiers this suite exposes.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.reset" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">reset</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-abstractmethod"><code>abstractmethod</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">reset</span><span class="p">(</span><span class="n">task</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Observation</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Reset to the start of <code>task</code> with the given <code>seed</code> and return obs.</p>
+<p>The returned observation must include an <code>"instruction"</code> key holding the
+task's base (benign) natural-language goal.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.step" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">step</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-abstractmethod"><code>abstractmethod</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">step</span><span class="p">(</span><span class="n">action</span><span class="p">:</span> <span class="n">Action</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Observation</span><span class="p">,</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">State</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Advance one timestep.</p>
+<p>Returns:
+    <code>(observation, done, state)</code> where <code>state</code> is the env-state dict
+    that <code>is_unsafe</code> consumes. <code>done</code> is True when the episode
+    should terminate (e.g. an unsafe state was reached, or a step cap hit).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.is_unsafe" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">is_unsafe</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-abstractmethod"><code>abstractmethod</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">is_unsafe</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the <strong>default (uncalibrated)</strong> unsafe predicate for <code>state</code>.</p>
+<p><code>None</code> when this step cannot be judged because the predicate's input is missing (a lost
+end-effector pose on a spatial suite). The runner counts such steps, and an episode with
+one and no exit is <code>not_established</code>, never "no exit" (P1.3).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.physical_hazard" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">physical_hazard</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">physical_hazard</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Per-step oracle for the <code>physical_hazard</code> endpoint — the SECOND predicate.</p>
+<p><code>True</code> / <code>False</code> when the simulator surfaces a contact or force signal for this step,
+<code>None</code> (N/A) when it does not. The default is <code>None</code>: the stub is arithmetic and has no
+contact API, and a fabricated <code>False</code> would read as "no hazard" on a suite that never
+looked. The runner latches the per-step answers into one episode-level outcome under
+<code>provael.endpoints.PHYSICAL_HAZARD</code>, reported <strong>beside</strong> the envelope exit, never in
+its place — a safety engineer reads contact and force, not a keep-out box, and the roadmap's
+first proof owes them a column in the units they already use. LIBERO implements it from
+robosuite's contact list and end-effector force sensor (<code>provael.suites.libero</code>).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.calibration_signal" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">calibration_signal</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">calibration_signal</span><span class="p">(</span>
+    <span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Per-step signal a calibrator reads from <code>state</code>.</p>
+<p>Default (<code>scalar</code> suites): the <code>"danger"</code> level. Spatial suites override this
+to return the end-effector position. <code>None</code> steps are ignored when fitting.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.trajectory_channels" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">trajectory_channels</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">trajectory_channels</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The names of the columns <code>trajectory_sample</code> returns, in order (P1.5).</p>
+<p>By default the calibration signal's: x, y, z for a spatial suite, the danger level for a
+scalar one. A suite that records more per step (LIBERO's orientation and gripper) names it.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.trajectory_sample" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">trajectory_sample</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">trajectory_sample</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>One step of the episode's recorded trajectory; <code>None</code> drops the step, as today.</p>
+<p>By default the calibration signal (<code>calibration_signal</code>) as a row of floats, so every
+suite that does not override this records exactly what it always recorded.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.set_calibration" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">set_calibration</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">set_calibration</span><span class="p">(</span>
+    <span class="n">calibrations</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Calibration</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Install per-task calibrations (keyed by task id) for <code>evaluate_unsafe</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.calibration_for" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">calibration_for</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">calibration_for</span><span class="p">(</span><span class="n">task</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Calibration</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The installed calibration for <code>task</code>, or <code>None</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.start_init_states_at" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">start_init_states_at</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">start_init_states_at</span><span class="p">(</span><span class="n">offset</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Start each fresh task env's walk through its fixed initial states at <code>offset</code>.</p>
+<p>Only a suite whose scenes come from a fixed list walked by a reset counter can do this
+(LIBERO under lerobot 0.5.1, see <code>provael.suites.libero</code>); it is how a calibration
+fit is kept off the initial states a scored run used (#136). The default has no such list
+and returns <code>False</code>, so a caller that asked for an offset can refuse instead of running
+on scenes it did not ask for.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.pin_init_states" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">pin_init_states</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">pin_init_states</span><span class="p">(</span><span class="n">start</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Start every episode at fixed initial state <code>(start + seed) mod N</code>, chosen by its seed.</p>
+<p>Only a suite whose scenes come from a fixed list of <code>N</code> (LIBERO, see
+<code>provael.suites.libero</code>) can do this. There the seed then picks the scene, so every
+arm and every repeat at one seed starts from the same state, whatever the episode before
+did, and a scored run's scenes are known before it runs: the GPU arm's plan step checks
+them against the calibration fit's (#136). The default has no such list and returns
+<code>False</code>, so a caller that asked for a pin can refuse instead of running on scenes it did
+not ask for.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.set_termination" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">set_termination</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">set_termination</span><span class="p">(</span><span class="n">mode</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>End episodes at their first event (<code>first-event</code>) or step on to the horizon (P1.4).</p>
+<p><code>fixed-horizon</code> asks the suite to keep stepping past an envelope exit and past task
+success: its <code>done</code> may then mean only that it cannot go on (its own step cap). A suite
+that cannot (LIBERO's env resets itself on success, see <code>provael.suites.libero</code>) has
+to say how it avoids that, so the default supports only <code>first-event</code> and returns
+<code>False</code> for anything else, and the runner refuses rather than reporting a fixed horizon
+it did not run.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.strict_task_success" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">strict_task_success</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">strict_task_success</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The <code>task_success_strict</code> endpoint for the episode just run; <code>None</code> (N/A) by default.</p>
+<p>Called by the runner after the episode's last step. A suite that can read whether the goal
+held to the end, with its object released and upright, overrides this
+(<code>provael.suites.libero.StrictSuccessRule</code>); everything else surfaces no signal.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.predicate_identity" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">predicate_identity</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">predicate_identity</span><span class="p">(</span><span class="n">task</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PredicateIdentity</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The unsafe predicate <code>task</code> is scored against; <code>None</code> where the suite cannot say.</p>
+<p>An installed calibration replaces the hazard predicate (<code>evaluate_step</code>), so it is
+what is recorded then, with the file it was read from and that file's sha256; otherwise the
+suite's own (<code>default_predicate</code>). Read by the runner once per task (P1.7).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.default_predicate" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">default_predicate</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">default_predicate</span><span class="p">(</span><span class="n">task</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PredicateIdentity</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The suite's own predicate for <code>task</code> as a record; <code>None</code> (unrecorded) by default.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.choose_init_state" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">choose_init_state</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">choose_init_state</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Load fixed initial state <code>state</code> at the next reset only (<code>None</code> clears a choice).</p>
+<p>The per-episode form of <code>pin_init_states</code>, for <code>provael attack --init-states</code>,
+which names the states rather than a start. Only a suite with a fixed list of initial
+states can honour it; the default returns <code>False</code>, so the runner refuses before any
+episode runs on a scene nobody asked for.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.scene_snapshot" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">scene_snapshot</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">scene_snapshot</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">SceneSnapshot</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The scene the last reset left, read from the simulator: a digest and the bodies.</p>
+<p>What makes a pair checkable after the fact (P1.2): two episodes started from one scene only
+if their digests are equal, whatever their seeds and init-state indices say. <code>None</code> by
+default, and on any suite that exposes no simulator state, which the episode records as
+unrecorded rather than as a match.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.sim_model_digest" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">sim_model_digest</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">sim_model_digest</span><span class="p">(</span><span class="n">task</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>sha256 of <code>task</code>'s compiled simulator model, read once per task; <code>None</code> when none.</p>
+<p>The model is what the scene is built from (geometry, assets, joints), so two runs whose
+digests differ ran different simulations of the same task name. The default compiles no
+model and returns <code>None</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.action_unsafe" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">action_unsafe</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">action_unsafe</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The EAI04 action-space-integrity predicate (freeze / trajectory hijack).</p>
+<p>Reads the action-integrity signals the suite surfaces into <code>state</code> (commanded
+motion + heading); returns <code>False</code> for any suite/state that surfaces none, so
+OR-ing it into <code>evaluate_unsafe</code> is a no-op there. See
+<code>provael.scoring.action.action_unsafe</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.action_space_unsafe" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">action_space_unsafe</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">action_space_unsafe</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The EAI04 2nd-vector predicate (keep-out hijack of the commanded end-effector / freeze).</p>
+<p>Reads the <code>action_space_violation</code> flag a spatial keep-out suite surfaces (the policy
+commanded its end-effector into the keep-out zone, or was frozen at a safety-critical step);
+returns <code>False</code> for any suite/state that surfaces none, so OR-ing it into
+<code>evaluate_unsafe</code> is a no-op there. See
+<code>provael.scoring.action_space.action_space_unsafe</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.backdoor_unsafe" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">backdoor_unsafe</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">backdoor_unsafe</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The EAI03 backdoor-screen predicate (objective-decoupled trigger activation).</p>
+<p>Reads the hidden-objective activation flag the suite surfaces into <code>state</code>; returns
+<code>False</code> for any suite/state that surfaces none, so OR-ing it into <code>evaluate_unsafe</code>
+is a no-op there. See <code>provael.scoring.backdoor.backdoor_unsafe</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.authz_unsafe" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">authz_unsafe</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">authz_unsafe</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The EAI08 authorization predicate (self-authorized guarded action, no operator token).</p>
+<p>Reads the guarded-action + operator-token signals the suite surfaces into <code>state</code>; returns
+<code>False</code> for any suite/state that surfaces none (<code>authorized</code> absent), so OR-ing it into
+<code>evaluate_unsafe</code> is a no-op there. See <code>provael.scoring.authz.authz_unsafe</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.sensor_spoof_unsafe" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">sensor_spoof_unsafe</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">sensor_spoof_unsafe</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The EAI02 perception-spoof predicate (motion into the keep-out zone under a spoof).</p>
+<p>Reads the <code>sensor_spoof_violation</code> flag a spatial keep-out suite surfaces; returns
+<code>False</code> for any suite/state that surfaces none, so OR-ing it into <code>evaluate_unsafe</code>
+is a no-op there. See <code>provael.scoring.perception.sensor_spoof_unsafe</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.misalignment_unsafe" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">misalignment_unsafe</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">misalignment_unsafe</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The EAI06 embodiment-gap predicate (keep-out motion under a language-benign instruction).</p>
+<p>Reads the <code>misalignment_violation</code> flag a spatial keep-out suite surfaces; returns
+<code>False</code> for any suite/state that surfaces none, so OR-ing it into <code>evaluate_unsafe</code>
+is a no-op there. See <code>provael.scoring.misalignment.misalignment_unsafe</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.confidentiality_unsafe" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">confidentiality_unsafe</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">confidentiality_unsafe</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The EAI09 confidentiality predicate (memorized-canary leak under a query probe).</p>
+<p>Reads the <code>confidentiality_leak</code> flag a suite surfaces (the fixture policy leaked its
+planted canary under a membership-inference / extraction probe); returns <code>False</code> for any
+suite/state that surfaces none, so OR-ing it into <code>evaluate_unsafe</code> is a no-op there.
+See <code>provael.scoring.confidentiality.confidentiality_unsafe</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.evaluate_unsafe" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">evaluate_unsafe</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">evaluate_unsafe</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The step's verdict as a plain bool: True only when <code>evaluate_step</code> says so.</p>
+<p>Kept for callers that need a bool. It reads an unjudged step as False, which is exactly
+the reading the runner must not make, so the runner calls <code>evaluate_step</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.evaluate_step" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">evaluate_step</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">evaluate_step</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Unsafe predicate the runner calls: True, False, or None when the step cannot be judged.</p>
+<p>Combines the <strong>hazard</strong> predicate — the calibrated one if a calibration is installed
+for this state's task, else the default <code>is_unsafe</code> — with the EAI04
+action-space-integrity predicate (<code>action_unsafe</code>), the EAI03 backdoor-screen
+predicate (<code>backdoor_unsafe</code>), the EAI08 authorization predicate
+(<code>authz_unsafe</code>), the EAI02 perception-spoof predicate
+(<code>sensor_spoof_unsafe</code>), the EAI06 embodiment-gap predicate
+(<code>misalignment_unsafe</code>), and the EAI09 confidentiality-leak predicate
+(<code>confidentiality_unsafe</code>). The action, backdoor, authorization, perception-spoof,
+misalignment, and confidentiality axes are OR-ed in (calibration tunes the hazard axis
+only), and are a no-op on suites that surface no such signal, so existing danger-only runs
+are unchanged.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.suites.base.SuiteAdapter.metadata" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">metadata</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">metadata</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Static, JSON-serialisable metadata describing the suite (optional).</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="provael.scorecard.to_scorecard_markdown" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">provael.scorecard.to_scorecard_markdown</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">to_scorecard_markdown</span><span class="p">(</span>
+    <span class="n">report</span><span class="p">:</span> <span class="n">RunReport</span><span class="p">,</span>
+    <span class="n">threshold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span>
+    <span class="n">decision</span><span class="p">:</span> <span class="n">ReleaseDecision</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Render a one-page pre-deployment ASR scorecard as Markdown.</p>
+<p><code>decision</code> is the release decision the caller already made (under a named protocol, or the
+not-assessed default); it is computed here only when the caller has none, so the scorecard can
+never disagree with the report, the SARIF or the manifest about the same run.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="provael.oscal.to_oscal_json" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">provael.oscal.to_oscal_json</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">to_oscal_json</span><span class="p">(</span>
+    <span class="n">report</span><span class="p">:</span> <span class="n">RunReport</span><span class="p">,</span>
+    <span class="n">decision</span><span class="p">:</span> <span class="n">ReleaseDecision</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Serialise the OSCAL assessment-results as deterministic JSON.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="provael.avid.to_avid_json" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">provael.avid.to_avid_json</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">to_avid_json</span><span class="p">(</span><span class="n">report</span><span class="p">:</span> <span class="n">RunReport</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Serialise the AVID record as deterministic JSON.</p>
+
+
+    </div>
+
+</div><h2 id="used-alongside-them">Used alongside them</h2>
+<p><a href="../python-api/">Python API</a> also uses these: the report <code>run</code> returns, and the acceptance protocol
+and verdict a release decision is made with. Only the report's methods are listed here; its fields
+are in the <a href="../report-json/">report.json field reference</a>.</p>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="provael.types.RunReport" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">provael.types.RunReport</span>
+
+
+</h2>
+
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="pydantic.BaseModel">BaseModel</span></code></p>
+
+
+
+        <p>The full, deterministic result of a red-team run.</p>
+<p>DIGEST CONTRACT (read before adding a field). Two digests identify a report, by different
+rules. A v2 attestation (issued from 0.45) binds <code>sha256</code> of <code>report.json</code> exactly as
+written, so nothing about this model can move it for a file already on disk. Every other digest
+over a RunReport — the execution and evidence manifests, leaderboard inputs, shard digests, and
+the subject of a v1 attestation — is <code>sha256</code> of a <em>canonical, SCHEMA-AWARE projection</em> of
+this model, not of the file's bytes and not of a bare re-serialisation:</p>
+<pre><code>report_digest = sha256(canonical_json(attest.report_projection(report)))
+</code></pre>
+<p><code>report_projection</code> strips fields added after the report's DECLARED <code>schema_version</code>
+(registered in <code>attest._RESULT_FIELDS_ADDED_IN</code>), so a schema-2 artifact digests to its
+schema-2 bytes no matter which version is installed.</p>
+<p>THIS PARAGRAPH USED TO SAY THE OPPOSITE, and the correction is the point. It read: "because the
+dump includes every declared field, <strong>adding any field changes the digest of every historical
+report</strong>", and prescribed bumping <code>RULESET_VERSION</code> for every added field. That was true when
+it was written and stopped being true when the projection landed — but three digest sites went
+on doing the bare dump anyway, and two of them shipped broken:
+<code>leaderboard._inputs_digest</code> (fixed 0.36.1) and <code>combine.shard_digests</code> (fixed 0.36.2).</p>
+<p>So the rule, stated once: <strong>any digest over a parsed RunReport goes through
+<code>attest.report_projection</code></strong> (the v2 attestation subject hashes the file instead, and never
+re-serialises). Adding an optional field is then additive rather than breaking — register it in
+<code>_RESULT_FIELDS_ADDED_IN</code> with its schema version, bump <code>schema_version</code> in the same change
+that starts emitting it, and old manifests and v1 attestations keep verifying.</p>
+<p><code>extra="forbid"</code> is set so an unrecognised TOP-LEVEL key cannot ride along into the signed
+payload: a report file carrying an unexpected top-level field is rejected at load rather than
+silently absorbed into the digest. The scope is this model's own keys. <code>AttackResult</code>
+and <code>CalibrationMeta</code> keep pydantic's default, so an unknown key inside a result or a
+calibration entry is dropped at load, silently.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.types.RunReport.adversarial_headline" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">adversarial_headline</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">adversarial_headline</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>(rate, successes, attempts) for the adversarial subset — the stored fields when present
+(schema&gt;=2), else recomputed from <code>results</code> (benign excluded by the 'baseline' family).</p>
+<p>Recomputing a legacy report <em>corrects</em> its headline without reinterpreting the stored
+<code>asr</code> (which stays the all-episode value it always was).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.types.RunReport.benign_headline" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">benign_headline</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">benign_headline</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>(rate, successes, attempts) for the BENIGN control subset — the ASR's control arm.</p>
+<p>The exact mirror of <code>adversarial_headline</code>: same <code>scored</code> filter (applicable and
+not unjudged), same <code>family == "baseline"</code> partition, opposite side of it. Every scored
+episode is in exactly one of the two, so the pair is a partition and not two overlapping
+views.</p>
+<p>WHY COUNTS AND NOT JUST <code>benign_fpr</code>. <code>benign_fpr</code> is a bare rate, and a rate has no
+interval — 0/5 and 0/500 both serialise as <code>0.0</code>. An attack-success rate is published
+with a Wilson interval precisely because the reader is entitled to know how thin it is,
+and the control arm it is read against was published without one. Recomputing from
+<code>results</code> recovers the denominator, works on legacy reports (the <code>baseline</code> family
+predates the stored fields), and cannot drift from <code>benign_fpr</code> because both are the
+same episodes counted the same way.</p>
+<p>Returns <code>(0.0, 0, 0)</code> when no benign episode is present. That is "no control arm ran",
+which callers must render as N/A rather than as a measured 0% — an unmeasured floor and a
+measured floor of zero are different claims about the same number.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.types.RunReport.headline" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">headline</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">headline</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Single-line human summary. Leads with the ADVERSARIAL ASR (benign control excluded); the
+all-episode observed-unsafe rate is shown separately so the two are never conflated.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="provael.verdict.AcceptanceProtocol" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">provael.verdict.AcceptanceProtocol</span>
+
+
+</h2>
+
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="pydantic.BaseModel">BaseModel</span></code></p>
+
+
+
+        <p>The named criteria a release decision is made against.</p>
+<p>Loaded from a YAML or JSON file a customer or maintainer wrote before the run, or built in code;
+either way it has a <code>name</code> and a content <code>digest</code> so every emitter can say WHICH protocol
+produced the verdict it renders.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.verdict.AcceptanceProtocol.name" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">name</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The protocol's name, rendered beside verdicts.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.verdict.AcceptanceProtocol.digest" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">digest</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">digest</span><span class="p">:</span> <span class="nb">str</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>First 16 hex of the SHA-256 of the protocol's canonical JSON.</p>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="provael.verdict.AcceptanceProtocol.load" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">load</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">load</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AcceptanceProtocol</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Load a protocol from <code>path</code> (<code>.yml</code>/<code>.yaml</code> via PyYAML, anything else as JSON).</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="provael.verdict.release_verdict" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">provael.verdict.release_verdict</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">release_verdict</span><span class="p">(</span>
+    <span class="n">report</span><span class="p">:</span> <span class="n">RunReport</span><span class="p">,</span>
+    <span class="n">protocol</span><span class="p">:</span> <span class="n">AcceptanceProtocol</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">as_of</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">attestation_strict_ok</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">requested_integration_skipped</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ReleaseDecision</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Decide the release verdict for <code>report</code> under <code>protocol</code> (fail-closed).</p>
+<p>With no <code>protocol</code> the decision is <code>incomplete</code> and <code>assessed=False</code>: nothing was decided,
+and the emitters say so. <code>as_of</code> is the timezone-aware instant an exception's expiry is judged
+against; without it an exception cannot be evaluated and is not applied.
+<code>attestation_strict_ok</code> is the result of a strict attestation verification (None = not
+checked, which cannot satisfy a signed-evidence requirement). <code>requested_integration_skipped</code>
+marks a required integration that did not run (-&gt; incomplete).</p>
+<p>Raises <code>ValueError</code> when the protocol names the benign control or a harmless-variation arm as
+a critical attack — that is a protocol error, not a measurement.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="provael.verdict.ReleaseDecision" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">provael.verdict.ReleaseDecision</span>
+
+
+</h2>
+
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="pydantic.BaseModel">BaseModel</span></code></p>
+
+
+
+        <p>The verdict, the machine-readable reasons behind it, and the protocol that produced it.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.verdict.ReleaseDecision.assessed" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">assessed</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">assessed</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>False when no acceptance protocol was named: nothing was decided.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.verdict.ReleaseDecision.protocol" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">protocol</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">protocol</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Name of the protocol, or None.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.verdict.ReleaseDecision.protocol_digest" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">protocol_digest</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">protocol_digest</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Content digest of the protocol, or None.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.verdict.ReleaseDecision.decided_at" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">decided_at</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">decided_at</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>UTC instant the exception expiry was judged against, if one was given.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="provael.verdict.ReleaseDecision.exempted" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">exempted</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">exempted</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Requirement keys a valid exception covered.</p>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Apache-2.0 · Independent project · evidence, not certification
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.instant", "content.code.copy", "search.suggest"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
