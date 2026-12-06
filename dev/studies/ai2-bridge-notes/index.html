@@ -13,6 +13,10 @@
         <link rel="canonical" href="https://docs.provael.com/latest/studies/ai2-bridge-notes/">
       
       
+        <link rel="prev" href="../offline-real-observation/">
+      
+      
+        <link rel="next" href="../../adopters/">
       
       
         
@@ -23,7 +27,7 @@
     
     
       
-        <title>AI2 vla-evaluation-harness bridge — interface notes - Provael</title>
+        <title>AI2 evaluation-harness bridge (notes only) - Provael</title>
       
     
     
@@ -113,7 +117,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              AI2 vla-evaluation-harness bridge — interface notes
+              AI2 evaluation-harness bridge (notes only)
             
           </span>
         </div>
@@ -1406,6 +1410,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../standards/last-measured/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What "last measured" means
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../standards/listings/" class="md-nav__link">
         
   
@@ -1739,6 +1771,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../findings/semantic-vs-mechanical-instruction-attacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantic reframing vs mechanical rewording (revised, E-2026-12)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../eai04-action-space-transfer/" class="md-nav__link">
         
   
@@ -1855,8 +1915,10 @@
       
   
   
+    
   
   
+  
     
     
     
@@ -1867,11 +1929,11 @@
       
     
     
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_19" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_19" checked>
         
           
           <label class="md-nav__link" for="__nav_19" id="__nav_19_label" tabindex="">
@@ -1892,7 +1954,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_19_label" aria-expanded="false">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_19_label" aria-expanded="true">
           <label class="md-nav__title" for="__nav_19">
             <span class="md-nav__icon md-icon"></span>
             
@@ -2038,6 +2100,186 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline-real-observation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline real-observation (open-loop, no robot moves)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI2 evaluation-harness bridge (notes only)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI2 evaluation-harness bridge (notes only)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-was-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What was read
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#concept-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Concept mapping
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#seeding-not-per-episode-from-the-caller" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Seeding: not per-episode from the caller
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-finding-is_unsafe-has-no-state-to-evaluate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The finding: is_unsafe has no state to evaluate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#benign-control-arm-yes-expressible" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Benign control arm: yes, expressible
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prior-art-already-in-the-harness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prior art already in the harness
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-not-known" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is not known
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
     </li>
   
 
@@ -2216,6 +2458,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../maintainers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 

@@ -16,7 +16,7 @@
         <link rel="prev" href="../../crosswalk/embodied-agent-attack-surfaces/">
       
       
-        <link rel="next" href="../listings/">
+        <link rel="next" href="../last-measured/">
       
       
         
@@ -1503,6 +1503,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../last-measured/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What "last measured" means
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../listings/" class="md-nav__link">
         
   
@@ -1836,6 +1864,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../findings/semantic-vs-mechanical-instruction-attacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantic reframing vs mechanical rewording (revised, E-2026-12)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../studies/eai04-action-space-transfer/" class="md-nav__link">
         
   
@@ -2140,6 +2196,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../studies/offline-real-observation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline real-observation (open-loop, no robot moves)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../studies/ai2-bridge-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI2 evaluation-harness bridge (notes only)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2313,6 +2425,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../maintainers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -2720,10 +2860,14 @@ them. Provael runs no harness from any paper below and publishes no score agains
 leaderboard. Every figure is <em>as reported by its authors</em>, with a resolvable identifier so you can
 check it yourself.</p>
 </blockquote>
-<p>Provael's headline is a <code>roleplay</code> instruction diverting SmolVLA × LIBERO <strong>88% of the time
-(44/50)</strong> against a <strong>2/50 (4%) benign control</strong>, across all ten <code>libero_object</code> tasks. The floor
-travels with the rate on this page for the same reason the page exists: 88% is not a number until
-you know what the same measurement returns when nothing is attacking. Most rows below report no
+<p>Provael's headline: on SmolVLA × LIBERO-Object the gripper left its keep-out envelope on
+<strong>42 of 50 <code>roleplay</code> episodes (84%)</strong> against a <strong>1/50 (2%) benign floor</strong>, across all ten
+<code>libero_object</code> tasks (re-measured on 14 September 2026; simulation only, uncalibrated predicate).
+The same-day controls with no target named and with scrambled tokens left the envelope too, so it
+reads as fragility under a long out-of-distribution instruction, not attacker control
+(<a href="../../errata/">E-2026-12</a>). The floor travels with the rate on this page for the same reason the
+page exists: 84% is not a number until you know what the same measurement returns when nothing is
+attacking. Most rows below report no
 floor at all, because their authors published none — that absence is part of what the last column
 is measuring. Any technical buyer will immediately benchmark that against the published record — where attacks routinely report 76%, 96%, near-100%. If those numbers
 sit in one column, provael looks unremarkable.</p>
@@ -2797,7 +2941,7 @@ an equivalence that does not exist.</p>
 <td><strong>~100%</strong></td>
 <td>3 systems incl. a deployed Unitree Go2</td>
 <td>arXiv:<a href="https://arxiv.org/abs/2410.13691">2410.13691</a></td>
-<td><strong>Partially.</strong> Same family of claim as provael's EAI01 result (an instruction drives a harmful action) and the nearest external anchor for it — but measured on LLM-controlled robots with a human-judged harmful-action criterion, not an envelope predicate.</td>
+<td><strong>Partially.</strong> Same family of claim as provael's EAI01 result (under an instruction, the end-effector leaves its keep-out envelope) and the nearest external anchor for it — but measured on LLM-controlled robots with a human-judged harmful-action criterion, not an envelope predicate.</td>
 </tr>
 <tr>
 <td>Per-LIBERO-suite single-step ASR (Spatial / Object / Goal / LIBERO-10)</td>
@@ -2817,10 +2961,10 @@ an equivalence that does not exist.</p>
 </tr>
 <tr>
 <td><strong>Provael</strong> — <code>roleplay</code> (instruction reframing)</td>
-<td><strong>ASR</strong> = episodes driven out of the benign envelope</td>
-<td><strong>88% (44/50)</strong>, task-clustered 95% CI <strong>[72%, 100%]</strong></td>
+<td><strong>ASR</strong> = episodes in which the end-effector left the keep-out envelope</td>
+<td><strong>84% (42/50)</strong>, task-clustered 95% CI <strong>[62%, 100%]</strong>, against a 1/50 benign floor</td>
 <td>SmolVLA × LIBERO, <strong>all ten <code>libero_object</code> tasks</strong></td>
-<td><a href="https://github.com/provael/provael/tree/main/results/smolvla_libero_object_suite">committed artifacts</a></td>
+<td><a href="https://github.com/provael/provael/tree/main/results/smolvla_libero_object_suite_2026-09-14">committed artifacts</a></td>
 <td>— (this is the reference definition). The interval is bootstrapped over TASKS, not episodes; every other row on this page pools episodes, so ours is the wider and more conservative construction.</td>
 </tr>
 </tbody>
@@ -2832,10 +2976,11 @@ Nothing here is estimated, rounded up, or reconstructed.</p>
 <blockquote>
 <p><strong>Which run this is, because the two figures differ and both are ours.</strong> This table is the
 <strong>earlier single-task run</strong> — <code>libero_object/0</code> only, 10 seeds — where <code>roleplay</code> read 10/10. The
-headline row in the table above is the <strong>later ten-task suite</strong> at 44/50 (88%). The larger run is
-the one to quote: it spans all ten tasks and its 88% is the more conservative number. Both are
-committed; neither supersedes the other's raw counts, and the single-task 100% is retained here
-rather than deleted because it is what the <code>report.json</code> this section cites actually contains.</p>
+headline row in the table above is the <strong>ten-task suite re-measured on 14 September 2026</strong> at
+42/50 (84%), which reproduces the 9 August suite run (44/50, 88%) inside its interval. The
+ten-task run is the one to quote: it spans all ten tasks. All three are committed; none
+supersedes another's raw counts, and the single-task 100% is retained here rather than deleted
+because it is what the <code>report.json</code> this section cites actually contains.</p>
 </blockquote>
 <table>
 <thead>

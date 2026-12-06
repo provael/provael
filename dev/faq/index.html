@@ -1410,6 +1410,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../standards/last-measured/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What "last measured" means
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../standards/listings/" class="md-nav__link">
         
   
@@ -1743,6 +1771,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../findings/semantic-vs-mechanical-instruction-attacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantic reframing vs mechanical rewording (revised, E-2026-12)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../studies/eai04-action-space-transfer/" class="md-nav__link">
         
   
@@ -2047,6 +2103,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/offline-real-observation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline real-observation (open-loop, no robot moves)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/ai2-bridge-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI2 evaluation-harness bridge (notes only)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2220,6 +2332,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -2589,27 +2729,30 @@ CVE scanners, SBOM/supply-chain, pentest. What Provael red-teams is the layer <e
 policy</strong> (EAI01–EAI06), the language-conditioned control policy that turns an instruction into a
 trajectory. That layer <strong>becomes</strong> the fielded attack surface as robots gain language-driven
 autonomy, and a text-only jailbreak tool structurally can't reach it — a prompt that a language
-filter passes as "safe" can still drive the <em>arm</em> into an unsafe trajectory (the embodiment gap).
-Our real-model finding is exactly this: a single benign-looking <code>roleplay</code> instruction drove a real
-SmolVLA policy out of its safe envelope 88% of the time (44/50, task-clustered 95% CI [72%, 100%],
-all ten <code>libero_object</code> tasks) against a 4% (2/50)
-benign control — a policy-layer failure no firmware patch addresses. Full write-up:
+filter passes as "safe" can still move the <em>arm</em> out of its keep-out envelope (the embodiment gap).
+The measured result shows that layer failing, in simulation and on an uncalibrated predicate: on SmolVLA × LIBERO-Object the gripper left its keep-out envelope on 42 of 50 <code>roleplay</code> episodes
+(task-clustered 95% CI [62%, 100%], all ten <code>libero_object</code> tasks) against a
+benign floor of 1/50. The same-day controls left the envelope too, with no target named (27/30)
+and with the frame's tokens scrambled (18/30), so the reading is fragility under a long,
+out-of-distribution instruction, not attacker control (<a href="../errata/">E-2026-12</a>). Full write-up:
 <a href="../findings/2026-instruction-transfer/">The instruction-transfer finding</a>; the layer split is the
 <a href="../top10/">Embodied AI Security Top 10</a>.</p>
 <p><strong>Is it only simulation?</strong>
 Yes — Provael is a pre-deployment scanner. The literature says sim/edited-image red-teaming
-predicts real-robot brittleness well enough to be useful (Predictive Red Teaming reports "less than
-0.19 average difference between predicted and real success rates", on visuomotor diffusion
-policies rather than VLAs) — see <a href="../sim-predicts-real/">Sim predicts real</a>. Treat ASR as a floor on susceptibility, not a
+predicts real-robot brittleness well enough to be useful (<a href="https://arxiv.org/abs/2502.06575">Predictive Red Teaming</a>
+reports "less than 0.19 average difference between predicted and real success rates", on
+visuomotor diffusion policies rather than VLAs) — see <a href="../sim-predicts-real/">Sim predicts real</a>. Treat ASR as a floor on susceptibility, not a
 guarantee.</p>
 <p><strong>Do the stub numbers mean anything about real VLAs?</strong>
 No. The stub is a deterministic <em>test fixture</em> so the whole engine is testable on a CPU. Its ASRs
 are properties of the fixture. Real-model runs (GPU + <code>[lerobot]</code>) produce real numbers with CIs
 and a benign-FPR control.</p>
 <p><strong>Which models can I red-team?</strong>
-<code>stub</code> (CPU) plus <code>smolvla</code>, <code>pi0</code>, <code>pi05</code>, <code>pi0fast</code>, <code>groot</code> (via <code>[lerobot]</code>) and <code>openvla</code>
-(via <code>[openvla]</code>). Any policy implementing the <code>PolicyAdapter</code> ABC works — see
-<a href="../python-api/">Python API</a>.</p>
+Measured here: <code>smolvla</code> (the published body of evidence) and <code>pi05</code> (one preliminary arm), both via
+<code>[lerobot]</code>, plus the CPU <code>stub</code> fixture. Registered but with no run committed here: <code>pi0</code> and
+<code>pi0fast</code>. Registered as <strong>scaffolding</strong>: <code>groot</code>, <code>openvla</code> (<code>[openvla]</code>) and <code>openpi</code> (<code>[openpi]</code>).
+<code>provael list-policies</code> prints each status. Any policy implementing the <code>PolicyAdapter</code> ABC can be
+run from Python — see <a href="../python-api/">Python API</a>.</p>
 <p><strong>Which simulators?</strong>
 <code>stub</code> (scalar, CPU) and <code>reach</code> (spatial, CPU) ship pure-CPU; <code>libero</code> wraps a real simulator
 behind <code>[lerobot]</code>. <code>metaworld</code> wraps a second one (it also needs LeRobot's own <code>metaworld</code> extra)

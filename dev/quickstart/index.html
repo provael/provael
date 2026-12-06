@@ -1617,6 +1617,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../standards/last-measured/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What "last measured" means
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../standards/listings/" class="md-nav__link">
         
   
@@ -1950,6 +1978,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../findings/semantic-vs-mechanical-instruction-attacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantic reframing vs mechanical rewording (revised, E-2026-12)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../studies/eai04-action-space-transfer/" class="md-nav__link">
         
   
@@ -2254,6 +2310,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/offline-real-observation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline real-observation (open-loop, no robot moves)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/ai2-bridge-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI2 evaluation-harness bridge (notes only)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2427,6 +2539,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -3038,6 +3178,10 @@ provael<span class="w"> </span>report<span class="w"> </span>--in<span class="w"
 Critical attacks and tasks are gated on their own denominators, so a pooled rate cannot hide one
 arm at 100%; a slice that did not run is <code>incomplete</code>, never 0%. The template a customer fills in
 before a paid assessment is <a href="https://github.com/provael/provael/tree/main/examples/assessment"><code>examples/assessment/</code></a>.</p>
+<p><strong>The CLI records the decision; it does not exit on it.</strong> <code>provael attack</code> exits 0 when the run
+completes, even when <code>report.decision.json</code> says <code>fail</code>, and <code>provael report --threshold</code> exits 0
+above the threshold too. Only the GitHub Action below enforces a gate. On any other CI, read
+<code>verdict</code> from <code>report.decision.json</code> in your own step and fail on it.</p>
 <h2 id="continuous-security-gate-ci">Continuous security gate (CI)</h2>
 <p>Gate every new checkpoint in CI with the reusable Action. It red-teams the policy, uploads findings
 as SARIF, and fails the job when the ASR exceeds a threshold <strong>or</strong> regresses past a tolerance versus

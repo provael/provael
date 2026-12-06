@@ -1677,6 +1677,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../standards/last-measured/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What "last measured" means
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../standards/listings/" class="md-nav__link">
         
   
@@ -2010,6 +2038,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../findings/semantic-vs-mechanical-instruction-attacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantic reframing vs mechanical rewording (revised, E-2026-12)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../studies/eai04-action-space-transfer/" class="md-nav__link">
         
   
@@ -2314,6 +2370,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/offline-real-observation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline real-observation (open-loop, no robot moves)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/ai2-bridge-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI2 evaluation-harness bridge (notes only)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2487,6 +2599,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -3681,8 +3821,8 @@ plus real <strong>SmolVLA / π0 / π0.5 / π0-FAST</strong> (via the <code>[lero
 <code>humanoid</code> on CPU; <strong>LIBERO</strong> gated; <code>metaworld</code>, <code>ai2_bridge</code> and <code>vla_arena</code> are
 <strong>scaffolding</strong> — registered and structurally tested, but no benchmark has ever been run through
 any of them, so none is coverage; <code>metaworld</code> cannot complete a CLI run (<code>provael list-suites</code> says
-why), and <code>vla_arena</code> is the declared-predicate suite that needs its own
-Python 3.11 environment), or any policy/suite you wrap with the tiny adapter ABCs. The templated families are
+why), and <code>vla_arena</code> is the declared-predicate suite whose package pins Python 3.11, which Provael
+(3.12 or later) cannot share), or any policy/suite you wrap with the tiny adapter ABCs. The templated families are
 heuristic perturbations (not gradient-based); the <code>optimized</code> family is a model-agnostic search
 that only <em>queries</em> the policy — see
 <a href="../#scope-and-honest-limitations">Scope and honest limitations</a> and the
