@@ -127,6 +127,7 @@ nav:
       - Overview: maintainers/index.md
       - GitHub security settings: maintainers/github-security-settings.md
       - Hosted production requirements: maintainers/hosted-production-requirements.md
+      - OpenSSF Scorecard: maintainers/scorecard.md
       - Private assessment procedure: maintainers/private-assessment-procedure.md
       - Paid-run dependency licences: maintainers/paid-run-dependency-licences.md
       - Real-policy validation trigger: maintainers/real-policy-validation.md
@@ -135,6 +136,7 @@ nav:
       - Hugging Face benchmark dataset (draft): maintainers/hf-dataset-card.md
   - Changelog: changelog.md
   - Reproduce a result: reproduction-request.md
+  - Verify a release: verify-release.md
   - Errata: errata.md
   - FAQ: faq.md
   - Troubleshooting: troubleshooting.md
