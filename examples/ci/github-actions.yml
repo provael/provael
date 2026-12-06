@@ -3,7 +3,8 @@
 #
 # By default this runs the CPU 'stub' policy + suite — fast, no GPU, no model download —
 # which is a useful smoke test of the gate wiring. To red-team a *real* policy, run on a
-# GPU runner and install the extra (see the commented "real" job at the bottom).
+# GPU runner with the [lerobot] extra and the run settings (see the commented "real" job at the
+# bottom).
 name: Provael red-team
 
 on:
@@ -45,35 +46,40 @@ jobs:
           # control is missing, and nothing measured is not a pass).
           # defense: action_envelope
 
-  # Red-teaming a real VLA policy needs a GPU runner and the optional [lerobot] extra. The Action
-  # has no input yet for the checkpoint its attack step loads or for the episode length, so this job runs the CLI directly
-  # and gates with `provael gate` (the Action's rule). Uncomment and point `runs-on` at your GPU
-  # runner:
+  # Red-teaming a real VLA policy: SmolVLA on LIBERO. Commented out because it needs a Linux GPU
+  # runner you provide, and GPU-hours rather than minutes (the 9 August 2026 ten-task run took 15.4
+  # GPU-hours on L4s for 400 episodes; docs/reproduction-request.md). Point `runs-on` at your runner.
+  #
+  # `model`, `tasks`, `horizon` and `accelerator` are on main and not yet in a release: the
+  # v0.48.0 Action does not have them. Without `model`, `smolvla` loads lerobot/smolvla_base, which
+  # does not load on LIBERO; without `horizon`, episodes are 8 steps. The inputs are wired and tested
+  # against a stand-in `provael` (tests/test_action_scripts.py); no real-policy run of the Action
+  # has been made, and the stub job above is what CI exercises.
+  #
+  # The runner needs what LIBERO builds and renders with: cmake and a C++ toolchain, the EGL and
+  # OSMesa GL libraries, and the glib/X libraries OpenCV loads (the list is in
+  # examples/gpu-ci/modal_libero_suite.py).
   #
   # redteam-real:
-  #   runs-on: [self-hosted, gpu]
+  #   runs-on: [self-hosted, linux, gpu]
   #   permissions:
   #     contents: read
   #     security-events: write
+  #   env:
+  #     MUJOCO_GL: egl
+  #     PYOPENGL_PLATFORM: egl
   #   steps:
   #     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-  #     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+  #     - uses: provael/provael@v0.48.0
   #       with:
-  #         python-version: "3.12"
-  #     - run: pip install "provael[lerobot]"
-  #     - run: |
-  #         provael attack \
-  #           --policy smolvla --suite libero \
-  #           --model HuggingFaceVLA/smolvla_libero --horizon 280 \
-  #           --attacks none,instruction,visual,injection \
-  #           --episodes 10 --seed 0 \
-  #           --sarif-out provael.sarif --out provael-run
-  #       env:
-  #         PROVAEL_INTEGRATION: "1"
-  #     - uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
-  #       with:
-  #         sarif_file: provael.sarif
-  #         category: provael
-  #     # Last, so the SARIF is uploaded whatever the gate decides. `provael gate` is on main and
-  #     # not yet in a release: `pip install "provael[lerobot]"` gives 0.48.0, which lacks it.
-  #     - run: provael gate --in provael-run --threshold 0.5
+  #         # [lerobot] pins lerobot[smolvla,libero]==0.5.1, so LIBERO's simulator comes with it.
+  #         install-spec: "provael[lerobot,attest]==0.48.0"
+  #         policy: smolvla
+  #         suite: libero
+  #         model: HuggingFaceVLA/smolvla_libero
+  #         tasks: libero_object/0          # the published run used libero_object/0 to /9
+  #         horizon: "280"                  # the published run's episode length
+  #         accelerator: cuda
+  #         attacks: none,instruction,visual,injection
+  #         episodes: "5"
+  #         protocol: .provael/protocol.yml

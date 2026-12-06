@@ -126,19 +126,23 @@ the load:
 ```yaml
 - uses: provael/provael@v0.48.0
   with:
+    install-spec: "provael[lerobot,attest]==0.48.0"   # a Linux GPU runner
     policy: smolvla
     suite: libero
+    model: HuggingFaceVLA/smolvla_libero   # the checkpoint the attack loads, and the one recorded
+    horizon: "280"
     checkpoint-path: ~/.cache/huggingface/hub/models--HuggingFaceVLA--smolvla_libero
     checkpoint-digest: ${{ vars.SMOLVLA_LIBERO_DIGEST }}
     # require-checkpoint-digest: true    # default — omit it
     # allow-pickle-checkpoint: false     # default — omit it
 ```
 
-This shows where the integrity step sits. The Action has no input yet for the checkpoint its
-attack step loads, so with `policy: smolvla` it would load the base model, which Provael refuses
-on LIBERO. To red-team the checkpoint you verified, run `provael verify-checkpoint` and
-`provael attack --policy smolvla --suite libero --model <checkpoint>` in your own steps, then
-`provael gate` (on main, not yet in a release; see [Gate a release in CI](ci.md)).
+`model` and `horizon` are on main and not yet in a release (`@v0.48.0` does not have them).
+Without `model` the attack step loads the policy's default checkpoint, which for `smolvla` is
+`lerobot/smolvla_base`, not the one the digest pins, and the integrity record names the policy
+instead of a checkpoint. The full job is in the
+[quickstart](quickstart.md#a-real-policy-the-run-settings); no real-policy run of the Action has
+been made.
 
 ## What lands in the evidence pack
 

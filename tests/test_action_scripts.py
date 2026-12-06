@@ -19,6 +19,8 @@ The end-to-end path stays covered where it already was: ``checkpoint-security-ga
 from __future__ import annotations
 
 import json
+import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -82,8 +84,11 @@ def test_every_referenced_script_exists() -> None:
     """A typo'd path fails at the END of a GPU CI run, after all the money is spent."""
     import re
 
-    referenced = set(re.findall(r"scripts/action/(\w+\.py)", ACTION.read_text(encoding="utf-8")))
+    referenced = set(
+        re.findall(r"scripts/action/(\w+\.(?:py|sh))", ACTION.read_text(encoding="utf-8"))
+    )
     assert referenced, "action.yml should call the extracted scripts"
+    assert "run_flags.sh" in referenced, "the attack steps no longer source run_flags.sh"
     for name in referenced:
         assert (SCRIPTS / name).is_file(), f"action.yml calls missing script {name}"
 
@@ -448,3 +453,221 @@ def test_the_marketplace_description_fits_the_cap() -> None:
         f"action.yml description is {len(description)} characters; the Marketplace cap is "
         f"{MARKETPLACE_DESCRIPTION_MAX}."
     )
+
+
+# --------------------------------------------------------------------------------------------
+# the run settings — each input reaches `provael attack` when set, and nothing when empty
+# --------------------------------------------------------------------------------------------
+
+#: Every run-setting input: the `provael attack` flag it becomes and the variable that carries it.
+#: Until these existed the Action could not name a checkpoint or an episode length, so
+#: `policy: smolvla` loaded a checkpoint that does not load on LIBERO, for 8-step episodes.
+RUN_SETTINGS: dict[str, tuple[str, str]] = {
+    "model": ("--model", "PROVAEL_MODEL"),
+    "tasks": ("--tasks", "PROVAEL_TASKS"),
+    "horizon": ("--horizon", "PROVAEL_HORIZON"),
+    "recipe": ("--recipe", "PROVAEL_RECIPE"),
+    "calib": ("--calib", "PROVAEL_CALIB"),
+    "termination": ("--termination", "PROVAEL_TERMINATION"),
+    "accelerator": ("--accelerator", "PROVAEL_ACCELERATOR"),
+    "pin-init-states": ("--pin-init-states", "PROVAEL_PIN_INIT_STATES"),
+    "competence-check": ("--competence-check", "PROVAEL_COMPETENCE_CHECK"),
+}
+
+#: A value for each, as an adopter would write it. `pin-init-states: "0"` is the case a truthiness
+#: test gets wrong: zero is a real starting state, and only the empty string means "not set".
+SAMPLE_VALUES: dict[str, str] = {
+    "model": "HuggingFaceVLA/smolvla_libero",
+    "tasks": "libero_object/0,libero_object/1",
+    "horizon": "280",
+    "recipe": "eai04-redirect",
+    "calib": "calib dir/with a space",
+    "termination": "fixed-horizon",
+    "accelerator": "cuda",
+    "pin-init-states": "0",
+    "competence-check": "5",
+}
+
+_COMMON = [
+    "attack", "--policy", "stub", "--suite", "stub",
+    "--attacks", "none,instruction,visual,injection,action", "--episodes", "10", "--seed", "0",
+]
+#: What each step ran before the run settings existed, written out by hand on purpose: a default
+#: job must keep running exactly this, so the anchor cannot be derived from the code it checks.
+LEGACY_ARGV: dict[str, list[str]] = {
+    "redteam": [*_COMMON, "--sarif-out", "provael.sarif", "--out", "provael-run"],
+    "defended": [*_COMMON, "--defense", "canonicalize", "--out", "provael-run-defended"],
+}
+_INPUT_EXPR = re.compile(r"^\$\{\{\s*inputs\.([\w-]+)\s*\}\}$")
+_FAKE_PROVAEL = """#!{python}
+import json, os, pathlib, sys
+args = sys.argv[1:]
+with open(os.environ["FAKE_PROVAEL_LOG"], "a", encoding="utf-8") as fh:
+    fh.write(json.dumps(args) + "\\n")
+if "--out" in args and args[0] == "attack":
+    out = pathlib.Path(args[args.index("--out") + 1])
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "report.json").write_text(json.dumps({{
+        "asr": 0.1, "adversarial_asr": 0.1, "adversarial_attempts": 10, "adversarial_successes": 1,
+    }}))
+"""
+
+
+def _bashes() -> list[str]:
+    """Every distinct bash here: the PATH one, and macOS's 3.2 /bin/bash where it exists.
+
+    bash older than 4.4 calls an empty array "unbound" under `set -u`, so where a 3.2 is installed
+    the steps' expansion idiom is checked on it too, not only on the bash 5 a Linux runner has.
+    """
+    found = [shutil.which("bash"), "/bin/bash" if Path("/bin/bash").is_file() else None]
+    out: list[str] = []
+    for path in found:
+        if path and Path(path).resolve() not in {Path(p).resolve() for p in out}:
+            out.append(path)
+    return out
+
+
+def _action_step(step_id: str) -> dict[str, Any]:
+    import yaml
+
+    steps = yaml.safe_load(ACTION.read_text(encoding="utf-8"))["runs"]["steps"]
+    return next(s for s in steps if s.get("id") == step_id)
+
+
+def _input_defaults() -> dict[str, str]:
+    import yaml
+
+    inputs = yaml.safe_load(ACTION.read_text(encoding="utf-8"))["inputs"]
+    return {name: str(spec.get("default", "")) for name, spec in inputs.items()}
+
+
+@pytest.fixture(scope="module")
+def fake_bin(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A `provael` that records its argv (and writes a minimal report), plus `python` on PATH.
+
+    Module-scoped because a freshly written executable costs ~0.3 s on its first exec on macOS.
+    """
+    bindir = tmp_path_factory.mktemp("fake-bin")
+    fake = bindir / "provael"
+    fake.write_text(_FAKE_PROVAEL.format(python=sys.executable), encoding="utf-8")
+    fake.chmod(0o755)
+    (bindir / "python").symlink_to(sys.executable)
+    return bindir
+
+
+def run_step(
+    step_id: str, tmp_path: Path, bindir: Path, inputs: dict[str, str], *, bash: str | None = None
+) -> list[list[str]]:
+    """Run one of action.yml's own `run:` scripts with a recording `provael`; return each argv.
+
+    The step's `env:` is resolved the way GitHub resolves it — each `${{ inputs.X }}` becomes the
+    given value or the input's declared default — so the mapping from input to variable is under
+    test as well as the script. Anything else in `env:` fails the test rather than being guessed.
+    """
+    step = _action_step(step_id)
+    defaults = _input_defaults()
+    env: dict[str, str] = {}
+    for key, expr in (step.get("env") or {}).items():
+        match = _INPUT_EXPR.match(str(expr))
+        assert match, f"step {step_id}: env {key}={expr!r} is not a plain `inputs.X` expression"
+        name = match.group(1)
+        assert name in defaults, f"step {step_id}: env {key} reads undeclared input {name!r}"
+        env[key] = inputs.get(name, defaults[name])
+
+    log = tmp_path / "argv.jsonl"
+    log.write_text("", encoding="utf-8")
+    script = tmp_path / f"{step_id}.sh"
+    script.write_text(step["run"], encoding="utf-8")
+    proc = subprocess.run(
+        [bash or _bashes()[0], "--noprofile", "--norc", "-eo", "pipefail", str(script)],
+        capture_output=True,
+        text=True,
+        cwd=tmp_path,
+        env={
+            **env,
+            "PATH": f"{bindir}:/usr/bin:/bin",
+            "GITHUB_ACTION_PATH": str(ROOT),
+            "GITHUB_OUTPUT": str(tmp_path / "gh_output"),
+            "FAKE_PROVAEL_LOG": str(log),
+        },
+    )
+    assert proc.returncode == 0, f"step {step_id} failed:\n{proc.stdout}{proc.stderr}"
+    return [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+
+
+def _expected(step_id: str, extra: list[str]) -> list[str]:
+    """The legacy argv with ``extra`` before the closing ``--out DIR``, where the steps put it."""
+    legacy = LEGACY_ARGV[step_id]
+    return [*legacy[:-2], *extra, *legacy[-2:]]
+
+
+def _arm_inputs(step_id: str, inputs: dict[str, str]) -> dict[str, str]:
+    return {**inputs, "defense": "canonicalize"} if step_id == "defended" else inputs
+
+
+def test_every_run_setting_is_an_input_that_defaults_to_empty() -> None:
+    defaults = _input_defaults()
+    for name in RUN_SETTINGS:
+        assert name in defaults, f"action.yml has no `{name}` input"
+        assert defaults[name] == "", f"`{name}` defaults to {defaults[name]!r}; empty means unset"
+
+
+def test_both_arms_carry_every_run_setting_and_the_helper_reads_each_one() -> None:
+    """The helper, the inputs and both steps' `env:` name one set; a setting in two of three is
+    an input that silently does nothing, or reaches one arm and not the other."""
+    helper = (SCRIPTS / "run_flags.sh").read_text(encoding="utf-8")
+    pairs = set(re.findall(r'^_provael_run_flag (--[\w-]+) "\$\{(\w+):-\}"$', helper, re.MULTILINE))
+    assert pairs == set(RUN_SETTINGS.values()), pairs ^ set(RUN_SETTINGS.values())
+    for step_id in ("redteam", "defended"):
+        step = _action_step(step_id)
+        env = step.get("env") or {}
+        for name, (_, var) in RUN_SETTINGS.items():
+            assert env.get(var) == f"${{{{ inputs.{name} }}}}", f"{step_id}: {var} is not wired"
+        assert "scripts/action/run_flags.sh" in step["run"], f"{step_id} no longer sources it"
+
+
+@pytest.mark.parametrize("bash", _bashes())
+@pytest.mark.parametrize("step_id", ["redteam", "defended"])
+def test_a_default_job_runs_the_command_line_it_ran_before(
+    step_id: str, bash: str, tmp_path: Path, fake_bin: Path
+) -> None:
+    """No setting given: byte-identical argv, so every existing stub job is unaffected."""
+    calls = run_step(step_id, tmp_path, fake_bin, _arm_inputs(step_id, {}), bash=bash)
+    assert calls == [LEGACY_ARGV[step_id]]
+
+
+@pytest.mark.parametrize("name", list(RUN_SETTINGS))
+@pytest.mark.parametrize("step_id", ["redteam", "defended"])
+def test_each_run_setting_reaches_the_attack_when_set(
+    step_id: str, name: str, tmp_path: Path, fake_bin: Path
+) -> None:
+    flag, _ = RUN_SETTINGS[name]
+    calls = run_step(step_id, tmp_path, fake_bin, _arm_inputs(step_id, {name: SAMPLE_VALUES[name]}))
+    assert calls == [_expected(step_id, [flag, SAMPLE_VALUES[name]])]
+
+
+@pytest.mark.parametrize("bash", _bashes())
+@pytest.mark.parametrize("step_id", ["redteam", "defended"])
+def test_all_settings_together_each_value_one_argument(
+    step_id: str, bash: str, tmp_path: Path, fake_bin: Path
+) -> None:
+    """A value with a space stays one argument, and the order is the helper's, in both arms."""
+    calls = run_step(step_id, tmp_path, fake_bin, _arm_inputs(step_id, SAMPLE_VALUES), bash=bash)
+    extra = [tok for name, (flag, _) in RUN_SETTINGS.items() for tok in (flag, SAMPLE_VALUES[name])]
+    assert calls == [_expected(step_id, extra)]
+
+
+def test_the_protocol_still_lands_before_the_run_settings(tmp_path: Path, fake_bin: Path) -> None:
+    calls = run_step("redteam", tmp_path, fake_bin, {"protocol": "p.yml", "horizon": "280"})
+    assert calls == [_expected("redteam", ["--protocol", "p.yml", "--horizon", "280"])]
+
+
+@pytest.mark.parametrize(
+    ("model", "recorded"),
+    [("", "stub"), ("HuggingFaceVLA/smolvla_libero", "HuggingFaceVLA/smolvla_libero")],
+)
+def test_the_integrity_record_names_the_checkpoint_the_attack_loads(
+    model: str, recorded: str, tmp_path: Path, fake_bin: Path
+) -> None:
+    calls = run_step("integrity", tmp_path, fake_bin, {"model": model, "checkpoint-digest": "ab" * 32})
+    assert calls[0][:3] == ["verify-checkpoint", "--checkpoint", recorded]
