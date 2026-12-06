@@ -335,7 +335,7 @@ Record your decision to trust a signer's Ed25519 public key, in a local trust st
 
 `attest --verify` grades a valid signature STRICT OK only when its key is in the store it is given with --trust-store; any other key reads UNTRUSTED (exit 6). This command writes that entry: the key in canonical PEM form, its keyid, and your --subject label. It records a decision you have made. It does not make one: nothing here checks whose key the file holds. Before you add a key, compare the keyid this prints with one its owner gives you over a channel you already trust. A public key that arrived beside the bundle it signed shows that the bundle is intact, not who signed it.
 
-Adding a key the store already lists, with the same details, changes nothing. A key listed with other details (another label, a validity window, revoked) is refused: this command never edits or reinstates an entry.
+Adding a key the store already lists, with the same details, changes nothing. A key listed with other details (another label, a validity window, revoked) is refused: this command never edits or reinstates an entry. The key that signs Provael's published attestation test vectors is refused outright, since its private half is public.
 
 | Option | Default | Required | Description |
 | --- | --- | --- | --- |

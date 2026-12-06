@@ -536,6 +536,33 @@ def ed25519_public_key_pem(pem: bytes) -> bytes:
     )
 
 
+#: The seed of the key that signs the published attestation test vectors: bytes 0x00..0x1f, as
+#: ``tests/vectors/attestation/vector.json`` and ``docs/attestation-format.md`` publish it. Anyone
+#: can sign with that key, so no trust store may list it.
+PUBLISHED_TEST_KEY_SEED = bytes(range(32))
+
+
+def published_test_keyid() -> str:
+    """Keyid of the published test-vector key, computed as ``trust-key`` computes any keyid.
+
+    Derived from :data:`PUBLISHED_TEST_KEY_SEED` at call time rather than written out, because the
+    vector files live under ``tests/`` and the wheel ships only ``src/provael``. A test holds this
+    value to the committed ``tests/vectors/attestation/attestation.pub``, so the two cannot drift.
+    """
+    try:
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    except ImportError as exc:  # pragma: no cover - exercised via the CLI error path
+        raise MissingAttestExtraError(
+            "Reading a key needs the `attest` extra: pip install 'provael[attest]'."
+        ) from exc
+    public = Ed25519PrivateKey.from_private_bytes(PUBLISHED_TEST_KEY_SEED).public_key()
+    pem = public.public_bytes(
+        serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+    )
+    return keyid_of(ed25519_public_key_pem(pem))
+
+
 def _within_window(now: str | None, not_before: str | None, not_after: str | None) -> bool | None:
     """Whether ``now`` (ISO-8601, …Z) is within [not_before, not_after]; None if uncheckable.
 
@@ -1352,6 +1379,8 @@ __all__ = [
     "load_trust_store",
     "keyid_of",
     "ed25519_public_key_pem",
+    "PUBLISHED_TEST_KEY_SEED",
+    "published_test_keyid",
     "verify_exit_code",
     "EXIT_OK",
     "EXIT_DIGEST_MISMATCH",
