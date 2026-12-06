@@ -68,6 +68,8 @@ nav:
       - Published ASR baselines: standards/published-asr-baselines.md
       - Listings & PRs: standards/listings.md
   - Python API: python-api.md
+  - Plugins (third-party policies and suites): plugins.md
+  - MCP server (read-only): mcp.md
   - Glossary: glossary.md
   - Migration (schema v2): migration-v2.md
   - vs. LLM red-team tools: comparison.md

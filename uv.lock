@@ -10,14 +10,22 @@ resolution-markers = [
     "python_full_version >= '3.15' and sys_platform == 'linux' and extra == 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
     "python_full_version >= '3.15' and sys_platform != 'linux' and extra == 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
     "python_full_version >= '3.15' and extra != 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
-    "python_full_version < '3.15' and extra != 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra == 'extra-7-provael-openpi'",
-    "python_full_version < '3.15' and sys_platform == 'linux' and extra == 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
-    "python_full_version < '3.15' and sys_platform != 'linux' and extra == 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
-    "python_full_version < '3.15' and sys_platform == 'linux' and extra != 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
-    "python_full_version < '3.15' and sys_platform != 'linux' and extra != 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
-    "python_full_version < '3.15' and sys_platform == 'linux' and extra == 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
-    "python_full_version < '3.15' and sys_platform != 'linux' and extra == 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
-    "python_full_version < '3.15' and extra != 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version == '3.14.*' and extra != 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra == 'extra-7-provael-openpi'",
+    "python_full_version < '3.14' and extra != 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra == 'extra-7-provael-openpi'",
+    "python_full_version == '3.14.*' and sys_platform == 'linux' and extra == 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version < '3.14' and sys_platform == 'linux' and extra == 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version == '3.14.*' and sys_platform != 'linux' and extra == 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version < '3.14' and sys_platform != 'linux' and extra == 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version == '3.14.*' and sys_platform == 'linux' and extra != 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version < '3.14' and sys_platform == 'linux' and extra != 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version == '3.14.*' and sys_platform != 'linux' and extra != 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version < '3.14' and sys_platform != 'linux' and extra != 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version == '3.14.*' and sys_platform == 'linux' and extra == 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version < '3.14' and sys_platform == 'linux' and extra == 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version == '3.14.*' and sys_platform != 'linux' and extra == 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version < '3.14' and sys_platform != 'linux' and extra == 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version == '3.14.*' and extra != 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version < '3.14' and extra != 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
 ]
 conflicts = [[
     { package = "provael", extra = "lerobot" },
@@ -1516,6 +1524,19 @@ wheels = [
 ]
 
 [[package]]
+name = "httpcore2"
+version = "2.18.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "h11" },
+    { name = "truststore" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/05/38/48d4836fd8711f0ab56f33a4018dcd1a3bea4ba783780c8750f4c2ecbd62/httpcore2-2.18.0.tar.gz", hash = "sha256:b1214ec379c7f96d8c7c587fb4d7fe13489c399899705c2f2d99a1a1051d3e18", size = 72522, upload-time = "2026-12-04T11:08:49.627Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/66/7c/20362d5cb203f5be2b182128967b5fb77dbeb159a5bcda4402468c9b24b0/httpcore2-2.18.0-py3-none-any.whl", hash = "sha256:6e41b9eb2ab5ec4a295cdb5aafe829bc927870fea18c08b68a59e38401727486", size = 87148, upload-time = "2026-12-04T11:08:46.93Z" },
+]
+
+[[package]]
 name = "httpx"
 version = "0.28.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1528,6 +1549,32 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/b1/df/48c586a5fe32a0f01324ee087459e112ebb7224f646c0b5023f5e79e9956/httpx-0.28.1.tar.gz", hash = "sha256:75e98c5f16b0f35b567856f597f06ff2270a374470a5c2392242528e3e3e42fc", size = 141406, upload-time = "2024-12-06T15:37:23.222Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/2a/39/e50c7c3a983047577ee07d2a9e53faf5a69493943ec3f6a384bdc792deb2/httpx-0.28.1-py3-none-any.whl", hash = "sha256:d909fcccc110f8c7faf814ca82a9a4d816bc5a6dbfea25d6591d6985b8ba59ad", size = 73517, upload-time = "2024-12-06T15:37:21.509Z" },
+]
+
+[[package]]
+name = "httpx2"
+version = "2.18.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio", marker = "sys_platform != 'emscripten'" },
+    { name = "httpcore2", marker = "sys_platform != 'emscripten'" },
+    { name = "httpx2-jsfetch", marker = "sys_platform == 'emscripten'" },
+    { name = "idna" },
+    { name = "truststore", marker = "sys_platform != 'emscripten'" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/4b/4d/9ed9d75337432185bb42e00b615ad6054db6a9e09157533cce0cc71ce824/httpx2-2.18.0.tar.gz", hash = "sha256:a979cb9e0b67d5de238b5abb039f5342c2501fd2d09772843947ebe7bc699601", size = 106421, upload-time = "2026-12-04T11:08:50.931Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a8/a5/fe74fb4529649e553510ab82feb8108e2994935b52ff7e6afe7188d895ed/httpx2-2.18.0-py3-none-any.whl", hash = "sha256:38208e71fc37da11d103abdcfa47811d3c18eb0f4d1bcab87c7734fc8857e9bf", size = 99738, upload-time = "2026-12-04T11:08:48.333Z" },
+]
+
+[[package]]
+name = "httpx2-jsfetch"
+version = "1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/cd/c4/0e5636363151a2a1795e0a77617168b9ca438e1748ec05fc9b5687f93d64/httpx2_jsfetch-1.0.tar.gz", hash = "sha256:70a0e3eabfef7cce5ad9c629f7d01ca05e418f586646f4ddf14782e4c1454c60", size = 6872, upload-time = "2026-08-07T00:13:07.492Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9b/43/832f631d32e4f1211caa2ba368317739fe71f0b8530e4c9d15dc454bac2a/httpx2_jsfetch-1.0-py3-none-any.whl", hash = "sha256:cb916b707601e69a07721aabc8f3f6659be3a6893bc1ff5c6f9e02241df2da32", size = 6382, upload-time = "2026-08-07T00:13:06.567Z" },
 ]
 
 [[package]]
@@ -2175,6 +2222,44 @@ wheels = [
 ]
 
 [[package]]
+name = "mcp"
+version = "2.3.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio" },
+    { name = "httpx2" },
+    { name = "jsonschema" },
+    { name = "mcp-types" },
+    { name = "opentelemetry-api" },
+    { name = "pydantic" },
+    { name = "pyjwt", extra = ["crypto"] },
+    { name = "python-multipart" },
+    { name = "pywin32", marker = "sys_platform == 'win32'" },
+    { name = "sse-starlette" },
+    { name = "starlette" },
+    { name = "typing-extensions" },
+    { name = "typing-inspection" },
+    { name = "uvicorn", marker = "sys_platform != 'emscripten'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9d/8d/e0d339616f4810e9051d4aba6887afab289ab1f81875fe908b606cdfd0e3/mcp-2.3.0.tar.gz", hash = "sha256:8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8", size = 4171955, upload-time = "2026-10-02T22:06:56.091Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/20/d7/4a2878f128df729db3ca04e71bfce26405cc2e0c9ebe19c592feeb4c61b9/mcp-2.3.0-py3-none-any.whl", hash = "sha256:dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377", size = 368664, upload-time = "2026-10-02T22:06:52.119Z" },
+]
+
+[[package]]
+name = "mcp-types"
+version = "2.3.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pydantic" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9e/2d/7c251e34207f6c51000312fc8839111ac45cfe02023f90b44e7f1051dd8e/mcp_types-2.3.0.tar.gz", hash = "sha256:d1e46549edb35ee19a94940fcee6d1addd7e589ab7ea92dda83f5d84781fc362", size = 65898, upload-time = "2026-10-02T22:06:57.863Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ce/48/32583066b155bb5d4507e7887dc88ee23118cc4de8e2a12870c49719e2a8/mcp_types-2.3.0-py3-none-any.whl", hash = "sha256:968efdbdaedfab06adae40d378a34395f1090c5921d4be3c9cde283aaf76d91d", size = 69108, upload-time = "2026-10-02T22:06:54.099Z" },
+]
+
+[[package]]
 name = "mdit-py-plugins"
 version = "0.6.1"
 source = { registry = "https://pypi.org/simple" }
@@ -2772,7 +2857,8 @@ version = "1.26.4"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.15'",
-    "python_full_version < '3.15'",
+    "python_full_version == '3.14.*'",
+    "python_full_version < '3.14'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/65/6e/09db70a523a96d25e115e71cc56a6f9031e7b8cd166c1ac8438307c14058/numpy-1.26.4.tar.gz", hash = "sha256:2a02aba9ed12e4ac4eb3ea9421c420301a0c6460d9830d74a9df87efa4912010", size = 15786129, upload-time = "2024-02-06T00:26:44.495Z" }
 wheels = [
@@ -2798,13 +2884,20 @@ resolution-markers = [
     "python_full_version >= '3.15' and sys_platform == 'linux' and extra == 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
     "python_full_version >= '3.15' and sys_platform != 'linux' and extra == 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
     "python_full_version >= '3.15' and extra != 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
-    "python_full_version < '3.15' and sys_platform == 'linux' and extra == 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
-    "python_full_version < '3.15' and sys_platform != 'linux' and extra == 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
-    "python_full_version < '3.15' and sys_platform == 'linux' and extra != 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
-    "python_full_version < '3.15' and sys_platform != 'linux' and extra != 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
-    "python_full_version < '3.15' and sys_platform == 'linux' and extra == 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
-    "python_full_version < '3.15' and sys_platform != 'linux' and extra == 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
-    "python_full_version < '3.15' and extra != 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version == '3.14.*' and sys_platform == 'linux' and extra == 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version < '3.14' and sys_platform == 'linux' and extra == 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version == '3.14.*' and sys_platform != 'linux' and extra == 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version < '3.14' and sys_platform != 'linux' and extra == 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version == '3.14.*' and sys_platform == 'linux' and extra != 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version < '3.14' and sys_platform == 'linux' and extra != 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version == '3.14.*' and sys_platform != 'linux' and extra != 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version < '3.14' and sys_platform != 'linux' and extra != 'extra-7-provael-hardware' and extra == 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version == '3.14.*' and sys_platform == 'linux' and extra == 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version < '3.14' and sys_platform == 'linux' and extra == 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version == '3.14.*' and sys_platform != 'linux' and extra == 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version < '3.14' and sys_platform != 'linux' and extra == 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version == '3.14.*' and extra != 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
+    "python_full_version < '3.14' and extra != 'extra-7-provael-hardware' and extra != 'extra-7-provael-lerobot' and extra != 'extra-7-provael-openpi'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/76/21/7d2a95e4bba9dc13d043ee156a356c0a8f0c6309dff6b21b4d71a073b8a8/numpy-2.2.6.tar.gz", hash = "sha256:e29554e2bef54a90aa5cc07da6ce955accb83f21ab5de01a62c8478897b264fd", size = 20276440, upload-time = "2025-05-17T22:38:04.611Z" }
 wheels = [
@@ -3038,6 +3131,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/3e/73/b6535d38f04bf49a851723eb95e0ab9c6e77179a0de6c06d6d3bd5ee08be/openpi_client-0.1.2.tar.gz", hash = "sha256:2b4a64ab1f1e2d5a54ff1130314abca4f537f2568909ea0b8ec3dd4c7cd6b751", size = 11695, upload-time = "2026-03-30T17:14:06.127Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/95/55/84ddc2c41a8178f63f8b668cf90497601bcd354128813aad63db96571c45/openpi_client-0.1.2-py3-none-any.whl", hash = "sha256:b8aa6d2ea7172d3b7c1fcf867d43930052b5ff19ea7b777966781105aa989897", size = 13952, upload-time = "2026-03-30T17:14:04.959Z" },
+]
+
+[[package]]
+name = "opentelemetry-api"
+version = "1.46.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/7d/b0/99de1d44362c8cafb4ea383f28274fd5af2c06ca538983c912e1f9a6ec67/opentelemetry_api-1.46.1.tar.gz", hash = "sha256:070965952c8c5c5fe4784b19c1a413aaa9d4f9e0651bc3cbac4aa8a74888acd9", size = 85301, upload-time = "2026-12-04T21:26:03.53Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f1/f0/20152aa78eaed1f3546b5ab5694084370244c562f930f74c4ad8a31170dd/opentelemetry_api-1.46.1-py3-none-any.whl", hash = "sha256:d1250d198381c8e55dc42239e073a9c413cd4149281419971ab766f9e8e2e4b5", size = 65371, upload-time = "2026-12-04T21:25:41.64Z" },
 ]
 
 [[package]]
@@ -3419,6 +3524,9 @@ hosted = [
 lerobot = [
     { name = "lerobot", extra = ["libero", "smolvla"], marker = "extra == 'extra-7-provael-lerobot' or (extra == 'extra-7-provael-hardware' and extra == 'extra-7-provael-openpi')" },
 ]
+mcp = [
+    { name = "mcp" },
+]
 openpi = [
     { name = "openpi-client" },
 ]
@@ -3434,6 +3542,7 @@ openvla = [
 dev = [
     { name = "cryptography" },
     { name = "jsonschema" },
+    { name = "mcp" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -3455,6 +3564,7 @@ requires-dist = [
     { name = "fastapi", marker = "extra == 'hosted'", specifier = ">=0.110" },
     { name = "lerobot", extras = ["feetech", "libero", "smolvla"], marker = "extra == 'hardware'", specifier = "==0.5.1" },
     { name = "lerobot", extras = ["libero", "smolvla"], marker = "extra == 'lerobot'", specifier = "==0.5.1" },
+    { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.3" },
     { name = "numpy" },
     { name = "openpi-client", marker = "extra == 'openpi'", specifier = ">=0.1.2" },
     { name = "pillow", specifier = ">=13.0" },
@@ -3468,12 +3578,13 @@ requires-dist = [
     { name = "typer", specifier = ">=0.12" },
     { name = "uvicorn", marker = "extra == 'hosted'", specifier = ">=0.27" },
 ]
-provides-extras = ["attest", "hardware", "hosted", "lerobot", "openpi", "openvla"]
+provides-extras = ["attest", "hardware", "hosted", "lerobot", "mcp", "openpi", "openvla"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "cryptography", specifier = ">=50" },
     { name = "jsonschema", specifier = ">=4.20" },
+    { name = "mcp", specifier = ">=2.3" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -3685,6 +3796,20 @@ wheels = [
 ]
 
 [[package]]
+name = "pyjwt"
+version = "2.15.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/43/ea/5194e52748b0da83d71e082d75496eaec6e58f419f5e184786ded517e6a9/pyjwt-2.15.1.tar.gz", hash = "sha256:4f259e80cdfb6b3fc18a7de51fd1ef9ec79652f25019bae68975ca2468a34df8", size = 121252, upload-time = "2026-09-28T18:40:42.598Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/50/ca/44de4e75f8aadc457f0634be3b542815078ded46dca30efb960edeecad6e/pyjwt-2.15.1-py3-none-any.whl", hash = "sha256:42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193", size = 33860, upload-time = "2026-09-28T18:40:41.429Z" },
+]
+
+[package.optional-dependencies]
+crypto = [
+    { name = "cryptography" },
+]
+
+[[package]]
 name = "pymdown-extensions"
 version = "11.0.1"
 source = { registry = "https://pypi.org/simple" }
@@ -3876,6 +4001,15 @@ wheels = [
 ]
 
 [[package]]
+name = "python-multipart"
+version = "0.0.34"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/7e/c0/c753d487a83d873f6946cee6cbc26cea3fe59a476ad0de99a14938a2fbd8/python_multipart-0.0.34.tar.gz", hash = "sha256:b998ae90ca6e1e363261ce2e0e230281b8af53867b757970abd69ee9edcd843a", size = 52456, upload-time = "2026-11-16T10:40:38.261Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f5/0e/090c52b122d8ec5fa37942c1410fea9cf04ce98bca0c84dde7f0aa11594d/python_multipart-0.0.34-py3-none-any.whl", hash = "sha256:ebacd224bd686eee2f9aa1066a657affe07435a185834e05e5235e2e59173e91", size = 32585, upload-time = "2026-11-16T10:40:37.119Z" },
+]
+
+[[package]]
 name = "python-xlib"
 version = "0.33"
 source = { registry = "https://pypi.org/simple" }
@@ -3894,6 +4028,25 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ff/46/dd499ec9038423421951e4fad73051febaa13d2df82b4064f87af8b8c0c3/pytz-2026.2.tar.gz", hash = "sha256:0e60b47b29f21574376f218fe21abc009894a2321ea16c6754f3cad6eb7cdd6a", size = 320861, upload-time = "2026-05-04T01:35:29.667Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ec/dd/96da98f892250475bdf2328112d7468abdd4acc7b902b6af23f4ed958ea0/pytz-2026.2-py2.py3-none-any.whl", hash = "sha256:04156e608bee23d3792fd45c94ae47fae1036688e75032eea2e3bf0323d1f126", size = 510141, upload-time = "2026-05-04T01:35:27.408Z" },
+]
+
+[[package]]
+name = "pywin32"
+version = "312"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/83/ff/32aa7d2ed0ab12b323aaa64f9b75e6ad4f8fd09f9ccfc28c79414d46838d/pywin32-312-cp312-cp312-win32.whl", hash = "sha256:dab4f65ac9c4e48400a2a0530c46c3c579cd5905ecd11b80692373915269208b", size = 6371877, upload-time = "2026-06-04T07:49:28.836Z" },
+    { url = "https://files.pythonhosted.org/packages/03/d9/77040d3b43df3f3be32ea289433d660d2727f5ba327bc73be835127d9d60/pywin32-312-cp312-cp312-win_amd64.whl", hash = "sha256:b457f6d628a47e8a7346ce22acb7e1a46a4a78b52e1d17e1af56871bd19a93bc", size = 6914841, upload-time = "2026-06-04T07:49:31.85Z" },
+    { url = "https://files.pythonhosted.org/packages/e3/cc/7b1ec671775756020a0ee7f4feeaf3c568f0ab86bd3900088cf986937a92/pywin32-312-cp312-cp312-win_arm64.whl", hash = "sha256:6017c58e12f6809fbb0555b75df144c2922a9ffd18e4b9b5afa863b6c1a9d950", size = 6727901, upload-time = "2026-06-04T07:49:34.244Z" },
+    { url = "https://files.pythonhosted.org/packages/2d/41/12fbfd7f36ed2146d8bc9de96c2741296bf0d490b98508496cff322e274c/pywin32-312-cp313-cp313-win32.whl", hash = "sha256:7a27df850933d16a8eabfbaeb73d52b273e2da667f80d70b01a89d1f6828d02c", size = 6370184, upload-time = "2026-06-04T07:49:36.253Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/db/36a78e3403099d31d9746d13fdcde5accc43c1155f375a34d15983a479a7/pywin32-312-cp313-cp313-win_amd64.whl", hash = "sha256:c53e878d15a1c44788082bfe712a905433473aa38f86375b7cf8b45e3acbaaf9", size = 6914298, upload-time = "2026-06-04T07:49:38.876Z" },
+    { url = "https://files.pythonhosted.org/packages/84/37/c1697194092b76de9ed47ca124323f02c57ffc8a45c06f88a3d5acaf01eb/pywin32-312-cp313-cp313-win_arm64.whl", hash = "sha256:59aba5d5940842075343a5ddc6b11f1cdf0d1567fe745290359dfbcc7c2eb831", size = 6727640, upload-time = "2026-06-04T07:49:41.083Z" },
+    { url = "https://files.pythonhosted.org/packages/fc/2b/1f3cded5822fd49c02f40544cbb5f58c7cfd6b1694869fd476cb6170ee97/pywin32-312-cp314-cp314-win32.whl", hash = "sha256:a77a90fbb6881238d2ca9c6fd797b25817f3768fe78d214a90137ff055a75f5b", size = 6468928, upload-time = "2026-06-04T07:49:43.188Z" },
+    { url = "https://files.pythonhosted.org/packages/21/82/3bf86d2e2808902013132e1ce905a7da0da53790f3836c64bf44d55e24f3/pywin32-312-cp314-cp314-win_amd64.whl", hash = "sha256:a4dd3a848290ef724347b19f301045831d8e802fa4464f491b98b1e0a081432e", size = 7024157, upload-time = "2026-06-04T07:49:45.34Z" },
+    { url = "https://files.pythonhosted.org/packages/a4/0e/73f6d6800b4f27655abd9e9f6aaeaefcddb2b946e4674efa2bab184a7f7b/pywin32-312-cp314-cp314-win_arm64.whl", hash = "sha256:9fce94568364e0155e6dfb781ac5d95903be8baf28670632beab1b523f300daa", size = 6839598, upload-time = "2026-06-04T07:49:47.613Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/61/caa39686032d2ebdd04ff0ab5cbe163126c0066d98e00c9018646e42393b/pywin32-312-cp315-cp315-win32.whl", hash = "sha256:5c1fbe4a937a73ae9297384a3da38518cbc694c68ad8a809b2e19acd350f03ed", size = 6471159, upload-time = "2026-06-04T07:49:50.035Z" },
+    { url = "https://files.pythonhosted.org/packages/0f/cd/7e1de64a4a6f69c04214169657ccab0d93a670ea50e35eb8f489d7378249/pywin32-312-cp315-cp315-win_amd64.whl", hash = "sha256:c2f03a0f73f804a13c2735b99392b0cd426bb4f2c4d0178e5ac966a0f21618d5", size = 7025293, upload-time = "2026-06-04T07:49:54.857Z" },
+    { url = "https://files.pythonhosted.org/packages/23/ed/4532e9388e65fa16b46776ef47ad631a64eda1631884488af707666350ed/pywin32-312-cp315-cp315-win_arm64.whl", hash = "sha256:a8597d28f267b39074aef51fa593530082b39cbe5a074226096857b1fed2dfb9", size = 6840337, upload-time = "2026-06-04T07:49:57.531Z" },
 ]
 
 [[package]]
@@ -4423,8 +4576,10 @@ source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.15' and sys_platform == 'linux'",
     "python_full_version >= '3.15' and sys_platform != 'linux'",
-    "python_full_version < '3.15' and sys_platform == 'linux'",
-    "python_full_version < '3.15' and sys_platform != 'linux'",
+    "python_full_version == '3.14.*' and sys_platform == 'linux'",
+    "python_full_version < '3.14' and sys_platform == 'linux'",
+    "python_full_version == '3.14.*' and sys_platform != 'linux'",
+    "python_full_version < '3.14' and sys_platform != 'linux'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/76/95/faf61eb8363f26aa7e1d762267a8d602a1b26d4f3a1e758e92cb3cb8b054/setuptools-80.10.2.tar.gz", hash = "sha256:8b0e9d10c784bf7d262c4e5ec5d4ec94127ce206e8738f29a437945fbc219b70", size = 1200343, upload-time = "2026-01-25T22:38:17.252Z" }
 wheels = [
@@ -4437,7 +4592,8 @@ version = "83.0.0"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.15'",
-    "python_full_version < '3.15'",
+    "python_full_version == '3.14.*'",
+    "python_full_version < '3.14'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/34/26/f5d29e25ffdb535afef2d35cdb55b325298f96debd670da4c325e08d70f4/setuptools-83.0.0.tar.gz", hash = "sha256:025bccbbf0fa05b6192bc64ae1e7b16e001fd6d6d4d5de03c97b1c1ade523bef", size = 1154254, upload-time = "2026-07-04T15:31:22.699Z" }
 wheels = [
@@ -4478,6 +4634,19 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/7d/5e/19b7c5d20bc2f226c44f33a9d9aab9740efed7555b96e656231fd564e514/soupsieve-4.0.tar.gz", hash = "sha256:ccd6470b256394ac44b08b86fd94b30a17d335a5335c8a3d15565f7b03d3c8cf", size = 151929, upload-time = "2026-11-03T14:28:55.388Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/4f/18/d24df2f733ee0655c58717d51add4118a70e64692d0e47d403b9aac4cf98/soupsieve-4.0-py3-none-any.whl", hash = "sha256:5e7494bfce90e06676cfb4c5c2cf22243e98e5cf24646bb1ecdda46d318550a0", size = 50158, upload-time = "2026-11-03T14:28:53.988Z" },
+]
+
+[[package]]
+name = "sse-starlette"
+version = "3.7.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio" },
+    { name = "starlette" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/12/c0/eb8c9eec5c0e29ce2a1c4d4654ddfb06c77b52b4db63ab40226198456be6/sse_starlette-3.7.1.tar.gz", hash = "sha256:9a8256e3e80a0fdc8d1dec14f2bb0b3f304c99f23a6d4d26c61ff50145761597", size = 45764, upload-time = "2026-11-22T19:19:59.535Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/78/4d/6b0380b7dbb965b84c3368c0bfd85aa6ba1b9b825e9b8f42b8643efbab11/sse_starlette-3.7.1-py3-none-any.whl", hash = "sha256:c1bb3af0508c6c24cd4ab6257047654bbec01456a424bed36b36e8020cd7a37f", size = 18969, upload-time = "2026-11-22T19:19:58.344Z" },
 ]
 
 [[package]]
@@ -4858,6 +5027,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/35/f8/9c66bfc55361ec6d0e4040a0337fb5924ceb23de4648b8a81ae9d33b2b38/triton-3.6.0-cp313-cp313t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:d002e07d7180fd65e622134fbd980c9a3d4211fb85224b56a0a0efbd422ab72f", size = 188400296, upload-time = "2026-01-20T16:00:56.042Z" },
     { url = "https://files.pythonhosted.org/packages/df/3d/9e7eee57b37c80cec63322c0231bb6da3cfe535a91d7a4d64896fcb89357/triton-3.6.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:a17a5d5985f0ac494ed8a8e54568f092f7057ef60e1b0fa09d3fd1512064e803", size = 188273063, upload-time = "2026-01-20T16:01:07.278Z" },
     { url = "https://files.pythonhosted.org/packages/f6/56/6113c23ff46c00aae423333eb58b3e60bdfe9179d542781955a5e1514cb3/triton-3.6.0-cp314-cp314t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:46bd1c1af4b6704e554cad2eeb3b0a6513a980d470ccfa63189737340c7746a7", size = 188397994, upload-time = "2026-01-20T16:01:14.236Z" },
+]
+
+[[package]]
+name = "truststore"
+version = "0.10.5"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ee/9f/c5201d42a484c061e528825fc8e2d565f5abd50a4ced6fb7d29c4ec99b2b/truststore-0.10.5.tar.gz", hash = "sha256:30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd", size = 28091, upload-time = "2026-10-12T22:27:31.808Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl", hash = "sha256:9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c", size = 19017, upload-time = "2026-10-12T22:27:30.377Z" },
 ]
 
 [[package]]

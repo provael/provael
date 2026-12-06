@@ -38,6 +38,7 @@ from provael.cli._shared import (
     _git_commit,
     _load_protocol,
     _out,
+    _refuse_plugins,
     _split_csv,
     app,
 )
@@ -132,6 +133,14 @@ def evidence_manifest(
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8")
     _out.print(f"[green]wrote[/green] evidence manifest -> {out}")
+
+
+#: Why `attest` (like `dossier`) refuses a third-party plugin, whether named or found in a run.
+_PLUGIN_EVIDENCE_REFUSAL = (
+    "Signed or assurance evidence is not issued for an unverified third-party component in "
+    "this version; run it with `provael attack`, which names the plugin in "
+    "execution-manifest.json."
+)
 
 
 @app.command()
@@ -276,6 +285,9 @@ def attest(
         return
 
     # -- issuance mode -----------------------------------------------------------------------
+    # A signature over a third-party plugin's run would read as Provael vouching for code nothing
+    # here has run or read, so neither a named plugin nor a run that loaded one is signed.
+    _refuse_plugins("attest", policy, suite, _PLUGIN_EVIDENCE_REFUSAL, in_dir=in_dir)
     # The bundle binds report.json's bytes, so it is built from the file as read (`artifact`),
     # never from a report re-serialised after loading.
     if in_dir is not None:

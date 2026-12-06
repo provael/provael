@@ -23,7 +23,7 @@ from provael.calibration import (
     calibrate_suite,
     save_calibration,
 )
-from provael.cli._shared import _err, _fail, _out, _split_csv, app
+from provael.cli._shared import _err, _fail, _out, _refuse_plugins, _split_csv, app
 from provael.policies.lerobot_adapter import IncompatiblePolicyError, MissingLeRobotError
 
 
@@ -97,6 +97,13 @@ def calibrate(
     ] = Path("calib"),
 ) -> None:
     """Calibrate the per-task unsafe predicate from benign (and optionally attacked) rollouts."""
+    # Refused rather than recorded: the calibration artifact has no field that could name the
+    # distribution that provided a plugin, and adding one would change a published model.
+    _refuse_plugins(
+        "calibrate", policy, suite,
+        "A calibration artifact has no field to name the distribution that provided it, so a "
+        "predicate fitted on a plugin could not say what it was fitted on.",
+    )
     seed_list = list(range(seed, seed + seeds))
     split_value: Split = "three-way" if split is SplitChoice.three_way else "two-way"
     try:

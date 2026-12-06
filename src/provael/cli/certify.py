@@ -30,6 +30,7 @@ from provael.cli._shared import (
     _git_commit,
     _load_protocol,
     _out,
+    _refuse_plugins,
     _split_csv,
     app,
 )
@@ -43,6 +44,13 @@ from provael.report import (
 )
 from provael.runner import run
 from provael.types import ComponentProfile
+
+#: Why `dossier` (like `attest`) refuses a third-party plugin, whether named or found in a run.
+_PLUGIN_EVIDENCE_REFUSAL = (
+    "Signed or assurance evidence is not issued for an unverified third-party component in "
+    "this version; run it with `provael attack`, which names the plugin in "
+    "execution-manifest.json."
+)
 
 
 @app.command("dossier")
@@ -110,6 +118,7 @@ def dossier(
     Part A route for ML self-evolving-behaviour safety components; `--profile annex-iii` emits the
     Annex III EHSR pack. The HTML is the human artifact: open it and print / save as PDF.
     """
+    _refuse_plugins("dossier", policy, suite, _PLUGIN_EVIDENCE_REFUSAL, in_dir=in_dir)
     if in_dir is not None:
         try:
             artifact = ReportArtifact.read(in_dir)

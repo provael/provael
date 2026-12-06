@@ -8,6 +8,8 @@ import list at risk of separating what a reader sees as one section."""
 
 from __future__ import annotations
 
+from collections.abc import Collection
+
 from rich.markup import escape
 from rich.table import Table
 
@@ -22,13 +24,17 @@ from provael.attacks.registry import (
 )
 from provael.cli._shared import _POLICY_STATUS_STYLE, _out, app
 from provael.defenses.registry import available_defenses, make_defense
+from provael.plugins import (
+    POLICY_GROUP,
+    STATUS_PLUGIN,
+    SUITE_GROUP,
+    discover,
+    plugin_status,
+)
 from provael.policies.registry import (
-    MEASURED_POLICIES,
+    POLICIES,
     available_policies,
-    policy_extra,
-    policy_is_ready,
-    policy_scaffolding_note,
-    policy_status,
+    policy_listing,
 )
 from provael.recipes import RECIPES, available_recipes
 from provael.reproductions import available_reproductions, get_reproduction
@@ -37,12 +43,9 @@ from provael.suites import (
     SUITE_STATUS_FIXTURE,
     SUITE_STATUS_MEASURED,
     SUITE_STATUS_UNRUN,
+    SUITES,
     available_suites,
-    suite_gating_note,
-    suite_is_ready,
-    suite_kind,
-    suite_scaffolding_note,
-    suite_status,
+    suite_listing,
 )
 from provael.suites import (
     STATUS_SCAFFOLDING as SUITE_STATUS_SCAFFOLDING,
@@ -62,32 +65,30 @@ def list_policies() -> None:
     table.add_column("status", no_wrap=True)
     table.add_column("notes")
     for name in available_policies():
-        extra = policy_extra(name)
-        note = escape(f"requires `provael[{extra}]` (GPU)") if extra else "CPU, no deps"
-        # An importable dependency is not a run. A scaffolding backend must never render "yes"
-        # here: for `groot` the advertised extra does not even provision it, so the import check
-        # would be answering for a capability the install cannot deliver.
-        scaffolding = policy_scaffolding_note(name)
-        if scaffolding is not None:
-            mark = "[yellow]no[/yellow]"
+        row = policy_listing(name)
+        note = escape(f"requires `provael[{row.extra}]` (GPU)") if row.extra else "CPU, no deps"
+        # An importable dependency is not a run. A scaffolding backend never renders "yes" here
+        # (`policy_listing` holds `ready_here` false for it): for `groot` the advertised extra does
+        # not even provision it, so the import check would answer for a capability the install
+        # cannot deliver.
+        if row.scaffolding_note is not None:
             # The `status` column already says "scaffolding"; repeating the word here only steals
             # width from the part a reader needs, which is *why* this one is scaffolding.
-            why = scaffolding.removeprefix("scaffolding: ")
+            why = row.scaffolding_note.removeprefix("scaffolding: ")
             note = f"{note} — {escape(why)}"
-        else:
-            mark = "[green]yes[/green]" if policy_is_ready(name) else "[yellow]no[/yellow]"
-        status = policy_status(name)
-        evidence = MEASURED_POLICIES.get(name)
-        if evidence is not None:
-            note = f"{note} — {escape(evidence)}"
+        mark = "[green]yes[/green]" if row.ready_here else "[yellow]no[/yellow]"
+        if row.measured_evidence is not None:
+            note = f"{note} — {escape(row.measured_evidence)}"
         table.add_row(
-            name, mark, f"[{_POLICY_STATUS_STYLE[status]}]{status}[/]", note
+            name, mark, f"[{_POLICY_STATUS_STYLE[row.status]}]{row.status}[/]", note
         )
+    _add_plugin_rows(table, POLICY_GROUP, POLICIES, columns=4)
     _out.print(table)
     _out.print(
         "[dim]`ready here` = the dependency imports. `status` = whether a real checkpoint has ever "
         "been run and committed. They are different questions.[/dim]"
     )
+    _plugin_footer(POLICY_GROUP)
 
 
 @app.command("list-suites")
@@ -104,7 +105,8 @@ def list_suites() -> None:
     table.add_column("status")
     table.add_column("notes", min_width=24)
     for name in available_suites():
-        kind = suite_kind(name)
+        row = suite_listing(name)
+        kind = row.kind
         fixture = kind == KIND_FIXTURE
         # A fixture is deterministic arithmetic: it embodies nothing, so a rate measured on it is
         # scaffolding regardless of which policy drove it (see evidence.classify_run, which refuses
@@ -113,7 +115,7 @@ def list_suites() -> None:
         # Scaffolding is checked FIRST and rendered in its own words. A registered-but-never-run
         # bridge is not "a real simulator that needs an extra" — saying so would tell a reader the
         # only thing standing between them and a measurement is a pip install.
-        scaffold = suite_scaffolding_note(name)
+        scaffold = row.scaffolding_note
         if scaffold is not None:
             note = escape(scaffold)
             kind = SUITE_STATUS_SCAFFOLDING
@@ -121,24 +123,56 @@ def list_suites() -> None:
             note = "deterministic, in-process; no physics — never a real-episode measurement"
         else:
             note = escape("requires `provael[lerobot]` and a real simulator")
-        gating = suite_gating_note(name)
-        if gating is not None:
-            note = f"{note} — {escape(gating)}"
-        mark = "[green]yes[/green]" if suite_is_ready(name) else "[yellow]no[/yellow]"
+        if row.gating_note is not None:
+            note = f"{note} — {escape(row.gating_note)}"
+        mark = "[green]yes[/green]" if row.ready_here else "[yellow]no[/yellow]"
         colour = "yellow" if scaffold is not None else ("cyan" if fixture else "green")
-        status = suite_status(name)
+        status = row.status
         # The scaffolding label already fills the `kind` column in its long form; the status
         # column says the one word so the row does not carry the sentence twice.
         shown = "scaffolding" if status == SUITE_STATUS_SCAFFOLDING else status
         table.add_row(
             name, mark, f"[{colour}]{kind}[/]", f"[{_SUITE_STATUS_STYLE[status]}]{shown}[/]", note
         )
+    _add_plugin_rows(table, SUITE_GROUP, SUITES, columns=5)
     _out.print(table)
     _out.print(
         "[dim]A CPU fixture is reproducible scaffolding, not evidence about a robot. Only a real "
         "simulator produces a `real-episode` run; `status` says whether one has been committed "
         "through this suite.[/dim]"
     )
+    _plugin_footer(SUITE_GROUP)
+
+
+def _add_plugin_rows(
+    table: Table, group: str, builtins: Collection[str], *, columns: int
+) -> None:
+    """Append one row per installed plugin in ``group``, read from metadata without importing it.
+
+    A plugin is labelled third-party and unverified, or refused when it shadows a built-in or two
+    distributions declare its name. "ready here" reads "not checked": answering it would mean
+    importing the plugin, which runs its author's code, and listing never does that.
+    """
+    for entry in discover(group):
+        status = plugin_status(entry, builtins)
+        colour = "magenta" if status == STATUS_PLUGIN else "red"
+        source = f"{entry.distribution or '?'} {entry.version or '?'}"
+        note = escape(f"third-party, from {source} ({entry.target}); not imported to list it")
+        cells = [escape(entry.name), "[dim]not checked[/dim]"]
+        if columns == 5:
+            cells.append(f"[{colour}]plugin[/]")
+        cells += [f"[{colour}]{escape(status)}[/]", note]
+        table.add_row(*cells)
+
+
+def _plugin_footer(group: str) -> None:
+    """Say what a listed plugin is, once, under a table that shows at least one."""
+    if discover(group):
+        _out.print(
+            "[dim]A plugin is a third-party distribution's code: running it imports and executes "
+            "that code, exactly like a checkpoint with remote code. It is never counted as "
+            "coverage. Install only plugins you trust (docs/plugins.md).[/dim]"
+        )
 
 
 
