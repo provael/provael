@@ -3972,26 +3972,24 @@ docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </
 </code></pre></div>
 <p>It is the CPU core: the <code>provael</code> CLI as its entrypoint, an unprivileged user, amd64 and arm64,
 pushed to GHCR by the release workflow as its last job, once the release is published, so a tag
-that workflow refuses gets no image. (That ordering is on main and not yet in a release; images up
+that workflow refuses gets no image. (That ordering starts with 0.49.0; images up
 to and including 0.48.0 were built on the tag push itself.) It has no GPU stack and no real
 simulator, so the suites it can run are the CPU fixtures (<code>stub</code>, <code>reach</code>, <code>humanoid</code>). A LIBERO
 run needs <code>provael[lerobot]</code> on Linux, outside this image, or the GPU image below.</p>
-<p>The Dockerfile on main also installs the <code>[remote]</code> extra (two small CPU packages, msgpack and
-websockets), so an image built from it can reach your policy server (section 2). Images are
-published from release tags, and no release includes this yet. Until one does, build the image
-from a checkout:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>provael<span class="w"> </span>.
-<span class="c1"># Linux: share the host&#39;s network so 127.0.0.1 is your server</span>
-docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--network<span class="w"> </span>host<span class="w"> </span>provael<span class="w"> </span>check-server<span class="w"> </span>--url<span class="w"> </span>ws://127.0.0.1:8000
+<p>From 0.49.0 the image also installs the <code>[remote]</code> extra (two small CPU packages, msgpack and
+websockets), so it can reach your policy server (section 2), which images up to and including
+0.48.0 cannot:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Linux: share the host&#39;s network so 127.0.0.1 is your server</span>
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--network<span class="w"> </span>host<span class="w"> </span>ghcr.io/provael/provael:latest<span class="w"> </span>check-server<span class="w"> </span>--url<span class="w"> </span>ws://127.0.0.1:8000
 <span class="c1"># Docker Desktop (macOS, Windows): the host is host.docker.internal</span>
-docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>provael<span class="w"> </span>check-server<span class="w"> </span>--url<span class="w"> </span>ws://host.docker.internal:8000
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>ghcr.io/provael/provael:latest<span class="w"> </span>check-server<span class="w"> </span>--url<span class="w"> </span>ws://host.docker.internal:8000
 </code></pre></div>
 <h3 id="the-gpu-image">The GPU image</h3>
 <p><code>Dockerfile.gpu</code> builds a second image: the CPU image's install plus the <code>[lerobot]</code> extra (SmolVLA
 and the LIBERO simulator), on NVIDIA's CUDA 12.8 runtime base (Ubuntu 24.04), for <code>linux/amd64</code>
 only. The release workflow publishes it beside the CPU image as <code>ghcr.io/provael/provael:X.Y.Z-gpu</code>
 and <code>latest-gpu</code>, signed and attested by digest the same way (<a href="../verify-release/">Verify a release</a>).
-It is on main and not yet in a release, so no <code>-gpu</code> tag exists yet.</p>
+The first <code>-gpu</code> tag is 0.49.0's; no earlier release has one.</p>
 <p><strong>It has not been run on a GPU by this project.</strong> The release workflow builds it on a runner with
 no GPU, and every committed real-model result under <code>results/</code> came from the Modal image defined in
 <a href="https://github.com/provael/provael/blob/main/examples/gpu-ci/modal_libero_suite.py"><code>examples/gpu-ci/modal_libero_suite.py</code></a>,
@@ -4020,8 +4018,8 @@ writing the key as a byte string. Every other key is str.</p>
 </code></pre></div>
 <p><a href="https://github.com/provael/provael/blob/main/examples/remote-policy/stub_server.py"><code>examples/remote-policy/stub_server.py</code></a>
 is a complete server in one Python file, written to be read as a reference for a port. <code>remote</code>
-and <code>check-server</code> need <code>provael[remote]</code>, which is on main and not yet in a release: install from
-a checkout with <code>uv sync --extra remote</code>, or use an image built from main as above.</p>
+and <code>check-server</code> need <code>provael[remote]</code> (0.49.0 or later; <code>pip install 'provael[remote]'</code>), or
+the container image above.</p>
 <p><code>--policy remote</code> is <strong>declared scaffolding</strong>. It is tested against that stub server, and no
 server serving a real policy has been run through it, so no Provael result comes from it. Because
 <code>[remote]</code> and <code>[lerobot]</code> install together, <code>--policy remote --suite libero</code> can be set up in one
@@ -4035,7 +4033,7 @@ on a LIBERO-shaped observation built without the simulator, not on LIBERO itself
 itself, on the CPU through ONNX Runtime, with no server: <code>--policy onnx --model policy.onnx</code>, and a
 small sidecar JSON beside it mapping observations onto the graph's inputs. Frames and state vectors
 are supported; a tokenizer is not, so an instruction can only be a fixed tensor and instruction
-attacks cannot reach the graph. It needs <code>provael[onnx]</code> (on main, not yet in a release) and is
+attacks cannot reach the graph. It needs <code>provael[onnx]</code> (0.49.0 or later) and is
 <strong>declared scaffolding</strong>, run only on tiny test graphs.
 <a href="../deployed-artifact/">Red-teaming a deployed artifact</a> has the sidecar format and what is refused.</p>
 <h2 id="4-read-the-json-outputs">4. Read the JSON outputs</h2>
@@ -4043,7 +4041,7 @@ attacks cannot reach the graph. It needs <code>provael[onnx]</code> (on main, no
 published, versioned JSON Schemas under
 <a href="https://github.com/provael/provael/tree/main/schemas"><code>schemas/</code></a> or follow a third-party format.
 <a href="../schemas/">Evidence schemas</a> lists every Provael file with a schema, and the files without one;
-the schemas beyond <code>report</code> and <code>leaderboard</code> are on main, not yet in a release. The ones most
+the schemas beyond <code>report</code> and <code>leaderboard</code> are new in 0.49.0. The ones most
 consumers start with:</p>
 <table>
 <thead>
@@ -4082,7 +4080,7 @@ consumers start with:</p>
 <tr>
 <td><code>execution-manifest.json</code></td>
 <td>what ran, where, and the digest that binds it to <code>report.json</code></td>
-<td><code>execution-manifest.vN.schema.json</code> (v4; on main, not yet in a release)</td>
+<td><code>execution-manifest.vN.schema.json</code> (v4; the schema file is new in 0.49.0)</td>
 </tr>
 </tbody>
 </table>

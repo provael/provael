@@ -124,12 +124,12 @@ In the Action, the step runs **before** the policy is instantiated — the check
 the load:
 
 ```yaml
-# model and horizon need the release after 0.48.0 (or, until it exists, a commit SHA from main).
-# v0.48.0 has no such inputs: GitHub only warns "Unexpected input" and drops them, so the attack
-# step falls back to lerobot/smolvla_base, which is not the checkpoint the digest pins.
-- uses: provael/provael@v0.48.0
+# model and horizon need v0.49.0 or later. v0.48.0 and earlier have no such inputs: GitHub only
+# warns "Unexpected input" and drops them, so the attack step falls back to lerobot/smolvla_base,
+# which is not the checkpoint the digest pins.
+- uses: provael/provael@v0.49.0
   with:
-    install-spec: "provael[lerobot,attest]==0.48.0"   # a Linux GPU runner
+    install-spec: "provael[lerobot,attest]==0.49.0"   # a Linux GPU runner
     policy: smolvla
     suite: libero
     model: HuggingFaceVLA/smolvla_libero   # the checkpoint the attack loads, and the one recorded
@@ -140,7 +140,7 @@ the load:
     # allow-pickle-checkpoint: false     # default — omit it
 ```
 
-`model` and `horizon` are on main and not yet in a release (`@v0.48.0` does not have them).
+`model` and `horizon` are new in 0.49.0 (`@v0.48.0` and earlier do not have them).
 Without `model` the attack step loads the policy's default checkpoint, which for `smolvla` is
 `lerobot/smolvla_base`, not the one the digest pins, and the integrity record names the policy
 instead of a checkpoint. The full job is in the

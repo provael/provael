@@ -5,12 +5,12 @@ preprocessing fixed at export time, sometimes quantised, run by a different runt
 can behave differently from the checkpoint it came from, so a result measured on the checkpoint
 says less about the shipped policy than it appears to. `--policy onnx` runs the exported file.
 
-!!! warning "Status: scaffolding, on main and not yet in a release"
+!!! warning "Status: scaffolding, new in 0.49.0"
     `onnx` is **registered scaffolding**. It is implemented and tested end to end on tiny graphs
     built for the `stub` suite (`tests/fixtures/onnx/`), and **no exported real policy has been run
     through it**, so no Provael result comes from it. `provael list-policies` says so. It needs the
-    `[onnx]` extra, which is on main and not yet in a release: install from a checkout with
-    `uv sync --extra onnx`.
+    `[onnx]` extra (0.49.0 or later): `pip install 'provael[onnx]'`, or `uv sync --extra onnx` from
+    a checkout.
 
 ## What it runs
 
@@ -31,7 +31,7 @@ ids can only be given as a constant in the sidecar (below), the same at every st
 ## Running it
 
 ```bash
-uv sync --extra onnx      # from a checkout: the extra is on main, not yet in a release
+pip install 'provael[onnx]'   # or, from a checkout: uv sync --extra onnx
 provael attack --policy onnx --model path/to/policy.onnx --suite stub --attacks visual \
     --out runs/onnx
 ```

@@ -3983,13 +3983,13 @@ were fixed on main before they were posted, so five remain to post; the two keep
 that the references between drafts still hold.</p>
 <p>Each body is ready to paste as it stands.</p>
 <h2 id="1-submit-no-open-pr-pointed-at-a-pr-body-it-never-printed-fixed-not-to-post">1. <code>submit --no-open-pr</code> pointed at a PR body it never printed (fixed, not to post)</h2>
-<p>Fixed on main, not yet in a release. The last step <code>provael submit --no-open-pr</code> prints said
+<p>Fixed in 0.49.0. The last step <code>provael submit --no-open-pr</code> prints said
 <code>--body &lt;the summary above&gt;</code> on a path that printed no summary, and the <code>gh</code>-missing path printed
 the body after the steps. Both paths now print the body below the steps, the step says
 <code>&lt;the PR body below&gt;</code>, and the steps are no longer hard-wrapped at 80 columns.
 <code>tests/test_submit_cli.py</code> holds both paths to it.</p>
 <h2 id="2-test_offline_does_not_reach_pypi-tested-nothing-fixed-not-to-post">2. <code>test_offline_does_not_reach_pypi</code> tested nothing (fixed, not to post)</h2>
-<p>Fixed on main, not yet in a release. <code>tests/test_doctor.py::test_offline_does_not_reach_pypi</code> used to
+<p>Fixed in 0.49.0. <code>tests/test_doctor.py::test_offline_does_not_reach_pypi</code> used to
 patch <code>provael.cli.urlopen</code> only if that name existed, and it never did, so the test passed whatever
 <code>doctor</code> did. It now patches <code>urllib.request.urlopen</code>, the name <code>doctor</code> calls, with
 <code>monkeypatch.setattr</code>'s default <code>raising=True</code>, records any call, and fails when the <code>if offline:</code>

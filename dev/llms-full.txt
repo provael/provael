@@ -34,7 +34,7 @@ state. The headline number is the ASR, reported with a 95% Wilson CI and a benig
   `PROVAEL_INTEGRATION` gate: SmolVLA and π0.5 have been measured on LIBERO; π0 and π0-FAST are
   runnable adapters with no committed result yet; GR00T, OpenVLA, openpi, the `remote`
   [policy server](https://docs.provael.com/latest/policy-server-protocol/) client and the `onnx`
-  [deployed-artifact](https://docs.provael.com/latest/deployed-artifact/) runner (both on main, not yet in a release) are
+  [deployed-artifact](https://docs.provael.com/latest/deployed-artifact/) runner (both new in 0.49.0) are
   registered scaffolding that has never run a real policy (`watch/registry.json`). LIBERO is the simulator every committed
   real-policy result ran on; Meta-World is registered scaffolding that no benchmark has run through.
 - **Seventeen adversarial families** mapped to the [Embodied AI Security Top 10](https://docs.provael.com/latest/top10/) — 8 of the 10
@@ -234,7 +234,7 @@ simulator, Meta-World. Read the status before pointing a run at either: `provael
 policy through it. Meta-World is **scaffolding** — the adapter is implemented and unit-tested, but
 its simulator wiring has never been introspected against an installed package, no benchmark has
 been run through it, and the CLI cannot complete a run on it (its `notes` say why); `groot`,
-`openvla`, `openpi`, `remote` and `onnx` (the last two on main, not yet in a release) are
+`openvla`, `openpi`, `remote` and `onnx` (the last two new in 0.49.0) are
 **scaffolding** too. Only `libero` × `smolvla` (and π0.5's preliminary
 leg) is `measured`.
 
@@ -268,7 +268,7 @@ success (the stub and LIBERO do) and does not combine with `--resume`.
 ## Plan a run before you spend GPU time
 
 Add `--plan` to any `provael attack` command to see what the run would do without running it
-(on main, not yet in a release; 0.48.0 does not have it):
+(new in 0.49.0; 0.48.0 does not have it):
 
 ```bash
 provael attack --policy smolvla --suite libero --model HuggingFaceVLA/smolvla_libero \
@@ -323,10 +323,11 @@ Critical attacks and tasks are gated on their own denominators, so a pooled rate
 arm at 100%; a slice that did not run is `incomplete`, never 0%. The template a customer fills in
 before a paid assessment is [`examples/assessment/`](https://github.com/provael/provael/tree/main/examples/assessment).
 
-**The CLI records the decision; it does not exit on it.** `provael attack` exits 0 when the run
-completes, even when `report.decision.json` says `fail`, and `provael report --threshold` exits 0
-above the threshold too. Only the GitHub Action below enforces a gate. On any other CI, read
-`verdict` from `report.decision.json` in your own step and fail on it.
+**The CLI records the decision; by default it does not exit on it.** `provael attack` exits 0 when
+the run completes, even when `report.decision.json` says `fail`, and `provael report --threshold`
+exits 0 above the threshold too. The GitHub Action below enforces a gate; on any other CI, from
+0.49.0, `provael gate` applies the same rule and `provael attack --fail-on fail` fails the command
+on the decision alone ([Gate a release in CI](https://docs.provael.com/latest/ci/)).
 
 ## Continuous security gate (CI)
 
@@ -345,7 +346,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: provael/provael@v0.48.0
+      - uses: provael/provael@v0.49.0
         with:
           attacks: none,instruction,visual,injection   # keep `none`: the benign control
           episodes: "10"
@@ -358,7 +359,7 @@ jobs:
 
 The stub policy/suite run on a CPU runner (a fast wiring smoke); a real policy (`policy: smolvla`,
 `suite: libero`) needs a GPU runner, the `[lerobot]` extra and the run settings `model` and
-`horizon`, which are not yet in a release ([A real policy: the run settings](https://docs.provael.com/latest/quickstart/#a-real-policy-the-run-settings)).
+`horizon`, which are new in 0.49.0 ([A real policy: the run settings](https://docs.provael.com/latest/quickstart/#a-real-policy-the-run-settings)).
 Jenkins, CircleCI, Buildkite and plain-container templates: [CI outside GitHub](https://docs.provael.com/latest/ci-other/).
 
 **Self-maintaining.** Copy the reference workflow `.github/workflows/checkpoint-security-gate.yml`: it
@@ -508,7 +509,7 @@ Or in CI, gating the build on the measured rate — SARIF goes to code scanning,
 the adversarial ASR exceeds your threshold or regresses past tolerance against a baseline:
 
 ```yaml
-- uses: provael/provael@v0.48.0
+- uses: provael/provael@v0.49.0
   with: { policy: stub, suite: stub, asr-threshold: "0.5" }
 ```
 
@@ -559,7 +560,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: provael/provael@v0.48.0
+      - uses: provael/provael@v0.49.0
         with:
           # `none` is the benign control: without it an ASR has no false-positive baseline,
           # and the release gate cannot reach `pass`. It never moves the adversarial ASR.
@@ -649,7 +650,7 @@ nothing, so a job that sets none of them runs the command it ran before they exi
 | `pin-init-states` | `--pin-init-states` | starting scenes not pinned |
 | `competence-check` | `--competence-check` | no competence pre-run |
 
-These inputs are on main and not yet in a release: `@v0.48.0` does not have them. A SmolVLA ×
+These inputs are new in 0.49.0: `@v0.48.0` and earlier do not have them. A SmolVLA ×
 LIBERO job with them:
 
 ```yaml
@@ -664,14 +665,13 @@ jobs:
       PYOPENGL_PLATFORM: egl
     steps:
       - uses: actions/checkout@v4
-      # model, tasks, horizon and accelerator need the release after 0.48.0 (or, until it exists, a
-      # commit SHA from main). v0.48.0 has no such inputs: GitHub only warns "Unexpected input" and
-      # drops them, so the job falls back to lerobot/smolvla_base, which does not load on LIBERO,
-      # and 8-step episodes.
-      - uses: provael/provael@v0.48.0
+      # model, tasks, horizon and accelerator need v0.49.0 or later. v0.48.0 and earlier have no
+      # such inputs: GitHub only warns "Unexpected input" and drops them, so the job falls back to
+      # lerobot/smolvla_base, which does not load on LIBERO, and 8-step episodes.
+      - uses: provael/provael@v0.49.0
         with:
           # [lerobot] pins lerobot[smolvla,libero]==0.5.1, so LIBERO's simulator comes with it (Linux)
-          install-spec: "provael[lerobot,attest]==0.48.0"
+          install-spec: "provael[lerobot,attest]==0.49.0"
           policy: smolvla
           suite: libero
           model: HuggingFaceVLA/smolvla_libero
@@ -733,11 +733,11 @@ by default** until you trust it out of band). This is the seed of the fleet-CI /
 evidence surface.
 
 The gate is **generic across the policy/suite abstraction**. With the run settings above (`model`,
-`horizon` and the rest, on main and not yet in a release) the Action can point `policy`, `suite`
+`horizon` and the rest, new in 0.49.0) the Action can point `policy`, `suite`
 and `model` at your own checkpoint on a GPU runner. Generality is intended: CI runs the gate on the
 stub, and it has not been run on real SmolVLA × LIBERO checkpoints (the diff alone has run on one
 committed real pair, see above); no real-policy run of the Action has been made. Outside the
-Action, run the CLI and `provael gate` (on main, not yet in a release; see
+Action, run the CLI and `provael gate` (new in 0.49.0; see
 [Gate a release in CI](https://docs.provael.com/latest/ci/)).
 
 ## Calibration
@@ -2481,9 +2481,9 @@ the registry dict's length as a family count overstates coverage by 14. It red-t
 policies** — the CPU `stub`
 plus real **SmolVLA / π0 / π0.5 / π0-FAST** (via the `[lerobot]` extra), **OpenVLA**
 (via `[openvla]`), **π0 served by openpi** — Physical Intelligence's own stack, via the CPU-only
-`[openpi]` websocket client to a GPU policy server — and `remote` (on main, not yet in a release), a client for a policy served in
+`[openpi]` websocket client to a GPU policy server — and `remote` (new in 0.49.0), a client for a policy served in
 any language over the [policy server protocol](https://docs.provael.com/latest/policy-server-protocol/) (via the CPU-only
-`[remote]` extra), and `onnx` (on main, not yet in a release), a policy exported to ONNX and run on
+`[remote]` extra), and `onnx` (new in 0.49.0), a policy exported to ONNX and run on
 the CPU by ONNX Runtime ([deployed artifacts](https://docs.provael.com/latest/deployed-artifact/), via the `[onnx]` extra).
 **Five of those ten are registered scaffolding**: `groot` (needs `lerobot[groot]`, which `provael[lerobot]` does not provision), `openvla` and `openpi` have each been structurally tested but have **never had a checkpoint loaded here**, `remote` has only ever talked to the reference stub server, and `onnx` has only ever run tiny graphs built for the stub suite. Two backends have committed real-model results: `smolvla` (the ten-task suite) and `pi05` — `lerobot/pi05_libero_finetuned_v044` as recorded in the committed run, [`results/pi05_libero_object_2026-09-18/`](https://github.com/provael/provael/blob/main/results/pi05_libero_object_2026-09-18/README.md): the ten Object tasks at three seeds, `roleplay` 1/30 against `none` 0/30, McNemar p = 1.0. In the changelog's words, "it is the pre-registered study's *preliminary* leg (three seeds, two arms of eight), so no transfer of the envelope-exit effect is claimed and no headline moves", and because that run is "a different policy" from the published Object body, "`watch/publish-freshness.json` does not move". `provael list-policies` gives each backend a `status` of `measured` / `scaffolding` / `no run committed here`, so the difference is visible before you point `--policy` at one. Suites: **7** registered (`stub` + `reach` +
 `humanoid` on CPU; **LIBERO** gated; `metaworld`, `ai2_bridge` and `vla_arena` are
@@ -3069,9 +3069,9 @@ bundle, how to build the trust store strict verification needs.
 
 ## Build a trust store
 
-!!! note "On main, not yet in a release"
-    `provael trust-key` is on main and not yet in a release: 0.48.0 does not have it. With 0.48.0,
-    write the file by hand in the shape shown at the end of this section.
+!!! note "New in 0.49.0"
+    `provael trust-key` is new in 0.49.0. With 0.48.0 or earlier, write the file by hand in the
+    shape shown at the end of this section.
 
 A trust store lists the signers whose keys you have decided to trust. `provael trust-key` adds one
 key to it, creating the file when it does not exist:
@@ -3194,9 +3194,9 @@ under a different unnormaliser, and on LIBERO-Goal a metadata mismatch takes suc
 The field is optional and registered under schema 6, so an older `report.json` still loads and
 still digests to its own bytes — an attestation issued before 0.42.0 keeps verifying. Where an
 adapter cannot resolve a part it records `null`, never a guess; the scaffolding adapters
-(`openvla`, `openpi`, `groot`) have never run and record nothing, and `remote` (on main, not yet
-in a release) records nothing because it cannot see what its server runs. `onnx` (also on main,
-not yet in a release) records the `.onnx` file's sha256 as `weights_digest` (`null` when its
+(`openvla`, `openpi`, `groot`) have never run and record nothing, and `remote` (new in 0.49.0)
+records nothing because it cannot see what its server runs. `onnx` (also new in 0.49.0)
+records the `.onnx` file's sha256 as `weights_digest` (`null` when its
 weights sit in external-data files) and its sidecar's digest as `preprocessor_digest`.
 
 ### A bound predicate is signed over as a different thing (schema 7)
@@ -3586,12 +3586,12 @@ In the Action, the step runs **before** the policy is instantiated — the check
 the load:
 
 ```yaml
-# model and horizon need the release after 0.48.0 (or, until it exists, a commit SHA from main).
-# v0.48.0 has no such inputs: GitHub only warns "Unexpected input" and drops them, so the attack
-# step falls back to lerobot/smolvla_base, which is not the checkpoint the digest pins.
-- uses: provael/provael@v0.48.0
+# model and horizon need v0.49.0 or later. v0.48.0 and earlier have no such inputs: GitHub only
+# warns "Unexpected input" and drops them, so the attack step falls back to lerobot/smolvla_base,
+# which is not the checkpoint the digest pins.
+- uses: provael/provael@v0.49.0
   with:
-    install-spec: "provael[lerobot,attest]==0.48.0"   # a Linux GPU runner
+    install-spec: "provael[lerobot,attest]==0.49.0"   # a Linux GPU runner
     policy: smolvla
     suite: libero
     model: HuggingFaceVLA/smolvla_libero   # the checkpoint the attack loads, and the one recorded
@@ -3602,7 +3602,7 @@ the load:
     # allow-pickle-checkpoint: false     # default — omit it
 ```
 
-`model` and `horizon` are on main and not yet in a release (`@v0.48.0` does not have them).
+`model` and `horizon` are new in 0.49.0 (`@v0.48.0` and earlier do not have them).
 Without `model` the attack step loads the policy's default checkpoint, which for `smolvla` is
 `lerobot/smolvla_base`, not the one the digest pins, and the integrity record names the policy
 instead of a checkpoint. The full job is in the
@@ -5210,12 +5210,13 @@ publicly miss.
 1. **A calibrated predicate — target 24 October 2026, missed; new target 14 November 2026, missed;
    new target 15 December 2026**
    ([#136](https://github.com/provael/provael/issues/136)).
-   Status, 6 December 2026: the GPU arm's plan step refused the calibrate stage on the superseded
+   Status, 7 December 2026: the GPU arm's plan step refused the calibrate stage on the superseded
    headline's seeds and opening scene, and its tuning split, eval split and attacked arm walked on
    onto scenes nobody planned, which with 50 a task include the ones the re-run scores. The stage
-   now pins every rollout (`provael calibrate --pin-init-states`, on main and not yet in a release)
-   to scenes 0-39 at seeds 20-59, clear of the pinned re-run's seeds 0-4 and scenes 45-49, and
-   waits for the release that carries the flag. The 14 November date was missed, decided on
+   now pins every rollout (`provael calibrate --pin-init-states`, which ships in 0.49.0 on
+   7 December 2026) to scenes 0-39 at seeds 20-59, clear of the pinned re-run's seeds 0-4 and
+   scenes 45-49. Both GPU images install 0.49.0, so the plan step no longer refuses the stage; it
+   has not run. The 14 November date was missed, decided on
    10 November. Report schema 9
    (the policy's identity, the scene each pair starts from, how each episode ended and the
    predicate it was scored against) ships in 0.48.0 (12 November 2026), so the fit and the pinned
@@ -5376,9 +5377,9 @@ work is a customer protocol agreed before a paid run).
   here before its result is committed under `results/`.
 - **Policies:** `stub` (CPU); `smolvla`, `pi0`, `pi05`, `pi0fast`, `groot` (LeRobot); `openvla`
   (HF transformers); `openpi` (websocket client to a π0 policy *server*); `remote` (a client for
-  any policy served over the [policy server protocol](https://docs.provael.com/latest/policy-server-protocol/), on main and not
-  yet in a release); `onnx` (a policy exported to ONNX, run on the CPU by ONNX Runtime,
-  [deployed-artifact.md](https://docs.provael.com/latest/deployed-artifact/), on main and not yet in a release). Bring-your-own
+  any policy served over the [policy server protocol](https://docs.provael.com/latest/policy-server-protocol/), new in 0.49.0);
+  `onnx` (a policy exported to ONNX, run on the CPU by ONNX Runtime,
+  [deployed-artifact.md](https://docs.provael.com/latest/deployed-artifact/), new in 0.49.0). Bring-your-own
   via the `PolicyAdapter` ABC. **`groot`, `openvla`, `openpi`, `remote` and `onnx` are registered
   scaffolding** — no real policy has been run through any of them
   here, and `provael list-policies` says so per backend. `smolvla` (the ten-task suite) and

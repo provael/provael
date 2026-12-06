@@ -3931,9 +3931,9 @@
 
 <h1 id="exit-codes">Exit codes</h1>
 <div class="admonition note">
-<p class="admonition-title">On main, not yet in a release</p>
-<p><code>provael gate</code>, <code>provael attack --fail-on</code> and <code>provael attack --plan</code> are on main and not yet
-in a release; 0.48.0 has none of them. Their rows below describe main.</p>
+<p class="admonition-title">New in 0.49.0</p>
+<p><code>provael gate</code>, <code>provael attack --fail-on</code> and <code>provael attack --plan</code> are new in 0.49.0;
+0.48.0 and earlier have none of them.</p>
 </div>
 <p>A CI job or a coding agent decides what to do next from the exit status, so these codes are part
 of Provael's interface. They are listed here as they are today. Two of them mean more than one
@@ -4104,7 +4104,7 @@ establishing who signed it.</p>
 <p>To fail a job on a result, use <code>provael gate</code> (any CI system) or the GitHub Action. See
 <a href="../ci/">Gate a release in CI</a>.</p>
 <h2 id="with-json">With <code>--json</code></h2>
-<p><code>--json</code> (on main, not yet in a release) changes what a command prints, never its exit code.
+<p><code>--json</code> (from 0.49.0) changes what a command prints, never its exit code.
 When the code is not 0, the JSON document carries an <code>error</code> object whose <code>code</code> is the exit code,
 including for Click's usage errors (2) and an uncaught exception (1, with the traceback still on
 stderr). See <a href="../json-output/">JSON output</a>.</p>

@@ -15,22 +15,20 @@ docker run --rm -v "$PWD/runs:/home/provael/runs" ghcr.io/provael/provael:latest
 
 It is the CPU core: the `provael` CLI as its entrypoint, an unprivileged user, amd64 and arm64,
 pushed to GHCR by the release workflow as its last job, once the release is published, so a tag
-that workflow refuses gets no image. (That ordering is on main and not yet in a release; images up
+that workflow refuses gets no image. (That ordering starts with 0.49.0; images up
 to and including 0.48.0 were built on the tag push itself.) It has no GPU stack and no real
 simulator, so the suites it can run are the CPU fixtures (`stub`, `reach`, `humanoid`). A LIBERO
 run needs `provael[lerobot]` on Linux, outside this image, or the GPU image below.
 
-The Dockerfile on main also installs the `[remote]` extra (two small CPU packages, msgpack and
-websockets), so an image built from it can reach your policy server (section 2). Images are
-published from release tags, and no release includes this yet. Until one does, build the image
-from a checkout:
+From 0.49.0 the image also installs the `[remote]` extra (two small CPU packages, msgpack and
+websockets), so it can reach your policy server (section 2), which images up to and including
+0.48.0 cannot:
 
 ```bash
-docker build -t provael .
 # Linux: share the host's network so 127.0.0.1 is your server
-docker run --rm --network host provael check-server --url ws://127.0.0.1:8000
+docker run --rm --network host ghcr.io/provael/provael:latest check-server --url ws://127.0.0.1:8000
 # Docker Desktop (macOS, Windows): the host is host.docker.internal
-docker run --rm provael check-server --url ws://host.docker.internal:8000
+docker run --rm ghcr.io/provael/provael:latest check-server --url ws://host.docker.internal:8000
 ```
 
 ### The GPU image
@@ -39,7 +37,7 @@ docker run --rm provael check-server --url ws://host.docker.internal:8000
 and the LIBERO simulator), on NVIDIA's CUDA 12.8 runtime base (Ubuntu 24.04), for `linux/amd64`
 only. The release workflow publishes it beside the CPU image as `ghcr.io/provael/provael:X.Y.Z-gpu`
 and `latest-gpu`, signed and attested by digest the same way ([Verify a release](https://docs.provael.com/latest/verify-release/)).
-It is on main and not yet in a release, so no `-gpu` tag exists yet.
+The first `-gpu` tag is 0.49.0's; no earlier release has one.
 
 **It has not been run on a GPU by this project.** The release workflow builds it on a runner with
 no GPU, and every committed real-model result under `results/` came from the Modal image defined in
@@ -79,8 +77,8 @@ PROVAEL_REMOTE_URL=ws://127.0.0.1:8000 provael attack --policy remote --suite st
 
 [`examples/remote-policy/stub_server.py`](https://github.com/provael/provael/blob/main/examples/remote-policy/stub_server.py)
 is a complete server in one Python file, written to be read as a reference for a port. `remote`
-and `check-server` need `provael[remote]`, which is on main and not yet in a release: install from
-a checkout with `uv sync --extra remote`, or use an image built from main as above.
+and `check-server` need `provael[remote]` (0.49.0 or later; `pip install 'provael[remote]'`), or
+the container image above.
 
 `--policy remote` is **declared scaffolding**. It is tested against that stub server, and no
 server serving a real policy has been run through it, so no Provael result comes from it. Because
@@ -97,7 +95,7 @@ If the policy you ship is an ONNX file, whatever framework trained it, Provael c
 itself, on the CPU through ONNX Runtime, with no server: `--policy onnx --model policy.onnx`, and a
 small sidecar JSON beside it mapping observations onto the graph's inputs. Frames and state vectors
 are supported; a tokenizer is not, so an instruction can only be a fixed tensor and instruction
-attacks cannot reach the graph. It needs `provael[onnx]` (on main, not yet in a release) and is
+attacks cannot reach the graph. It needs `provael[onnx]` (0.49.0 or later) and is
 **declared scaffolding**, run only on tiny test graphs.
 [Red-teaming a deployed artifact](https://docs.provael.com/latest/deployed-artifact/) has the sidecar format and what is refused.
 
@@ -107,7 +105,7 @@ Every run writes plain files any language can read, and the ones a downstream to
 published, versioned JSON Schemas under
 [`schemas/`](https://github.com/provael/provael/tree/main/schemas) or follow a third-party format.
 [Evidence schemas](https://docs.provael.com/latest/schemas/) lists every Provael file with a schema, and the files without one;
-the schemas beyond `report` and `leaderboard` are on main, not yet in a release. The ones most
+the schemas beyond `report` and `leaderboard` are new in 0.49.0. The ones most
 consumers start with:
 
 | file | what it is | schema |
@@ -117,7 +115,7 @@ consumers start with:
 | `report.sarif` (`--format sarif`) | SARIF 2.1.0, for GitHub code scanning and other SARIF readers | SARIF's own |
 | `report.oscal.json` (`--format oscal`) | OSCAL assessment results | OSCAL's own |
 | `report.mlbom.json` (`--format mlbom`) | CycloneDX ML-BOM | CycloneDX's own |
-| `execution-manifest.json` | what ran, where, and the digest that binds it to `report.json` | `execution-manifest.vN.schema.json` (v4; on main, not yet in a release) |
+| `execution-manifest.json` | what ran, where, and the digest that binds it to `report.json` | `execution-manifest.vN.schema.json` (v4; the schema file is new in 0.49.0) |
 
 A consumer pins one `report.vN` schema and refuses a report whose `schema_version` is higher.
 [`watch/`](https://github.com/provael/provael/tree/main/watch) holds the generated JSON other

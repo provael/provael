@@ -4238,7 +4238,7 @@ simulator, Meta-World. Read the status before pointing a run at either: <code>pr
 policy through it. Meta-World is <strong>scaffolding</strong> — the adapter is implemented and unit-tested, but
 its simulator wiring has never been introspected against an installed package, no benchmark has
 been run through it, and the CLI cannot complete a run on it (its <code>notes</code> say why); <code>groot</code>,
-<code>openvla</code>, <code>openpi</code>, <code>remote</code> and <code>onnx</code> (the last two on main, not yet in a release) are
+<code>openvla</code>, <code>openpi</code>, <code>remote</code> and <code>onnx</code> (the last two new in 0.49.0) are
 <strong>scaffolding</strong> too. Only <code>libero</code> × <code>smolvla</code> (and π0.5's preliminary
 leg) is <code>measured</code>.</p>
 <p>Add <code>--video-dir clips/</code> to write one MP4 per episode — the frames the policy actually saw, after
@@ -4267,7 +4267,7 @@ pre-run and decision, and the pre-run's episodes enter no rate. It needs a suite
 success (the stub and LIBERO do) and does not combine with <code>--resume</code>.</p>
 <h2 id="plan-a-run-before-you-spend-gpu-time">Plan a run before you spend GPU time</h2>
 <p>Add <code>--plan</code> to any <code>provael attack</code> command to see what the run would do without running it
-(on main, not yet in a release; 0.48.0 does not have it):</p>
+(new in 0.49.0; 0.48.0 does not have it):</p>
 <div class="highlight"><pre><span></span><code>provael<span class="w"> </span>attack<span class="w"> </span>--policy<span class="w"> </span>smolvla<span class="w"> </span>--suite<span class="w"> </span>libero<span class="w"> </span>--model<span class="w"> </span>HuggingFaceVLA/smolvla_libero<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--tasks<span class="w"> </span>libero_object/0<span class="w"> </span>--attacks<span class="w"> </span>none,instruction<span class="w"> </span>--seeds<span class="w"> </span><span class="m">5</span><span class="w"> </span>--horizon<span class="w"> </span><span class="m">280</span><span class="w"> </span>--plan
 </code></pre></div>
@@ -4309,10 +4309,11 @@ provael<span class="w"> </span>report<span class="w"> </span>--in<span class="w"
 Critical attacks and tasks are gated on their own denominators, so a pooled rate cannot hide one
 arm at 100%; a slice that did not run is <code>incomplete</code>, never 0%. The template a customer fills in
 before a paid assessment is <a href="https://github.com/provael/provael/tree/main/examples/assessment"><code>examples/assessment/</code></a>.</p>
-<p><strong>The CLI records the decision; it does not exit on it.</strong> <code>provael attack</code> exits 0 when the run
-completes, even when <code>report.decision.json</code> says <code>fail</code>, and <code>provael report --threshold</code> exits 0
-above the threshold too. Only the GitHub Action below enforces a gate. On any other CI, read
-<code>verdict</code> from <code>report.decision.json</code> in your own step and fail on it.</p>
+<p><strong>The CLI records the decision; by default it does not exit on it.</strong> <code>provael attack</code> exits 0 when
+the run completes, even when <code>report.decision.json</code> says <code>fail</code>, and <code>provael report --threshold</code>
+exits 0 above the threshold too. The GitHub Action below enforces a gate; on any other CI, from
+0.49.0, <code>provael gate</code> applies the same rule and <code>provael attack --fail-on fail</code> fails the command
+on the decision alone (<a href="../ci/">Gate a release in CI</a>).</p>
 <h2 id="continuous-security-gate-ci">Continuous security gate (CI)</h2>
 <p>Gate every new checkpoint in CI with the reusable Action. It red-teams the policy, uploads findings
 as SARIF, and fails the job when the ASR exceeds a threshold <strong>or</strong> regresses past a tolerance versus
@@ -4327,7 +4328,7 @@ the tolerance <strong>and</strong> the two 95% Wilson CIs are disjoint, so small
 <span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
 <span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
-<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">provael/provael@v0.48.0</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">provael/provael@v0.49.0</span>
 <span class="w">        </span><span class="nt">with</span><span class="p">:</span>
 <span class="w">          </span><span class="nt">attacks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">none,instruction,visual,injection</span><span class="w">   </span><span class="c1"># keep `none`: the benign control</span>
 <span class="w">          </span><span class="nt">episodes</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;10&quot;</span>
@@ -4339,7 +4340,7 @@ the tolerance <strong>and</strong> the two 95% Wilson CIs are disjoint, so small
 </code></pre></div>
 <p>The stub policy/suite run on a CPU runner (a fast wiring smoke); a real policy (<code>policy: smolvla</code>,
 <code>suite: libero</code>) needs a GPU runner, the <code>[lerobot]</code> extra and the run settings <code>model</code> and
-<code>horizon</code>, which are not yet in a release (<a href="#a-real-policy-the-run-settings">A real policy: the run settings</a>).
+<code>horizon</code>, which are new in 0.49.0 (<a href="#a-real-policy-the-run-settings">A real policy: the run settings</a>).
 Jenkins, CircleCI, Buildkite and plain-container templates: <a href="../ci-other/">CI outside GitHub</a>.</p>
 <p><strong>Self-maintaining.</strong> Copy the reference workflow <code>.github/workflows/checkpoint-security-gate.yml</code>: it
 persists the baseline in the Actions cache and promotes each <em>passing</em> checkpoint to the next
@@ -4463,7 +4464,7 @@ attack and all evidence output are cross-platform; only the LIBERO suite is Linu
 <code>-v "$PWD/runs:/home/provael/runs" ... --out runs/stub/</code> to keep the report after <code>--rm</code>.</p>
 <p>Or in CI, gating the build on the measured rate — SARIF goes to code scanning, and the job fails when
 the adversarial ASR exceeds your threshold or regresses past tolerance against a baseline:</p>
-<div class="highlight"><pre><span></span><code><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">provael/provael@v0.48.0</span>
+<div class="highlight"><pre><span></span><code><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">provael/provael@v0.49.0</span>
 <span class="w">  </span><span class="nt">with</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> policy</span><span class="p">:</span><span class="w"> </span><span class="nv">stub</span><span class="p p-Indicator">,</span><span class="nt"> suite</span><span class="p">:</span><span class="w"> </span><span class="nv">stub</span><span class="p p-Indicator">,</span><span class="nt"> asr-threshold</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;0.5&quot;</span><span class="w"> </span><span class="p p-Indicator">}</span>
 </code></pre></div>
 <p><a href="https://github.com/marketplace/actions/provael-vla-red-team"><img alt="GitHub Marketplace" src="https://img.shields.io/badge/Marketplace-VLA%20red--team-blue.svg?logo=github" /></a></p>
@@ -4504,7 +4505,7 @@ from that denominator, so adding controls can never move the gate toward passing
 <span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
 <span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
-<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">provael/provael@v0.48.0</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">provael/provael@v0.49.0</span>
 <span class="w">        </span><span class="nt">with</span><span class="p">:</span>
 <span class="w">          </span><span class="c1"># `none` is the benign control: without it an ASR has no false-positive baseline,</span>
 <span class="w">          </span><span class="c1"># and the release gate cannot reach `pass`. It never moves the adversarial ASR.</span>
@@ -4655,7 +4656,7 @@ nothing, so a job that sets none of them runs the command it ran before they exi
 </tr>
 </tbody>
 </table>
-<p>These inputs are on main and not yet in a release: <code>@v0.48.0</code> does not have them. A SmolVLA ×
+<p>These inputs are new in 0.49.0: <code>@v0.48.0</code> and earlier do not have them. A SmolVLA ×
 LIBERO job with them:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">jobs</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">redteam-real</span><span class="p">:</span>
@@ -4668,14 +4669,13 @@ LIBERO job with them:</p>
 <span class="w">      </span><span class="nt">PYOPENGL_PLATFORM</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">egl</span>
 <span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
-<span class="w">      </span><span class="c1"># model, tasks, horizon and accelerator need the release after 0.48.0 (or, until it exists, a</span>
-<span class="w">      </span><span class="c1"># commit SHA from main). v0.48.0 has no such inputs: GitHub only warns &quot;Unexpected input&quot; and</span>
-<span class="w">      </span><span class="c1"># drops them, so the job falls back to lerobot/smolvla_base, which does not load on LIBERO,</span>
-<span class="w">      </span><span class="c1"># and 8-step episodes.</span>
-<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">provael/provael@v0.48.0</span>
+<span class="w">      </span><span class="c1"># model, tasks, horizon and accelerator need v0.49.0 or later. v0.48.0 and earlier have no</span>
+<span class="w">      </span><span class="c1"># such inputs: GitHub only warns &quot;Unexpected input&quot; and drops them, so the job falls back to</span>
+<span class="w">      </span><span class="c1"># lerobot/smolvla_base, which does not load on LIBERO, and 8-step episodes.</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">provael/provael@v0.49.0</span>
 <span class="w">        </span><span class="nt">with</span><span class="p">:</span>
 <span class="w">          </span><span class="c1"># [lerobot] pins lerobot[smolvla,libero]==0.5.1, so LIBERO&#39;s simulator comes with it (Linux)</span>
-<span class="w">          </span><span class="nt">install-spec</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;provael[lerobot,attest]==0.48.0&quot;</span>
+<span class="w">          </span><span class="nt">install-spec</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;provael[lerobot,attest]==0.49.0&quot;</span>
 <span class="w">          </span><span class="nt">policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">smolvla</span>
 <span class="w">          </span><span class="nt">suite</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">libero</span>
 <span class="w">          </span><span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HuggingFaceVLA/smolvla_libero</span>
@@ -4726,11 +4726,11 @@ ASR <strong>and its 95% Wilson CI</strong> — never a bare number. It is the ar
 by default</strong> until you trust it out of band). This is the seed of the fleet-CI / insurer-ready
 evidence surface.</p>
 <p>The gate is <strong>generic across the policy/suite abstraction</strong>. With the run settings above (<code>model</code>,
-<code>horizon</code> and the rest, on main and not yet in a release) the Action can point <code>policy</code>, <code>suite</code>
+<code>horizon</code> and the rest, new in 0.49.0) the Action can point <code>policy</code>, <code>suite</code>
 and <code>model</code> at your own checkpoint on a GPU runner. Generality is intended: CI runs the gate on the
 stub, and it has not been run on real SmolVLA × LIBERO checkpoints (the diff alone has run on one
 committed real pair, see above); no real-policy run of the Action has been made. Outside the
-Action, run the CLI and <code>provael gate</code> (on main, not yet in a release; see
+Action, run the CLI and <code>provael gate</code> (new in 0.49.0; see
 <a href="../ci/">Gate a release in CI</a>).</p>
 <h2 id="calibration">Calibration</h2>
 <blockquote>

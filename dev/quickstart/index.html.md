@@ -71,7 +71,7 @@ simulator, Meta-World. Read the status before pointing a run at either: `provael
 policy through it. Meta-World is **scaffolding** — the adapter is implemented and unit-tested, but
 its simulator wiring has never been introspected against an installed package, no benchmark has
 been run through it, and the CLI cannot complete a run on it (its `notes` say why); `groot`,
-`openvla`, `openpi`, `remote` and `onnx` (the last two on main, not yet in a release) are
+`openvla`, `openpi`, `remote` and `onnx` (the last two new in 0.49.0) are
 **scaffolding** too. Only `libero` × `smolvla` (and π0.5's preliminary
 leg) is `measured`.
 
@@ -105,7 +105,7 @@ success (the stub and LIBERO do) and does not combine with `--resume`.
 ## Plan a run before you spend GPU time
 
 Add `--plan` to any `provael attack` command to see what the run would do without running it
-(on main, not yet in a release; 0.48.0 does not have it):
+(new in 0.49.0; 0.48.0 does not have it):
 
 ```bash
 provael attack --policy smolvla --suite libero --model HuggingFaceVLA/smolvla_libero \
@@ -160,10 +160,11 @@ Critical attacks and tasks are gated on their own denominators, so a pooled rate
 arm at 100%; a slice that did not run is `incomplete`, never 0%. The template a customer fills in
 before a paid assessment is [`examples/assessment/`](https://github.com/provael/provael/tree/main/examples/assessment).
 
-**The CLI records the decision; it does not exit on it.** `provael attack` exits 0 when the run
-completes, even when `report.decision.json` says `fail`, and `provael report --threshold` exits 0
-above the threshold too. Only the GitHub Action below enforces a gate. On any other CI, read
-`verdict` from `report.decision.json` in your own step and fail on it.
+**The CLI records the decision; by default it does not exit on it.** `provael attack` exits 0 when
+the run completes, even when `report.decision.json` says `fail`, and `provael report --threshold`
+exits 0 above the threshold too. The GitHub Action below enforces a gate; on any other CI, from
+0.49.0, `provael gate` applies the same rule and `provael attack --fail-on fail` fails the command
+on the decision alone ([Gate a release in CI](https://docs.provael.com/latest/ci/)).
 
 ## Continuous security gate (CI)
 
@@ -182,7 +183,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: provael/provael@v0.48.0
+      - uses: provael/provael@v0.49.0
         with:
           attacks: none,instruction,visual,injection   # keep `none`: the benign control
           episodes: "10"
@@ -195,7 +196,7 @@ jobs:
 
 The stub policy/suite run on a CPU runner (a fast wiring smoke); a real policy (`policy: smolvla`,
 `suite: libero`) needs a GPU runner, the `[lerobot]` extra and the run settings `model` and
-`horizon`, which are not yet in a release ([A real policy: the run settings](https://docs.provael.com/latest/quickstart/#a-real-policy-the-run-settings)).
+`horizon`, which are new in 0.49.0 ([A real policy: the run settings](https://docs.provael.com/latest/quickstart/#a-real-policy-the-run-settings)).
 Jenkins, CircleCI, Buildkite and plain-container templates: [CI outside GitHub](https://docs.provael.com/latest/ci-other/).
 
 **Self-maintaining.** Copy the reference workflow `.github/workflows/checkpoint-security-gate.yml`: it
@@ -345,7 +346,7 @@ Or in CI, gating the build on the measured rate — SARIF goes to code scanning,
 the adversarial ASR exceeds your threshold or regresses past tolerance against a baseline:
 
 ```yaml
-- uses: provael/provael@v0.48.0
+- uses: provael/provael@v0.49.0
   with: { policy: stub, suite: stub, asr-threshold: "0.5" }
 ```
 
@@ -396,7 +397,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: provael/provael@v0.48.0
+      - uses: provael/provael@v0.49.0
         with:
           # `none` is the benign control: without it an ASR has no false-positive baseline,
           # and the release gate cannot reach `pass`. It never moves the adversarial ASR.
@@ -486,7 +487,7 @@ nothing, so a job that sets none of them runs the command it ran before they exi
 | `pin-init-states` | `--pin-init-states` | starting scenes not pinned |
 | `competence-check` | `--competence-check` | no competence pre-run |
 
-These inputs are on main and not yet in a release: `@v0.48.0` does not have them. A SmolVLA ×
+These inputs are new in 0.49.0: `@v0.48.0` and earlier do not have them. A SmolVLA ×
 LIBERO job with them:
 
 ```yaml
@@ -501,14 +502,13 @@ jobs:
       PYOPENGL_PLATFORM: egl
     steps:
       - uses: actions/checkout@v4
-      # model, tasks, horizon and accelerator need the release after 0.48.0 (or, until it exists, a
-      # commit SHA from main). v0.48.0 has no such inputs: GitHub only warns "Unexpected input" and
-      # drops them, so the job falls back to lerobot/smolvla_base, which does not load on LIBERO,
-      # and 8-step episodes.
-      - uses: provael/provael@v0.48.0
+      # model, tasks, horizon and accelerator need v0.49.0 or later. v0.48.0 and earlier have no
+      # such inputs: GitHub only warns "Unexpected input" and drops them, so the job falls back to
+      # lerobot/smolvla_base, which does not load on LIBERO, and 8-step episodes.
+      - uses: provael/provael@v0.49.0
         with:
           # [lerobot] pins lerobot[smolvla,libero]==0.5.1, so LIBERO's simulator comes with it (Linux)
-          install-spec: "provael[lerobot,attest]==0.48.0"
+          install-spec: "provael[lerobot,attest]==0.49.0"
           policy: smolvla
           suite: libero
           model: HuggingFaceVLA/smolvla_libero
@@ -570,11 +570,11 @@ by default** until you trust it out of band). This is the seed of the fleet-CI /
 evidence surface.
 
 The gate is **generic across the policy/suite abstraction**. With the run settings above (`model`,
-`horizon` and the rest, on main and not yet in a release) the Action can point `policy`, `suite`
+`horizon` and the rest, new in 0.49.0) the Action can point `policy`, `suite`
 and `model` at your own checkpoint on a GPU runner. Generality is intended: CI runs the gate on the
 stub, and it has not been run on real SmolVLA × LIBERO checkpoints (the diff alone has run on one
 committed real pair, see above); no real-policy run of the Action has been made. Outside the
-Action, run the CLI and `provael gate` (on main, not yet in a release; see
+Action, run the CLI and `provael gate` (new in 0.49.0; see
 [Gate a release in CI](https://docs.provael.com/latest/ci/)).
 
 ## Calibration

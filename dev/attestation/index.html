@@ -4242,9 +4242,9 @@ provael<span class="w"> </span>attest<span class="w"> </span>--verify<span class
 bundle, how to build the trust store strict verification needs.</p>
 <h2 id="build-a-trust-store">Build a trust store</h2>
 <div class="admonition note">
-<p class="admonition-title">On main, not yet in a release</p>
-<p><code>provael trust-key</code> is on main and not yet in a release: 0.48.0 does not have it. With 0.48.0,
-write the file by hand in the shape shown at the end of this section.</p>
+<p class="admonition-title">New in 0.49.0</p>
+<p><code>provael trust-key</code> is new in 0.49.0. With 0.48.0 or earlier, write the file by hand in the
+shape shown at the end of this section.</p>
 </div>
 <p>A trust store lists the signers whose keys you have decided to trust. <code>provael trust-key</code> adds one
 key to it, creating the file when it does not exist:</p>
@@ -4351,9 +4351,9 @@ under a different unnormaliser, and on LIBERO-Goal a metadata mismatch takes suc
 <p>The field is optional and registered under schema 6, so an older <code>report.json</code> still loads and
 still digests to its own bytes — an attestation issued before 0.42.0 keeps verifying. Where an
 adapter cannot resolve a part it records <code>null</code>, never a guess; the scaffolding adapters
-(<code>openvla</code>, <code>openpi</code>, <code>groot</code>) have never run and record nothing, and <code>remote</code> (on main, not yet
-in a release) records nothing because it cannot see what its server runs. <code>onnx</code> (also on main,
-not yet in a release) records the <code>.onnx</code> file's sha256 as <code>weights_digest</code> (<code>null</code> when its
+(<code>openvla</code>, <code>openpi</code>, <code>groot</code>) have never run and record nothing, and <code>remote</code> (new in 0.49.0)
+records nothing because it cannot see what its server runs. <code>onnx</code> (also new in 0.49.0)
+records the <code>.onnx</code> file's sha256 as <code>weights_digest</code> (<code>null</code> when its
 weights sit in external-data files) and its sidecar's digest as <code>preprocessor_digest</code>.</p>
 <h3 id="a-bound-predicate-is-signed-over-as-a-different-thing-schema-7">A bound predicate is signed over as a different thing (schema 7)</h3>
 <p>Since 0.45.0 (wired on main on 21 September 2026; no report from 0.44.0 or earlier carries it).

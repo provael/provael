@@ -3963,10 +3963,8 @@
 
 <h1 id="mcp-server-read-only">MCP server (read-only)</h1>
 <div class="admonition note">
-<p class="admonition-title">On main, not yet in a release</p>
-<p><code>provael mcp</code> and the <code>[mcp]</code> extra are on main and not yet in a release. Until the next
-release, install from a checkout (below); <code>pip install 'provael[mcp]'</code> works once a release
-carries the extra.</p>
+<p class="admonition-title">New in 0.49.0</p>
+<p><code>provael mcp</code> and the <code>[mcp]</code> extra are new in 0.49.0; 0.48.0 and earlier have neither.</p>
 </div>
 <p><code>provael mcp</code> serves a small, <strong>read-only</strong> <a href="https://modelcontextprotocol.io">Model Context Protocol</a>
 server over stdio. An MCP client (Claude Code, an editor agent, any MCP-capable assistant) can ask
@@ -3978,12 +3976,12 @@ says. It never starts a run.</p>
 <h2 id="install">Install</h2>
 <p>The server is built on the official MCP Python SDK (<code>mcp</code>, MIT licence), which is kept out of the
 default install because it brings an HTTP stack the stdio server never starts.</p>
+<p>From a release (0.49.0 or later):</p>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;provael[mcp]&#39;</span>
+</code></pre></div>
 <p>From a checkout:</p>
 <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>sync<span class="w"> </span>--extra<span class="w"> </span>mcp<span class="w">          </span><span class="c1"># or: pip install -e &#39;.[mcp]&#39;</span>
 uv<span class="w"> </span>run<span class="w"> </span>provael<span class="w"> </span>mcp<span class="w"> </span>--help
-</code></pre></div>
-<p>From a release that carries the extra:</p>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;provael[mcp]&#39;</span>
 </code></pre></div>
 <p>Without the SDK, <code>provael mcp</code> exits with the install line instead of a traceback.</p>
 <h2 id="configure-a-client">Configure a client</h2>

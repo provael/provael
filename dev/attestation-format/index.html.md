@@ -10,8 +10,8 @@ check an implementation against. [Signed attestation](https://docs.provael.com/l
 for; this page is only about the bytes. The rules are read off `src/provael/attest.py`
 (`signed_record`, `record_signing_message`, `verify_bundle`), and
 `tests/test_attestation_vectors.py` rebuilds the message from this page's rules independently of
-that code and checks the two agree. The vectors, the published schemas and that test are on main,
-not yet in a release.
+that code and checks the two agree. The vectors, the published schemas and that test are new in
+0.49.0.
 
 ## What you need
 

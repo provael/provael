@@ -4304,6 +4304,14 @@ intervals; it re-measured nothing, so <code>measuredWith</code> still reads 0.41
 so eight tags separate the two. The headline it describes is still uncalibrated, the campaign is
 still paused until the predicate is calibrated (#136), and the lane's pin moved to 0.48.0 with 0
 of 80 banked.</p>
+<p><strong>Update, 7 December 2026: eight behind, still <code>isStale: true</code>.</strong> 0.49.0 carries adoption work
+(<code>provael gate</code>, <code>--json</code> on every command, the policy server protocol and a GPU container image,
+all listed in its changelog section) and <code>provael calibrate --pin-init-states</code>, which the GPU arm's
+pinned <code>calibrate</code> stage needs; it re-measured nothing, so <code>measuredWith</code> still reads 0.41.2 and
+<code>releasesBehind</code> reads 8 against a window of 2. That count is minor releases: 0.42.1 was a patch,
+so nine tags separate the two. The headline it describes is still uncalibrated, the campaign is
+still paused until the predicate is calibrated (#136), and the lane's pin moved to 0.49.0 with 0
+of 80 banked.</p>
 <h3 id="what-changed-instead">What changed instead</h3>
 <p>The <strong>claim</strong> moved, not the threshold. <code>STALE_DAYS</code> is still 7, because seven days genuinely is old
 for a currency claim and the badge reddening at that point is correct. What was wrong was the

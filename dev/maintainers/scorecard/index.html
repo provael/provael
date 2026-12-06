@@ -4044,7 +4044,7 @@ below.</p>
 <tr>
 <td>Signed-Releases</td>
 <td>8</td>
-<td>Yes, gradually, from the first release after 0.48.0</td>
+<td>Yes, gradually, from 0.49.0</td>
 </tr>
 <tr>
 <td>Pinned-Dependencies</td>
@@ -4091,11 +4091,11 @@ provenance" on each of the five.</p>
 for a <code>*.intoto.jsonl</code> SLSA provenance asset, or for a GitHub immutable release; the five releases are
 averaged and the average rounded down.</p>
 <p><strong>What changes it:</strong> <code>release.yml</code> copies the build-provenance attestation it already makes into
-the release as <code>provael-X.Y.Z.intoto.jsonl</code> (<a href="../../verify-release/">Verify a release</a>), from the
-first release after 0.48.0; 0.48.0 and every release before it have none. With the arithmetic
+the release as <code>provael-X.Y.Z.intoto.jsonl</code> (<a href="../../verify-release/">Verify a release</a>), from
+0.49.0; 0.48.0 and every release before it have none. With the arithmetic
 above, one such release among the last five gives (10 + 4 × 8) / 5 = 8.4, so 8; two give 8.8, so 8;
-three give 9.2, so 9; four give 9.6, so 9; five give 10. The score stays 8 for the first two
-releases after 0.48.0 and reaches 10 only once five consecutive releases carry the file, if nothing
+three give 9.2, so 9; four give 9.6, so 9; five give 10. The score stays 8 for 0.49.0 and the
+release after it, and reaches 10 only once five consecutive releases carry the file, if nothing
 else about them changes.</p>
 <p>GitHub's immutable releases would also count as 10 per release. That is a repository setting, an
 admin decision with its own cost (a release cannot be amended after publication), and it is not

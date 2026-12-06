@@ -3953,10 +3953,9 @@
 
 <h1 id="gate-a-release-in-ci">Gate a release in CI</h1>
 <div class="admonition note">
-<p class="admonition-title">On main, not yet in a release</p>
-<p><code>provael gate</code> and <code>provael attack --fail-on</code> are on main and not yet in a release:
-<code>pip install provael</code> installs 0.48.0, which has neither. The GitHub Action's gate is
-released.</p>
+<p class="admonition-title">New in 0.49.0</p>
+<p><code>provael gate</code> and <code>provael attack --fail-on</code> are new in 0.49.0; 0.48.0 and earlier have
+neither. The GitHub Action's gate is older.</p>
 </div>
 <p>A Provael run measures. Something else has to decide whether that measurement fails the job.
 The GitHub Action and <code>provael gate</code> apply the rule below in full; <code>provael attack --fail-on</code>
@@ -3997,6 +3996,10 @@ Its options mirror the Action's inputs: <code>--threshold</code>, <code>--baseli
 <code>--no-fail-on-regression</code>, <code>--protocol</code> (the protocol whose critical attacks the regression diff
 also gates on their own slices) and <code>--release-mode</code>. The rule lives in one module,
 <code>provael.gate</code>, and a test holds it to the Action's own copy case by case.</p>
+<p>From 0.49.0 every template in
+<a href="https://github.com/provael/provael/tree/main/examples/ci"><code>examples/ci/</code></a> for a system other than
+GitHub (Jenkins, CircleCI, Buildkite, GitLab, Azure Pipelines and a plain-container script) ends
+with <code>provael gate</code>, so each applies this rule: <a href="../ci-other/">CI outside GitHub</a>.</p>
 <h2 id="provael-attack-fail-on"><code>provael attack --fail-on</code></h2>
 <p><code>provael attack</code> exits 0 whenever the run completes, even when its release decision is <code>fail</code>.
 That stays the default until 1.0. To fail the command itself on the decision:</p>
@@ -4010,7 +4013,7 @@ the threshold, a baseline, or whether anything adversarial was measured. For tho
 <h2 id="exit-codes">Exit codes</h2>
 <p>The full list, command by command, is on <a href="../exit-codes/">Exit codes</a>.</p>
 <h2 id="reading-the-result-from-a-script">Reading the result from a script</h2>
-<p>Every command takes <code>--json</code> (on main, not yet in a release). <code>provael gate --json</code> prints one JSON
+<p>Every command takes <code>--json</code> (from 0.49.0). <code>provael gate --json</code> prints one JSON
 document on stdout, with <code>passed</code>, <code>errors</code> and <code>notes</code> under <code>result</code>, and an <code>error</code> object when
 it exits non-zero; the exit codes are the same. See <a href="../json-output/">JSON output</a>.</p>
 

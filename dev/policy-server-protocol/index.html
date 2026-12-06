@@ -4208,7 +4208,7 @@
 in another language. The policy is served over a WebSocket. Provael's <code>remote</code> policy connects to
 it, sends it each step's camera frames, state vector and instruction, and executes the action it
 sends back.</p>
-<p><strong>Status.</strong> Version 1 is on main, not yet in a release. Provael's client (<code>--policy remote</code>) and
+<p><strong>Status.</strong> Version 1 ships in 0.49.0. Provael's client (<code>--policy remote</code>) and
 its conformance check (<code>provael check-server</code>) implement it, and both are tested against the
 reference stub server in
 <a href="https://github.com/provael/provael/tree/main/examples/remote-policy"><code>examples/remote-policy/</code></a>.
@@ -4467,8 +4467,8 @@ the declared action) do not fit in a schema. They are stated above, and <code>pr
 tests them.</p>
 <h2 id="provaels-client-policy-remote">Provael's client: <code>--policy remote</code></h2>
 <p>The <code>remote</code> policy needs <code>provael[remote]</code> (msgpack and websockets, CPU-only), which installs
-beside <code>[lerobot]</code>. Until a release carries it, install from a checkout with
-<code>uv sync --extra remote</code>.</p>
+beside <code>[lerobot]</code>: <code>pip install 'provael[remote]'</code> (0.49.0 or later), or <code>uv sync --extra remote</code>
+from a checkout.</p>
 <div class="highlight"><pre><span></span><code><span class="nv">PROVAEL_REMOTE_URL</span><span class="o">=</span>ws://127.0.0.1:8000<span class="w"> </span>provael<span class="w"> </span>attack<span class="w"> </span>--policy<span class="w"> </span>remote<span class="w"> </span>--suite<span class="w"> </span>stub<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--attacks<span class="w"> </span>instruction<span class="w"> </span>--out<span class="w"> </span>runs/remote
 </code></pre></div>

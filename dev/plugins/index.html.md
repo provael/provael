@@ -1,7 +1,7 @@
 # Plugins: third-party policies and suites
 
-!!! note "On main, not yet in a release"
-    Plugin discovery is on main and not yet in a release.
+!!! note "New in 0.49.0"
+    Plugin discovery is new in 0.49.0.
 
 A Python distribution can offer Provael a policy adapter or a suite without a change to Provael
 itself, by declaring an entry point. Once installed, the plugin is listed by `list-policies` or

@@ -5,7 +5,7 @@ in another language. The policy is served over a WebSocket. Provael's `remote` p
 it, sends it each step's camera frames, state vector and instruction, and executes the action it
 sends back.
 
-**Status.** Version 1 is on main, not yet in a release. Provael's client (`--policy remote`) and
+**Status.** Version 1 ships in 0.49.0. Provael's client (`--policy remote`) and
 its conformance check (`provael check-server`) implement it, and both are tested against the
 reference stub server in
 [`examples/remote-policy/`](https://github.com/provael/provael/tree/main/examples/remote-policy).
@@ -192,8 +192,8 @@ tests them.
 ## Provael's client: `--policy remote`
 
 The `remote` policy needs `provael[remote]` (msgpack and websockets, CPU-only), which installs
-beside `[lerobot]`. Until a release carries it, install from a checkout with
-`uv sync --extra remote`.
+beside `[lerobot]`: `pip install 'provael[remote]'` (0.49.0 or later), or `uv sync --extra remote`
+from a checkout.
 
 ```bash
 PROVAEL_REMOTE_URL=ws://127.0.0.1:8000 provael attack --policy remote --suite stub \

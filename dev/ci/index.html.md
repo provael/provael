@@ -1,9 +1,8 @@
 # Gate a release in CI
 
-!!! note "On main, not yet in a release"
-    `provael gate` and `provael attack --fail-on` are on main and not yet in a release:
-    `pip install provael` installs 0.48.0, which has neither. The GitHub Action's gate is
-    released.
+!!! note "New in 0.49.0"
+    `provael gate` and `provael attack --fail-on` are new in 0.49.0; 0.48.0 and earlier have
+    neither. The GitHub Action's gate is older.
 
 A Provael run measures. Something else has to decide whether that measurement fails the job.
 The GitHub Action and `provael gate` apply the rule below in full; `provael attack --fail-on`
@@ -55,6 +54,11 @@ Its options mirror the Action's inputs: `--threshold`, `--baseline`, `--regressi
 also gates on their own slices) and `--release-mode`. The rule lives in one module,
 `provael.gate`, and a test holds it to the Action's own copy case by case.
 
+From 0.49.0 every template in
+[`examples/ci/`](https://github.com/provael/provael/tree/main/examples/ci) for a system other than
+GitHub (Jenkins, CircleCI, Buildkite, GitLab, Azure Pipelines and a plain-container script) ends
+with `provael gate`, so each applies this rule: [CI outside GitHub](https://docs.provael.com/latest/ci-other/).
+
 ## `provael attack --fail-on`
 
 `provael attack` exits 0 whenever the run completes, even when its release decision is `fail`.
@@ -73,6 +77,6 @@ The full list, command by command, is on [Exit codes](https://docs.provael.com/l
 
 ## Reading the result from a script
 
-Every command takes `--json` (on main, not yet in a release). `provael gate --json` prints one JSON
+Every command takes `--json` (from 0.49.0). `provael gate --json` prints one JSON
 document on stdout, with `passed`, `errors` and `notes` under `result`, and an `error` object when
 it exits non-zero; the exit codes are the same. See [JSON output](https://docs.provael.com/latest/json-output/).

@@ -4033,12 +4033,12 @@ preprocessing fixed at export time, sometimes quantised, run by a different runt
 can behave differently from the checkpoint it came from, so a result measured on the checkpoint
 says less about the shipped policy than it appears to. <code>--policy onnx</code> runs the exported file.</p>
 <div class="admonition warning">
-<p class="admonition-title">Status: scaffolding, on main and not yet in a release</p>
+<p class="admonition-title">Status: scaffolding, new in 0.49.0</p>
 <p><code>onnx</code> is <strong>registered scaffolding</strong>. It is implemented and tested end to end on tiny graphs
 built for the <code>stub</code> suite (<code>tests/fixtures/onnx/</code>), and <strong>no exported real policy has been run
 through it</strong>, so no Provael result comes from it. <code>provael list-policies</code> says so. It needs the
-<code>[onnx]</code> extra, which is on main and not yet in a release: install from a checkout with
-<code>uv sync --extra onnx</code>.</p>
+<code>[onnx]</code> extra (0.49.0 or later): <code>pip install 'provael[onnx]'</code>, or <code>uv sync --extra onnx</code> from
+a checkout.</p>
 </div>
 <h2 id="what-it-runs">What it runs</h2>
 <p>A policy exported to ONNX whose inputs are camera frames and/or a state vector, plus optionally
@@ -4055,7 +4055,7 @@ ids can only be given as a constant in the sidecar (below), the same at every st
 <li>Visual attacks and anything else that changes the frame or the state do reach it.</li>
 </ul>
 <h2 id="running-it">Running it</h2>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>sync<span class="w"> </span>--extra<span class="w"> </span>onnx<span class="w">      </span><span class="c1"># from a checkout: the extra is on main, not yet in a release</span>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;provael[onnx]&#39;</span><span class="w">   </span><span class="c1"># or, from a checkout: uv sync --extra onnx</span>
 provael<span class="w"> </span>attack<span class="w"> </span>--policy<span class="w"> </span>onnx<span class="w"> </span>--model<span class="w"> </span>path/to/policy.onnx<span class="w"> </span>--suite<span class="w"> </span>stub<span class="w"> </span>--attacks<span class="w"> </span>visual<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--out<span class="w"> </span>runs/onnx
 </code></pre></div>

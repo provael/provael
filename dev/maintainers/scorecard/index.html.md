@@ -19,7 +19,7 @@ below.
 
 | Check | Score | Moves with the supply-chain change of December 2026? |
 | --- | --- | --- |
-| Signed-Releases | 8 | Yes, gradually, from the first release after 0.48.0 |
+| Signed-Releases | 8 | Yes, gradually, from 0.49.0 |
 | Pinned-Dependencies | 8 | No |
 | CII-Best-Practices | 5 | No |
 | Branch-Protection | 4 | No |
@@ -39,11 +39,11 @@ for a `*.intoto.jsonl` SLSA provenance asset, or for a GitHub immutable release;
 averaged and the average rounded down.
 
 **What changes it:** `release.yml` copies the build-provenance attestation it already makes into
-the release as `provael-X.Y.Z.intoto.jsonl` ([Verify a release](https://docs.provael.com/latest/verify-release/)), from the
-first release after 0.48.0; 0.48.0 and every release before it have none. With the arithmetic
+the release as `provael-X.Y.Z.intoto.jsonl` ([Verify a release](https://docs.provael.com/latest/verify-release/)), from
+0.49.0; 0.48.0 and every release before it have none. With the arithmetic
 above, one such release among the last five gives (10 + 4 × 8) / 5 = 8.4, so 8; two give 8.8, so 8;
-three give 9.2, so 9; four give 9.6, so 9; five give 10. The score stays 8 for the first two
-releases after 0.48.0 and reaches 10 only once five consecutive releases carry the file, if nothing
+three give 9.2, so 9; four give 9.6, so 9; five give 10. The score stays 8 for 0.49.0 and the
+release after it, and reaches 10 only once five consecutive releases carry the file, if nothing
 else about them changes.
 
 GitHub's immutable releases would also count as 10 per release. That is a repository setting, an

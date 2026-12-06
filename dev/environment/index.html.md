@@ -59,7 +59,7 @@ Off by default, and not the paid tier.
 
 ## The remote policy client
 
-Read by `--policy remote` (the `[remote]` extra, on main and not yet in a release); `provael
+Read by `--policy remote` (the `[remote]` extra, new in 0.49.0); `provael
 check-server` takes its address and timeouts as flags instead.
 
 | Variable | What it does | Recorded |

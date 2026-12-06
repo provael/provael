@@ -3936,7 +3936,7 @@ workflow's identity, not a key.</p>
 <div class="admonition warning">
 <p class="admonition-title">Which releases carry what</p>
 <p>The container image signature, its provenance and SBOM attestations, the <code>.intoto.jsonl</code>
-provenance file and the OpenVEX document start with <strong>the first release after 0.48.0</strong>. No image
+provenance file and the OpenVEX document start with <strong>0.49.0</strong>. No image
 pushed up to and including 0.48.0 is signed or attested, and no release up to and including
 0.48.0 has an <code>.intoto.jsonl</code> or an OpenVEX asset: the image commands and the <code>--bundle</code> command
 below fail for those, and they should. The release assets' attestations in GitHub's store and
@@ -3975,43 +3975,43 @@ their cosign bundles are older; the table says from which release.</p>
 <td>Release</td>
 <td><code>provael-X.Y.Z.intoto.jsonl</code> (the provenance above, as a file)</td>
 <td><code>release.yml</code>, <code>github-release</code></td>
-<td>the first release after 0.48.0 onward</td>
+<td>0.49.0 onward</td>
 </tr>
 <tr>
 <td>Release</td>
 <td><code>provael-X.Y.Z.openvex.json</code> (OpenVEX)</td>
 <td><code>release.yml</code>, from <code>vex/provael.openvex.json</code></td>
-<td>the first release after 0.48.0 onward</td>
+<td>0.49.0 onward</td>
 </tr>
 <tr>
 <td>Container image</td>
 <td>cosign signature over the image digest</td>
 <td><code>docker-publish.yml</code>, <code>sign</code> (<code>sign-gpu</code> for <code>-gpu</code>)</td>
-<td>the first release after 0.48.0 onward</td>
+<td>0.49.0 onward</td>
 </tr>
 <tr>
 <td>Container image</td>
 <td>SLSA build provenance, pushed to GHCR and GitHub's store</td>
 <td><code>docker-publish.yml</code>, <code>sign</code> (<code>sign-gpu</code> for <code>-gpu</code>)</td>
-<td>the first release after 0.48.0 onward</td>
+<td>0.49.0 onward</td>
 </tr>
 <tr>
 <td>Container image</td>
 <td>CycloneDX SBOM attestation, pushed to GHCR and GitHub's store</td>
 <td><code>docker-publish.yml</code>, <code>sbom</code> and <code>sign</code> (<code>sbom-gpu</code> and <code>sign-gpu</code> for <code>-gpu</code>)</td>
-<td>the first release after 0.48.0 onward</td>
+<td>0.49.0 onward</td>
 </tr>
 </tbody>
 </table>
 <h2 id="the-container-images">The container images</h2>
 <p>Two images share <code>ghcr.io/provael/provael</code>. <code>X.Y.Z</code> is the CPU core, multi-arch (amd64 and arm64).
-<code>X.Y.Z-gpu</code> adds the <code>[lerobot]</code> extra on a CUDA 12.8 runtime base, amd64 only; it is on main and
-not yet in a release, and this project has built it but never run it on a GPU
+<code>X.Y.Z-gpu</code> adds the <code>[lerobot]</code> extra on a CUDA 12.8 runtime base, amd64 only; it is new in
+0.49.0, and this project has built it but never run it on a GPU
 (<a href="../any-stack/#the-gpu-image">Provael from any stack</a>). Each is signed and attested over its own
 digest by the same workflow identity, so every command below verifies either: resolve the tag you
 pulled.</p>
 <p><code>docker-publish.yml</code> runs when <code>release.yml</code> calls it, as that workflow's last job, after the GitHub
-release exists; a tag <code>release.yml</code> refuses gets no image. (On main and not yet in a release; up to
+release exists; a tag <code>release.yml</code> refuses gets no image. (From 0.49.0; up to
 and including 0.48.0 it ran on the tag push.) It runs as a reusable workflow from the tag's own
 commit, and Sigstore takes the certificate identity from the called workflow, so the identity below
 still names <code>docker-publish.yml</code> at the tag, not <code>release.yml</code>.</p>
@@ -4100,7 +4100,7 @@ were signed with cosign 3.0.6). cosign 3.x reads it by default; cosign 2.4 or la
 made the attestation: one JSON line, one attestation whose subjects are the wheel, the sdist, the
 CycloneDX SBOM, the OpenVEX document and <code>SHA256SUMS</code>. It is copied into the release unchanged; it
 adds no signature of its own. <code>gh attestation verify --bundle</code> accepts a JSON-lines file.</p>
-<p><code>SHA256SUMS</code> lists the wheel, the sdist, the SBOM and (from the first release after 0.48.0) the
+<p><code>SHA256SUMS</code> lists the wheel, the sdist, the SBOM and (from 0.49.0) the
 OpenVEX document, and is itself signed and attested, so once that one file is verified
 <code>sha256sum -c SHA256SUMS</code> checks the rest.</p>
 <h2 id="openvex-provaels-own-dependency-advisories">OpenVEX: Provael's own dependency advisories</h2>

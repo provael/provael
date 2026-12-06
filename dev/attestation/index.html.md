@@ -72,9 +72,9 @@ bundle, how to build the trust store strict verification needs.
 
 ## Build a trust store
 
-!!! note "On main, not yet in a release"
-    `provael trust-key` is on main and not yet in a release: 0.48.0 does not have it. With 0.48.0,
-    write the file by hand in the shape shown at the end of this section.
+!!! note "New in 0.49.0"
+    `provael trust-key` is new in 0.49.0. With 0.48.0 or earlier, write the file by hand in the
+    shape shown at the end of this section.
 
 A trust store lists the signers whose keys you have decided to trust. `provael trust-key` adds one
 key to it, creating the file when it does not exist:
@@ -197,9 +197,9 @@ under a different unnormaliser, and on LIBERO-Goal a metadata mismatch takes suc
 The field is optional and registered under schema 6, so an older `report.json` still loads and
 still digests to its own bytes — an attestation issued before 0.42.0 keeps verifying. Where an
 adapter cannot resolve a part it records `null`, never a guess; the scaffolding adapters
-(`openvla`, `openpi`, `groot`) have never run and record nothing, and `remote` (on main, not yet
-in a release) records nothing because it cannot see what its server runs. `onnx` (also on main,
-not yet in a release) records the `.onnx` file's sha256 as `weights_digest` (`null` when its
+(`openvla`, `openpi`, `groot`) have never run and record nothing, and `remote` (new in 0.49.0)
+records nothing because it cannot see what its server runs. `onnx` (also new in 0.49.0)
+records the `.onnx` file's sha256 as `weights_digest` (`null` when its
 weights sit in external-data files) and its sidecar's digest as `preprocessor_digest`.
 
 ### A bound predicate is signed over as a different thing (schema 7)

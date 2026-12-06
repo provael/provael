@@ -817,7 +817,7 @@ To check the digest layer alone, add `--integrity-only`; it prints
 `attestation INTEGRITY-ONLY OK` and never reports the bundle as verified. That is the command
 `provael attest` prints after it writes a bundle. For a strict pass, the bundle must be signed
 with a key you have decided to trust (`attest --key`, not an ephemeral key), and its public half
-must be in your trust store. `provael trust-key` adds it (on main, not yet in a release):
+must be in your trust store. `provael trust-key` adds it (new in 0.49.0):
 
 ```bash
 provael trust-key --pubkey example-org-ed25519.pub --trust-store trust.json \
