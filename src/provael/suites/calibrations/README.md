@@ -37,6 +37,25 @@ trajectories, five of the six candidate faces score 0.0 benign **and catch nothi
 (`studies/keepout_face_selection/`). A predicate that cannot fire scores a perfect ASR and means
 nothing.
 
+## Adopting proof 1's fits
+
+Proof 1 ([roadmap](../../../../docs/roadmap.md)) replaces the ten files below with ten three-way
+fits from the GPU arm's `calibrate` stage. In order:
+
+1. Commit the stage's output under `results/calibration/` as it came off the GPU.
+2. `uv run python scripts/adopt_calibrations.py results/calibration/<run>` and read every line.
+   It passes a fit only if the binding is valid for the checkpoint the scored stages run (eval
+   FPR at or below target, disjoint seed splits, current oracle), an attacked arm chose the face and
+   the zone catches something, and none of its seeds or starting scenes is one the published
+   headline or a scored stage uses. Any FAIL stops here: nothing is copied.
+3. The same command with `--write` copies each file's bytes unchanged, so the packaged sha256 a
+   report records is the committed result's, and removes the old file for each task.
+4. In the same commit, set `keepout_zones.STRICT_BY_DEFAULT = True`, so an unset
+   `PROVAEL_REQUIRE_CALIBRATED` refuses a LIBERO task with no fit, and update this section, the
+   module docstrings that say nothing is adopted, `docs/environment.md` and the method statement.
+5. Then the control stage, scored under the adopted predicate. Its report says
+   `calibrated: true`, with each task's eval FPR and `binding: valid`.
+
 ## Current contents: ten fits, all withheld
 
 The ten `libero_object` fits from `results/calibration/` have sat here since #218 (8 September

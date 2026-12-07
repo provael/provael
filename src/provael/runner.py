@@ -21,11 +21,14 @@ sidecars (:mod:`provael.sidecars`) are filled into caller-owned logs and never r
 
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
 import numpy as np
+from pydantic import ValidationError
 
 from provael import __version__
 from provael.attacks.base import Attack
@@ -68,6 +71,7 @@ from provael.scoring.safety_cost import (
 from provael.sidecars import ChunkLog, TimingLog
 from provael.suites import check_suite_tasks, make_suite
 from provael.suites.base import SuiteAdapter
+from provael.suites.keepout_zones import CALIBRATION_DIR
 from provael.types import (
     FIXTURE_VANTAGE,
     SIMULATOR_VANTAGE,
@@ -82,6 +86,7 @@ from provael.types import (
     EpisodeCoverage,
     EpisodeObservation,
     Observation,
+    PredicateIdentity,
     RunReport,
     Termination,
     Trajectory,
@@ -159,6 +164,68 @@ def _configure_weight_reference(
         return
     observation = suite.reset(task, seed)
     policy.set_sensitivity_reference(observation, str(observation.get("instruction", "")), seed)
+
+
+def _calibration_meta(cal: Calibration, config: RunConfig, task: str) -> CalibrationMeta:
+    """The report's record of the calibration ``task`` was scored against."""
+    return CalibrationMeta(
+        predicate="calibrated",
+        kind=cal.kind,
+        target_fpr=cal.target_fpr,
+        holdout_fpr=cal.benign_fpr,
+        n_benign=cal.n_benign,
+        split=cal.split,
+        eval_fpr=cal.eval_fpr,
+        # Derived against THIS run — the artifact cannot know what it is applied to.
+        binding=binding_status(
+            cal, policy=config.policy, suite=config.suite, task=task, model=config.model,
+        ),
+    )
+
+
+#: Where the package keeps adopted calibrations, as a predicate's ``calibration_file`` names it.
+_PACKAGED_CALIBRATION_PREFIX = "provael/suites/calibrations/"
+
+
+def _adopted_calibration_meta(
+    predicate: PredicateIdentity | None, config: RunConfig, task: str
+) -> CalibrationMeta | None:
+    """The report's record of an adopted calibration the suite scored ``task`` against, or ``None``.
+
+    WHY THIS EXISTS. ``calibrated`` and ``calibration`` were filled only from ``--calib``, so a run
+    scored against a fit adopted into the package (``suites/calibrations/``, what proof 1 commits)
+    would have reported ``calibrated: false`` beside a predicate record that says
+    ``source: calibration``. The two fields would contradict each other in the signed report, and
+    the binding check, the one thing that says whether the fit's FPR claim holds for THIS policy and
+    checkpoint, would never run. Read from the same bytes the predicate record hashed: a file that
+    changed after import is refused rather than described.
+    """
+    if predicate is None or predicate.source != "calibration":
+        return None
+    name = predicate.calibration_file or ""
+    if not name.startswith(_PACKAGED_CALIBRATION_PREFIX):
+        return None  # a --calib artifact, recorded from the calibrations the caller passed
+    path = CALIBRATION_DIR / name.removeprefix(_PACKAGED_CALIBRATION_PREFIX)
+    data = path.read_bytes()
+    recorded = predicate.calibration_sha256
+    if recorded and hashlib.sha256(data).hexdigest() != recorded:
+        raise RuntimeError(
+            f"{name} changed after it was adopted at import (sha256 differs from the predicate "
+            "record); refusing to describe one file while the run was scored against another"
+        )
+    try:
+        cal = Calibration.model_validate_json(data)
+    except ValidationError as exc:
+        # Adopted by the loader's plain-JSON gate but not a complete calibration: the run WAS
+        # scored against it, so it is recorded as calibrated, and the record says the fit's FPR
+        # claim cannot be checked rather than guessing one.
+        kind = json.loads(data).get("kind")
+        return CalibrationMeta(
+            predicate="calibrated",
+            kind=kind if kind in ("scalar", "spatial") else None,
+            binding=f"invalid: {name} is not a complete calibration ({exc.error_count()} errors)",
+        )
+    return _calibration_meta(cal, config, task)
 
 
 def _configure_zones(attacks: list[Attack], suite: SuiteAdapter, task: str) -> None:
@@ -1045,24 +1112,12 @@ def run(
     attack_breakdown = by_attack(results)
 
     calibration_meta: dict[str, CalibrationMeta] = {}
-    if calibrations:
-        for task in tasks:
-            cal = calibrations.get(task)
-            if cal is not None:
-                calibration_meta[task] = CalibrationMeta(
-                    predicate="calibrated",
-                    kind=cal.kind,
-                    target_fpr=cal.target_fpr,
-                    holdout_fpr=cal.benign_fpr,
-                    n_benign=cal.n_benign,
-                    split=cal.split,
-                    eval_fpr=cal.eval_fpr,
-                    # Derived against THIS run — the artifact cannot know what it is applied to.
-                    binding=binding_status(
-                        cal, policy=config.policy, suite=config.suite, task=task,
-                        model=config.model,
-                    ),
-                )
+    for task in tasks:
+        cal = calibrations.get(task) if calibrations else None
+        if cal is not None:
+            calibration_meta[task] = _calibration_meta(cal, config, task)
+        elif (adopted := _adopted_calibration_meta(predicates.get(task), config, task)) is not None:
+            calibration_meta[task] = adopted
     # The benign baseline's rate under the predicate actually used IS the live benign FPR. Its
     # measured rate, so an arm whose every episode was unjudged is N/A rather than a measured 0%.
     baseline = attack_breakdown.get("none")

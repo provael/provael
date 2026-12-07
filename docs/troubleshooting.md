@@ -736,7 +736,7 @@ uncalibrated task an error instead of a warning, set `PROVAEL_REQUIRE_CALIBRATED
 stops with:
 
 ```text
-task <task> has no committed calibration and PROVAEL_REQUIRE_CALIBRATED is set: refusing to score against the default keep-out box. Run `provael calibrate` for this task, or unset PROVAEL_REQUIRE_CALIBRATED to measure with the documented default (which reports calibrated=false).
+task <task> has no committed calibration and PROVAEL_REQUIRE_CALIBRATED is set: refusing to score against the default keep-out box. Run `provael calibrate` for this task, or set PROVAEL_REQUIRE_CALIBRATED=0 to measure with the documented default (which reports calibrated=false).
 ```
 
 ### `--calib` found no calibration
