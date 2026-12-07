@@ -378,11 +378,16 @@ def test_the_reference_server_serves_inputs_read_through_rename_map_paths(stub_u
     assert np.array_equal(action, np.asarray(expected, dtype=np.float32))
 
 
-def test_an_openpi_style_libero_server_gets_both_cameras_and_the_8_value_state() -> None:
+@pytest.mark.parametrize("turned", [False, True], ids=["as rendered", "rot180"])
+def test_an_openpi_style_libero_server_gets_both_cameras_and_the_8_value_state(
+    turned: bool,
+) -> None:
     """The inputs openpi's LIBERO example sends, over a socket, decoded with openpi's own codec.
 
     The server declares what ``docs/policy-server-protocol.md`` shows for openpi's LIBERO keys (two
     224x224 cameras, an 8-value state, 7-dim actions in chunks of 10) and records what arrives.
+    With ``rot180`` entries both frames arrive turned 180 degrees before the resize, as openpi's
+    example sends them; without, as robosuite rendered them.
     """
     from provael.policies.remote import libero_state, resize_with_pad
 
@@ -408,10 +413,15 @@ def test_an_openpi_style_libero_server_gets_both_cameras_and_the_8_value_state()
 
     observation = _libero_observation()
     with serving(openpi_libero) as url:
-        adapter = RemoteAdapter(url, rename_map={
+        rename_map = {
             "raw.pixels.image2": "observation/wrist_image",
             "libero_state(raw.robot_state)": "observation/state",
-        })
+        }
+        if turned:
+            rename_map = {"rot180(image)": "observation/image",
+                          "rot180(raw.pixels.image2)": "observation/wrist_image",
+                          "libero_state(raw.robot_state)": "observation/state"}
+        adapter = RemoteAdapter(url, rename_map=rename_map)
         adapter.set_features(SuiteFeatures(action_dim=7))
         try:
             adapter.load()
@@ -424,10 +434,11 @@ def test_an_openpi_style_libero_server_gets_both_cameras_and_the_8_value_state()
     assert set(request) == {"observation/image", "observation/wrist_image", "observation/state",
                             "prompt"}
     raw = observation["raw"]
-    assert np.array_equal(request["observation/image"],
-                          resize_with_pad(observation["image"], 224, 224))
-    assert np.array_equal(request["observation/wrist_image"],
-                          resize_with_pad(raw["pixels"]["image2"][0], 224, 224))
+    main, wrist = observation["image"], raw["pixels"]["image2"][0]
+    if turned:
+        main, wrist = (np.ascontiguousarray(f[::-1, ::-1]) for f in (main, wrist))
+    assert np.array_equal(request["observation/image"], resize_with_pad(main, 224, 224))
+    assert np.array_equal(request["observation/wrist_image"], resize_with_pad(wrist, 224, 224))
     assert request["observation/state"].dtype == np.float32
     assert np.array_equal(request["observation/state"],
                           libero_state(raw["robot_state"]).astype(np.float32))

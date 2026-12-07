@@ -24,6 +24,20 @@ This adapter is that client. The verified per-step recipe is::
     }
     action_chunk = client.infer(observation)["actions"]   # (action_horizon, action_dim)
 
+ON LIBERO. When the observation carries lerobot's LIBERO observation (a ``raw`` entry with
+``pixels`` and ``robot_state``, which ``libero`` and ``vla_arena`` hand a policy; see
+:func:`~provael.policies.libero_inputs.lerobot_libero_raw`), the request is the one openpi's own
+LIBERO example builds (``examples/libero/main.py`` lines 114-141, unchanged since openpi commit
+231a1cf7): the main frame (``image``, as any attack left it) and the wrist frame
+(``raw.pixels.image2``), each turned 180 degrees (lines 115-116) and then resized with padding and
+converted to uint8 (lines 117-122), and the 8-value state of
+:func:`~provael.policies.libero_inputs.libero_state` (lines 133-139), with the four keys in that
+order. The state goes as float32, as this adapter sends every state; the example sends the float64
+robosuite gives it. Every other observation gets the request it always got. The helpers are the
+ones ``--policy remote`` applies as rename-map conversions, imported, not copied. No openpi server
+has been sent either request, and the one-env constraint below still keeps ``--policy openpi
+--suite libero`` out of a single environment.
+
 DESIGN: like the other adapters, this module imports **no** optional dependency at module scope —
 ``openpi_client`` is imported inside :meth:`load` / :meth:`act`, which raise a clear, actionable
 error when the ``[openpi]`` extra is absent. The core stays importable on a plain CPU, and
@@ -67,6 +81,7 @@ from __future__ import annotations
 
 import importlib.util
 import socket
+from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
@@ -74,6 +89,12 @@ import numpy.typing as npt
 
 from provael.policies.base import ChunkSink, PolicyAdapter
 from provael.policies.lerobot_adapter import clamp_action
+from provael.policies.libero_inputs import (
+    lerobot_libero_raw,
+    libero_state,
+    libero_wrist_frame,
+    rot180,
+)
 from provael.types import Action, Observation
 
 #: openpi's typical pre-trained input resolution (see docs/remote_inference.md).
@@ -220,7 +241,12 @@ class OpenPiAdapter(PolicyAdapter):
         The image is resized/pad-to-square to the model's input resolution via openpi's own
         ``image_tools`` (matching the training routine). A proprioceptive ``state`` is forwarded
         when the suite surfaces one; its dim is checkpoint-specific and validated server-side.
+        An observation carrying lerobot's LIBERO observation gets openpi's LIBERO request instead
+        (:meth:`_libero_observation`); every other observation gets this one, unchanged.
         """
+        raw = lerobot_libero_raw(observation)
+        if raw is not None:
+            return self._libero_observation(observation, raw, instruction)
         rgb = self._rgb(observation).astype(np.uint8)
         obs: dict[str, Any] = {
             "observation/image": self._image_tools.convert_to_uint8(
@@ -240,6 +266,29 @@ class OpenPiAdapter(PolicyAdapter):
                 self._image_tools.resize_with_pad(wrist_u8, self.resize, self.resize)
             )
         return obs
+
+    def _libero_observation(
+        self, observation: Observation, raw: Mapping[str, Any], instruction: str
+    ) -> dict[str, Any]:
+        """openpi's LIBERO request (module docstring), from lerobot's LIBERO observation ``raw``.
+
+        Both frames are turned 180 degrees before the resize, as openpi's example turns them; the
+        main frame is the observation's ``image``, so an image attack reaches the server turned
+        with it. The state is :func:`~provael.policies.libero_inputs.libero_state`, as float32.
+
+        :raises LiberoInputError: when ``raw`` lacks the wrist frame or a part of the state.
+        """
+        tools = self._image_tools
+
+        def frame(image: npt.NDArray[Any]) -> Any:
+            return tools.convert_to_uint8(tools.resize_with_pad(image, self.resize, self.resize))
+
+        return {
+            "observation/image": frame(rot180(self._rgb(observation))),
+            "observation/wrist_image": frame(rot180(libero_wrist_frame(raw))),
+            "observation/state": libero_state(raw["robot_state"]).astype(np.float32),
+            "prompt": instruction,
+        }
 
     def record_chunks(self, sink: ChunkSink | None) -> str | None:
         """Hand each chunk the policy server returns to ``sink`` (P1.5); ``None`` stops it.

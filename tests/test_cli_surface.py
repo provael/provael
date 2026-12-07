@@ -91,7 +91,6 @@ def test_command_order_is_preserved_verbatim() -> None:
         "attack", "reproduce", "report",
         "gate",  # the Action's release gate for any CI (provael.gate)
         "transfer-test", "export", "compose-video", "dossier",
-        "certify",  # hidden, deprecated alias of dossier; due out in 0.46.0, missed, now 0.50.0
         "serve", "mcp",
         "evidence-manifest", "attest",
         "trust-key",  # builds the trust store strict `attest --verify` needs
@@ -111,7 +110,7 @@ def test_the_root_options_and_hidden_commands_are_captured() -> None:
     `provael --version` lives on the root command, so a walk that starts at the sub-commands cannot
     see it. The hidden commands are read from the Typer app directly rather than through the
     generator, so a generator that quietly stopped recording `hidden` fails here instead of
-    agreeing with itself (`certify`, the deprecated alias, is the one hidden command today).
+    agreeing with itself (no command is hidden since the deprecated `certify` alias was removed).
     """
     import json
 

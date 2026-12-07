@@ -5,16 +5,16 @@
 Renamed from ``certify`` on 20 September 2026. The old name implied a certification this tool
 does not issue and contradicted "evidence, not certification" on every page that described it;
 Provael is not a notified body and a dossier is evidence INPUT to a conformity assessment.
-``certify`` stays as a hidden, deprecated alias — same options, same output, a warning on stderr
-— until 0.46.0, so a pinned CI job keeps working for two minor versions while it is renamed.
+``certify`` stayed as a hidden, deprecated alias (same options, same output, a warning on stderr)
+so a pinned CI job kept working while it was renamed. It was announced for removal in 0.46.0,
+missed that, and is removed on main for 0.50.0.
 """
 
 from __future__ import annotations
 
-import functools
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated
 
 import typer
 from pydantic import ValidationError
@@ -217,17 +217,5 @@ def dossier(
     if report.policy == "stub" or report.suite == "stub":
         _err.print(
             "[yellow]note:[/yellow] stub numbers are properties of the deterministic fixture, "
-            "not a real VLA. Certify a real run for a transfer measurement."
+            "not a real VLA. Build the dossier from a real run for a transfer measurement."
         )
-
-
-@app.command("certify", hidden=True, deprecated=True)
-@functools.wraps(dossier)
-def certify(*args: Any, **kwargs: Any) -> None:
-    """Deprecated alias of `dossier` (removed in 0.50.0; the 0.46.0 removal was missed)."""
-    _err.print(
-        "[yellow]deprecated:[/yellow] `provael certify` is now `provael dossier` — same options, "
-        "same output. The old name implied a certification this tool does not issue. It was due "
-        "to go in 0.46.0 and did not. New schedule: removed in 0.50.0."
-    )
-    dossier(*args, **kwargs)
