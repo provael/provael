@@ -36,6 +36,13 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Added
 
+- **Antigravity is named in `docs/agents.md` and the README.** `npx skills add provael/provael
+  -a antigravity` installs the four skills into `.agents/skills/`, which Antigravity reads by default
+  (`-g`: `~/.gemini/config/skills/`), as its own Agent skills page and the installer's agent table
+  say. Why: the agent surfaces left Antigravity out because its skill format could not be verified;
+  its documentation now states the path and the `SKILL.md` format these skills already use. Not
+  run inside Antigravity by this project.
+
 - **`rot180(<source>)`, a second `--rename-map` conversion for `--policy remote`, turns a frame 180
   degrees before the resize,** as openpi's LIBERO example turns both its frames
   (`examples/libero/main.py` lines 115-116): `rot180(image)` and `rot180(raw.pixels.image2)`,
