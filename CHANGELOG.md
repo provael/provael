@@ -34,6 +34,20 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ## [Unreleased]
 
+### Added
+
+- **`rot180(<source>)`, a second `--rename-map` conversion for `--policy remote`, turns a frame 180
+  degrees before the resize,** as openpi's LIBERO example turns both its frames
+  (`examples/libero/main.py` lines 115-116): `rot180(image)` and `rot180(raw.pixels.image2)`,
+  composed with a path or a top-level key, and still refusing the raw copy of the main frame.
+  `libero_state`, `rot180` and the rest moved to `provael/policies/libero_inputs.py`, shared with
+  `--policy openpi`, and `remote` re-exports them. It applies only when an entry names it: 630
+  request builds hashed before and after (the stub, reach, humanoid and LIBERO-shaped
+  observations, 15 declarations and maps, the path and `libero_state` maps among them) send all 222
+  earlier request frames byte for byte; only the 42 builds whose map names `rot180` differ. Why:
+  frames went out as robosuite renders them, upside down to a server trained on openpi's turned
+  frames, and the server had to know to turn them back.
+
 ### Removed
 
 - **The deprecated `provael certify` alias is gone; use `provael dossier`.** `certify` was renamed
@@ -41,6 +55,22 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   kept as a hidden alias that printed a warning. It was announced for removal in 0.46.0, missed
   that, and 0.49.0's warning named 0.50.0. `provael certify` now exits 2 as an unknown command. The
   internal `provael.certify` module, which builds the dossier, keeps its name.
+
+### Fixed
+
+- **`--policy openpi` sent a LIBERO observation the wrong request: no wrist camera and a 3-value
+  state.** It read the wrist frame from a top-level `wrist_image` no LIBERO suite provides and the
+  state from `ee_pos`, the end-effector position alone, and sent both frames as robosuite renders
+  them. On an observation carrying lerobot's LIBERO observation (`libero`, `vla_arena`) it now sends
+  what openpi's LIBERO example sends (`examples/libero/main.py` lines 114-141): the main frame
+  (`image`, as any attack left it) and the wrist frame (`raw.pixels.image2`), each turned 180
+  degrees, resized and made uint8, and the 8-value state, end-effector position, orientation as
+  axis-angle and two gripper joints, built by the same helpers `--policy remote` uses. The state
+  goes as float32, as before. Every other observation gets the request it got: 72 requests over
+  the stub, reach and humanoid suites hash the same before and after, and one is pinned in a test.
+  Still scaffolding: no openpi server has been sent either request, and `[openpi]` and
+  `[lerobot]` still cannot share an environment. Why: a pi0 LIBERO checkpoint served by openpi
+  reads two cameras and eight state values, so the adapter could not have served one.
 
 ## [0.49.0] — 2026-12-07
 
@@ -257,18 +287,6 @@ scheduled campaign stays paused.
   codec; no openpi server and no LIBERO policy has been run through it. Why: an openpi-style LIBERO
   server (agent view, wrist camera, 8-value state) could not be served, because the wrist frame
   and the robot state sit inside `raw`, where the rename map could not reach.
-
-- **`rot180(<source>)`, a second `--rename-map` conversion for `--policy remote`, turns a frame 180
-  degrees before the resize,** as openpi's LIBERO example turns both its frames
-  (`examples/libero/main.py` lines 115-116): `rot180(image)` and `rot180(raw.pixels.image2)`,
-  composed with a path or a top-level key, and still refusing the raw copy of the main frame.
-  `libero_state`, `rot180` and the rest moved to `provael/policies/libero_inputs.py`, shared with
-  `--policy openpi`, and `remote` re-exports them. It applies only when an entry names it: 630
-  request builds hashed before and after (the stub, reach, humanoid and LIBERO-shaped
-  observations, 15 declarations and maps, the path and `libero_state` maps among them) send all 222
-  earlier request frames byte for byte; only the 42 builds whose map names `rot180` differ. Why:
-  frames went out as robosuite renders them, upside down to a server trained on openpi's turned
-  frames, and the server had to know to turn them back.
 
 - **`provael check-server --url ws://…`** checks a running policy server against version 1: the
   handshake and metadata; one request per declared camera and state input, each response's shape,
