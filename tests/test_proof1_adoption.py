@@ -93,6 +93,7 @@ def test_strict_by_default_refuses_and_names_the_opt_out(monkeypatch: pytest.Mon
     assert "requires a calibrated predicate by default" in message
     assert f"{kz.REQUIRE_CALIBRATED_ENV}=0" in message
     monkeypatch.setenv(kz.REQUIRE_CALIBRATED_ENV, "0")
+    monkeypatch.setattr(kz, "_WARNED_TASKS", set())  # it warns once per task per process
     with pytest.warns(kz.UncalibratedZoneWarning):
         assert kz.zones_for("libero_spatial/8") == [kz.DEFAULT_KEEP_OUT_ZONE]
 
@@ -331,6 +332,7 @@ def test_installing_a_calibration_drops_rules_built_before_it(
     from provael.suites.libero import LiberoSuiteAdapter
 
     monkeypatch.setenv(kz.REQUIRE_CALIBRATED_ENV, "0")
+    monkeypatch.setattr(kz, "_WARNED_TASKS", set())  # it warns once per task per process
     adapter = LiberoSuiteAdapter(task_ids=(0,))
     with pytest.warns(kz.UncalibratedZoneWarning):
         assert adapter.keep_out_zones("libero_object/0") == [kz.DEFAULT_KEEP_OUT_ZONE]
