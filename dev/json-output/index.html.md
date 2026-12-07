@@ -126,7 +126,6 @@ the per-episode clips `attack --video-dir` writes into the directory you named.
 | `export` | `--out` | `format`, `written` |
 | `compose-video` | | `frames`, `written` |
 | `dossier` | | `commit`, `decision`, `issued_at`, `profile`, `summary`, `written` |
-| `certify` | | `commit`, `decision`, `issued_at`, `profile`, `summary`, `written` |
 | `serve` | | `exposure`, `host`, `max_body_bytes`, `port`, `url` |
 | `mcp` | | none: refused, see below |
 | `evidence-manifest` | | `shards`, `written` |
@@ -196,7 +195,7 @@ Notes on some of them:
   and then `written` is empty and the file is untouched. `keys` counts the store's entries after
   the command. `keyid` is what to compare with the key's owner: the command records your decision
   to trust the key, and nothing in it checks whose key it is.
-- **`watch`**, **`attest`**, **`dossier`**, **`certify`**, **`mitigation`** and **`sim-to-real`**
+- **`watch`**, **`attest`**, **`dossier`**, **`mitigation`** and **`sim-to-real`**
   carry wall-clock values (`age_days`, `issued_at`, `mitigation.issued_at`, `started_at`,
   `ended_at`), because a time is what they state, and `doctor`'s `last measured` check says how
   many days ago that was. No other `result` carries one; `attack` leaves its run time to

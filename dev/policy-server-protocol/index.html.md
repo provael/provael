@@ -211,8 +211,8 @@ The address is `PROVAEL_REMOTE_URL`, else `ws://$PROVAEL_REMOTE_HOST:$PROVAEL_RE
   (`"ee_pos"`). Failing that, a dotted path through nested entries (`"raw.pixels.image2"`); the
   value it reaches loses a leading axis of length 1, the batch axis lerobot's vector env adds, and
   a path that reaches nothing stops the run, naming where it stopped and what was there. Or a
-  conversion of either, written `name(source)`; the client has one, `libero_state` (below). A
-  top-level key of the exact name always wins over a path, so a map that worked before paths
+  conversion of either, written `name(source)`; the client has two, `libero_state` and `rot180`
+  (below). A top-level key of the exact name always wins over a path, so a map that worked before paths
   existed resolves as it did. Paths and conversions apply only when an entry names them: a run that
   names none sends the bytes it sent before they existed, and a test pins two such requests by
   digest.
@@ -220,8 +220,12 @@ The address is `PROVAEL_REMOTE_URL`, else `ws://$PROVAEL_REMOTE_HOST:$PROVAEL_RE
   client does (`image_tools.resize_with_pad`), so an image attack reaches the server through that
   resize. A state of another length than declared stops the run; it is never padded or cut.
 - **Orientation.** On LIBERO the client sends frames as the suite produced them, the way robosuite
-  renders them. openpi's own LIBERO example turns both its frames 180 degrees before sending, so a
-  server trained on turned frames has to turn them itself.
+  renders them, unless an entry turns them. openpi's own LIBERO example turns both its frames 180
+  degrees before resizing and sending them (`examples/libero/main.py` lines 115-116), and
+  `rot180(<source>)`, on main and not yet in a release, does the same to a frame, before the
+  resize, as there: `rot180(image)` for
+  the main frame, `rot180(raw.pixels.image2)` for the wrist camera. A frame turned this way still
+  carries whatever an image attack wrote into `image`, turned with it.
 - **On LIBERO.** With no `--rename-map`, the client feeds what the top of the suite's observation
   offers: one camera, the suite's main frame (`image`), and a 3-value state, the end-effector
   position (`ee_pos`). The main frame always comes from `image`, never from `raw.pixels.image`:
@@ -293,24 +297,28 @@ Then run `provael check-server` against it before pointing a run at it: the chec
 dtype and row count the policy actually returns, which is the part of the declaration easiest to
 get wrong.
 
-openpi's LIBERO example sends two cameras and an 8-value state (end-effector position,
-orientation as axis-angle, two gripper joints), so a policy that reads those inputs declares
-`STATE_DIM` as 8. With `--suite libero`, two rename-map entries feed this declaration from the suite's
-observation ([on LIBERO](https://docs.provael.com/latest/policy-server-protocol/#provaels-client-policy-remote)); the first camera needs no entry, because
-it takes the suite's main frame by position:
+openpi's LIBERO example sends two cameras, both turned 180 degrees, and an 8-value state
+(end-effector position, orientation as axis-angle, two gripper joints), so a policy that reads
+those inputs declares `STATE_DIM` as 8. With `--suite libero`, three rename-map entries feed this
+declaration from the suite's observation the way that example does
+([on LIBERO](https://docs.provael.com/latest/policy-server-protocol/#provaels-client-policy-remote)):
 
 ```bash
 PROVAEL_REMOTE_URL=ws://<gpu-host>:8000 provael attack --policy remote --suite libero \
-    --rename-map '{"raw.pixels.image2": "observation/wrist_image",
+    --rename-map '{"rot180(image)": "observation/image",
+                   "rot180(raw.pixels.image2)": "observation/wrist_image",
                    "libero_state(raw.robot_state)": "observation/state"}' \
     --attacks instruction --out runs/remote-libero
 ```
 
-A test sends this request over a localhost socket to a server that declares these keys, decodes it
-with openpi's codec and checks each input against what the suite's observation holds. That server
-is a test fixture and the observation is built without the simulator: no openpi server and no
-LIBERO policy has been run through these entries. The frames go out as robosuite renders them, not
-turned the way openpi's example turns them.
+Drop the two `rot180(...)` entries for a server that expects frames as robosuite renders them, or
+on 0.49.0, which does not have `rot180` (it is on main and not yet in a release); the main frame
+then needs no entry, because it takes `image` by position. A test sends both requests
+over a localhost socket to a server that declares these keys, decodes them with openpi's codec and
+checks each input against what the suite's observation holds; another checks that the turned
+request carries the same arrays `--policy openpi` builds from the same observation. That server is
+a test fixture and the observation is built without the simulator: no openpi server and no LIBERO
+policy has been run through these entries.
 
 ## The reference server
 

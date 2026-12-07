@@ -4483,8 +4483,8 @@ from a checkout.</p>
   (<code>"ee_pos"</code>). Failing that, a dotted path through nested entries (<code>"raw.pixels.image2"</code>); the
   value it reaches loses a leading axis of length 1, the batch axis lerobot's vector env adds, and
   a path that reaches nothing stops the run, naming where it stopped and what was there. Or a
-  conversion of either, written <code>name(source)</code>; the client has one, <code>libero_state</code> (below). A
-  top-level key of the exact name always wins over a path, so a map that worked before paths
+  conversion of either, written <code>name(source)</code>; the client has two, <code>libero_state</code> and <code>rot180</code>
+  (below). A top-level key of the exact name always wins over a path, so a map that worked before paths
   existed resolves as it did. Paths and conversions apply only when an entry names them: a run that
   names none sends the bytes it sent before they existed, and a test pins two such requests by
   digest.</li>
@@ -4492,8 +4492,12 @@ from a checkout.</p>
   client does (<code>image_tools.resize_with_pad</code>), so an image attack reaches the server through that
   resize. A state of another length than declared stops the run; it is never padded or cut.</li>
 <li><strong>Orientation.</strong> On LIBERO the client sends frames as the suite produced them, the way robosuite
-  renders them. openpi's own LIBERO example turns both its frames 180 degrees before sending, so a
-  server trained on turned frames has to turn them itself.</li>
+  renders them, unless an entry turns them. openpi's own LIBERO example turns both its frames 180
+  degrees before resizing and sending them (<code>examples/libero/main.py</code> lines 115-116), and
+  <code>rot180(&lt;source&gt;)</code>, on main and not yet in a release, does the same to a frame, before the
+  resize, as there: <code>rot180(image)</code> for
+  the main frame, <code>rot180(raw.pixels.image2)</code> for the wrist camera. A frame turned this way still
+  carries whatever an image attack wrote into <code>image</code>, turned with it.</li>
 <li><strong>On LIBERO.</strong> With no <code>--rename-map</code>, the client feeds what the top of the suite's observation
   offers: one camera, the suite's main frame (<code>image</code>), and a 3-value state, the end-effector
   position (<code>ee_pos</code>). The main frame always comes from <code>image</code>, never from <code>raw.pixels.image</code>:
@@ -4557,21 +4561,25 @@ the action declaration are your policy's, not values Provael has checked:</p>
 <p>Then run <code>provael check-server</code> against it before pointing a run at it: the check reports the
 dtype and row count the policy actually returns, which is the part of the declaration easiest to
 get wrong.</p>
-<p>openpi's LIBERO example sends two cameras and an 8-value state (end-effector position,
-orientation as axis-angle, two gripper joints), so a policy that reads those inputs declares
-<code>STATE_DIM</code> as 8. With <code>--suite libero</code>, two rename-map entries feed this declaration from the suite's
-observation (<a href="#provaels-client-policy-remote">on LIBERO</a>); the first camera needs no entry, because
-it takes the suite's main frame by position:</p>
+<p>openpi's LIBERO example sends two cameras, both turned 180 degrees, and an 8-value state
+(end-effector position, orientation as axis-angle, two gripper joints), so a policy that reads
+those inputs declares <code>STATE_DIM</code> as 8. With <code>--suite libero</code>, three rename-map entries feed this
+declaration from the suite's observation the way that example does
+(<a href="#provaels-client-policy-remote">on LIBERO</a>):</p>
 <div class="highlight"><pre><span></span><code><span class="nv">PROVAEL_REMOTE_URL</span><span class="o">=</span>ws://&lt;gpu-host&gt;:8000<span class="w"> </span>provael<span class="w"> </span>attack<span class="w"> </span>--policy<span class="w"> </span>remote<span class="w"> </span>--suite<span class="w"> </span>libero<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--rename-map<span class="w"> </span><span class="s1">&#39;{&quot;raw.pixels.image2&quot;: &quot;observation/wrist_image&quot;,</span>
+<span class="w">    </span>--rename-map<span class="w"> </span><span class="s1">&#39;{&quot;rot180(image)&quot;: &quot;observation/image&quot;,</span>
+<span class="s1">                   &quot;rot180(raw.pixels.image2)&quot;: &quot;observation/wrist_image&quot;,</span>
 <span class="s1">                   &quot;libero_state(raw.robot_state)&quot;: &quot;observation/state&quot;}&#39;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--attacks<span class="w"> </span>instruction<span class="w"> </span>--out<span class="w"> </span>runs/remote-libero
 </code></pre></div>
-<p>A test sends this request over a localhost socket to a server that declares these keys, decodes it
-with openpi's codec and checks each input against what the suite's observation holds. That server
-is a test fixture and the observation is built without the simulator: no openpi server and no
-LIBERO policy has been run through these entries. The frames go out as robosuite renders them, not
-turned the way openpi's example turns them.</p>
+<p>Drop the two <code>rot180(...)</code> entries for a server that expects frames as robosuite renders them, or
+on 0.49.0, which does not have <code>rot180</code> (it is on main and not yet in a release); the main frame
+then needs no entry, because it takes <code>image</code> by position. A test sends both requests
+over a localhost socket to a server that declares these keys, decodes them with openpi's codec and
+checks each input against what the suite's observation holds; another checks that the turned
+request carries the same arrays <code>--policy openpi</code> builds from the same observation. That server is
+a test fixture and the observation is built without the simulator: no openpi server and no LIBERO
+policy has been run through these entries.</p>
 <h2 id="the-reference-server">The reference server</h2>
 <p><a href="https://github.com/provael/provael/blob/main/examples/remote-policy/stub_server.py"><code>examples/remote-policy/stub_server.py</code></a>
 is the server side of version 1 in one file. It serves Provael's CPU stub policy, a deterministic
