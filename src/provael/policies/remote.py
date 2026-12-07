@@ -30,8 +30,9 @@ second ``wrist_image``, and the state ``state``, ``proprio`` or ``ee_pos``. A re
 a top-level observation key; failing that, a dotted path through nested mappings
 (``raw.pixels.image2``), whose value loses the leading batch axis of length 1 that lerobot's vector
 env adds; or a conversion from :data:`CONVERSIONS` applied to such a source
-(``libero_state(raw.robot_state)``). A top-level key of the exact name always wins, so every map
-that worked before paths existed resolves as it did. A frame at another size than declared is
+(``libero_state(raw.robot_state)``, ``rot180(raw.pixels.image2)``). A top-level key of the exact
+name always wins, so every map that worked before paths existed resolves as it did. A frame at
+another size than declared is
 resized with zero padding the way openpi's client does
 (``openpi_client.image_tools.resize_with_pad``), so an image attack reaches the server through
 that resize. A state of another length than declared is refused, never padded or cut.
@@ -40,9 +41,9 @@ ON LIBERO. The suite's top level offers one camera (``image``) and the 3-value `
 all the fallback feeds, as before. The wrist frame (``raw.pixels.image2``) and openpi's 8-value
 LIBERO state (``libero_state(raw.robot_state)``) are reached only through a rename-map entry. The
 path to the main frame's raw copy is refused, because image attacks edit ``image`` and not ``raw``.
-Frames go out as robosuite renders them; openpi's LIBERO example turns both 180 degrees before
-sending, so a server trained on turned frames turns them itself. ``tests/test_remote_protocol.py``
-pins all of this.
+Frames go out as robosuite renders them unless an entry turns them: openpi's LIBERO example turns
+both 180 degrees before sending, and ``rot180(image)`` / ``rot180(raw.pixels.image2)`` do the same,
+before the resize, as there. ``tests/test_remote_protocol.py`` pins all of this.
 
 TRANSPORT. One connection per run. Version 1 requests carry no episode boundary, so a server
 answers each request from that request alone. A timeout, a dropped connection or an error frame
@@ -53,7 +54,6 @@ retried, because a retried request is a second draw the report would not show.
 from __future__ import annotations
 
 import importlib.util
-import math
 import os
 import re
 from collections.abc import Callable, Mapping
@@ -64,6 +64,14 @@ import numpy.typing as npt
 from PIL import Image
 
 from provael.policies.base import ChunkSink, PolicyAdapter
+from provael.policies.libero_inputs import (
+    RAW_KEY,
+    LiberoInputError,
+    libero_state,
+    quat2axisangle,
+    rot180,
+    unbatched,
+)
 from provael.policies.remote_protocol import (
     CLOSE_TIMEOUT,
     INSTALL_HINT,
@@ -292,76 +300,19 @@ def resize_with_pad(image: npt.NDArray[np.uint8], height: int, width: int) -> np
     return np.asarray(canvas, dtype=np.uint8)
 
 
-def quat2axisangle(quat: npt.ArrayLike) -> npt.NDArray[np.float64]:
-    """An x-y-z-w unit quaternion as an axis-angle vector (the axis scaled by the angle).
+#: Conversions a ``--rename-map`` source can apply, written ``name(<source>)``, from
+#: :mod:`provael.policies.libero_inputs`. Each takes the value its inner source names and returns
+#: the value sent; none is ever applied unasked.
+CONVERSIONS: dict[str, Callable[[object], object]] = {
+    "libero_state": libero_state,
+    "rot180": rot180,
+}
 
-    openpi's LIBERO example's ``_quat2axisangle`` (``examples/libero/main.py``, read 6 December
-    2026), itself copied from robosuite's ``transform_utils.quat2axisangle``: ``w`` clipped to
-    [-1, 1], and a rotation whose ``sqrt(1 - w*w)`` is exactly zero gives zeros. Computed in
-    float64, as there, and without editing ``quat`` (openpi's clips its argument in place).
-    """
-    q = np.asarray(quat, dtype=np.float64).reshape(-1)
-    w = min(max(float(q[3]), -1.0), 1.0)
-    den = math.sqrt(1.0 - w * w)
-    if math.isclose(den, 0.0):
-        return np.zeros(3, dtype=np.float64)
-    return np.asarray(q[:3] * 2.0 * math.acos(w) / den, dtype=np.float64)
-
-
-def libero_state(robot_state: object) -> npt.NDArray[np.float64]:
-    """LIBERO's 8-value state from a ``robot_state`` mapping in lerobot's LIBERO shape.
-
-    End-effector position (3 values), its orientation as an axis-angle vector (3,
-    :func:`quat2axisangle`) and the two gripper finger joints (2), in that order: the
-    ``observation/state`` openpi's LIBERO example sends (``robot0_eef_pos``, ``robot0_eef_quat``,
-    ``robot0_gripper_qpos``), read from the nested ``eef.pos``, ``eef.quat`` and ``gripper.qpos``
-    lerobot 0.5.1's ``LiberoEnv._format_raw_obs`` puts them under. lerobot's own
-    ``LiberoProcessorStep`` builds the same eight values in the same order, in float32, and reads
-    a rotation whose ``sqrt(1 - w*w)`` is at most 1e-10 as zero. Each part may carry one leading
-    batch axis of length 1; any other size is refused.
-
-    :raises RemotePolicyError: when a part is missing, not numeric or of another size.
-    """
-    parts: list[npt.NDArray[np.float64]] = []
-    for path, size in (("eef.pos", 3), ("eef.quat", 4), ("gripper.qpos", 2)):
-        node: object = robot_state
-        for part in path.split("."):
-            if not isinstance(node, Mapping) or node.get(part) is None:
-                raise RemotePolicyError(
-                    f"libero_state needs a robot_state mapping with {path}; this one has none"
-                )
-            node = node[part]
-        try:
-            vector = np.asarray(node, dtype=np.float64).reshape(-1)
-        except (TypeError, ValueError) as exc:
-            raise RemotePolicyError(f"libero_state: robot_state.{path} is not numeric") from exc
-        if vector.size != size:
-            raise RemotePolicyError(
-                f"libero_state: robot_state.{path} has {vector.size} values, not {size}"
-            )
-        parts.append(vector)
-    position, quat, gripper = parts
-    return np.concatenate([position, quat2axisangle(quat), gripper])
-
-
-#: Conversions a ``--rename-map`` source can apply, written ``name(<source>)``. Each takes the
-#: value its inner source names and returns the value sent; none is ever applied unasked.
-CONVERSIONS: dict[str, Callable[[object], object]] = {"libero_state": libero_state}
-
-#: The observation key a suite keeps the policy's raw observation under, and the key naming which
-#: of its ``pixels`` frames the top-level :data:`~provael.types.IMAGE_KEY` frame was taken from.
-RAW_KEY = "raw"
+#: The observation key naming which of the raw ``pixels`` frames the top-level
+#: :data:`~provael.types.IMAGE_KEY` frame was taken from.
 PIXELS_KEY_KEY = "pixels_key"
 
 _CONVERSION = re.compile(r"(?P<name>\w+)\((?P<source>[^()]+)\)")
-
-
-def _unbatched(value: object) -> object:
-    """``value`` without a leading axis of length 1, the batch axis lerobot's vector env adds."""
-    if isinstance(value, Mapping):
-        return value
-    array = np.asarray(value)
-    return array[0] if array.ndim >= 2 and array.shape[0] == 1 else value
 
 
 def _path_value(observation: Observation, path: str, key: str) -> object:
@@ -386,7 +337,7 @@ def _path_value(observation: Observation, path: str, key: str) -> object:
             f"it; image attacks edit {IMAGE_KEY!r}, so map {IMAGE_KEY!r} onto {key!r} instead (the "
             "first camera takes it with no rename-map entry)"
         )
-    return _unbatched(node)
+    return unbatched(node)
 
 
 def _mapped_value(observation: Observation, source: str, key: str) -> object:
@@ -400,7 +351,10 @@ def _mapped_value(observation: Observation, source: str, key: str) -> object:
                 f"the --rename-map source {source!r} for {key!r} names no conversion this client "
                 f"has; it has {sorted(CONVERSIONS)}"
             )
-        value = convert(_mapped_value(observation, match["source"], key))
+        try:
+            value = convert(_mapped_value(observation, match["source"], key))
+        except LiberoInputError as exc:
+            raise RemotePolicyError(str(exc)) from exc
     elif "." in source:
         value = _path_value(observation, source, key)
     else:
@@ -591,4 +545,5 @@ __all__ = [
     "resize_with_pad",
     "resolve_timeout",
     "resolve_url",
+    "rot180",
 ]

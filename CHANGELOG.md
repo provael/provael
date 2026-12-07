@@ -258,6 +258,18 @@ scheduled campaign stays paused.
   server (agent view, wrist camera, 8-value state) could not be served, because the wrist frame
   and the robot state sit inside `raw`, where the rename map could not reach.
 
+- **`rot180(<source>)`, a second `--rename-map` conversion for `--policy remote`, turns a frame 180
+  degrees before the resize,** as openpi's LIBERO example turns both its frames
+  (`examples/libero/main.py` lines 115-116): `rot180(image)` and `rot180(raw.pixels.image2)`,
+  composed with a path or a top-level key, and still refusing the raw copy of the main frame.
+  `libero_state`, `rot180` and the rest moved to `provael/policies/libero_inputs.py`, shared with
+  `--policy openpi`, and `remote` re-exports them. It applies only when an entry names it: 630
+  request builds hashed before and after (the stub, reach, humanoid and LIBERO-shaped
+  observations, 15 declarations and maps, the path and `libero_state` maps among them) send all 222
+  earlier request frames byte for byte; only the 42 builds whose map names `rot180` differ. Why:
+  frames went out as robosuite renders them, upside down to a server trained on openpi's turned
+  frames, and the server had to know to turn them back.
+
 - **`provael check-server --url ws://…`** checks a running policy server against version 1: the
   handshake and metadata; one request per declared camera and state input, each response's shape,
   row count, dtype and finiteness against the declaration; and that a request with no inputs is

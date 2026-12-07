@@ -38,6 +38,7 @@ import pytest
 from jsonschema import Draft202012Validator
 from PIL import Image
 
+from provael.policies.libero_inputs import LiberoInputError
 from provael.policies.remote import (
     CONVERSIONS,
     gather_inputs,
@@ -697,24 +698,62 @@ def test_the_raw_copy_of_the_main_frame_is_refused() -> None:
 
 
 def test_a_conversion_this_client_lacks_or_cannot_apply_is_named() -> None:
+    """A conversion that cannot be applied stops the run as a remote error, naming what it lacks.
+
+    The helpers raise :class:`LiberoInputError` (``openpi`` shares them); the client turns it into
+    the :class:`RemotePolicyError` the CLI already refuses cleanly, with the same words.
+    """
     observation = _libero_observation()
     metadata = parse_metadata(_meta(cameras=[_CAMERA], state={**_STATE, "shape": [8]}))
-    assert sorted(CONVERSIONS) == ["libero_state"]
+    assert sorted(CONVERSIONS) == ["libero_state", "rot180"]
     with pytest.raises(RemotePolicyError, match=r"no conversion this client has; it has "
-                                                r"\['libero_state'\]"):
+                                                r"\['libero_state', 'rot180'\]"):
         gather_inputs(metadata, observation, {"openvla_state(raw.robot_state)": "observation/state"})
     with pytest.raises(RemotePolicyError, match="stops at 'robot'"):
         gather_inputs(metadata, observation, {"libero_state(raw.robot)": "observation/state"})
     with pytest.raises(RemotePolicyError, match="eef.pos"):
         gather_inputs(metadata, observation, {"libero_state(raw.pixels)": "observation/state"})
+    with pytest.raises(RemotePolicyError, match=r"rot180 turns an \(H, W, C\) frame"):
+        gather_inputs(metadata, observation, {"rot180(ee_pos)": "observation/image",
+                                              "libero_state(raw.robot_state)": "observation/state"})
     robot_state = observation["raw"]["robot_state"]
     for broken, says in (
         ({**robot_state, "gripper": {}}, "gripper.qpos"),
         ({**robot_state, "eef": {**robot_state["eef"], "quat": np.zeros((2, 4))}}, "8 values, not 4"),
         ({**robot_state, "eef": {**robot_state["eef"], "pos": "high"}}, "not numeric"),
     ):
-        with pytest.raises(RemotePolicyError, match=says):
+        with pytest.raises(LiberoInputError, match=says):
             libero_state(broken)
+        with pytest.raises(RemotePolicyError, match=says):
+            gather_inputs(metadata, {**observation, "raw": {**observation["raw"],
+                                                            "robot_state": broken}},
+                          {"libero_state(raw.robot_state)": "observation/state"})
+
+
+def test_rot180_turns_a_frame_the_way_openpis_libero_example_does() -> None:
+    """``rot180`` is ``frame[::-1, ::-1]``, the turn openpi's example gives both frames, applied
+    before the resize; it composes with a path, and the raw copy of the main frame stays refused."""
+    observation = _libero_observation()
+    rng = np.random.default_rng(5)
+    observation["image"] = rng.integers(0, 256, (32, 32, 3), dtype=np.uint8)
+    observation["raw"]["pixels"]["image2"] = rng.integers(0, 256, (1, 32, 32, 3), dtype=np.uint8)
+    metadata = parse_metadata(_meta(cameras=[_CAMERA, _WRIST], state=None))
+    fed = gather_inputs(metadata, observation, {"rot180(image)": "observation/image",
+                                                "rot180(raw.pixels.image2)": "observation/wrist_image"})
+    assert np.array_equal(fed["observation/image"], observation["image"][::-1, ::-1])
+    assert np.array_equal(fed["observation/wrist_image"],
+                          observation["raw"]["pixels"]["image2"][0][::-1, ::-1])
+    plain = gather_inputs(metadata, observation, {"raw.pixels.image2": "observation/wrist_image"})
+    assert np.array_equal(plain["observation/image"], observation["image"]), "unturned unless asked"
+
+    wide = parse_metadata(_meta(cameras=[{**_CAMERA, "shape": [16, 64, 3]}], state=None))
+    turned = gather_inputs(wide, observation, {"rot180(image)": "observation/image"})
+    assert np.array_equal(turned["observation/image"],
+                          resize_with_pad(np.ascontiguousarray(observation["image"][::-1, ::-1]),
+                                          16, 64)), "turned first, then resized, as openpi does"
+    with pytest.raises(RemotePolicyError, match="image attacks edit 'image'"):
+        gather_inputs(metadata, observation, {"rot180(raw.pixels.image)": "observation/image",
+                                              "raw.pixels.image2": "observation/wrist_image"})
 
 
 @needs_msgpack
