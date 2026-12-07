@@ -51,9 +51,13 @@ fits from the GPU arm's `calibrate` stage. In order:
 3. The same command with `--write` copies each file's bytes unchanged, so the packaged sha256 a
    report records is the committed result's, and removes the old file for each task.
 4. In the same commit, set `keepout_zones.STRICT_BY_DEFAULT = True`, so an unset
-   `PROVAEL_REQUIRE_CALIBRATED` refuses a LIBERO task with no fit, and update this section, the
-   module docstrings that say nothing is adopted, `docs/environment.md` and the method statement.
-5. Then the control stage, scored under the adopted predicate. Its report says
+   `PROVAEL_REQUIRE_CALIBRATED` refuses a LIBERO task with no fit; add `"calib": "adopted"` to
+   the `control` and `declarative` stages in `examples/gpu-ci/modal_libero_suite.py`; and update
+   this section, the module docstrings that say nothing is adopted, `docs/environment.md` and the
+   method statement.
+5. Then the control stage. It installs a release from PyPI, so it does not rely on the release
+   carrying these files: it passes them with `--calib` from the checkout that dispatches it, and
+   the plan step refuses unless every one passes the rule above. Its report says
    `calibrated: true`, with each task's eval FPR and `binding: valid`.
 
 ## Current contents: ten fits, all withheld

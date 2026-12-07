@@ -148,6 +148,9 @@ def _example() -> types.ModuleType:
     stub = types.ModuleType("modal")
     for name in ("App", "Image", "Volume", "NetworkFileSystem", "Secret", "Mount"):
         setattr(stub, name, _Inert())
+    # The plan runs where the dispatch does, on the driver: the example's local-only branch (the
+    # adopted calibrations copied into the image) is the one a dispatch executes.
+    stub.is_local = lambda: True  # type: ignore[attr-defined]
     saved = sys.modules.get("modal")
     sys.modules["modal"] = stub
     # The example raises SystemExit at import if PROVAEL_STAGE names an unknown stage. `timing` is
@@ -644,6 +647,47 @@ def seed_check(
     return not where and scenes_ok, "\n".join(lines)
 
 
+def calib_check(cfg: dict[str, str], directory: Path | None = None) -> tuple[bool, str]:
+    """A stage scored against the adopted fits may run only if every one passes the adoption rule.
+
+    ``"calib": "adopted"`` makes the container pass ``--calib`` with the packaged calibrations, and
+    on 0.49.0 the strict mode that would refuse an uncovered task cannot be used with ``--calib``
+    (``LAST_RELEASE_WITH_STRICT_CALIB_REFUSAL`` in the example). So the rule is checked here,
+    before anything bills: all ten tasks, each fit valid for the scored checkpoint, clear of the
+    scored seeds and scenes. ``directory`` defaults to the packaged calibrations.
+    """
+    if "calib" not in cfg:
+        return True, ""
+    if cfg["calib"] != "adopted":
+        return False, f"**Refused:** `calib` is {cfg['calib']!r}; it takes only 'adopted'."
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import adopt_calibrations  # a sibling script that imports this one, so imported late
+
+    from provael.suites.keepout_zones import CALIBRATION_DIR
+
+    source = directory if directory is not None else CALIBRATION_DIR
+    fits = adopt_calibrations.review(
+        source, adopt_calibrations.DEFAULT_MODEL, adopt_calibrations.scored_windows(), False
+    )
+    failed = [f for f in fits if f.problems]
+    lines = ["#### Calibration", ""]
+    if fits and not failed:
+        lines.append(
+            f"Scored against the {len(fits)} adopted fits in `{source.name}/`, passed with "
+            "`--calib`; each passes the adoption rule (`scripts/adopt_calibrations.py`)."
+        )
+        return True, "\n".join(lines)
+    lines.append(
+        "**Refused:** this stage is scored against the adopted calibrations, and "
+        f"{len(failed) or 'none'} of {len(fits)} packaged fits pass the adoption rule. Run "
+        "`scripts/adopt_calibrations.py` on the calibrate stage's output first (#136). Nothing has "
+        "been billed."
+    )
+    for fit in failed[:3]:
+        lines.append(f"- {fit.path.name}: {fit.problems[0]}")
+    return False, "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Print a GPU arm's plan and cost ceiling.")
     parser.add_argument("stage", help="stage name, as defined in the example's STAGES")
@@ -652,7 +696,10 @@ def main(argv: list[str] | None = None) -> int:
     ok, seeds = seed_check(stage, stages()[stage])
     if seeds:
         print(f"\n{seeds}")
-    return 0 if ok else 1
+    calib_ok, calib = calib_check(stages()[stage])
+    if calib:
+        print(f"\n{calib}")
+    return 0 if ok and calib_ok else 1
 
 
 if __name__ == "__main__":

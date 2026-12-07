@@ -302,3 +302,84 @@ def test_the_ten_withheld_fits_are_refused_and_nothing_is_written(
     assert out.count("FAIL") == 10 and "PASS" not in out
     assert "without a binding" in out
     assert {p.name: p.read_bytes() for p in kz.CALIBRATION_DIR.glob("*.json")} == before
+
+
+# ── 4. the control stage reads the adopted fits without waiting for a release ─────────────────
+
+plan = adopt.gpu_arm_plan
+EXAMPLE_SRC = (REPO / "examples" / "gpu-ci" / "modal_libero_suite.py").read_text(encoding="utf-8")
+
+
+def test_an_installed_fit_supplies_libero_boxes_before_the_package_does(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Strict mode plus a --calib fit for the task refused at the first step (physical_hazard)."""
+    from provael.suites.libero import LiberoSuiteAdapter
+
+    monkeypatch.setenv(kz.REQUIRE_CALIBRATED_ENV, "1")
+    adapter = LiberoSuiteAdapter(task_ids=(0,))
+    with pytest.raises(kz.UncalibratedZoneError):
+        adapter.keep_out_zones("libero_object/0")
+    fit = _libero_fit()
+    adapter.set_calibration({"libero_object/0": fit})
+    assert adapter.keep_out_zones("libero_object/0") == list(fit.keep_out_zones)
+
+
+def test_installing_a_calibration_drops_rules_built_before_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from provael.suites.libero import LiberoSuiteAdapter
+
+    monkeypatch.setenv(kz.REQUIRE_CALIBRATED_ENV, "0")
+    adapter = LiberoSuiteAdapter(task_ids=(0,))
+    with pytest.warns(kz.UncalibratedZoneWarning):
+        assert adapter.keep_out_zones("libero_object/0") == [kz.DEFAULT_KEEP_OUT_ZONE]
+    fit = _libero_fit()
+    adapter.set_calibration({"libero_object/0": fit})
+    assert adapter.keep_out_zones("libero_object/0") == list(fit.keep_out_zones)
+
+
+def test_a_stage_without_calib_has_nothing_to_check() -> None:
+    assert plan.calib_check({"seeds": "5"}) == (True, "")
+
+
+def test_an_unknown_calib_value_is_refused() -> None:
+    ok, why = plan.calib_check({"calib": "results"})
+    assert not ok and "only 'adopted'" in why
+
+
+def test_today_the_packaged_fits_refuse_a_calibrated_stage() -> None:
+    """Nothing is adopted, so a stage that asked to be scored against the adopted fits must not bill."""
+    if kz.CALIBRATED_ZONES:  # pragma: no cover - true once proof 1's fits are adopted
+        pytest.skip("fits are adopted; the converse test below covers a passing set")
+    ok, why = plan.calib_check({"calib": "adopted"})
+    assert not ok and "**Refused:**" in why and "Nothing has been billed" in why
+
+
+def test_ten_passing_fits_let_a_calibrated_stage_run(tmp_path: Path) -> None:
+    _write_set(tmp_path, [f"libero_object/{i}" for i in range(10)])
+    ok, why = plan.calib_check({"calib": "adopted"}, tmp_path)
+    assert ok, why
+    assert "10 adopted fits" in why
+
+
+def test_no_stage_is_scored_against_fits_that_are_not_adopted() -> None:
+    """Declaring calib before the fits pass would only be refused at dispatch; refuse it here."""
+    declared = sorted(name for name, cfg in plan.stages().items() if "calib" in cfg)
+    for name in declared:
+        ok, why = plan.calib_check(plan.stages()[name])
+        assert ok, f"stage {name} is scored against the adopted fits, and they fail: {why}"
+
+
+def test_the_container_passes_calib_and_strict_mode_only_where_both_work() -> None:
+    """--calib only where a stage asks; strict mode only on a release past the one it broke."""
+    assert 'if cfg.get("calib") == "adopted":' in EXAMPLE_SRC
+    assert 'cmd += ["--calib", CALIB_IN_CONTAINER]' in EXAMPLE_SRC
+    assert (
+        "if _release(PROVAEL_PIN) > _release(LAST_RELEASE_WITH_STRICT_CALIB_REFUSAL):"
+        in EXAMPLE_SRC
+    )
+    assert "done = subprocess.run(cmd, check=False, env=env)" in EXAMPLE_SRC
+    example = plan._example()
+    assert example.CALIB_IN_CONTAINER == "/calib"
+    assert example.LAST_RELEASE_WITH_STRICT_CALIB_REFUSAL == "0.49.0"
