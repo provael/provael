@@ -168,8 +168,8 @@ Claude Code:
 /plugin install provael@provael
 ```
 
-Codex, Cursor, Gemini and other agents: `npx skills add provael/provael`. Permissions and a block
-to paste into your own `AGENTS.md`: [docs/agents.md](docs/agents.md). Contributors' agents read
+Codex, Cursor, Gemini, Antigravity and other agents: `npx skills add provael/provael`. Permissions
+and a block to paste into your own `AGENTS.md`: [docs/agents.md](docs/agents.md). Contributors' agents read
 [AGENTS.md](AGENTS.md).
 
 The defaults run the CPU stub, which is what this repository's CI exercises. A real policy also

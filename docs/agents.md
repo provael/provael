@@ -1,5 +1,5 @@
 ---
-description: "Use Provael from Claude Code, Codex, Cursor, Gemini or another coding agent: install the official skills, set permission rules, and tell your own repository's agent how to use Provael."
+description: "Use Provael from Claude Code, Codex, Cursor, Gemini, Antigravity or another coding agent: install the official skills, set permission rules, and tell your own repository's agent how to use Provael."
 ---
 
 # Use Provael from a coding agent
@@ -32,6 +32,13 @@ skills (`skills.sh.json` points it at them):
 npx skills add provael/provael                      # pick the agents and skills interactively
 npx skills add provael/provael --skill provael -a codex
 ```
+
+**Antigravity.** `npx skills add provael/provael -a antigravity` copies the skills into the
+workspace's `.agents/skills/`, the folder Antigravity reads by default; `-g` installs them for every
+workspace under `~/.gemini/config/skills/` (Antigravity's [Agent skills](https://antigravity.google/docs/skills)
+page, and the `antigravity` row of the installer's agent table). Antigravity matches a task against
+each skill's `description`, which all four have. Nobody on this project has run them inside
+Antigravity yet.
 
 **Gemini CLI, from a clone:**
 
