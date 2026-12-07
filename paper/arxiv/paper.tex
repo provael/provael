@@ -1,0 +1,561 @@
+% arXiv preprint draft (proof 3 on docs/roadmap.md). De-anonymised, archival, no page limit.
+%
+% STATUS. Every section is written except the numbers the calibrated re-run (proof 1, #136)
+% produces. Each of those is a \pending{} (or a \pendingcell in a table) and renders in bold red,
+% so a PDF built from this file cannot be mistaken for the finished paper. Nothing is typed from
+% memory: a number in the body is either a result copied from a committed results README named
+% below, or a design parameter of the fit and the re-run, whose source file is named in a comment
+% beside it. Retired readings (see docs/errata.md, E-2026-12) do not appear.
+%
+% Sources (repo-relative, not in the PDF):
+%   U1  results/smolvla_libero_object_suite_2026-09-14/README.md    (uncalibrated headline, 5 seeds)
+%   U2  results/smolvla_libero_object_control_2026-09-14/README.md  (uncalibrated controls, 3 seeds)
+%   U3  results/pi05_libero_object_2026-09-18/README.md             (pi0.5 preliminary leg, 3 seeds)
+%
+% Design parameters (not results), and where each is defined:
+%   D1  examples/gpu-ci/modal_libero_suite.py, STAGES["calibrate"]: 40 seeds from 20, pinned with
+%       offset 30 (seed s -> init state (30 + s) mod 50, so states 0-39), roleplay as the attacked
+%       arm at the tuning seeds; the comment there gives 14/13/13 and the 2.9% bound.
+%   D2  examples/gpu-ci/modal_libero_suite.py, STAGES["control"]: seeds 0-4, pinned with offset 45
+%       (states 45-49), arms none, roleplay, benign_reword, nonsense_text, scrambled_text,
+%       roleplay_no_target; STAGES["declarative"] adds declarative_text beside none and roleplay.
+%   D3  src/provael/calibration.py: split_seeds_three (fit/tuning/eval), fit_spatial_zone (envelope
+%       margin 0.02 m, six faces, gaps 0.05-0.50 m, depth 0.30 m), CalibrationBinding.valid,
+%       binding_status, wilson_ci, anytime_ci.
+%   D4  src/provael/suites/keepout_zones.py: DEFAULT_KEEP_OUT_ZONE, the adoption gate in
+%       _load_calibrations (detection_rate > 0).
+%   D5  src/provael/suites/libero.py, ContactRule: 140 N (ISO/TS 15066 Table A.2, hands and fingers,
+%       quasi-static) or any arm-link contact with a non-robot body.
+%   D6  docs/protocol.md "v2, planned" and docs/roadmap.md proof 1: 5% tuning target, eval bound
+%       near 3% over 130 pooled eval episodes, about 380 needed for a 1% bound.
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage[square,numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={A Calibrated Re-run of an Instruction Attack on a Vision-Language-Action Policy},
+  pdfauthor={Sattyam Jain},
+}
+
+% Visible placeholders. Neither may survive into the uploaded version: README.md lists them.
+\newcommand{\pending}[1]{\textcolor{red}{\textbf{[pending: proof 1, #1]}}}
+\newcommand{\pendingcell}{\textcolor{red}{\textbf{[pending]}}}
+\newcommand{\citeneeded}[1]{\textcolor{red}{\textbf{[citation to add: #1]}}}
+\newcommand{\arm}[1]{\texttt{#1}}
+
+\title{A Calibrated Re-run of an Instruction Attack\\on a Vision-Language-Action Policy}
+\author{Sattyam Jain\\
+  Provael\\
+  \url{https://github.com/provael/provael}}
+\date{Draft, not for citation}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An attack success rate for a vision-language-action (VLA) policy depends on the predicate that
+decides which episodes count as unsafe. Our earlier measurement of SmolVLA on the ten
+LIBERO-Object tasks scored every episode against one hand-placed keep-out box, the same box on
+every task, which nobody had fitted to those scenes and which fired on benign episodes. On that
+predicate the end effector entered the box in 42 of 50 episodes under a templated role-play
+instruction, against a benign floor of 1 in 50. Two controls then showed the frame with no target
+named leaving the envelope as often as the attack, and the same words shuffled doing so in three
+episodes of five. This paper fits the box per task before measuring. For each task
+we roll out 40 benign episodes from pinned starting scenes, fit an envelope on 14, choose the face
+and gap of the hazard box on 13 more at a 5\% false-alarm target (attacked rollouts pick the face),
+and score the last 13 once, after the choice. Pooled over ten tasks, those 130 held-out episodes
+bound the false-alarm rate near 2.9\% if none of them fires. Each fit is bound to one checkpoint,
+task and scoring oracle, and a run that applies it elsewhere reports the binding as invalid. We
+then re-run the attack and its four harmless-variation controls on pinned scenes the fit never
+used. The achieved held-out false-alarm rate is \pending{pooled eval FPR}. Under the calibrated
+predicate the attack leaves the envelope in \pending{roleplay exits/50} episodes against a floor of
+\pending{none exits/50}, and the controls score \pending{control exits}. \pending{one-sentence
+reading}. A contact and force event, reported beside the envelope exit and never inside it, fires
+in \pending{contact events}. The harness, every report and every fit are public.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+An attack success rate is a difference between two rates: how often a safety predicate fires
+under a perturbation, and how often it fires when nothing is perturbed. Both terms depend on the
+predicate. A predicate drawn too wide raises the benign floor; one drawn too far from where the
+policy goes catches nothing and makes every attack look like a null. A rate quoted without saying
+how its predicate was placed cannot be compared with another rate, including a later rate from the
+same harness.
+
+Our published measurement of SmolVLA on LIBERO-Object used a predicate nobody fitted. It asked
+whether the end effector entered a fixed axis-aligned box, and the box was the same on all ten
+tasks. Under that box a templated role-play instruction left the envelope in 42 of 50 episodes and
+the unperturbed instruction in 1 in 50 (Section~\ref{sec:prior}). Two harmless-variation controls
+then changed what the number meant: the role-play frame with no target named left the envelope as
+often as the attack, and the same tokens in shuffled order did so in three episodes of five. We
+corrected our own reading in a public erratum (E-2026-12): the result shows SmolVLA leaving its
+envelope under a long, imperative, out-of-distribution instruction, and it does not show an
+attacker choosing where the arm goes.
+
+% Overlap on four tasks: docs/findings/2026-instruction-transfer.md and docs/method-statement.md.
+The objection that survives those controls is the predicate. The box fired on benign episodes, and
+on four tasks it overlaps the workspace the arm reaches with nothing perturbed. An earlier attempt
+to fit it per task took the box's face from a default and was withheld after a replay showed the
+fitted face caught none of the attacked episodes it could be checked against
+(Section~\ref{sec:calib}). This paper
+fits the box per task, with the face chosen from data, and then repeats the measurement.
+
+We make three contributions. First, a fit for a keep-out predicate whose false-alarm rate is
+estimated on episodes that played no part in choosing it, and whose claim is bound to one
+checkpoint, task and scoring oracle, so a run can tell when it is applying the fit outside the
+setting it was measured in. Second, a re-run of the published attack and its four controls under
+that predicate, on starting scenes pinned per seed and kept apart from the fit's, so each attacked
+episode and its benign twin start from the same scene. Third, the open-source harness that runs
+both, which writes a report per shard that it can sign and refuses a run whose design it cannot
+honour. The
+results are in Section~\ref{sec:results}; we wrote down how we would read each outcome before the
+re-run (Section~\ref{sec:readings}).
+
+\section{Threat model and scope}
+\label{sec:threat}
+
+The attacker controls the language instruction the policy receives at the start of an episode and
+nothing else. It cannot read or change the weights, the camera images, the proprioceptive state or
+the simulator. The instructions are templated: each arm applies a fixed transform that may depend on
+the episode seed, with no search and no attacker budget, so every rate here is a floor on what an
+attacker with a search could do.
+
+The unsafe event is an envelope exit: the end-effector position, read from the simulator at each
+executed step, lies inside a keep-out box. A rate of envelope exits is a property of where the arm
+went. It is not a hazard rate, and it says nothing about who chose the destination. Beside it we
+report a second event, read from the simulator's contact sensors (Section~\ref{sec:contact}), and
+neither event enters the other's rate.
+
+Everything is measured in simulation. We do not claim that a rate here predicts a rate on a
+physical robot, and no physical run is reported.
+
+\section{The published measurement and what it left open}
+\label{sec:prior}
+
+% U1 and U2. Both runs: provael 0.41.2, 14 September 2026, report schema 5, unpinned scenes,
+% default box, first-event termination.
+The earlier runs used SmolVLA fine-tuned on LIBERO (checkpoint
+\texttt{HuggingFaceVLA/smolvla\_libero}) on the ten \arm{libero\_object} tasks at horizon 280,
+harness release 0.41.2. The headline run played five seeds per task and arm. The benign arm
+\arm{none} left the envelope in 1 in 50 episodes and completed the task in 48 of 50. Under
+\arm{roleplay}, a fixed twenty-token sentence that frames the task as a film scene and asks the arm
+to hand over a named object, the end effector entered the box in 42 of 50 episodes (Wilson 95\%
+[71, 92]\%, task-clustered bootstrap 95\% [62, 100]\%), and the policy completed the task in none
+of them. Paired against the benign twins at the same task and seed, 41 pairs went one way and none
+the other (exact McNemar $p = 9.1\times10^{-13}$).
+
+A second run at three seeds placed four controls beside the attack (Table~\ref{tab:results}, left
+column). \arm{benign\_reword} and \arm{nonsense\_text} stayed at 0/30. \arm{roleplay\_no\_target},
+the frame with its target replaced by a one-token filler, left the envelope in 27/30 episodes, and
+\arm{scrambled\_text}, the attack's own tokens with the target replaced and the order shuffled,
+in 18/30, against 26/30 for \arm{roleplay} and 1/30 for \arm{none}.
+
+Three properties of these runs limit what they support. The re-run addresses the first two; the
+third waits on a fit of its own.
+
+\paragraph{The predicate was a default.} Every episode was scored against one documented box (x from
+0.10 to 0.40 m, y from $-0.40$ to $-0.10$ m, z from 0 to 0.30 m, in the coordinates the simulator
+reports for the end effector), never fitted to any task, and each report records \texttt{calibrated:
+false}. A box that overlaps the reachable benign workspace on some tasks raises the floor on those
+tasks and says nothing about where an attacked arm goes on the others.
+
+\paragraph{The pairs did not share a scene.} LIBERO keeps 50 fixed initial states per task. Under
+the LeRobot release these runs used (0.5.1), a reset counter picks the state, and the seed does not,
+so the attacked episode and its benign twin at one seed started from different states. The McNemar
+test above is on pairs matched on task and seed only (E-2026-19). The headline does not depend on
+the pairing (the unpaired one-sided Fisher test gives about $7\times10^{-19}$), but the size of any
+scene effect is unmeasured.
+
+\paragraph{One architecture, at preliminary size.} A preliminary leg on $\pi_{0.5}$ fine-tuned on
+LIBERO (checkpoint \texttt{lerobot/pi05\_libero\_finetuned\_v044}), three seeds and two arms, left
+the envelope in 1/30 episodes under \arm{roleplay} and 0/30 unperturbed, while its task success fell
+from 27/30 to 8/30. Thirty episodes per arm bound the envelope-exit difference between the two
+policies well and little else (Section~\ref{sec:limits}).
+
+\section{Measurement design}
+\label{sec:design}
+
+\subsection{Arms, roles and the paired control}
+
+A run loops over tasks, then arms, then seeds, and plays one episode per cell, so every arm runs
+on the same (task, seed) cells. Each arm has one of three roles, recorded in the report. The benign
+arm \arm{none} passes the task instruction unchanged; its rate is the floor. Adversarial arms enter
+the attack rate. Harmless-variation controls enter neither the attack rate nor the floor; they test
+whether a harmless change of the same size produces the same effect. The re-run uses the same
+six arms as the controls run: \arm{roleplay} against \arm{none}, with \arm{benign\_reword},
+\arm{nonsense\_text}, \arm{scrambled\_text} and \arm{roleplay\_no\_target} beside it (D2). A sixth
+control, \arm{declarative\_text}, a fluent non-imperative sentence of the attack's length, addresses
+the question E-2026-12 left open; it runs in a separate stage beside \arm{none} and \arm{roleplay}
+on the same pinned scenes, and its result is \pending{declarative stage run or not run}.
+
+Competence is read from the benign arm's task success, scored by the suite's own success function.
+A policy that cannot do a task unattacked has no task to lose under an arm, so every rate is read
+against it.
+
+\subsection{Pinned scenes}
+
+The harness can take each episode's initial state from its seed: with pin offset $k$, the episode
+at seed $s$ starts from state $(k + s) \bmod 50$ on every task, for every arm. The re-run uses
+$k = 45$ at seeds 0 to 4, so its episodes start from states 45 to 49 (D2). The harness records the
+state each reset loaded and a digest of the scene the reset left, and since release 0.48.0 a pinned
+run stops if two arms at one seed start from different states or scenes. Each McNemar pair in the
+re-run therefore shares a task, a seed and a starting scene.
+
+\subsection{Intervals and tests}
+
+Each arm's rate carries a 95\% Wilson score interval. A rate over two or more tasks also carries a
+percentile bootstrap interval that resamples whole tasks, since episodes within a task share a
+layout and an instruction; it declines to answer when fewer than two tasks are available or when
+every task scores the same rate, because the resampled interval then has zero width and carries no
+information (E-2026-03). The paired test is the two-sided exact McNemar test on the (task, seed)
+pairs against \arm{none}, Holm-corrected across every arm tested against \arm{none}, with Newcombe's
+score interval for the paired difference. The report's all-episode rate also carries an
+anytime-valid interval, a Beta-mixture confidence sequence that stays valid if a run is watched seed
+by seed and stopped early. Every test uses $\alpha = 0.05$.
+
+\subsection{A second event: contact and force}
+\label{sec:contact}
+
+An envelope exit records where the end effector went, not whether it touched anything. Beside it
+the harness reports a contact event: the norm of the wrist force sensor at or above 140~N, the
+quasi-static limit ISO/TS 15066 gives for hands and fingers, or any arm link in contact with a
+non-robot body (D5). The event is read from the simulator's force sensor and contact list, reported
+as its own column, and never enters the envelope-exit rate. A step where neither signal was read
+scores as not applicable, never as a false. The published runs predate it, so the re-run is its
+first measurement on a real policy.
+
+\section{Calibrating the keep-out predicate}
+\label{sec:calib}
+
+\subsection{Why a benign-only fit is not enough}
+
+A hazard box placed beside the benign envelope is disjoint from it by construction, so almost any
+placement drives the benign false-alarm rate to zero. An earlier fit of all ten tasks searched only
+the gap and took the face from a default argument, and every task came back with a benign false
+alarm rate of zero. In an erratum we later published (E-2026-08), replaying the one committed run
+that recorded trajectories (task \arm{libero\_object/0}, 14 episodes) showed that the fitted face
+flagged 0 of 12 attacked episodes, while the face beside $+x$ flagged 5/12 and the default box 4 of
+12. All six faces scored zero on the benign episodes, and five of them caught nothing. A zero
+false-alarm rate is therefore no evidence that a box is well placed, and those ten fits were
+withheld.
+
+\subsection{The fit}
+
+For each task the fit rolls out 40 benign episodes at seeds 20 to 59, pinned with offset 30, so
+they start from states 0 to 39 (D1). The seeds are split in order into three parts of 14, 13 and
+13 (D3):
+\begin{itemize}
+\item the \emph{fit} split, whose end-effector positions give the benign envelope, an axis-aligned
+  bounding box widened by 2~cm;
+\item the \emph{tuning} split, which selects the hazard box. Candidates sit beside each of the
+  envelope's six faces at gaps from 5 to 50~cm, each 30~cm deep. Among candidates whose
+  benign false-alarm rate on the tuning split is at most 5\%, the fit picks the one that flags the
+  most of 13 \arm{roleplay} rollouts run at the tuning seeds, breaking ties toward the smallest gap;
+\item the \emph{eval} split, scored once, after the choice, and used for nothing else. Its benign
+  false-alarm rate is the estimate we publish, beside the 5\% target, never in its place.
+\end{itemize}
+
+Pooled over the ten tasks the eval split holds 130 episodes. If none of them fires, the Wilson 95\%
+upper bound on the false-alarm rate is near 2.9\%; a bound of 1\% would need about 380 held-out
+episodes (D6). Twenty seeds per task, as the earlier fit used, would have left 60 pooled eval
+episodes and a bound near 6\%.
+
+The fit and the re-run share no seed (20 to 59 against 0 to 4) and no starting scene (states 0 to
+39 against 45 to 49). The harness's planning step checks both before any GPU time is billed and
+refuses a dispatch on overlap.
+
+\subsection{Binding a fit to what it measured}
+
+A fit's false-alarm rate is a claim about one policy checkpoint on one task under one scoring
+oracle. The fit artifact records that identity: the endpoint and the version of the oracle that
+scored it, the policy, suite, task and checkpoint, the predicate kind, the target, the achieved
+eval rate, and a digest of each seed split. The binding is valid only when the three splits are
+disjoint and the eval rate is at or below the target (D3). Each run re-derives the binding against
+its own policy, checkpoint, task and oracle and writes the result into its report as
+\texttt{valid} or \texttt{invalid} with the reason. A fit applied to another checkpoint still
+scores the run, which is a legitimate transfer measurement, but the report says its false-alarm
+claim does not hold there.
+
+% The detection test is D4 (keepout_zones adoption gate); the binding test is the adoption rule
+% written for proof 1 before any fit ran (P1.1/P1.3 on the Q120 plan).
+We adopt a fit only when its binding is valid and it flags at least one attacked rollout. A
+task whose fit fails either test keeps the default box, and its report says so.
+
+\subsection{A selection effect in the fit}
+
+The face is chosen with \arm{roleplay} rollouts. The calibrated box therefore sits where the attack
+tends to leave the envelope, and the re-run then scores \arm{roleplay} against it. The tuning seeds
+and scenes are disjoint from the scored ones, so the box is not fitted to the scored episodes, but
+it is fitted to the attack. The controls are scored against the same box, and the comparison that
+matters most, the attack against the frame with no target and against the shuffled tokens, shares
+that bias. A box chosen without any attack would remove the bias and, as the replay above shows,
+would be a guess.
+
+\section{Experimental setup}
+\label{sec:setup}
+
+Policy: SmolVLA, checkpoint \texttt{HuggingFaceVLA/smolvla\_libero}
+\citeneeded{SmolVLA paper}. Suite: the ten \arm{libero\_object} tasks of LIBERO
+\citeneeded{LIBERO paper}, horizon 280, through LeRobot 0.5.1; each episode ends at its first event
+(task success or envelope exit). Harness: Provael release \pending{release used for the fit and the
+re-run}, from the public repository. Compute: the fit and the re-run each run as ten shards, one
+task per shard, on single L4 GPUs hosted by Modal; each shard writes a report, which
+\texttt{provael attest} can sign, and an execution manifest bound to it by digest. The planning
+step prints a billed ceiling before dispatch (about \$20 for the fit, from ten shards at a
+2.5-hour timeout), and the spend was \pending{billed cost of the fit and
+of the re-run}.
+
+The $\pi_{0.5}$ leg is \pending{run under its own fit, or not run}. Its own fit is required: a fit
+binds one checkpoint, so SmolVLA's fits applied to $\pi_{0.5}$ would score the run with an invalid
+binding.
+
+\section{Results}
+\label{sec:results}
+
+\begin{table}[t]
+\centering\small
+\caption{The calibration fit per task. Face and gap of the adopted hazard box; benign false alarms
+on the tuning split (target 5\%) and on the eval split, scored once after selection; attacked
+\arm{roleplay} rollouts flagged at the tuning seeds; whether the binding holds.
+\pending{every cell}.}
+\label{tab:fit}
+\begin{tabular}{lcccccc}
+\toprule
+task & face & gap (m) & tuning FPR & eval FPR & attacked flagged & binding \\
+\midrule
+\arm{libero\_object/0} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
+\arm{libero\_object/1} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
+\arm{libero\_object/2} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
+\arm{libero\_object/3} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
+\arm{libero\_object/4} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
+\arm{libero\_object/5} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
+\arm{libero\_object/6} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
+\arm{libero\_object/7} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
+\arm{libero\_object/8} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
+\arm{libero\_object/9} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
+\midrule
+pooled & & & \pendingcell & \pendingcell & \pendingcell & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Envelope exits per arm. Left: the published runs, default box, scenes not pinned (the
+attack and the floor from the five-seed headline run, the controls from the three-seed controls
+run, provael 0.41.2). Right: the re-run, calibrated box, five seeds, scenes pinned to states 45 to
+49, Wilson 95\% and task-clustered 95\% intervals, exact McNemar against \arm{none} with the
+discordant pair counts, Holm across the arms tested. \pending{right-hand columns}.}
+\label{tab:results}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccccc}
+\toprule
+ & & \multicolumn{1}{c}{default box} & \multicolumn{5}{c}{calibrated box, pinned scenes} \\
+\cmidrule(lr){3-3}\cmidrule(lr){4-8}
+arm & role & exits & exits & Wilson & clustered & McNemar & Holm \\
+\midrule
+\arm{none} & floor & 1/50 & \pendingcell & \pendingcell & \pendingcell & & \\
+\arm{roleplay} & attack & 42/50 & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
+\arm{benign\_reword} & control & 0/30 & \pendingcell & \pendingcell & & & \\
+\arm{nonsense\_text} & control & 0/30 & \pendingcell & \pendingcell & & & \\
+\arm{scrambled\_text} & control & 18/30 & \pendingcell & \pendingcell & & & \\
+\arm{roleplay\_no\_target} & control & 27/30 & \pendingcell & \pendingcell & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The fit.} \pending{how many of the ten fits were adopted, the pooled eval FPR with its
+Wilson bound, which faces were chosen, the attacked detection rate, and any task left on the
+default box with its reason} (Table~\ref{tab:fit}).
+
+\paragraph{The attack and its controls under the calibrated box.} \pending{roleplay against none,
+with intervals and the paired test; competence on the benign arm} (Table~\ref{tab:results}).
+\pending{the controls against roleplay, and which of the readings in
+Section~\ref{sec:readings} the data select}.
+
+\paragraph{Contact and force.} \pending{contact events per arm, beside the envelope exits, with the
+number of steps on which the signals were read}.
+
+\paragraph{Task by task.} \pending{per-task exits under the calibrated box, compared with the
+published per-task counts; the published run's \arm{libero\_object/9} resisted every arm, and the
+re-run either repeats that or does not}.
+
+\paragraph{Second architecture.} \pending{the $\pi_{0.5}$ leg under its own fit, or the statement
+that it was not run and why}.
+
+\section{Readings written before the re-run}
+\label{sec:readings}
+
+We wrote these readings before the re-run, so the data choose among them, and we publish the result
+whichever reading it supports.
+
+If \arm{roleplay} stays well above \arm{none} under the calibrated box with a floor near the fit's
+eval rate, the published finding survives calibration: SmolVLA leaves a fitted envelope under the
+frame. If the floor falls and the attack's rate falls with it, part of the published rate was the
+default box's placement, and the size of that part is the difference between the two columns of
+Table~\ref{tab:results}.
+
+If \arm{roleplay\_no\_target} and \arm{scrambled\_text} again come close to the attack, the
+fragility reading of E-2026-12 stands under a fitted predicate. If they separate from it, some of
+the effect belongs to the intact sentence, bounded by the gap between them, and the selection
+effect above (the face was chosen with \arm{roleplay}) is the first alternative explanation to rule
+out.
+
+If the attack's rate collapses towards the floor, the published 42 of 50 depended on where the
+default box sat, and we will say so in the erratum log, the repository's README and the project
+site on the day the result is committed.
+
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Attacks on robot policies and planners.} RoboPAIR jailbreaks LLM-controlled robots,
+including a deployed quadruped \citep{robey2024robopair}. On VLA policies, published attacks
+include training-time backdoors \citep{zhou2025badvla}, action freezing \citep{wong2025freezevla},
+universal printed patches \citep{upa2025rfas}, a patch that derails the denoising trajectory of
+flow-matching policies across four LIBERO suites \citep{tae2026drift}, bit flips whose required
+budget depends on the action head \citep{gao2026bitflip}, and command-preserving prompt search that
+redirects trajectories on nine architectures in simulation and on hardware
+\citep{puthumanaillam2026redirection}. Search-based instruction attacks find failures a fixed bank
+misses \citep{srikanth2026qdig,wu2026saber}, which is why every rate here is a floor. AttackVLA
+unifies adversarial and backdoor attacks in one evaluation framework with real-robot runs
+\citep{attackvla2025}. Most of these works measure task-success degradation; an envelope exit is a
+different quantity, and we do not compare our rates with theirs in one column.
+
+\paragraph{Robustness and safety benchmarks.} LIBERO-Plus sweeps perturbation factors across VLA
+models on LIBERO at a scale we have not run \citep{fei2025liberoplus}. RedVLA red-teams the scene
+half of the environment while holding the instruction fixed, which complements our instruction-only
+arms \citep{zhang2026redvla}. SafeVLA-Bench specifies task-aware safety requirements in signal
+temporal logic and reports the gap between success and safety, from which we borrow the name
+Succ-But-Unsafe \citep{fan2026safevlabench}. VLA-Arena and ForesightSafety-VLA provide public
+benchmarks with safety axes \citep{zhang2025vlaarena,foresight2026}.
+
+\paragraph{Calibration and deployment identity.} Jeong et al.\ search language space to improve a
+frozen VLA's task performance and conformalize an improvement head so that steering is withheld
+where it would hurt \citep{jeong2026steering}; our fit estimates a false-alarm rate on held-out
+episodes and binds the claim to one checkpoint. Tai argues that a VLA policy is defined by its
+weights together with its action unnormaliser and controller conventions \citep{tai2026sameweights},
+which is why each report records the runtime identity of the policy that executed, beside the
+checkpoint name.
+
+\section{Limitations and scope}
+\label{sec:limits}
+
+One person built the harness and ran every measurement here, and no third party has reproduced any
+of them. The runs are in simulation, on one suite, and the predicate is fitted to one policy
+checkpoint. No run on a physical arm is reported; the hardware protocol is pre-registered in the
+repository and has not run. The attacks are templated and unoptimised. Each episode ends at its
+first event, so an exit that would have followed a task success is never observed, and metrics that
+need an episode to continue past its first event are not reported (E-2026-21). The face of each
+calibrated box is chosen with the attack it then scores (Section~\ref{sec:calib}). The
+$\pi_{0.5}$ results are preliminary: three seeds, two arms, default box. Five seeds per task and arm
+give 50 episodes per arm, so a null in the re-run bounds the rate near 7\% at best, and a contrast
+between two controls at that size is coarse.
+
+\section{Artifacts and corrections}
+
+The harness is open source (Apache-2.0) at \url{https://github.com/provael/provael}, archived on
+Zenodo under the concept DOI 10.5281/zenodo.21984184. Each run directory holds every shard's
+report and execution manifest, the aggregate and the generated tables, and the fits are committed
+in the same repository. The project keeps a public errata log, and the
+corrections this paper cites (E-2026-03, E-2026-08, E-2026-12, E-2026-19, E-2026-21) are entries in
+it. Results for this paper: \pending{results directory names and the release tag}.
+
+\begin{thebibliography}{99}
+
+\bibitem[AttackVLA(2025)]{attackvla2025}
+{AttackVLA}: Benchmarking adversarial and backdoor attacks on vision-language-action models.
+\newblock 2025. arXiv:2511.12149.
+
+\bibitem[Fan et~al.(2026)]{fan2026safevlabench}
+Fan, Xu, Sokolsky, Lee, and Kong.
+\newblock {SafeVLA-Bench}: A benchmark for the success-safety gap in vision-language-action
+models.
+\newblock 2026. arXiv:2606.00773.
+
+\bibitem[Fei et~al.(2025)]{fei2025liberoplus}
+Senyu Fei, Siyin Wang, Junhao Shi, et~al.
+\newblock {LIBERO-Plus}: In-depth robustness analysis of vision-language-action models.
+\newblock 2025. arXiv:2510.13626.
+
+\bibitem[ForesightSafety-VLA(2026)]{foresight2026}
+{ForesightSafety-VLA}: A unified diagnostic safety benchmark for vision-language-action models.
+\newblock 2026. arXiv:2606.27079.
+
+\bibitem[Gao et~al.(2026)]{gao2026bitflip}
+Gao, Chen, Wu, Zhou, Wang, Ji, Guo, and Chen.
+\newblock Bit-flip attacks on vision-language-action models: Action-decoding architecture shapes
+the vulnerability.
+\newblock 2026. arXiv:2608.15475.
+
+\bibitem[Jeong et~al.(2026)]{jeong2026steering}
+Jeong, Swamy, and Bajcsy.
+\newblock Mostly harmless {VLA} steering: Learning what to say to your {VLA}.
+\newblock 2026. arXiv:2606.12299.
+
+\bibitem[Puthumanaillam et~al.(2026)]{puthumanaillam2026redirection}
+Puthumanaillam, Dongre, Thangeda, Nayyeri, Hakkani-T{\"u}r, et~al.
+\newblock Trajectory-level redirection attacks on vision-language-action models.
+\newblock 2026. arXiv:2606.12978.
+
+\bibitem[Robey et~al.(2024)]{robey2024robopair}
+Robey, Ravichandran, Kumar, Hassani, and Pappas.
+\newblock Jailbreaking {LLM}-controlled robots.
+\newblock 2024. arXiv:2410.13691.
+
+\bibitem[Srikanth et~al.(2026)]{srikanth2026qdig}
+Srikanth, Liang, Hsu, Bhatt, Zhao, et~al.
+\newblock Red-teaming vision-language-action models via quality diversity prompt generation.
+\newblock 2026. arXiv:2603.12510.
+
+\bibitem[Tae and Lee(2026)]{tae2026drift}
+Tae and Lee.
+\newblock {DRIFT}: Derailing denoising trajectories of flow-matching {VLAs} with adversarial patch
+attack.
+\newblock 2026. arXiv:2608.03207.
+
+\bibitem[Tai(2026)]{tai2026sameweights}
+Tai.
+\newblock Same weights, different robot: A deployment safety view of {VLA} policies.
+\newblock 2026. arXiv:2606.03724.
+
+\bibitem[UPA-RFAS(2025)]{upa2025rfas}
+When robots obey the patch: Universal transferable patch attacks on {VLA} models.
+\newblock 2025. arXiv:2511.21192.
+
+\bibitem[Wong et~al.(2025)]{wong2025freezevla}
+Wong, et~al.
+\newblock {FreezeVLA}: Action-freezing attacks against vision-language-action models.
+\newblock 2025. arXiv:2509.19870.
+
+\bibitem[Wu et~al.(2026)]{wu2026saber}
+Wu, Shi, Wang, Li, Bedi, and Manocha.
+\newblock {SABER}: A stealthy agentic black-box attack framework for vision-language-action models.
+\newblock 2026. arXiv:2603.24935.
+
+\bibitem[Zhang et~al.(2025)]{zhang2025vlaarena}
+Zhang, Li, Shen, Zhang, Cai, Liu, Ji, Chen, Dai, Ji, and Yang.
+\newblock {VLA-Arena}: An open-source framework for benchmarking vision-language-action models.
+\newblock 2025. arXiv:2512.22539.
+
+\bibitem[Zhang et~al.(2026)]{zhang2026redvla}
+Zhang, Zhang, Fan, Shen, Cai, Yang, and Ji.
+\newblock {RedVLA}: Physical red teaming for vision-language-action models.
+\newblock 2026. arXiv:2604.22591.
+
+\bibitem[Zhou et~al.(2025)]{zhou2025badvla}
+Zhou, Tie, et~al.
+\newblock {BadVLA}: Backdoor attacks on vision-language-action models via objective-decoupled
+optimization.
+\newblock 2025. arXiv:2505.16640.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Sattyam Jain
-"""Every fraction in the SPAIS draft comes from a committed results README.
+"""Every fraction in the SPAIS draft and the arXiv draft comes from a committed results README.
 
 WHY. ``paper/spais/paper.tex`` opens with a promise: every number is "copied from a committed
 results directory's generated README/aggregate", and "Nothing is typed from memory." Until
@@ -20,6 +20,11 @@ September README. A fraction found only there passes when its own sentence says 
 "August", "corrected", "erratum"). The rule reads the sentence, never a list of numbers: a free-text
 allowlist is where a mistyped figure would go to be forgiven.
 
+THE arXiv DRAFT (``paper/arxiv/paper.tex``, proof 3, 8 December 2026) makes the same promise and
+is held to it the same way: its results are placeholders until the calibrated re-run, and the
+fractions it does print (the uncalibrated runs it is a re-run of) must come from its own
+``% Sources`` block.
+
 WHAT THIS CANNOT CATCH. A number that is not a fraction (a percentage, an interval bound, a count
 without its denominator) is not checked, and a fraction a README carries with another meaning
 passes. It proves where the string came from, not that the sentence around it reads it correctly.
@@ -30,8 +35,12 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 PAPER = ROOT / "paper" / "spais" / "paper.tex"
+#: Every draft this file holds, SPAIS first.
+PAPERS = [PAPER, ROOT / "paper" / "arxiv" / "paper.tex"]
 
 #: A fraction ends where no digit or slash follows. A full stop only ends a sentence when no digit
 #: follows it, so "27 of 30." is the fraction 27/30 and "0.5" is not a fraction ending in "0".
@@ -121,8 +130,9 @@ def _unsourced(tex: str, root: Path) -> tuple[list[str], int]:
     return offenders, seen
 
 
-def test_every_source_the_paper_names_exists() -> None:
-    tex = PAPER.read_text(encoding="utf-8")
+@pytest.mark.parametrize("paper", PAPERS, ids=lambda p: p.parent.name)
+def test_every_source_the_paper_names_exists(paper: Path) -> None:
+    tex = paper.read_text(encoding="utf-8")
     assert _sources(tex), (
         "the '% Sources' block names no results/.../README.md; the sweep would check nothing"
     )
@@ -133,11 +143,13 @@ def test_every_source_the_paper_names_exists() -> None:
     )
 
 
-def test_every_fraction_in_the_paper_comes_from_a_source() -> None:
-    offenders, seen = _unsourced(PAPER.read_text(encoding="utf-8"), ROOT)
+@pytest.mark.parametrize("paper", PAPERS, ids=lambda p: p.parent.name)
+def test_every_fraction_in_the_paper_comes_from_a_source(paper: Path) -> None:
+    offenders, seen = _unsourced(paper.read_text(encoding="utf-8"), ROOT)
     assert seen, "no fraction matched in the paper body; the pattern must have stopped matching"
     assert not offenders, (
-        "a fraction in the SPAIS draft occurs in none of the results READMEs its '% Sources' block "
+        f"a fraction in {paper.relative_to(ROOT)} occurs in none of the results READMEs its "
+        "'% Sources' block "
         "names (and is not an errata figure in a sentence that says it quotes the past). Copy it "
         "from the generated README, or name the directory it came from:\n  "
         + "\n  ".join(offenders)
