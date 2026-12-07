@@ -55,6 +55,14 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   frames went out as robosuite renders them, upside down to a server trained on openpi's turned
   frames, and the server had to know to turn them back.
 
+### Changed
+
+- **Proof 1's 15 December 2026 date is missed, and the new target is 15 January 2027.** The roadmap, the
+  SPAIS README and the last-measured log say so beside each date, and the Planned calibration row
+  is now conditional on proof 1's re-run rather than on a date. Why: the calibrate stage has not
+  run, so there is no fit to adopt and no calibrated re-run to publish. Nothing was re-run and no
+  number moves.
+
 ### Removed
 
 - **The deprecated `provael certify` alias is gone; use `provael dossier`.** `certify` was renamed

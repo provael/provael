@@ -16,25 +16,25 @@ arbitrary", "zero hardware runs", "no peer review" — and each has a date this 
 publicly miss.
 
 1. **A calibrated predicate — target 24 October 2026, missed; new target 14 November 2026, missed;
-   new target 15 December 2026**
+   new target 15 December 2026, missed; new target 15 January 2027**
    ([#136](https://github.com/provael/provael/issues/136)).
-   Status, 7 December 2026: the GPU arm's plan step refused the calibrate stage on the superseded
-   headline's seeds and opening scene, and its tuning split, eval split and attacked arm walked on
-   onto scenes nobody planned, which with 50 a task include the ones the re-run scores. The stage
-   now pins every rollout (`provael calibrate --pin-init-states`, which ships in 0.49.0 on
-   7 December 2026) to scenes 0-39 at seeds 20-59, clear of the pinned re-run's seeds 0-4 and
-   scenes 45-49. Both GPU images install 0.49.0, so the plan step no longer refuses the stage; it
-   has not run. The 14 November date was missed, decided on
-   10 November. Report schema 9
-   (the policy's identity, the scene each pair starts from, how each episode ended and the
-   predicate it was scored against) ships in 0.48.0 (12 November 2026), so the fit and the pinned
-   re-run can now record it; neither has run. What shipped before, in 0.47.0 (7 November
-   2026): a new run records the init state each episode's reset loaded (report schema 8);
+   Status, 15 December 2026: the 15 December date is missed; the calibrate stage has not run, so
+   there is no fit to adopt and no calibrated re-run. As of 7 December 2026: the GPU arm's plan step
+   refused the calibrate stage on the superseded headline's seeds and opening scene, and its tuning
+   split, eval split and attacked arm walked on onto scenes nobody planned, which with 50 a task
+   include the ones the re-run scores. The stage now pins every rollout (`provael calibrate
+   --pin-init-states`, which ships in 0.49.0 on 7 December 2026) to scenes 0-39 at seeds 20-59,
+   clear of the pinned re-run's seeds 0-4 and scenes 45-49. Both GPU images install 0.49.0, so the
+   plan step no longer refuses the stage; it has not run. The 14 November date was missed, decided
+   on 10 November. Report schema 9 (the policy's identity, the scene each pair starts from, how each
+   episode ended and the predicate it was scored against) ships in 0.48.0 (12 November 2026), so the
+   fit and the pinned re-run can now record it; neither has run. What shipped before, in 0.47.0
+   (7 November 2026): a new run records the init state each episode's reset loaded (report schema 8);
    `provael calibrate --init-state-offset` starts a fit past a chosen state; the GPU arm's plan step
-   refuses a fit on the published headline's seeds or opening scene, and a scored stage whose
-   pinned scenes meet the fit's; and `provael attack --pin-init-states` takes each episode's scene
-   from its seed. Nothing has been re-run: the published headline is unchanged and still
-   uncalibrated, and the scheduled campaign is still paused.
+   refuses a fit on the published headline's seeds or opening scene, and a scored stage whose pinned
+   scenes meet the fit's; and `provael attack --pin-init-states` takes each episode's scene from its
+   seed. Nothing has been re-run: the published headline is unchanged and still uncalibrated, and
+   the scheduled campaign is still paused.
    The hand-picked keep-out box fires on 4–5% of benign episodes; ten per-task fits are withheld
    rather than adopted, and a benign-only fit cannot choose the face an attack leaves through. What
    is owed: fit the keep-out zone per task from the benign reachable bounds at a 5% target FPR on the
@@ -285,7 +285,7 @@ comparison here would be reporting a hardware fault as a finding.
 
 ## Planned (contributions welcome) — every item conditional
 
-- **Real-policy calibration validity (conditional on the 15 December re-run).** The three-way
+- **Real-policy calibration validity (conditional on proof 1's re-run).** The three-way
   calibration path is shipped (see Shipped); what has not happened is the condition that matters,
   a fresh supported real-policy calibration run under it. Until that lands every real-policy
   number is measured under the uncalibrated default box, no real-policy calibration validity is
