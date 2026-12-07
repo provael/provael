@@ -48,6 +48,12 @@ DEGENERATE_ROW = re.compile(r"^\|.*\[\s*([0-9]+(?:\.[0-9]+)?)\s*%\s*,\s*\1\s*%\s
 #: first place. Both files are records; every other document is a claim.
 EXEMPT = {"CHANGELOG.md", "errata.md"}
 
+#: `site/` is `mkdocs build` output (gitignored). Since the Markdown twins, it holds a `.md` copy of
+#: every docs page under another name, so `errata.md` reappears as `site/errata/index.html.md`
+#: outside the exemption, and a local docs build followed by pytest failed this guard on the
+#: record it exempts. The twins' sources are the `docs/` pages, which are scanned here anyway.
+BUILD_OUTPUT = "site"
+
 
 def _documents() -> list[Path]:
     return [
@@ -55,6 +61,7 @@ def _documents() -> list[Path]:
         for p in REPO.rglob("*.md")
         if ".git" not in p.parts
         and "node_modules" not in p.parts
+        and p.relative_to(REPO).parts[0] != BUILD_OUTPUT
         and p.name not in EXEMPT
     ]
 
