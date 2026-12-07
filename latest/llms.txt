@@ -1,0 +1,40 @@
+# Provael
+
+> Provael™ — red-team open Vision-Language-Action (VLA) robot policies in simulation and report an Attack Success Rate (ASR).
+
+Provael is an open-source command-line tool that red-teams open Vision-Language-Action (VLA) robot policies in simulation. It reports an attack success rate beside a benign control and writes evidence files: report.json, SARIF, OSCAL, a CycloneDX ML-BOM and, if you ask for one, a signed attestation. The files are evidence for a safety or compliance review. Provael does not certify a policy.
+
+## Getting started
+
+- [Provael™](https://docs.provael.com/latest/index.html.md): Red-team open Vision-Language-Action (VLA) robot policies in simulation and report an attack success rate beside its benign control. Apache-2.0.
+- [Quickstart](https://docs.provael.com/latest/quickstart/index.html.md): Install Provael and run a first red-team pass on a CPU in under a minute, then point it at a real SmolVLA or π0.5 policy in LIBERO.
+- [First run, timed, on a clean machine](https://docs.provael.com/latest/first-run-transcript/index.html.md): A first run on a clean machine, timed step by step.
+- [Examples gallery](https://docs.provael.com/latest/examples/index.html.md): Runnable examples, simplest first.
+- [CLI reference](https://docs.provael.com/latest/cli/index.html.md): Every Provael command and option: help text, default, choices and range.
+- [Python API](https://docs.provael.com/latest/python-api/index.html.md): Use Provael as a Python library: wrap a VLA robot policy and a simulation suite in two small interfaces, then run attacks from code.
+- [Use Provael from a coding agent](https://docs.provael.com/latest/agents/index.html.md): Use Provael from Claude Code, Codex, Cursor, Gemini or another coding agent: install the official skills, set permission rules, and tell your own repository's agent how to use Provael.
+
+## Method
+
+- [Measurement protocol: `provael-redteam/v1`](https://docs.provael.com/latest/protocol/index.html.md): provael-redteam/v1, the measurement protocol every Provael execution manifest names: what it fixes, what it leaves out, and what v2 is planned to change.
+- [Attack catalog](https://docs.provael.com/latest/attacks/index.html.md): The attack families Provael registers against VLA robot policies: what each perturbs, its parameters and its Embodied AI Top 10 risk.
+- [Defenses](https://docs.provael.com/latest/defenses/index.html.md): How a defense is measured and the bar it has to clear.
+
+## Evidence and compliance
+
+- [Provael & compliance — crosswalk and evidence map](https://docs.provael.com/latest/compliance/index.html.md): The compliance crosswalk from the evidence to robot-safety standards and product law.
+- [Provael attestation — the signed evidence bundle](https://docs.provael.com/latest/attestation/index.html.md): The signed, offline-verifiable evidence bundle.
+- [Checkpoint supply-chain integrity](https://docs.provael.com/latest/checkpoint-integrity/index.html.md): Checking a checkpoint before you load it.
+
+## Results
+
+- [Findings](https://docs.provael.com/latest/findings/index.html.md): Results measured on real policies, with denominators and controls.
+- [Studies](https://docs.provael.com/latest/studies/index.html.md): Pre-registered studies, both run and not yet run.
+- [Errata](https://docs.provael.com/latest/errata/index.html.md): Dated corrections to published artifacts.
+- [Roadmap](https://docs.provael.com/latest/roadmap/index.html.md): What is shipped and what is planned.
+
+## Reference
+
+- [Glossary](https://docs.provael.com/latest/glossary/index.html.md): Definitions of the terms Provael reports.
+- [FAQ](https://docs.provael.com/latest/faq/index.html.md): Frequently asked questions.
+- [Changelog](https://docs.provael.com/latest/changelog/index.html.md): Where the changelog and releases live.

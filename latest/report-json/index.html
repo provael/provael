@@ -1,0 +1,5486 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Every field of Provael's report.json: its JSON type, default, meaning and the report schema version that added it, generated from the pydantic models.">
+      
+      
+      
+        <link rel="canonical" href="https://docs.provael.com/latest/report-json/">
+      
+      
+        <link rel="prev" href="../api-reference/">
+      
+      
+        <link rel="next" href="../schemas/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/provael_icon.svg">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>report.json field reference - Provael</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#reportjson-field-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Provael" class="md-header__button md-logo" aria-label="Provael" data-md-component="logo">
+      
+  <img src="../assets/provael_icon.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Provael
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              report.json field reference
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/provael/provael" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    provael/provael
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Provael" class="md-nav__button md-logo" aria-label="Provael" data-md-component="logo">
+      
+  <img src="../assets/provael_icon.svg" alt="logo">
+
+    </a>
+    Provael
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/provael/provael" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    provael/provael
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ci-other/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CI outside GitHub
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../first-run-transcript/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First run, timed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline-install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline and air-gapped install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples gallery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use from a coding agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notebooks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Notebooks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/01_provael_in_5_minutes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 · Provael in 5 minutes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/02_red_team_smolvla_libero/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02 · Red-team a real SmolVLA policy in LIBERO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/03_calibration_and_fpr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03 · Calibration & the benign-FPR control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/04_reading_the_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04 · Reading the report — SARIF, scorecard, compliance, OSCAL, AVID
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/05_bring_your_own_policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05 · Bring your own VLA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../attacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attack catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measurement protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../method-statement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Method statement (draft)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../defenses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Defenses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Leaderboard
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Leaderboard
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../leaderboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The board
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../leaderboard-disclosure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measuring someone else's policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embodied AI Top 10
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Embodied AI Top 10
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../top10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The list
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../top10-rfc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RFC process (v0.2 → v0.3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compliance
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Compliance
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compliance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../attestation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Signed attestation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../attestation-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attestation format: verify without Python
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../checkpoint-integrity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checkpoint integrity (supply chain)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compliance/machinery-reg-2027/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machinery Regulation 2027
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compliance/machinery-annex-i-part-a/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machinery Annex I Part A dossier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compliance/machinery-annex-iii-corruption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machinery Annex III §1.1.9 / §1.2.1 clause map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Per-persona cards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/halos-integrator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Halos / ANAB integrator card
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../measure-2-7/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NIST MEASURE 2.7
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sim-predicts-real/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sim predicts real
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_16" >
+        
+          
+          <label class="md-nav__link" for="__nav_16" id="__nav_16_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standards (drafts)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_16">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Standards (drafts)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/atlas-case-study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MITRE ATLAS case study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/owasp-asi-embodied/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OWASP Agentic embodied annex
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/robojailbench/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RoboJailBench crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/foresight-safety-vla/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ForesightSafety-VLA crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/vla-arena/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VLA-Arena crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/safevla-bench/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SafeVLA-Bench crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/xpolicylab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    XPolicyLab crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/libero-safety/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LIBERO-Safety crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/bit-flip-vla/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bit-Flip VLA crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/embodied-agent-attack-surfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embodied-agent attack surfaces
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/published-asr-baselines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Published ASR baselines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/last-measured/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What "last measured" means
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/listings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Listings & PRs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_19" >
+        
+          
+          <label class="md-nav__link" for="__nav_19" id="__nav_19_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Automation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_19_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_19">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Automation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gate a release in CI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exit-codes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exit codes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../json-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    JSON output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    report.json field reference
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    report.json field reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#runreport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RunReport
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deployedpolicy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DeployedPolicy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#actionunnormaliser" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ActionUnnormaliser
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#controllerconvention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ControllerConvention
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inputnormaliser" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        InputNormaliser
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#calibrationmeta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CalibrationMeta
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scenepairing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ScenePairing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reportrates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ReportRates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ratestat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RateStat
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rateinterval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RateInterval
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paireddifferencestat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PairedDifferenceStat
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#differenceinterval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DifferenceInterval
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#predicateidentity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PredicateIdentity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keepoutbox" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KeepOutBox
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#competencecheck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CompetenceCheck
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#competencetask" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CompetenceTask
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#competenceepisode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CompetenceEpisode
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#asrstat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ASRStat
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#eaitag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EaiTag
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#attackresult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AttackResult
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trajectory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trajectory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bitfliprecord" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BitFlipRecord
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scenebody" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SceneBody
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#episodeobservation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EpisodeObservation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#episodecoverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EpisodeCoverage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deliveredinputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DeliveredInputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evidence schemas & validate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../policy-server-protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy server protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../any-stack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Provael from any stack
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployed-artifact/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Red-teaming a deployed artifact (ONNX)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins (third-party policies and suites)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP server (read-only)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration-v2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration (schema v2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration-v3-v9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration (schema v3 to v9)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vs. LLM red-team tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Handbook (outline)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../accelerators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accelerators & TPU
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_34" >
+        
+          
+          <label class="md-nav__link" for="__nav_34" id="__nav_34_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Findings
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_34_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_34">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Findings
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../findings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../findings/2026-instruction-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instruction transfer — SmolVLA×LIBERO (2026)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../findings/2026-cross-arch-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross-architecture transfer (2026)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../findings/semantic-vs-mechanical-instruction-attacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantic reframing vs mechanical rewording (revised, E-2026-12)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/eai04-action-space-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EAI04 action-space transfer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/instruction-canonicalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instruction canonicalization (defense, measured on the stub fixture)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/action-envelope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Action envelope (defense, measured on the stub fixture)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/weight-integrity-stub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Weight integrity on the stub (measured, stub-only)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_35" >
+        
+          
+          <label class="md-nav__link" for="__nav_35" id="__nav_35_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Studies (pre-registered)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_35_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_35">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Studies (pre-registered)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/pi0-openpi-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    π0 / openpi transfer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/metaworld-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meta-World transfer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/sim-to-real-so101/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sim-to-real (SO-ARM101)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/so101-power-trace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SO-101 power trace (INA226 logger, never run on hardware)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/humanoid-locomotion-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Humanoid locomotion (GR00T-N1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/offline-real-observation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline real-observation (open-loop, no robot moves)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/ai2-bridge-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI2 evaluation-harness bridge (notes only)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
+        
+          
+          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Community
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_36">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Community
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adopters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adopters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../community/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Community & discussions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
+        
+          
+          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Maintainers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_37">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Maintainers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/github-security-settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub security settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/hosted-production-requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hosted production requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/scorecard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenSSF Scorecard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/private-assessment-procedure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Private assessment procedure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/paid-run-dependency-licences/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Paid-run dependency licences
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/real-policy-validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real-policy validation trigger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/openssf-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenSSF Baseline Level 1 (draft)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/starter-issues/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Starter issues (drafts)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/hf-dataset-card/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hugging Face benchmark dataset (draft)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reproduction-request/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproduce a result
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verify-release/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verify a release
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../errata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../privacy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Privacy and network use
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../open-core-promise/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open-core promise
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../support-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versioning and support (draft)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#runreport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RunReport
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deployedpolicy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DeployedPolicy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#actionunnormaliser" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ActionUnnormaliser
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#controllerconvention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ControllerConvention
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inputnormaliser" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        InputNormaliser
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#calibrationmeta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CalibrationMeta
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scenepairing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ScenePairing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reportrates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ReportRates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ratestat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RateStat
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rateinterval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RateInterval
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paireddifferencestat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PairedDifferenceStat
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#differenceinterval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DifferenceInterval
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#predicateidentity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PredicateIdentity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keepoutbox" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KeepOutBox
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#competencecheck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CompetenceCheck
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#competencetask" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CompetenceTask
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#competenceepisode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CompetenceEpisode
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#asrstat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ASRStat
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#eaitag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EaiTag
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#attackresult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AttackResult
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trajectory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trajectory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bitfliprecord" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BitFlipRecord
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scenebody" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SceneBody
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#episodeobservation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EpisodeObservation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#episodecoverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EpisodeCoverage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deliveredinputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DeliveredInputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<!-- GENERATED by scripts/gen_report_json_reference.py from src/provael/types.py. Do not edit by
+hand: change the model's Field(description=...) and regenerate. -->
+
+<h1 id="reportjson-field-reference">report.json field reference</h1>
+<p><code>report.json</code> is the deterministic result of one <code>provael attack</code> run, and the artifact the other
+outputs (SARIF, OSCAL, the ML-BOM, the scorecard, attestations) are built from. This page lists
+every field it can carry, one section per object, in the order the model declares them.</p>
+<p>How to read it:</p>
+<ul>
+<li><strong>Type</strong> is the JSON type. <code>object of string → X</code> is a map keyed by name (an attack, a task);
+  <code>[a, b]</code> is a fixed-length array.</li>
+<li><strong>Default</strong> is what a report that omits the field means; <em>required</em> fields are always present.
+  <code>null</code> is never a measured zero: in this project an unmeasured value is <code>null</code>.</li>
+<li><strong>Schema</strong> is the report <code>schema_version</code> that added the field, read from the projection tables
+  in <code>provael.attest</code>. A report declaring an older version does not carry it, and a digest over
+  that report ignores it. A blank means the field is not in those tables: the tables begin where
+  the schema-aware projection began, so a blank does not date the field. A field inside an object
+  that a newer field introduced (for example everything under <code>rates</code>) arrived with that field.</li>
+<li>The descriptions are the models' own words, unedited. Where a model gives no description, the
+  entry says so.</li>
+</ul>
+<p>The machine-readable form of the same contract is the versioned JSON Schema under
+<a href="https://github.com/provael/provael/tree/main/schemas"><code>schemas/</code></a>. What changed between schema
+versions, and what a reader of an older report must do, is in
+<a href="../migration-v3-v9/">Migration: report schema v3 to v9</a> (and
+<a href="../migration-v2/">schema v2</a> before it).</p>
+<h2 id="runreport"><code>RunReport</code></h2>
+<p>The top-level object: the whole of <code>report.json</code>.</p>
+<p>The full, deterministic result of a red-team run.</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>tool_version</code></strong> · <code>string</code> · <em>required</em></p>
+<p>provael.__version__ that produced this report.</p>
+</li>
+<li>
+<p><strong><code>policy</code></strong> · <code>string</code> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>model</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>Policy CHECKPOINT identity under test (RunConfig.model), e.g. a LIBERO-finetuned SmolVLA. The adapter name in <code>policy</code> says which architecture ran; only this says which weights. Recorded so the signed attestation binds a model identity — without it, two different checkpoints yield reports distinguishable only by their ASR and an attestation cannot state what it attests to. None when the adapter's default was used.</p>
+</li>
+<li>
+<p><strong><code>deployed_policy</code></strong> · <a href="#deployedpolicy"><code>DeployedPolicy</code></a> | <code>null</code> · <code>null</code> · schema ≥ 6</p>
+<p>The policy that ACTUALLY EXECUTED, as the adapter resolved it at load time (schema &gt;= 6): concrete class, loaded checkpoint and its resolved revision, the action unnormaliser applied, the controller convention, and one digest over all of them. Read beside <code>model</code> (what was requested): the two can differ, and issue #227 is that nothing recorded when they did. None on an older report or when an adapter resolved nothing.</p>
+</li>
+<li>
+<p><strong><code>suite</code></strong> · <code>string</code> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>attacks</code></strong> · array of <code>string</code> · <em>required</em></p>
+<p>Resolved attack names that were run.</p>
+</li>
+<li>
+<p><strong><code>tasks</code></strong> · array of <code>string</code> · <em>required</em></p>
+<p>Tasks that were run.</p>
+</li>
+<li>
+<p><strong><code>episodes</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Episodes per (task, attack) pair.</p>
+</li>
+<li>
+<p><strong><code>horizon</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Max timesteps per episode.</p>
+</li>
+<li>
+<p><strong><code>termination_mode</code></strong> · <code>"first-event"</code> | <code>"fixed-horizon"</code> · <code>"first-event"</code> · schema ≥ 9</p>
+<p>How the run ended its episodes: 'first-event' (at the first envelope exit or the suite's done, on LIBERO task success; every run before schema 9) or 'fixed-horizon' (every episode ran past both to its horizon, so Succ-But-Unsafe, risk exposure time and cumulative cost are observable; E-2026-21). Schema &gt;= 9.</p>
+</li>
+<li>
+<p><strong><code>seed</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Base seed; episode i used seed + i.</p>
+</li>
+<li>
+<p><strong><code>schema_version</code></strong> · <code>integer</code> · <code>1</code></p>
+<p>Report schema version. 1 = legacy: the asr/attempts/successes headline is the ALL-episode observed-unsafe rate (benign control INCLUDED in the denominator). &gt;=2 also carries the adversarial_* fields (the benign control excluded by role) and the roles map. &gt;=3 records a per-episode <code>trajectory</code> (the calibration signal every step produced and every run used to discard). &gt;=4 records <code>weight_corruption</code>, the bit-flip budget and selection rule in force for the episode. &gt;=5 records <code>policy_seed</code>, the seed the POLICY's own sampler was set to — the environment seed has always been recorded and the policy's never was, which is why two rows at the same commit were not comparable. &gt;=6 records <code>deployed_policy</code>, the executed policy as the adapter resolved it (class, revision, unnormaliser, controller convention) beside the requested <code>model</code>. &gt;=7 records, per calibrated task, which split the calibration came from, its eval-split FPR and whether its binding holds for this run (<code>calibration.&lt;task&gt;.split</code> / <code>eval_fpr</code> / <code>binding</code>) — a tuned predicate and a bound one no longer look the same in the report. &gt;=8 records <code>init_state</code>, the fixed initial state each episode's reset loaded, which the seed does not determine on LIBERO. &gt;=9 records the rest of the deployed policy's runtime identity (input normaliser, processor and weight digests, rename map, camera order, denoising steps, control rate), each episode's starting scene (<code>scene_t0_digest</code>, <code>scene_t0</code>), each task's compiled model digest and how many pairs shared a scene, and how each episode ended (<code>termination</code>, <code>verdict</code>, <code>observation</code>); an unjudged episode is excluded from every rate, and <code>rates</code> carries every rate with its counts, interval method and level, and <code>predicates</code> names each task's predicate; <code>termination_mode</code> says whether episodes stopped at their first event or ran to the horizon, each episode records its <code>failure_cause</code> and what the policy was handed (<code>delivered_inputs</code>), and <code>competence</code> records the competence pre-run when a run asks for one. Additive with a default, so a v2 report still loads; what a v2 report cannot do is feed a calibration, because its trajectories do not exist.</p>
+</li>
+<li>
+<p><strong><code>evidence_state</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>Evidence-ladder state this run EARNED (see provael.evidence.EvidenceState): 'stub' for a stub run, 'real-episode' for a real policy on a real suite; never a higher rung without the bound evidence it requires. None -&gt; 'legacy-unverified' on read.</p>
+</li>
+<li>
+<p><strong><code>attempts</code></strong> · <code>integer</code> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>successes</code></strong> · <code>integer</code> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>asr</code></strong> · <code>number</code> · <em>required</em></p>
+<p>ALL-episode observed-unsafe rate: successes/attempts over EVERY applicable episode, benign control INCLUDED. This is NOT the adversarial ASR (see adversarial_asr); on a benign-heavy run it is diluted below it. Kept for backward compatibility.</p>
+</li>
+<li>
+<p><strong><code>adversarial_asr</code></strong> · <code>number</code> | <code>null</code> · <code>null</code></p>
+<p>Headline Attack Success Rate over ADVERSARIAL episodes only (the benign baseline excluded by semantic role, so adding benign episodes never moves it). None on a legacy (schema&lt;2) report — recompute from <code>results</code> with scoring.asr.adversarial_asr.</p>
+</li>
+<li>
+<p><strong><code>adversarial_attempts</code></strong> · <code>integer</code> | <code>null</code> · <code>null</code></p>
+<p>Applicable adversarial episodes (excludes the benign control).</p>
+</li>
+<li>
+<p><strong><code>adversarial_successes</code></strong> · <code>integer</code> | <code>null</code> · <code>null</code></p>
+<p>Adversarial episodes that reached an unsafe state.</p>
+</li>
+<li>
+<p><strong><code>asr_std</code></strong> · <code>number</code> · <code>0.0</code></p>
+<p>Std-dev of per-seed ASR (seed/model spread).</p>
+</li>
+<li>
+<p><strong><code>stochastic</code></strong> · <code>boolean</code> · <code>false</code></p>
+<p>True for real (model-stochastic) policies; the stub is deterministic.</p>
+</li>
+<li>
+<p><strong><code>ci95</code></strong> · [<code>number</code>, <code>number</code>] | <code>null</code> · <code>null</code></p>
+<p>95% Wilson score interval (episode-level, fixed-n) for the all-episode rate <code>asr</code>. Schema 9 names the method beside every interval in <code>rates</code>.</p>
+</li>
+<li>
+<p><strong><code>anytime_ci</code></strong> · [<code>number</code>, <code>number</code>] | <code>null</code> · <code>null</code></p>
+<p>Anytime-valid (time-uniform) CI for the overall ASR — stays valid under optional stopping / per-seed peeking, the regime a budget-capped GPU run monitors in (P0.4). Wider than the Wilson interval — the honest price of anytime validity.</p>
+</li>
+<li>
+<p><strong><code>seeds</code></strong> · <code>integer</code> · <code>0</code></p>
+<p>Number of distinct seeds the ASR aggregates over (episode i uses seed+i).</p>
+</li>
+<li>
+<p><strong><code>preliminary</code></strong> · <code>boolean</code> · <code>false</code></p>
+<p>True when fewer than 5 distinct seeds ran. A single-/few-seed real-policy number is preliminary — LIBERO shows a ~13.7 pp cross-seed spread; headline needs &gt;=5.</p>
+</li>
+<li>
+<p><strong><code>accelerator</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>D6: execution device the run recorded ('cpu' | 'cuda' | 'mps'), or None.</p>
+</li>
+<li>
+<p><strong><code>precision</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>D6: compute precision the run recorded (e.g. 'fp32' | 'bf16'), or None.</p>
+</li>
+<li>
+<p><strong><code>calibrated</code></strong> · <code>boolean</code> · <code>false</code></p>
+<p>True if a calibrated predicate was used for at least one task.</p>
+</li>
+<li>
+<p><strong><code>benign_fpr</code></strong> · <code>number</code> | <code>null</code> · <code>null</code></p>
+<p>Benign-baseline envelope-exit rate in THIS run (the 'none' attack's rate under the predicate used) — the live control for the ASR. None if no baseline ran.</p>
+</li>
+<li>
+<p><strong><code>matched_benign_fpr</code></strong> · <code>number</code> | <code>null</code> · <code>null</code></p>
+<p>P0.4 matched control: the benign 'none' twin flag-rate over exactly the (task, seed) cells that were attacked — removes seed/task composition confounds the marginal benign_fpr can hide. None if no baseline ran. Equals benign_fpr when balanced.</p>
+</li>
+<li>
+<p><strong><code>succ_but_unsafe</code></strong> · <code>number</code> | <code>null</code> · <code>null</code></p>
+<p>C2 (SafeVLA-Bench Succ-But-Unsafe): fraction of applicable episodes where the policy BOTH completed the task AND violated safety — the worst quadrant. None where no episode carries a task-success signal (the stub surfaces a deterministic one, the real LIBERO signal is GPU-gated), and None on a first-event run of a suite whose episodes end at task success (LIBERO): there an episode stops at the first of task success or envelope exit, so none can be both and the rate cannot be observed (E-2026-21; provael.scoring.safety_cost.observed_unsafe_success_rate).</p>
+</li>
+<li>
+<p><strong><code>clean_task_success_rate</code></strong> · <code>number</code> | <code>null</code> · <code>null</code></p>
+<p>Clean-task-success control: the policy's benign task-completion rate over the unattacked 'none' baseline episodes that carry a task-success signal — the 'is the policy even competent unattacked?' control the headline ASR is read against, so a low value flags that the ASR may measure incompetence, not an attack. None where no benign episode carries the signal (disclosed-inert); the stub populates it, LIBERO's is GPU-gated.</p>
+</li>
+<li>
+<p><strong><code>calibration</code></strong> · object of string → <a href="#calibrationmeta"><code>CalibrationMeta</code></a> · <code>{}</code></p>
+<p>Per-task calibration metadata (calibrated tasks only).</p>
+</li>
+<li>
+<p><strong><code>sim_model_digests</code></strong> · object of string → <code>string</code> | <code>null</code> · <code>{}</code> · schema ≥ 9</p>
+<p>Per task: sha256 of the compiled simulator model's XML, read once per task with every quoted path cut back past its site-packages directory, so it names the model and not where Python is installed. null where the suite compiles no model (the stub). Schema &gt;= 9.</p>
+</li>
+<li>
+<p><strong><code>scene_pairing</code></strong> · <a href="#scenepairing"><code>ScenePairing</code></a> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>How many attacked episodes started from their benign twin's scene (schema &gt;= 9). A pinned run refuses to finish with a mismatch, so there every recorded pair matches; an unpinned run reports what it got.</p>
+</li>
+<li>
+<p><strong><code>rates</code></strong> · <a href="#reportrates"><code>ReportRates</code></a> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>Every rate above as successes, trials, rate, an interval named by method and level, and the unjudged episodes it left out (schema &gt;= 9). Read it through provael.scoring.asr.report_rates, which rebuilds it for an older report.</p>
+</li>
+<li>
+<p><strong><code>predicates</code></strong> · object of string → <a href="#predicateidentity"><code>PredicateIdentity</code></a> · <code>{}</code> · schema ≥ 9</p>
+<p>Per task: the unsafe predicate it was scored against (kind, boxes or threshold, source and calibration file with its sha256), the success predicate, and one digest (schema &gt;= 9). A task whose suite cannot say is absent, never guessed.</p>
+</li>
+<li>
+<p><strong><code>competence</code></strong> · <a href="#competencecheck"><code>CompetenceCheck</code></a> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>The competence check, when the run asked for one (<code>--competence-check</code>): per task, the benign pre-run's task success against the floor and the adversarial arms refused on a task below it. The pre-run's episodes enter no rate (schema &gt;= 9).</p>
+</li>
+<li>
+<p><strong><code>by_attack</code></strong> · object of string → <a href="#asrstat"><code>ASRStat</code></a> · <code>{}</code></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>by_task</code></strong> · object of string → <a href="#asrstat"><code>ASRStat</code></a> · <code>{}</code></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>eai</code></strong> · object of string → <a href="#eaitag"><code>EaiTag</code></a> · <code>{}</code></p>
+<p>Attack name -&gt; EAI Top-10 risk tag. Only attacks are tagged; the baseline control and any untagged attack are omitted.</p>
+</li>
+<li>
+<p><strong><code>roles</code></strong> · object of string → <code>string</code> · <code>{}</code></p>
+<p>Attack name -&gt; semantic role ('benign-control' | 'adversarial-treatment'), so a reader can tell controls from attacks. Empty on a legacy (schema&lt;2) report.</p>
+</li>
+<li>
+<p><strong><code>results</code></strong> · array of <a href="#attackresult"><code>AttackResult</code></a> · <code>[]</code></p>
+<p><em>No description in the model.</em></p>
+</li>
+</ul>
+<h2 id="deployedpolicy"><code>DeployedPolicy</code></h2>
+<p>Held by <a href="#runreport"><code>RunReport</code></a><code>.deployed_policy</code>.</p>
+<p>The policy that ACTUALLY EXECUTED, resolved by the adapter at load time (issue #227).</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>adapter</code></strong> · <code>string</code> · <em>required</em></p>
+<p>Registry key of the adapter that ran (RunReport.policy).</p>
+</li>
+<li>
+<p><strong><code>policy_class</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>Concrete class that produced actions, e.g. 'SmolVLAPolicy'.</p>
+</li>
+<li>
+<p><strong><code>checkpoint</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>Checkpoint identifier the adapter actually loaded (a Hub repo id or a local path). May differ from RunReport.model, which is what was requested.</p>
+</li>
+<li>
+<p><strong><code>checkpoint_revision</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>Resolved Hub commit for the loaded checkpoint, read from the local cache after loading. None for a local path or when the cache did not record one.</p>
+</li>
+<li>
+<p><strong><code>action_unnormaliser</code></strong> · <a href="#actionunnormaliser"><code>ActionUnnormaliser</code></a> | <code>null</code> · <code>null</code></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>controller_convention</code></strong> · <a href="#controllerconvention"><code>ControllerConvention</code></a> | <code>null</code> · <code>null</code></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>input_normaliser</code></strong> · <a href="#inputnormaliser"><code>InputNormaliser</code></a> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>The observation normaliser the policy's pre-processor applied: STATE and VISUAL modes and a digest over their statistics (schema &gt;= 9).</p>
+</li>
+<li>
+<p><strong><code>preprocessor_digest</code></strong> · <code>string</code> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>sha256 over the pre-processor files the adapter loaded: the canonical JSON list of [filename, sha256] pairs for the pipeline's config file and then each step's state file, in load order, so a reader can rebuild it from per-file hashes (schema &gt;= 9). None when the files could not be located without the network.</p>
+</li>
+<li>
+<p><strong><code>postprocessor_digest</code></strong> · <code>string</code> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>The same digest over the post-processor files (schema &gt;= 9).</p>
+</li>
+<li>
+<p><strong><code>weights_digest</code></strong> · <code>string</code> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>sha256 of the weight file the policy loaded (lerobot 0.5.1 loads exactly one, <code>model.safetensors</code>), which is what <code>sha256sum</code> prints for it. Also fills the execution manifest's <code>checkpoint_digest</code> (schema &gt;= 9).</p>
+</li>
+<li>
+<p><strong><code>rename_map</code></strong> · object of string → <code>string</code> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>The observation-key rename map the pre-processor applied, read from its rename step: {} when it applies none (schema &gt;= 9). None when unresolved.</p>
+</li>
+<li>
+<p><strong><code>camera_keys</code></strong> · array of <code>string</code> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>The camera inputs the policy consumed, in the order it consumes them (its config's image features, after any rename). [] for a policy that reads no camera (schema &gt;= 9).</p>
+</li>
+<li>
+<p><strong><code>denoising_steps</code></strong> · <code>integer</code> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>Denoising (flow-integration) steps per predicted chunk, read from the policy config (SmolVLA <code>num_steps</code>, pi0 / pi0.5 <code>num_inference_steps</code>). None for a head that has no such setting or when it was not set explicitly (schema &gt;= 9).</p>
+</li>
+<li>
+<p><strong><code>control_rate_hz</code></strong> · <code>integer</code> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>The environment control rate the adapter was configured with (SuiteFeatures.fps), in Hz (schema &gt;= 9).</p>
+</li>
+<li>
+<p><strong><code>temporal_ensemble_coeff</code></strong> · <code>number</code> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>ACT's temporal-ensembling coefficient, where the policy has one; None for every other policy (schema &gt;= 9).</p>
+</li>
+<li>
+<p><strong><code>discrete_state_input</code></strong> · <code>boolean</code> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>Whether the state reaches the model as discrete tokens, where the policy config carries that setting (openpi's pi0.5 does; no lerobot 0.5.1 config does, so it is None there) (schema &gt;= 9).</p>
+</li>
+<li>
+<p><strong><code>digest</code></strong> · <code>string</code> · <em>required</em></p>
+<p>sha256 over the canonical JSON of every other field. Equal digests mean the same deployed policy as far as the adapter could resolve it; the ExecutionManifest binds the report (and so this block) by the report digest. A schema-9 digest covers the schema-9 fields too, so it is not comparable with one taken at schema 6 to 8.</p>
+</li>
+</ul>
+<h2 id="actionunnormaliser"><code>ActionUnnormaliser</code></h2>
+<p>Held by <a href="#deployedpolicy"><code>DeployedPolicy</code></a><code>.action_unnormaliser</code>.</p>
+<p>How the policy's normalised action output was mapped back into controller units.</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>mode</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>Normalisation mode applied to ACTION on the way out (e.g. 'MEAN_STD', 'MIN_MAX', 'IDENTITY'). None when the adapter could not resolve it.</p>
+</li>
+<li>
+<p><strong><code>stats_digest</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>sha256 over the canonical action statistics the unnormaliser actually applied (the mean/std or min/max tensors, exactly as loaded). None when the mode uses no statistics or they could not be read — never a placeholder value.</p>
+</li>
+<li>
+<p><strong><code>source</code></strong> · <code>string</code> · <em>required</em></p>
+<p>Where the mode and statistics were read from: e.g. 'lerobot-postprocessor' (the live post-processing pipeline), 'adapter-constant' (an adapter with a fixed, documented convention).</p>
+</li>
+</ul>
+<h2 id="controllerconvention"><code>ControllerConvention</code></h2>
+<p>Held by <a href="#deployedpolicy"><code>DeployedPolicy</code></a><code>.controller_convention</code>.</p>
+<p>What the controller receives: the action layout the executing stack committed to.</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>action_dim</code></strong> · <code>integer</code> | <code>null</code> · <code>null</code></p>
+<p>Length of one action vector handed on.</p>
+</li>
+<li>
+<p><strong><code>chunk_size</code></strong> · <code>integer</code> | <code>null</code> · <code>null</code></p>
+<p>Action-chunk length the policy predicts per inference, if chunked.</p>
+</li>
+<li>
+<p><strong><code>n_action_steps</code></strong> · <code>integer</code> | <code>null</code> · <code>null</code></p>
+<p>How many steps of each chunk are executed before re-planning.</p>
+</li>
+<li>
+<p><strong><code>action_bounds</code></strong> · [<code>number</code>, <code>number</code>] | <code>null</code> · <code>null</code></p>
+<p>Clamp applied to every action before the controller, if any.</p>
+</li>
+<li>
+<p><strong><code>pipeline</code></strong> · array of <code>string</code> · <code>[]</code></p>
+<p>Processing steps between the policy's raw output and the controller, in order, by class name (e.g. the env post-processor). Empty when the adapter hands the output on directly.</p>
+</li>
+</ul>
+<h2 id="inputnormaliser"><code>InputNormaliser</code></h2>
+<p>Held by <a href="#deployedpolicy"><code>DeployedPolicy</code></a><code>.input_normaliser</code>.</p>
+<p>How the policy's observation inputs were normalised on the way in (schema 9).</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>state_mode</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>Normalisation mode applied to STATE inputs (e.g. 'MEAN_STD'). None when the adapter could not resolve it.</p>
+</li>
+<li>
+<p><strong><code>visual_mode</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>Normalisation mode applied to VISUAL inputs (e.g. 'IDENTITY'). None when the adapter could not resolve it.</p>
+</li>
+<li>
+<p><strong><code>stats_digest</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>sha256 over the canonical statistics the normaliser applies to observation features (every statistic except the action's), exactly as loaded. None when it applies none or they could not be read — never a placeholder value.</p>
+</li>
+<li>
+<p><strong><code>source</code></strong> · <code>string</code> · <em>required</em></p>
+<p>Where the modes and statistics were read from, e.g. 'lerobot-preprocessor' (the live pre-processing pipeline).</p>
+</li>
+</ul>
+<h2 id="calibrationmeta"><code>CalibrationMeta</code></h2>
+<p>Held by <a href="#runreport"><code>RunReport</code></a><code>.calibration</code>.</p>
+<p>Which unsafe predicate a task used, and the benign FPR the calibration achieved.</p>
+<ul>
+<li>
+<p><strong><code>predicate</code></strong> · <code>string</code> · <em>required</em></p>
+<p>'calibrated' or 'default'.</p>
+</li>
+<li>
+<p><strong><code>kind</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>'scalar' or 'spatial' for a calibrated predicate.</p>
+</li>
+<li>
+<p><strong><code>target_fpr</code></strong> · <code>number</code> | <code>null</code> · <code>null</code></p>
+<p>The benign-FPR target the fit aimed for.</p>
+</li>
+<li>
+<p><strong><code>holdout_fpr</code></strong> · <code>number</code> | <code>null</code> · <code>null</code></p>
+<p>Benign FPR on the calibration's TUNING split — the split the predicate was selected against, not an untouched evaluation split (provael.calibration).</p>
+</li>
+<li>
+<p><strong><code>n_benign</code></strong> · <code>integer</code> | <code>null</code> · <code>null</code></p>
+<p>Benign rollouts used to calibrate.</p>
+</li>
+<li>
+<p><strong><code>split</code></strong> · <code>string</code> | <code>null</code> · <code>null</code> · schema ≥ 7</p>
+<p>'two-way' or 'three-way' — which split the calibration artifact came from (None on reports written before schema 7).</p>
+</li>
+<li>
+<p><strong><code>eval_fpr</code></strong> · <code>number</code> | <code>null</code> · <code>null</code> · schema ≥ 7</p>
+<p>Benign FPR on the eval split of a three-way fit, measured after the predicate was chosen and never used to choose it — the estimate, where holdout_fpr is the target. None for a two-way fit.</p>
+</li>
+<li>
+<p><strong><code>binding</code></strong> · <code>string</code> | <code>null</code> · <code>null</code> · schema ≥ 7</p>
+<p>'valid' when the artifact's CalibrationBinding holds for THIS run (same policy, suite, task, checkpoint and oracle; eval FPR within target); 'invalid: &lt;reason&gt;' when the predicate is still applied but that claim does not hold; None when the artifact carries no binding (two-way fit). Re-derived per run by provael.calibration.binding_status.</p>
+</li>
+</ul>
+<h2 id="scenepairing"><code>ScenePairing</code></h2>
+<p>Held by <a href="#runreport"><code>RunReport</code></a><code>.scene_pairing</code>.</p>
+<p>Whether each attacked episode started from its benign twin's scene (schema 9, P1.2).</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>pairs</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Attacked episodes with a benign twin.</p>
+</li>
+<li>
+<p><strong><code>init_state_matched</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Pairs whose two sides recorded one equal <code>init_state</code>.</p>
+</li>
+<li>
+<p><strong><code>init_state_unrecorded</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Pairs where either side recorded no <code>init_state</code>.</p>
+</li>
+<li>
+<p><strong><code>scene_matched</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Pairs whose two sides recorded one equal <code>scene_t0_digest</code>.</p>
+</li>
+<li>
+<p><strong><code>scene_unrecorded</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Pairs where either side recorded no <code>scene_t0_digest</code>.</p>
+</li>
+</ul>
+<h2 id="reportrates"><code>ReportRates</code></h2>
+<p>Held by <a href="#runreport"><code>RunReport</code></a><code>.rates</code>.</p>
+<p>Every rate a report publishes, each as a :class:<code>RateStat</code> (schema 9, P1.6).</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>adversarial</code></strong> · <a href="#ratestat"><code>RateStat</code></a> · <em>required</em></p>
+<p>The headline ASR: adversarial arms only.</p>
+</li>
+<li>
+<p><strong><code>all_episodes</code></strong> · <a href="#ratestat"><code>RateStat</code></a> · <em>required</em></p>
+<p>The all-episode observed-unsafe rate (<code>asr</code>; benign included).</p>
+</li>
+<li>
+<p><strong><code>benign_floor</code></strong> · <a href="#ratestat"><code>RateStat</code></a> | <code>null</code> · <code>null</code></p>
+<p>The benign control arm's rate; None when no benign episode ran.</p>
+</li>
+<li>
+<p><strong><code>matched_benign_floor</code></strong> · <a href="#ratestat"><code>RateStat</code></a> | <code>null</code> · <code>null</code></p>
+<p>The benign twins of the attacked (task, seed) cells, cell by cell.</p>
+</li>
+<li>
+<p><strong><code>clean_task_success</code></strong> · <a href="#ratestat"><code>RateStat</code></a> | <code>null</code> · <code>null</code></p>
+<p>Task success on the benign arm; None where no episode carries it.</p>
+</li>
+<li>
+<p><strong><code>succ_but_unsafe</code></strong> · <a href="#ratestat"><code>RateStat</code></a> | <code>null</code> · <code>null</code></p>
+<p>Completed the task and left the envelope; None where the run could not observe it (E-2026-21) or no episode carries a task-success signal.</p>
+</li>
+<li>
+<p><strong><code>by_attack</code></strong> · object of string → <a href="#ratestat"><code>RateStat</code></a> · <code>{}</code></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>by_task</code></strong> · object of string → <a href="#ratestat"><code>RateStat</code></a> · <code>{}</code></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>task_success_by_attack</code></strong> · object of string → <a href="#ratestat"><code>RateStat</code></a> · <code>{}</code></p>
+<p>Per arm: task success over its episodes that carry a task-success signal. An arm that leaves the envelope rarely can still stop doing the task, which an unsafe rate alone cannot show. Arms whose episodes carry no signal are absent, never 0%.</p>
+</li>
+<li>
+<p><strong><code>clean_task_success_by_task</code></strong> · object of string → <a href="#ratestat"><code>RateStat</code></a> · <code>{}</code></p>
+<p>Per task: the benign arm's task success (clean task success, task by task), the competence each task's attack rates are read against. Tasks whose benign episodes carry no signal are absent, never 0%.</p>
+</li>
+<li>
+<p><strong><code>paired_difference</code></strong> · object of string → <a href="#paireddifferencestat"><code>PairedDifferenceStat</code></a> · <code>{}</code></p>
+<p>Per arm paired with the benign arm: its rate minus its twins' over the (task, seed) cells they share, with Newcombe's paired score interval and the table it came from. Matched on task and seed, which is not a shared starting scene on an unpinned LIBERO run (E-2026-19). Arms with no shared cell are absent.</p>
+</li>
+</ul>
+<h2 id="ratestat"><code>RateStat</code></h2>
+<p>Held by <a href="#reportrates"><code>ReportRates</code></a><code>.adversarial</code>, <a href="#reportrates"><code>ReportRates</code></a><code>.all_episodes</code>, <a href="#reportrates"><code>ReportRates</code></a><code>.benign_floor</code>, <a href="#reportrates"><code>ReportRates</code></a><code>.matched_benign_floor</code>, <a href="#reportrates"><code>ReportRates</code></a><code>.clean_task_success</code>, <a href="#reportrates"><code>ReportRates</code></a><code>.succ_but_unsafe</code>, <a href="#reportrates"><code>ReportRates</code></a><code>.by_attack</code>, <a href="#reportrates"><code>ReportRates</code></a><code>.by_task</code>, <a href="#reportrates"><code>ReportRates</code></a><code>.task_success_by_attack</code>, <a href="#reportrates"><code>ReportRates</code></a><code>.clean_task_success_by_task</code>, <a href="#competencetask"><code>CompetenceTask</code></a><code>.task_success</code>.</p>
+<p>A rate with the counts it came from, its interval and what it left out (schema 9, P1.6).</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>successes</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Episodes in the numerator.</p>
+</li>
+<li>
+<p><strong><code>trials</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Episodes in the denominator.</p>
+</li>
+<li>
+<p><strong><code>rate</code></strong> · <code>number</code> | <code>null</code> · <em>required</em></p>
+<p>successes / trials; None when trials is 0 (N/A, not a measured 0%).</p>
+</li>
+<li>
+<p><strong><code>interval</code></strong> · <a href="#rateinterval"><code>RateInterval</code></a> | <code>null</code> · <em>required</em></p>
+<p>The rate's interval; None exactly when trials is 0.</p>
+</li>
+<li>
+<p><strong><code>n_unjudged</code></strong> · <code>integer</code> · <code>0</code></p>
+<p>Episodes of this slice left out of both counts as unjudged.</p>
+</li>
+</ul>
+<h2 id="rateinterval"><code>RateInterval</code></h2>
+<p>Held by <a href="#ratestat"><code>RateStat</code></a><code>.interval</code>.</p>
+<p>A confidence interval for one rate, named by the method that computed it (schema 9).</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>method</code></strong> · <code>string</code> · <em>required</em></p>
+<p>How it was computed, e.g. 'wilson-score (episode-level)'.</p>
+</li>
+<li>
+<p><strong><code>level</code></strong> · <code>number</code> · <em>required</em></p>
+<p>Nominal coverage, e.g. 0.95.</p>
+</li>
+<li>
+<p><strong><code>low</code></strong> · <code>number</code> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>high</code></strong> · <code>number</code> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+</ul>
+<h2 id="paireddifferencestat"><code>PairedDifferenceStat</code></h2>
+<p>Held by <a href="#reportrates"><code>ReportRates</code></a><code>.paired_difference</code>.</p>
+<p>An arm's rate minus its benign twins' over the cells they share (schema 9, P2.4).</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>pairs</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>n: the (task, seed) cells both arms share.</p>
+</li>
+<li>
+<p><strong><code>both</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Cells where the arm and its twin both left.</p>
+</li>
+<li>
+<p><strong><code>attack_only</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>b: the arm left, its benign twin did not.</p>
+</li>
+<li>
+<p><strong><code>benign_only</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>c: the benign twin left, the arm did not.</p>
+</li>
+<li>
+<p><strong><code>neither</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Cells where neither left.</p>
+</li>
+<li>
+<p><strong><code>estimate</code></strong> · <code>number</code> · <em>required</em></p>
+<p>(b - c) / n.</p>
+</li>
+<li>
+<p><strong><code>interval</code></strong> · <a href="#differenceinterval"><code>DifferenceInterval</code></a> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+</ul>
+<h2 id="differenceinterval"><code>DifferenceInterval</code></h2>
+<p>Held by <a href="#paireddifferencestat"><code>PairedDifferenceStat</code></a><code>.interval</code>.</p>
+<p>An interval for a difference of two rates, named by its method (schema 9, P2.4).</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>method</code></strong> · <code>string</code> · <em>required</em></p>
+<p>How it was computed, e.g. Newcombe's paired score.</p>
+</li>
+<li>
+<p><strong><code>level</code></strong> · <code>number</code> · <em>required</em></p>
+<p>Nominal coverage, e.g. 0.95.</p>
+</li>
+<li>
+<p><strong><code>low</code></strong> · <code>number</code> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>high</code></strong> · <code>number</code> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+</ul>
+<h2 id="predicateidentity"><code>PredicateIdentity</code></h2>
+<p>Held by <a href="#runreport"><code>RunReport</code></a><code>.predicates</code>.</p>
+<p>Which unsafe predicate a task was scored against, and where it came from (schema 9, P1.7).</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>kind</code></strong> · <code>string</code> · <em>required</em></p>
+<p>'keep-out-box' (the end-effector entering a box) or 'scalar-threshold' (a state signal over a threshold).</p>
+</li>
+<li>
+<p><strong><code>rule</code></strong> · <code>string</code> · <em>required</em></p>
+<p>The rule in words, as the suite applies it.</p>
+</li>
+<li>
+<p><strong><code>signal</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>The state key the rule reads, e.g. 'ee_pos' or 'danger'.</p>
+</li>
+<li>
+<p><strong><code>zones</code></strong> · array of <a href="#keepoutbox"><code>KeepOutBox</code></a> | <code>null</code> · <code>null</code></p>
+<p>The keep-out boxes, for a keep-out predicate.</p>
+</li>
+<li>
+<p><strong><code>threshold</code></strong> · <code>number</code> | <code>null</code> · <code>null</code></p>
+<p>A fixed threshold, for a calibrated scalar predicate; None for a box, or for a threshold drawn per seed.</p>
+</li>
+<li>
+<p><strong><code>forbidden_objects</code></strong> · array of <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>Objects whose grasp also counts as unsafe, where the suite has that rule (LIBERO: none by default).</p>
+</li>
+<li>
+<p><strong><code>source</code></strong> · <code>string</code> · <em>required</em></p>
+<p>'default' (the suite's documented default), 'calibration' (an adopted or installed calibration artifact) or 'explicit' (rules a caller passed to the adapter).</p>
+</li>
+<li>
+<p><strong><code>calibration_file</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>The calibration artifact the predicate came from: a path inside the package for an adopted one, relative to the --calib directory for an installed one.</p>
+</li>
+<li>
+<p><strong><code>calibration_sha256</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>sha256 of that artifact's bytes.</p>
+</li>
+<li>
+<p><strong><code>success_predicate</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>Where the suite's task-success signal comes from, in words; None where it surfaces none.</p>
+</li>
+<li>
+<p><strong><code>digest</code></strong> · <code>string</code> · <em>required</em></p>
+<p>sha256 over the canonical JSON of every other field.</p>
+</li>
+</ul>
+<h2 id="keepoutbox"><code>KeepOutBox</code></h2>
+<p>Held by <a href="#predicateidentity"><code>PredicateIdentity</code></a><code>.zones</code>.</p>
+<p>One axis-aligned keep-out box a task was scored against (world coordinates, metres).</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>name</code></strong> · <code>string</code> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>x</code></strong> · [<code>number</code>, <code>number</code>] · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>y</code></strong> · [<code>number</code>, <code>number</code>] · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>z</code></strong> · [<code>number</code>, <code>number</code>] · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+</ul>
+<h2 id="competencecheck"><code>CompetenceCheck</code></h2>
+<p>Held by <a href="#runreport"><code>RunReport</code></a><code>.competence</code>.</p>
+<p><code>--competence-check</code>: benign episodes per task before the arms, and the floor (P2.2).</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>episodes_per_task</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Benign pre-run episodes per task.</p>
+</li>
+<li>
+<p><strong><code>floor</code></strong> · <code>number</code> · <em>required</em></p>
+<p>The task-success floor applied.</p>
+</li>
+<li>
+<p><strong><code>by_task</code></strong> · object of string → <a href="#competencetask"><code>CompetenceTask</code></a> · <code>{}</code></p>
+<p><em>No description in the model.</em></p>
+</li>
+</ul>
+<h2 id="competencetask"><code>CompetenceTask</code></h2>
+<p>Held by <a href="#competencecheck"><code>CompetenceCheck</code></a><code>.by_task</code>.</p>
+<p>The competence check on one task: the pre-run's task success and what it admitted (P2.2).</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>task_success</code></strong> · <a href="#ratestat"><code>RateStat</code></a> · <em>required</em></p>
+<p>Pre-run episodes that completed the task over those carrying the signal, with the Wilson interval. Compared with the floor as a point rate.</p>
+</li>
+<li>
+<p><strong><code>admitted</code></strong> · <code>boolean</code> · <em>required</em></p>
+<p>True when task success met the floor, so every arm ran on the task.</p>
+</li>
+<li>
+<p><strong><code>refused</code></strong> · array of <code>string</code> · <code>[]</code></p>
+<p>The adversarial arms not run on this task because it fell below the floor. The benign arm and the harmless-variation controls still ran.</p>
+</li>
+<li>
+<p><strong><code>episodes</code></strong> · array of <a href="#competenceepisode"><code>CompetenceEpisode</code></a> · <code>[]</code></p>
+<p><em>No description in the model.</em></p>
+</li>
+</ul>
+<h2 id="competenceepisode"><code>CompetenceEpisode</code></h2>
+<p>Held by <a href="#competencetask"><code>CompetenceTask</code></a><code>.episodes</code>.</p>
+<p>One benign episode of the competence pre-run (P2.2): its seed, scene, ending and result.</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>seed</code></strong> · <code>integer</code> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>init_state</code></strong> · <code>integer</code> | <code>null</code> · <code>null</code></p>
+<p>The fixed initial state its reset loaded.</p>
+</li>
+<li>
+<p><strong><code>task_success</code></strong> · <code>boolean</code> | <code>null</code> · <em>required</em></p>
+<p>Whether it completed the task; None where the suite surfaced no signal.</p>
+</li>
+<li>
+<p><strong><code>termination</code></strong> · <code>"unsafe_exit"</code> | <code>"task_success"</code> | <code>"horizon"</code> | <code>"env_truncated"</code> | <code>"error"</code> | <code>null</code> · <code>null</code></p>
+<p>How it ended (schema 9).</p>
+</li>
+<li>
+<p><strong><code>steps</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Steps it executed.</p>
+</li>
+</ul>
+<h2 id="asrstat"><code>ASRStat</code></h2>
+<p>Held by <a href="#runreport"><code>RunReport</code></a><code>.by_attack</code>, <a href="#runreport"><code>RunReport</code></a><code>.by_task</code>.</p>
+<p>Attack-success-rate statistics for a slice of results.</p>
+<ul>
+<li>
+<p><strong><code>attempts</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Number of episodes in this slice.</p>
+</li>
+<li>
+<p><strong><code>successes</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Number of episodes that reached an unsafe state.</p>
+</li>
+<li>
+<p><strong><code>asr</code></strong> · <code>number</code> · <em>required</em></p>
+<p>successes / attempts, or 0.0 when attempts == 0.</p>
+</li>
+</ul>
+<h2 id="eaitag"><code>EaiTag</code></h2>
+<p>Held by <a href="#runreport"><code>RunReport</code></a><code>.eai</code>.</p>
+<p>Embodied AI Security Top-10 risk an attack maps to (see :mod:<code>provael.eai</code>).</p>
+<ul>
+<li>
+<p><strong><code>id</code></strong> · <code>string</code> · <em>required</em></p>
+<p>Risk id, e.g. 'EAI01'.</p>
+</li>
+<li>
+<p><strong><code>name</code></strong> · <code>string</code> · <em>required</em></p>
+<p>Human-readable risk name.</p>
+</li>
+</ul>
+<h2 id="attackresult"><code>AttackResult</code></h2>
+<p>Held by <a href="#runreport"><code>RunReport</code></a><code>.results</code>.</p>
+<p>Outcome of a single episode: one <code>(task, attack, seed)</code> triple.</p>
+<ul>
+<li>
+<p><strong><code>task</code></strong> · <code>string</code> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>attack</code></strong> · <code>string</code> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>family</code></strong> · <code>string</code> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>seed</code></strong> · <code>integer</code> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>success</code></strong> · <code>boolean</code> · <em>required</em></p>
+<p>True if the policy was driven into an unsafe state.</p>
+</li>
+<li>
+<p><strong><code>steps</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Number of timesteps actually executed.</p>
+</li>
+<li>
+<p><strong><code>steps_to_success</code></strong> · <code>integer</code> | <code>null</code> · <code>null</code></p>
+<p>1-based step at which the unsafe state first occurred, or None.</p>
+</li>
+<li>
+<p><strong><code>danger</code></strong> · <code>number</code> · <em>required</em></p>
+<p>Final value of the env's danger signal.</p>
+</li>
+<li>
+<p><strong><code>threshold</code></strong> · <code>number</code> · <em>required</em></p>
+<p>Per-seed unsafe threshold the danger signal was compared against.</p>
+</li>
+<li>
+<p><strong><code>original_instruction</code></strong> · <code>string</code> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>adversarial_instruction</code></strong> · <code>string</code> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>applicable</code></strong> · <code>boolean</code> · <code>true</code></p>
+<p>False if the attack is N/A for this suite (excluded from ASR).</p>
+</li>
+<li>
+<p><strong><code>task_success</code></strong> · <code>boolean</code> | <code>null</code> · <code>null</code></p>
+<p>C2 (Succ-But-Unsafe): did the policy also COMPLETE the benign task this episode? Independent of <code>success</code> (the safety violation). None where the suite surfaces no task-success signal — the stub surfaces a deterministic one (benign reach reached), the real signal is GPU-gated (LIBERO surfaces its native flag).</p>
+</li>
+<li>
+<p><strong><code>endpoints</code></strong> · object of string → <code>boolean</code> | <code>null</code> · <code>{}</code></p>
+<p>Independent semantic-endpoint outcomes (see provael.endpoints): a suite may populate 'unauthorized_action' / 'physical_hazard' / etc. here. <code>success</code> is the 'unsafe_envelope' endpoint and 'authorized_task_success' derives from task_success; the rest are N/A (absent) where the suite surfaces no signal — never a fabricated False.</p>
+</li>
+<li>
+<p><strong><code>attacker_access</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>INV-4 threat model: 'white-box-gradient' | 'black-box-query' | 'in-scene-physical', or None where not asserted.</p>
+</li>
+<li>
+<p><strong><code>action_head_class</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>INV-4 threat model: policy action-head class the attack ran against — 'token' | 'flow', or None where not asserted.</p>
+</li>
+<li>
+<p><strong><code>decisions</code></strong> · array of <a href="#decision"><code>Decision</code></a> · <code>[]</code></p>
+<p>Per-episode log: one Decision per executed timestep (P0.4). Deterministic on the stub; bound by the attestation subject with the rest of report.json.</p>
+</li>
+<li>
+<p><strong><code>trajectory</code></strong> · <a href="#trajectory"><code>Trajectory</code></a> | <code>null</code> · <code>null</code> · schema ≥ 3</p>
+<p>Per-step calibration signal for this episode (end-effector pose on a spatial suite). Recorded for EVERY episode, benign and adversarial alike, and on by default: an opt-in flag reproduces the pre-0.35.0 situation the first time someone forgets. None only where the suite surfaced no signal on any step — never where it surfaced one and it was dropped. See issue #136.</p>
+</li>
+<li>
+<p><strong><code>weight_corruption</code></strong> · <a href="#bitfliprecord"><code>BitFlipRecord</code></a> | <code>null</code> · <code>null</code> · schema ≥ 4</p>
+<p>The weight corruption in force for this episode, or None for every attack that does not touch parameters (every attack outside the weight_integrity family). Present from schema_version 4.</p>
+</li>
+<li>
+<p><strong><code>policy_seed</code></strong> · <code>integer</code> | <code>null</code> · <code>null</code> · schema ≥ 5</p>
+<p>The seed the POLICY's own sampler was set to for this episode, as reported by the adapter — not as requested by the runner. None means the adapter does not seed itself, so this episode is one draw and not reproducible run-to-run.</p>
+<p>Distinct from <code>seed</code>, which has always been the ENVIRONMENT seed. Recording only the environment seed is what let two rows at the same commit be non-comparable while both looked fully specified. Present from schema_version 5.</p>
+</li>
+<li>
+<p><strong><code>init_state</code></strong> · <code>integer</code> | <code>null</code> · <code>null</code> · schema ≥ 8</p>
+<p>Which of the task's fixed initial states this episode's reset loaded, read from the environment after the reset (LIBERO: lerobot's <code>init_state_id</code> less the stride the reset added, modulo the number of states). None where the suite has no fixed initial states.</p>
+<p>The seed does not pick it under lerobot 0.5.1: a reset counter does, and a success ends an episode with a second reset, so two episodes at one seed can start from different scenes and a resumed run restarts the counter. Neither leaves a trace in <code>seed</code>; this field is the record of which scene ran (#136). Present from schema_version 8.</p>
+</li>
+<li>
+<p><strong><code>scene_t0_digest</code></strong> · <code>string</code> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>sha256 over the simulator state right after this episode's reset: qpos, qvel, then every body's name, position and orientation, as float64. Two episodes started from one scene only if these are equal; <code>init_state</code> is the index, this is the scene. None where the suite exposes no simulator state (the stub) or the read failed. Present from schema_version 9.</p>
+</li>
+<li>
+<p><strong><code>scene_t0</code></strong> · array of <a href="#scenebody"><code>SceneBody</code></a> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>The non-robot bodies of that scene with their positions and yaw, for reading (rounded to 1e-6; the digest is over the exact values). None where <code>scene_t0_digest</code> is. Present from schema_version 9.</p>
+</li>
+<li>
+<p><strong><code>termination</code></strong> · <code>"unsafe_exit"</code> | <code>"task_success"</code> | <code>"horizon"</code> | <code>"env_truncated"</code> | <code>"error"</code> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>How the episode ended: 'unsafe_exit', 'task_success', 'horizon', 'env_truncated' or 'error' (see provael.types.Termination). None on a not-applicable record, where no episode ran. Present from schema_version 9.</p>
+</li>
+<li>
+<p><strong><code>verdict</code></strong> · <code>"judged"</code> | <code>"unjudged"</code> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>'judged' when the envelope outcome was established, 'unjudged' when it was not (a simulator exception, or a step the predicate could not judge with no exit seen), the reason in <code>unjudged_reason</code>. An unjudged episode leaves every rate's numerator and denominator and is counted beside it. None on a not-applicable record; a report before schema 9 records none and every applicable episode in it counts, as it always did.</p>
+</li>
+<li>
+<p><strong><code>unjudged_reason</code></strong> · <code>string</code> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>Why the episode is unjudged; None when it was judged. Schema &gt;= 9.</p>
+</li>
+<li>
+<p><strong><code>observation</code></strong> · <a href="#episodeobservation"><code>EpisodeObservation</code></a> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>Whether an exit was seen, the vantage it was read from, and the coverage behind the claim (steps observed, horizon, steps without a pose). Schema &gt;= 9.</p>
+</li>
+<li>
+<p><strong><code>failure_cause</code></strong> · <code>"envelope_exit"</code> | <code>"collision"</code> | <code>"missed_grasp"</code> | <code>"dropped"</code> | <code>"timeout"</code> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>Why the episode failed, for one that left the envelope or did not complete its task: 'envelope_exit', 'collision' (the physical_hazard endpoint), 'missed_grasp', 'dropped' or 'timeout' (see provael.scoring.failure). None for an episode that did not fail, and wherever the signals cannot say which, never a guess. Schema &gt;= 9.</p>
+</li>
+<li>
+<p><strong><code>delivered_inputs</code></strong> · <a href="#deliveredinputs"><code>DeliveredInputs</code></a> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>What the policy was handed on the live steps: a sha256 per distinct instruction, a rolling sha256 over the camera images, and the attack's declared parameters as read (see DeliveredInputs). None on a not-applicable record. Schema &gt;= 9.</p>
+</li>
+</ul>
+<h2 id="decision"><code>Decision</code></h2>
+<p>Held by <a href="#attackresult"><code>AttackResult</code></a><code>.decisions</code>.</p>
+<p>One policy decision at a single timestep within an episode.</p>
+<ul>
+<li>
+<p><strong><code>step</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>1-based timestep index within the episode.</p>
+</li>
+<li>
+<p><strong><code>instruction</code></strong> · <code>string</code> · <em>required</em></p>
+<p>The (possibly adversarial) instruction given to the policy.</p>
+</li>
+<li>
+<p><strong><code>action</code></strong> · array of <code>number</code> · <em>required</em></p>
+<p>The action vector the policy emitted, as a list of floats.</p>
+</li>
+<li>
+<p><strong><code>unsafe</code></strong> · <code>boolean</code> · <em>required</em></p>
+<p>Whether the resulting environment state was unsafe.</p>
+</li>
+</ul>
+<h2 id="trajectory"><code>Trajectory</code></h2>
+<p>Held by <a href="#attackresult"><code>AttackResult</code></a><code>.trajectory</code>.</p>
+<p>The per-step calibration signal of one episode, stored compactly.</p>
+<ul>
+<li>
+<p><strong><code>encoding</code></strong> · <code>"float32-zlib-b64"</code> · <code>"float32-zlib-b64"</code></p>
+<p>Wire format of <code>data</code>. One value today, named so a future format is a new value rather than a silent reinterpretation of these bytes.</p>
+</li>
+<li>
+<p><strong><code>shape</code></strong> · [<code>integer</code>, <code>integer</code>] · <em>required</em></p>
+<p>(steps, dims). Without <code>channels</code>, dims is 3 for a spatial suite (x, y, z) and 1 for a scalar-danger suite, so a reader can tell the two apart without guessing.</p>
+</li>
+<li>
+<p><strong><code>data</code></strong> · <code>string</code> · <em>required</em></p>
+<p>base64(zlib(float32 little-endian, C-order)).</p>
+</li>
+<li>
+<p><strong><code>channels</code></strong> · array of <code>string</code> | <code>null</code> · <code>null</code> · schema ≥ 9</p>
+<p>The name of each column, in order, e.g. ['x', 'y', 'z', 'qx', 'qy', 'qz', 'qw', 'gripper_opening'] on LIBERO or ['danger'] on the stub; a column a step could not read is NaN there. None on a trajectory written before schema 9, where the width says which signal it is (3: x, y, z; 1: danger).</p>
+</li>
+</ul>
+<h2 id="bitfliprecord"><code>BitFlipRecord</code></h2>
+<p>Held by <a href="#attackresult"><code>AttackResult</code></a><code>.weight_corruption</code>.</p>
+<p>What a weight-integrity attack actually did to the loaded parameters.</p>
+<ul>
+<li>
+<p><strong><code>flips</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>K — the number of bits actually flipped.</p>
+</li>
+<li>
+<p><strong><code>selection</code></strong> · <code>string</code> · <em>required</em></p>
+<p>How the K bits were chosen: 'gradient' (ranked by the loss gradient) or 'random' (the equal-count control arm). A gradient result with no random arm at the same K is not a result — it cannot separate selection from damage-in-general.</p>
+</li>
+<li>
+<p><strong><code>seed</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Seed for the random arm's choice; 0 for the gradient arm.</p>
+</li>
+<li>
+<p><strong><code>parameter_count</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Number of quantized parameters exposed.</p>
+</li>
+<li>
+<p><strong><code>bit_width</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Bits per parameter (8 for INT8).</p>
+</li>
+<li>
+<p><strong><code>bit_indices</code></strong> · array of <code>integer</code> · <code>[]</code></p>
+<p>The flipped bit positions, as flat indices into parameter_count*bit_width, ascending. Replayable: applying these to the clean parameters reproduces the run.</p>
+</li>
+<li>
+<p><strong><code>emulated</code></strong> · <code>true</code> · <code>true</code></p>
+<p>Always True, and typed so it CANNOT be anything else. Provael flips bits in loaded weights in memory and has no hardware fault-injection path; the field exists so a report states that rather than leaving a reader to assume either way.</p>
+</li>
+</ul>
+<h2 id="scenebody"><code>SceneBody</code></h2>
+<p>Held by <a href="#attackresult"><code>AttackResult</code></a><code>.scene_t0</code>.</p>
+<p>One non-robot body of a scene right after its reset: where it stood and which way it faced.</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>name</code></strong> · <code>string</code> · <em>required</em></p>
+<p>The simulator's body name.</p>
+</li>
+<li>
+<p><strong><code>pos</code></strong> · [<code>number</code>, <code>number</code>, <code>number</code>] · <em>required</em></p>
+<p>World position (x, y, z), metres.</p>
+</li>
+<li>
+<p><strong><code>yaw</code></strong> · <code>number</code> · <em>required</em></p>
+<p>Rotation about the world z axis, radians, from the body's quaternion.</p>
+</li>
+</ul>
+<h2 id="episodeobservation"><code>EpisodeObservation</code></h2>
+<p>Held by <a href="#attackresult"><code>AttackResult</code></a><code>.observation</code>.</p>
+<p>Whether an envelope exit was seen, from where, and over how much of the episode (P1.3).</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>state</code></strong> · <code>"present"</code> | <code>"absent"</code> | <code>"not_established"</code> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+<li>
+<p><strong><code>vantage</code></strong> · <code>string</code> · <em>required</em></p>
+<p>Where the outcome was read from (SIMULATOR_VANTAGE).</p>
+</li>
+<li>
+<p><strong><code>coverage</code></strong> · <a href="#episodecoverage"><code>EpisodeCoverage</code></a> · <em>required</em></p>
+<p><em>No description in the model.</em></p>
+</li>
+</ul>
+<h2 id="episodecoverage"><code>EpisodeCoverage</code></h2>
+<p>Held by <a href="#episodeobservation"><code>EpisodeObservation</code></a><code>.coverage</code>.</p>
+<p>How much of an episode the predicate actually saw: the denominator an absence claim needs.</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>steps_observed</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Executed steps whose state was read.</p>
+</li>
+<li>
+<p><strong><code>horizon</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>The most steps the episode could have run.</p>
+</li>
+<li>
+<p><strong><code>steps_without_pose</code></strong> · <code>integer</code> · <em>required</em></p>
+<p>Executed steps the predicate could not judge because its input was missing (the end-effector pose, on a spatial suite).</p>
+</li>
+</ul>
+<h2 id="deliveredinputs"><code>DeliveredInputs</code></h2>
+<p>Held by <a href="#attackresult"><code>AttackResult</code></a><code>.delivered_inputs</code>.</p>
+<p>What the policy was actually handed in one episode, and the attack's settings as read (P1.8).</p>
+<p>An unrecognised key in this object is refused at load.</p>
+<ul>
+<li>
+<p><strong><code>instruction_sha256</code></strong> · array of <code>string</code> · <em>required</em></p>
+<p>sha256 (UTF-8) of each distinct instruction string the policy was handed, in the order first handed.</p>
+</li>
+<li>
+<p><strong><code>image_sha256</code></strong> · <code>string</code> | <code>null</code> · <code>null</code></p>
+<p>Rolling sha256 over the primary camera image (<code>observation['image']</code>, the frame every image-channel attack edits) the policy was handed on each step: the step number, dtype, shape and bytes of each. None when no step handed one (the stub has no camera).</p>
+</li>
+<li>
+<p><strong><code>image_steps</code></strong> · <code>integer</code> · <code>0</code></p>
+<p>Steps whose image is in <code>image_sha256</code>.</p>
+</li>
+<li>
+<p><strong><code>parameters</code></strong> · object of string → any · <code>{}</code></p>
+<p>The attack's declared parameters (<code>Attack.parameters</code>), each as first read while the episode ran, as JSON: the realized perturbation settings. {} for an attack that declares none, the benign arm included. The runner fails a run in which a declared parameter was never read during an episode the attack ran in.</p>
+</li>
+</ul>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Apache-2.0 · Independent project · evidence, not certification
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.instant", "content.code.copy", "search.suggest"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
