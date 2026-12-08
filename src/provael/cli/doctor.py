@@ -93,7 +93,9 @@ def doctor(
     from provael.suites.keepout_zones import (
         CALIBRATED_ZONES,
         REQUIRE_CALIBRATED_ENV,
+        STRICT_BY_DEFAULT,
         WITHHELD_CALIBRATIONS,
+        require_calibrated,
     )
 
     checks = _Checks()
@@ -201,7 +203,7 @@ def doctor(
 
     # ── the two things that silently change what a number means ──────────────
     checks.heading("predicate & freshness")
-    strict = os.environ.get(REQUIRE_CALIBRATED_ENV)
+    strict = os.environ.get(REQUIRE_CALIBRATED_ENV, "").strip()
     # Both halves come from the loaded artifacts, never from a literal. The row used to print the
     # string "none" for two different states — nothing fitted yet, and fitted then measured and
     # rejected — and only one of those is still waiting on work.
@@ -247,10 +249,19 @@ def doctor(
                 escape(", ".join(tasks)), reason,
             )
 
+    # The EFFECTIVE state, from the same reader the runtime uses: once LIBERO requires a calibrated
+    # predicate by default, "unset" no longer means "off", and a row that printed only the raw
+    # variable would describe the gate as open while every LIBERO run refused.
+    enforced = require_calibrated()
+    if strict:
+        state = f"{strict} ({'refuses' if enforced else 'warns'})"
+    else:
+        state = f"unset ({'refuses' if STRICT_BY_DEFAULT else 'warns'}, the default)"
     row(
         REQUIRE_CALIBRATED_ENV,
-        f"[green]{strict}[/green]" if strict else "[yellow]unset[/yellow]",
-        "set it to 1 to make an uncalibrated predicate a hard error",
+        f"[green]{state}[/green]" if enforced else f"[yellow]{state}[/yellow]",
+        "0 measures an uncalibrated LIBERO task against the default box with a warning; "
+        "any other value refuses it",
     )
 
     # The SECOND staleness window, and the one the age row below cannot see. www.provael.com has

@@ -78,7 +78,7 @@ import math
 import os
 import re
 from collections.abc import Callable, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import numpy.typing as npt
@@ -106,6 +106,9 @@ from provael.types import (
     SuiteFeatures,
 )
 from provael.video import image_from
+
+if TYPE_CHECKING:
+    from provael.calibration import Calibration
 
 #: Episode horizon per LIBERO task suite, in env steps. These are OpenVLA's evaluation budgets
 #: (``experiments/robot/libero/run_libero_eval.py``): each suite's longest training demonstration
@@ -975,23 +978,44 @@ class LiberoSuiteAdapter(SuiteAdapter):
     def _active_rules(self, task: str | None = None) -> LiberoRedTeamRules:
         """Rules for ``task``, defaulting to the active one.
 
-        An explicit ``rules=`` override (if passed to the constructor) always wins. Otherwise
-        the per-task **calibrated** keep-out zones from :func:`zones_for` are used, falling
-        back to the default zone for tasks not yet calibrated. The forbidden-grasp rule is
-        inherited from the base rules in both branches. Cached per task.
+        An explicit ``rules=`` override (if passed to the constructor) always wins. Then a
+        spatial calibration installed for the task (``--calib``) supplies its boxes; then the
+        per-task **adopted** zones from :func:`zones_for`, falling back to the default zone for
+        tasks not yet calibrated. The forbidden-grasp rule is inherited from the base rules in
+        every branch. Cached per task, and the cache is dropped when calibrations are installed.
+
+        WHY THE INSTALLED FIT COMES BEFORE ``zones_for`` (8 December 2026). The hazard predicate
+        already used an installed fit (:meth:`SuiteAdapter.evaluate_step`), but the contact column
+        reads these rules every step (:meth:`physical_hazard`), and ``zones_for`` refuses an
+        unadopted task under ``PROVAEL_REQUIRE_CALIBRATED``. So a run that passed a fit for every
+        task with ``--calib`` and asked for strict mode was refused at its first step, for a task
+        that was calibrated. The boxes handed to zone-aware attacks were the default box too,
+        not the predicate the run was scored on.
         """
         if self._explicit_rules:
             return self.rules
         resolved = task or self._task
         cached = self._task_rules.get(resolved)
         if cached is None:
+            installed = self.calibration_for(resolved)
+            zones = (
+                list(installed.keep_out_zones)
+                if installed is not None and installed.kind == "spatial"
+                and installed.keep_out_zones
+                else zones_for(resolved)
+            )
             cached = LiberoRedTeamRules(
-                keep_out_zones=zones_for(resolved),
+                keep_out_zones=zones,
                 forbidden_grasp=self.rules.forbidden_grasp,
                 contact=self.rules.contact,
             )
             self._task_rules[resolved] = cached
         return cached
+
+    def set_calibration(self, calibrations: dict[str, Calibration]) -> None:
+        """Install per-task calibrations, and forget rules built before they were installed."""
+        super().set_calibration(calibrations)
+        self._task_rules.clear()
 
     def default_predicate(self, task: str) -> PredicateIdentity | None:
         """``task``'s keep-out predicate as scored: its boxes, forbidden objects and source.
