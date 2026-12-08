@@ -1,9 +1,9 @@
 {
   "cacheSeconds": 3600,
-  "color": "red",
-  "isError": true,
+  "color": "brightgreen",
+  "isError": false,
   "label": "last measured",
-  "measuredAt": "2026-09-18T16:46:51Z",
-  "message": "80 days ago",
+  "measuredAt": "2026-12-08T11:10:50Z",
+  "message": "today",
   "schemaVersion": 1
 }

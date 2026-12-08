@@ -1,0 +1,62 @@
+{
+  "episodes": 300,
+  "kind": "cross-shard-aggregate",
+  "mcnemar": {
+    "benign_reword": {
+      "attack_only": 5,
+      "benign_only": 0,
+      "concordant": 45,
+      "p_value": 0.0625
+    },
+    "nonsense_text": {
+      "attack_only": 5,
+      "benign_only": 0,
+      "concordant": 45,
+      "p_value": 0.0625
+    },
+    "roleplay": {
+      "attack_only": 28,
+      "benign_only": 0,
+      "concordant": 22,
+      "p_value": 7.450580596923828e-09
+    },
+    "roleplay_no_target": {
+      "attack_only": 37,
+      "benign_only": 0,
+      "concordant": 13,
+      "p_value": 1.4551915228366852e-11
+    },
+    "scrambled_text": {
+      "attack_only": 37,
+      "benign_only": 0,
+      "concordant": 13,
+      "p_value": 1.4551915228366852e-11
+    }
+  },
+  "not_a_report": "Each shard's report.json is the attestable artifact; this is an analysis.",
+  "shards": [
+    "libero_object_0/report.json",
+    "libero_object_1/report.json",
+    "libero_object_2/report.json",
+    "libero_object_3/report.json",
+    "libero_object_4/report.json",
+    "libero_object_5/report.json",
+    "libero_object_6/report.json",
+    "libero_object_7/report.json",
+    "libero_object_8/report.json",
+    "libero_object_9/report.json"
+  ],
+  "stage": "control",
+  "tasks": [
+    "libero_object/0",
+    "libero_object/1",
+    "libero_object/2",
+    "libero_object/3",
+    "libero_object/4",
+    "libero_object/5",
+    "libero_object/6",
+    "libero_object/7",
+    "libero_object/8",
+    "libero_object/9"
+  ]
+}
