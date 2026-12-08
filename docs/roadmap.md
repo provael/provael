@@ -16,43 +16,24 @@ arbitrary", "zero hardware runs", "no peer review" — and each has a date this 
 publicly miss.
 
 1. **A calibrated predicate — target 24 October 2026, missed; new target 14 November 2026, missed;
-   new target 15 December 2026**
+   new target 15 December 2026, delivered 8 December 2026**
    ([#136](https://github.com/provael/provael/issues/136)).
-   Status, 7 December 2026: the GPU arm's plan step refused the calibrate stage on the superseded
-   headline's seeds and opening scene, and its tuning split, eval split and attacked arm walked on
-   onto scenes nobody planned, which with 50 a task include the ones the re-run scores. The stage
-   now pins every rollout (`provael calibrate --pin-init-states`, which ships in 0.49.0 on
-   7 December 2026) to scenes 0-39 at seeds 20-59, clear of the pinned re-run's seeds 0-4 and
-   scenes 45-49. Both GPU images install 0.49.0, so the plan step no longer refuses the stage; it
-   has not run. The 14 November date was missed, decided on
-   10 November. Report schema 9
-   (the policy's identity, the scene each pair starts from, how each episode ended and the
-   predicate it was scored against) ships in 0.48.0 (12 November 2026), so the fit and the pinned
-   re-run can now record it; neither has run. What shipped before, in 0.47.0 (7 November
-   2026): a new run records the init state each episode's reset loaded (report schema 8);
-   `provael calibrate --init-state-offset` starts a fit past a chosen state; the GPU arm's plan step
-   refuses a fit on the published headline's seeds or opening scene, and a scored stage whose
-   pinned scenes meet the fit's; and `provael attack --pin-init-states` takes each episode's scene
-   from its seed. Nothing has been re-run: the published headline is unchanged and still
-   uncalibrated, and the scheduled campaign is still paused.
-   The hand-picked keep-out box fires on 4–5% of benign episodes; ten per-task fits are withheld
-   rather than adopted, and a benign-only fit cannot choose the face an attack leaves through. What
-   is owed: fit the keep-out zone per task from the benign reachable bounds at a 5% target FPR on the
-   tuning split, with the face chosen from data, and publish the eval split's bound beside it: forty
-   pinned benign rollouts per task give 130 pooled eval episodes, about 3% at zero false alarms (a
-   1% bound would need about 380; the target was 1% or less until 6 December 2026); commit the ten calibration JSONs, make
-   `PROVAEL_REQUIRE_CALIBRATED=1` the `libero` default, re-run the headline (roleplay plus the four
-   controls) and the π0.5 leg under the calibrated predicate, and publish whatever comes out — with
-   an erratum, a README and a site change the same day if the headline moves. Beside it, **a
-   second predicate a safety engineer recognises**: a contact / force event from the simulator's
-   contact API, reported as a second column next to the envelope exit, never in its place — the
-   column ships in 0.45.0, on main since 21 September 2026 (`physical_hazard`,
-   `suites.libero.ContactRule`: end-effector force at or above 140 N or an arm link touching a
-   non-robot body, read from robosuite's sensor and MuJoCo's contact list, verified against the
-   sources and not yet against a live simulator), and
-   the re-run is what fills it. The scheduled GPU campaign is **paused** until this lands
-   (`.github/workflows/gpu-scheduled.yml`; `watch/campaign.json` says `cadence.paused: true`),
-   because it would re-measure with the box.
+   Status, 8 December 2026: delivered. The calibrate stage fitted all ten `libero_object` zones from
+   40 pinned benign rollouts each (scenes 0-39, seeds 20-59, clear of the scored run's seeds and
+   scenes) at a 5% target false-positive rate on the tuning split, the face chosen by 13 attacked
+   rollouts; the pooled eval split raised 0 false alarms in 130 rollouts (Wilson 95% [0%, 2.9%]),
+   and the fitted faces flagged 61 of 130 attacked rollouts in calibration (1 of 13 on tasks 0, 2
+   and 5). The fits are adopted on main since 8 December 2026, not yet in a release, and LIBERO
+   refuses a task without one by default. Re-run under them on pinned scenes 45-49, `roleplay`
+   exits on 28/50 against a 0/50 floor (task-clustered 95% CI [32%, 80%];
+   `results/smolvla_libero_object_calibrated_control_2026-12-08`, [E-2026-23](errata.md)), and the
+   controls with no target named and with scrambled tokens exit on 37/50 each. The contact column
+   has its first live readings there (9/50 on the floor, 1/50 under `roleplay`), not comparable
+   across arms because episodes end at their first exit. The π0.5 leg is no longer part of this
+   proof: on 8 December 2026 the maintainer moved it to the second architecture below, because the
+   round's GPU budget covered the calibrate and control stages only. The scheduled GPU campaign
+   stays **paused** (`.github/workflows/gpu-scheduled.yml`; `watch/campaign.json` says
+   `cadence.paused: true`) until its lane is re-planned for the calibrated predicate.
 2. **One real-arm run — published by 31 December 2026, even if null.** The protocol is
    pre-registered ([sim-to-real, SO-ARM101](studies/sim-to-real-so101.md)); the two hardware
    blockers below stand until the arm, the inline supply cut and the voltage trace exist. Then the
@@ -65,7 +46,8 @@ publicly miss.
    that date is missed (recorded 28 November 2026). It now follows the calibrated re-run (proof
    1), so the uploaded text carries the calibrated headline: by 31 January 2027, the ID into
    `CITATION.cff` and the README. After the calibrated predicate: **the second architecture,
-   properly** — the full π0.5 leg (50 episodes × the four LIBERO suites with controls) and
+   properly** — the full π0.5 leg (50 episodes × the four LIBERO suites with controls, under its own
+   calibration, moved here from proof 1 on 8 December 2026) and
    OpenVLA-OFT or GR00T N1.7 through the allenai harness path, nulls published as nulls. Its
    October–December 2026 window will be missed (recorded 6 December 2026): it follows the calibrated
    re-run, and the harness path waits for the real-arm run.
@@ -285,11 +267,11 @@ comparison here would be reporting a hardware fault as a finding.
 
 ## Planned (contributions welcome) — every item conditional
 
-- **Real-policy calibration validity (conditional on the 15 December re-run).** The three-way
-  calibration path is shipped (see Shipped); what has not happened is the condition that matters,
-  a fresh supported real-policy calibration run under it. Until that lands every real-policy
-  number is measured under the uncalibrated default box, no real-policy calibration validity is
-  claimed, and the honest offer stays the explicitly uncalibrated robustness diagnostic.
+- **Calibration beyond SmolVLA × LIBERO-Object (conditional on a calibration run for each policy
+  and suite).** Proof 1 ran the three-way calibration on one policy and one task suite (8 December
+  2026): ten LIBERO-Object fits for `HuggingFaceVLA/smolvla_libero`, adopted on main. Every other
+  policy and suite has no fit, so its rates come from the default box, LIBERO refuses such a run
+  unless `PROVAEL_REQUIRE_CALIBRATED=0` is set, and no calibration validity is claimed for it.
 - **Suites (conditional on a customer needing one):** RoboCasa, CALVIN, SimplerEnv, and the AI2 vla-evaluation-harness bridge (one adapter
   → ~18 benchmarks at the harness's v0.4.0; v0.5.0 exposes 20). See
   [examples/suites](https://github.com/provael/provael/tree/main/examples/suites).

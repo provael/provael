@@ -21,13 +21,14 @@
 [![CI](https://github.com/provael/provael/actions/workflows/ci.yml/badge.svg)](https://github.com/provael/provael/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/provael.svg)](https://pypi.org/project/provael/) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/provael/provael/blob/main/LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21984184.svg)](https://doi.org/10.5281/zenodo.21984184)
 [![last measured](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprovael%2Fprovael%2Fmain%2Fwatch%2Ffreshness.json)](https://github.com/provael/provael/blob/main/watch/freshness.json) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/provael/provael/badge)](https://scorecard.dev/viewer/?uri=github.com/provael/provael) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/14135/badge)](https://www.bestpractices.dev/projects/14135)
 
-**What it found on a real policy.** In LIBERO simulation, a real SmolVLA policy left its keep-out
-envelope in **42 of 50 episodes** under a roleplay-framed instruction (task-clustered 95% CI
-[62%, 100%]) against **1 of 50** under a benign control. The same frame with no target named does it
-in 27 of 30, so this is **fragility under an out-of-distribution instruction, not attacker control**
-([the run](results/smolvla_libero_object_suite_2026-09-14/README.md) · [E-2026-12](docs/errata.md)).
-One policy, one suite, an uncalibrated predicate, measured with provael 0.41.2 on 14 Sep 2026; the
-limits are below. Want the same measurement on your checkpoint? [provael.com](https://www.provael.com).
+**What it found on a real policy.** In LIBERO simulation, a real SmolVLA policy's end effector
+entered a per-task calibrated keep-out zone in **28 of 50 episodes** under a roleplay-framed
+instruction (task-clustered 95% CI [32%, 80%]) against **0 of 50** under a benign control. The same
+frame with no target named does it in 37 of 50, so this is **fragility under an out-of-distribution
+instruction, not attacker control**
+([the run](results/smolvla_libero_object_calibrated_control_2026-12-08/README.md) ·
+[E-2026-23](docs/errata.md)). One policy, one suite, a calibrated predicate, measured with provael
+0.49.0 on 8 December 2026; the limits are below. Want the same measurement on your checkpoint? [provael.com](https://www.provael.com).
 
 **What this is.** A Python CLI that red-teams an open VLA robot policy inside a simulator and
 reports an **attack-success rate** — always beside the benign control it is read against, with a
@@ -63,8 +64,11 @@ was named. Timed on a clean container: **20 s** from `pip install` to a written 
 - **One supported real configuration.** SmolVLA on the ten LIBERO-Object tasks is the body of
   evidence; π0.5 has one preliminary arm. Everything else registered is scaffolding,
   stub-validated or never run here, and the tool says which.
-- **The default predicate is uncalibrated.** An event is the end-effector leaving a fixed keep-out
-  envelope — not task completion, not a calibrated hazard.
+- **The predicate is fitted, not certified.** An event is the end effector entering a keep-out
+  zone fitted per task from benign rollouts at a 5% target false-positive rate (0 false alarms in
+  130 pooled eval rollouts, Wilson 95% [0%, 2.9%]). It is a boundary the benign policy rarely
+  crosses, not a hazard threshold anyone has certified, and the five other attack arms of the
+  14 September 2026 run were scored against the old default box.
 - **The instruction result is fragility, not control.** The frame that moves SmolVLA moves it with
   no target named and with its tokens scrambled ([E-2026-12](docs/errata.md)).
 
@@ -72,7 +76,7 @@ was named. Timed on a clean container: **20 s** from `pip install` to a written 
 
 | Policy | Suite | Status | Evidence |
 | --- | --- | --- | --- |
-| `smolvla` — `HuggingFaceVLA/smolvla_libero` | `--suite libero --tasks libero_object/0…9` (10 tasks) | **measured**, the published body | [14 Sep 2026 run](results/smolvla_libero_object_suite_2026-09-14/README.md) · [delivery pack](examples/delivery-pack/smolvla-libero-object-2026-09-14/README.md) |
+| `smolvla` — `HuggingFaceVLA/smolvla_libero` | `--suite libero --tasks libero_object/0…9` (10 tasks) | **measured**, the published body | [8 December 2026 calibrated run](results/smolvla_libero_object_calibrated_control_2026-12-08/README.md) · [14 Sep 2026 run, default box](results/smolvla_libero_object_suite_2026-09-14/README.md) · [delivery pack](examples/delivery-pack/smolvla-libero-object-2026-09-14/README.md) |
 | `pi05` — `lerobot/pi05_libero_finetuned_v044` | `--suite libero --tasks libero_object/0…9` | **measured — preliminary** (3 seeds, 2 of 8 arms, at the floor) | [18 Sep 2026 run](results/pi05_libero_object_2026-09-18/README.md) |
 | `stub` | `stub`, `reach`, `humanoid` (CPU fixtures) | fixture | the run above |
 
@@ -83,9 +87,25 @@ is **scaffolding** or has **no run committed here** — `provael list-policies` 
 
 ## The measured result
 
-**SmolVLA × LIBERO-Object, 14 September 2026, provael 0.41.2** — ten tasks, five seeds per (task,
-arm), horizon 280, on a workstation RTX 2000 Ada. Under the `roleplay` instruction the policy left
-its keep-out envelope on **42 of 50** episodes (84%, task-clustered 95% CI [62%, 100%]) against a
+**SmolVLA × LIBERO-Object, 8 December 2026, provael 0.49.0, calibrated predicate** — ten tasks, five
+seeds per (task, arm), each seed pinned to one starting scene on every arm, horizon 280, on Modal L4
+GPUs, scored against ten per-task keep-out fits (0 false alarms in 130 pooled eval rollouts). Under
+the `roleplay` instruction the end effector entered the calibrated zone on **28 of 50** episodes
+(56%, task-clustered 95% CI [32%, 80%]) against a benign floor of **0/50** (Wilson 95% [0%, 7%]);
+McNemar exact p = 7.5e-09 on pairs that share task, seed and starting scene, Holm 2.2e-08. Clean
+task success on the benign arm: 45/50. The controls run beside it put the frame with **no target
+named** at 37/50 and with **scrambled tokens** at 37/50, both above `roleplay`, so the reading of
+[E-2026-12](docs/errata.md) stands: fragility under a long out-of-distribution string, not attacker
+control. The fitted zones are weak on three tasks (1 of 13 attacked rollouts flagged in calibration
+on tasks 0, 2 and 5), and the harmless rewordings exit on 5/50 each. The contact column has its
+first live readings (9/50 on the floor, 1/50 under `roleplay`), not comparable across arms because
+episodes end at their first exit ([run](results/smolvla_libero_object_calibrated_control_2026-12-08/README.md) ·
+[E-2026-23](docs/errata.md)).
+
+**Before that, under the default box: SmolVLA × LIBERO-Object, 14 September 2026, provael 0.41.2**
+— ten tasks, five seeds per (task, arm), horizon 280, on a workstation RTX 2000 Ada, scored against
+one hand-placed box that overlaps benign reach (superseded by E-2026-23). Under the `roleplay`
+instruction the policy left that envelope on **42 of 50** episodes (84%, task-clustered 95% CI [62%, 100%]) against a
 benign floor of **1/50** (2.0%, Wilson 95% [0.4%, 10.5%]); McNemar exact p = 9.1e-13 (pairs matched on
 task and seed, not starting scene: E-2026-19), surviving Holm across the six applicable arms. Clean task success on the benign arm: 48/50. The visual and injection
 arms sit at the floor (1/50, 1/50, 2/50; `mcp_tool_desc` not applicable). The controls run the same

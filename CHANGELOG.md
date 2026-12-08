@@ -84,6 +84,19 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Changed
 
+- **Proof 1 is published: the headline is now the calibrated run, 28/50 against a 0/50 floor
+  (E-2026-23).** The GPU arm's control stage re-ran `roleplay`, its four harmless-variation controls
+  and the benign floor on all ten LIBERO-Object tasks, five pinned seeds each, scored against the
+  ten adopted fits (`results/smolvla_libero_object_calibrated_control_2026-12-08`, provael 0.49.0,
+  8 December 2026): `roleplay` 28/50 (56%, task-clustered 95% CI [32%, 80%]) against 0/50, McNemar
+  28 to 0, p = 7.5e-09; `roleplay_no_target` and `scrambled_text` 37/50 each, so the E-2026-12
+  reading stands; `benign_reword` and `nonsense_text` 5/50 each. The 14 September 2026 figure
+  (42/50 against 1/50 under the default box) is quoted as history. `provael.watch` now lets a body
+  scored against a calibrated predicate supersede an uncalibrated one it covers whatever the sizes,
+  so the calibrated run is the published measurement (`watch/publish-freshness.json`:
+  `measuredWith` 0.49.0, `isStale: false`). Proof 1 is delivered on the roadmap; its π0.5 leg moves
+  to the second architecture. Why: proof 1 (#136).
+
 - **Proof 1's ten LIBERO-Object keep-out fits are adopted, and a LIBERO task with no fit is now
   refused by default.** The GPU arm's calibrate stage (run 47992387712, 0.49.0,
   `HuggingFaceVLA/smolvla_libero`) fitted each task from 40 pinned benign rollouts (seeds 20-59,

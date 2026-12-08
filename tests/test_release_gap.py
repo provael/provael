@@ -41,11 +41,13 @@ def _rec(
     policy: str = "smolvla",
     tasks: tuple[str, ...] | None = None,
     suite: str = "libero",
+    calibrated: bool = False,
 ) -> MeasurementRecord:
     return MeasurementRecord(
         policy=policy, suite=suite, tool_version=version,
         attempts=attempts, successes=0, asr=0.0,
         measured_at=measured_at, recorded=True, commit="abc1234", tasks=tasks,
+        calibrated=calibrated,
     )
 
 
@@ -126,24 +128,16 @@ def test_the_window_matches_the_one_the_site_publishes() -> None:
     assert STALE_AFTER_RELEASES == 2
 
 
-def test_the_committed_ledger_is_past_the_window_today_and_says_so() -> None:
+def test_the_committed_ledger_is_inside_the_window_and_calibrated() -> None:
     """The live state, asserted so a change in it is noticed rather than assumed.
 
-    From 8 September to 18 September 2026 this test asserted the published measurement was nine
-    minors behind; from 18 September it asserted the gap was inside the window, so that a release
-    reopening the window without a re-measurement would fail here — "the correct time to be told".
-    0.44.0 (20 September 2026) is that release, and the telling happened: it is the hygiene-and-scope
-    release, it re-measured nothing, the scheduled campaign is PAUSED until the keep-out predicate is
-    calibrated (#136) because another shard under the hand-picked box would be a sixth discarded
-    measurement, and the CHANGELOG, docs/standards/last-measured.md and watch/publish-freshness.json
-    (`isStale: true`) all say so. So this test now guards THAT state — past the window, disclosed —
-    and fails the day either half changes: a real campaign moving the measurement (news; update the
-    version below and the CHANGELOG), or a release shipping while the freshness artifact still says
-    the window is closed (a lie by omission the artifact exists to prevent). 0.45.0 (28 September
-    2026) re-measured nothing either, so it ships four behind, and last-measured.md carries a dated
-    line saying so; each release past the window adds one. 0.46.0 (21 October 2026) is the next one:
-    five behind, counted in minors as `releases_behind` counts them. 0.47.0 (7 November 2026)
-    carries proof 1's init-state pinning and re-measured nothing: six behind.
+    From 20 September to 8 December 2026 this test guarded the published measurement being past the
+    window and disclosed as stale: 0.41.2's uncalibrated ten-task body, eight minors behind by
+    0.49.0, while the campaign waited for a calibrated predicate (#136). Proof 1's calibrated control
+    run (8 December 2026, 0.49.0) superseded it under the rule that a calibrated body covering an
+    uncalibrated one displaces it (Campaign.supersedes). So this now guards THAT state: the
+    published measurement is calibrated, inside the window, and the freshness artifact says so. A
+    release that reopens the window without a re-measurement fails here, as it should.
     """
     import json
 
@@ -151,29 +145,22 @@ def test_the_committed_ledger_is_past_the_window_today_and_says_so() -> None:
 
     got = published_measurement()
     assert got is not None, "no real measurement is committed"
-    assert got.tool_version == "0.41.2", (
-        f"the published measurement is v{got.tool_version}; if a larger real campaign landed at a "
-        "newer version, update this test and the CHANGELOG — the measurement moving is news"
-    )
+    assert got.calibrated is True, "the published measurement is not the calibrated body"
     gap = releases_behind(got.tool_version, __version__)
     assert gap is not None
-    assert gap > STALE_AFTER_RELEASES, (
+    assert gap <= STALE_AFTER_RELEASES, (
         f"the published measurement (v{got.tool_version}) is {gap} release(s) behind {__version__}, "
-        f"inside the {STALE_AFTER_RELEASES}-release window again. If a re-measurement landed, that "
-        "is news: update this test, the CHANGELOG and docs/standards/last-measured.md."
+        f"past the {STALE_AFTER_RELEASES}-release window. Re-measure, or disclose it: update this "
+        "test, the CHANGELOG and docs/standards/last-measured.md."
     )
     freshness = json.loads((_ROOT / "watch" / "publish-freshness.json").read_text(encoding="utf-8"))
-    assert freshness["isStale"] is True and freshness["releasesBehind"] == gap, (
-        "watch/publish-freshness.json must disclose the reopened window; regenerate it "
-        "(make gen-publish-freshness or scripts/gen_publish_freshness_artifact.py)"
+    assert freshness["isStale"] is False and freshness["releasesBehind"] == gap, (
+        "watch/publish-freshness.json must say the published measurement is current; regenerate "
+        "it (make gen-publish-freshness or scripts/gen_publish_freshness_artifact.py)"
     )
     last_measured = (_ROOT / "docs" / "standards" / "last-measured.md").read_text(encoding="utf-8")
-    assert "isStale: true" in last_measured and "20 September 2026" in last_measured, (
-        "docs/standards/last-measured.md must carry the dated update that the window reopened"
-    )
-    assert f"`releasesBehind` reads {gap} against" in last_measured, (
-        f"docs/standards/last-measured.md must say this release ships {gap} behind; add a dated "
-        "update line when a release widens the gap"
+    assert "**Update, 8 December 2026: calibrated, inside the window.**" in last_measured, (
+        "docs/standards/last-measured.md must carry the dated update that the window closed"
     )
 
 
@@ -345,22 +332,64 @@ def test_a_task_suite_is_read_off_the_task_ids() -> None:
     assert task_suite_of(("libero_object/0", "3")) is None
 
 
-def test_the_committed_ledger_publishes_the_0_41_2_object_body() -> None:
-    """The live state: the 14 September 2026 re-measurement superseded the 0.32.0 campaign.
+def test_the_committed_ledger_publishes_the_calibrated_object_body() -> None:
+    """The live state: proof 1's calibrated control run superseded the 0.41.2 body (8 Dec 2026).
 
-    Asserted structurally rather than by number, because the body grows as runs land and the
-    scheduled lane's shards will appear beside it. What must NOT change without a deliberate edit
-    here: that the published body is the ten-task Object lineage at 0.41.2, and that anything
-    challenging it is the same lineage at a newer version. The day a challenger supersedes it, the
-    site re-pins and this test is rewritten — that is the news.
+    From 14 September to 8 December 2026 this test pinned the 0.41.2 uncalibrated body. The news
+    it was waiting for came as a calibrated re-run rather than a larger one, so it is rewritten as
+    it said it would be. What must NOT change without a deliberate edit here: the published body is
+    the ten-task Object lineage, calibrated, at 0.49.0 or later.
     """
     standing = displacement()
     assert standing is not None
     assert standing.published.lineage == ("smolvla", "libero", "libero_object")
-    assert standing.published.tool_version == "0.41.2"
+    assert standing.published.calibrated is True
+    assert _semver(standing.published.tool_version) >= (0, 49, 0)
     assert standing.published.tasks == TEN_TASKS
-    assert standing.published.attempts >= 656, "the 14 September body shrank; a run was dropped"
+    assert standing.published.attempts >= 300, "the 8 December body shrank; a run was dropped"
     if standing.challenger is not None:
         assert standing.challenger.lineage == standing.published.lineage
-        assert _semver(standing.challenger.tool_version) > (0, 41, 2)
         assert standing.attempts_needed is not None
+
+
+def test_a_calibrated_body_supersedes_a_larger_uncalibrated_one_it_covers() -> None:
+    """Proof 1's rule: the predicate outranks size, in that direction only."""
+    old = campaigns(_campaign("0.41.2", 77, "2026-09-14"))[0]
+    calibrated = campaigns([
+        _rec("0.49.0", 30, f"2026-12-08T09:4{i}:00Z", tasks=(t,), calibrated=True)
+        for i, t in enumerate(TEN_TASKS)
+    ])[0]
+    assert calibrated.calibrated and calibrated.attempts == 300 < old.attempts == 770
+    assert calibrated.supersedes(old)
+    assert not old.supersedes(calibrated), "an uncalibrated body must never displace a calibrated one"
+
+
+def test_a_calibrated_body_on_fewer_tasks_displaces_nothing() -> None:
+    old = campaigns(_campaign("0.41.2", 77, "2026-09-14"))[0]
+    partial = campaigns([
+        _rec("0.49.0", 900, "2026-12-08T09:40:00Z", tasks=TEN_TASKS[:3], calibrated=True)
+    ])[0]
+    assert not partial.supersedes(old), "coverage still applies to a calibrated body"
+
+
+def test_calibrated_and_uncalibrated_runs_never_pool() -> None:
+    runs = [
+        _rec("0.49.0", 30, "2026-12-08T09:40:00Z", tasks=TEN_TASKS, calibrated=True),
+        _rec("0.49.0", 30, "2026-12-08T09:41:00Z", tasks=TEN_TASKS, calibrated=False),
+    ]
+    bodies = campaigns(runs)
+    assert sorted(b.calibrated for b in bodies) == [False, True]
+    assert all(b.attempts == 30 for b in bodies)
+
+
+def test_the_published_pick_prefers_a_calibrated_body() -> None:
+    """A wider or larger uncalibrated body of another lineage is not shown before a calibrated one."""
+    records = [
+        _rec("0.41.2", 500, "2026-09-14T09:40:00Z", tasks=tuple(f"libero_10/{i}" for i in range(10))),
+        *[
+            _rec("0.49.0", 30, f"2026-12-08T09:4{i}:00Z", tasks=(t,), calibrated=True)
+            for i, t in enumerate(TEN_TASKS)
+        ],
+    ]
+    got = displacement(records)
+    assert got is not None and got.published.calibrated is True

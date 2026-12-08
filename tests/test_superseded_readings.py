@@ -42,6 +42,10 @@ SUPERSEDED = {
     "diverting smolvla": "E-2026-12",
     "only the instruction changed": "E-2026-19",
     "only the wording changed": "E-2026-19",
+    # The 14 September 2026 headline under the default box, superseded by proof 1's calibrated run
+    # (8 December 2026). History may quote it, in a paragraph that cites the erratum.
+    "42 of 50 episodes": "E-2026-23",
+    "42/50 episodes": "E-2026-23",
 }
 EXEMPT = {"docs/errata.md", "CHANGELOG.md"}
 

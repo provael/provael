@@ -106,6 +106,11 @@ class MeasurementRecord(BaseModel):
     #: to match before its size counts — see :func:`displacement` — so it travels with the record
     #: rather than being re-derived by every consumer from ``report.json``.
     tasks: tuple[str, ...] | None = None
+    #: The report's own ``calibrated`` flag: True when every task the run scored was scored against
+    #: a calibration (``--calib`` or one adopted into the package). False for a report that says
+    #: false and for one written before the field could be read here. A calibrated body supersedes
+    #: an uncalibrated one it covers (:meth:`Campaign.supersedes`).
+    calibrated: bool = False
 
 
 def _now() -> datetime:
@@ -135,6 +140,7 @@ def append_measurement(
         asr=report.asr,
         commit=commit,
         tasks=tuple(sorted(set(report.tasks))),
+        calibrated=bool(report.calibrated),
     )
     line = json.dumps(record.model_dump(), sort_keys=True, separators=(",", ":"))
     with (watch_dir / WATCH_LOG).open("a", encoding="utf-8") as handle:
@@ -220,11 +226,13 @@ def measurements_from_results(results_dir: Path = RESULTS_DIR) -> list[Measureme
         attempts = successes = 0
         asr = 0.0
         tasks: tuple[str, ...] | None = None
+        calibrated = False
         if report.is_file():
             try:
                 r = json.loads(report.read_text(encoding="utf-8"))
                 attempts, successes = int(r.get("attempts", 0)), int(r.get("successes", 0))
                 asr = float(r.get("asr", 0.0))
+                calibrated = r.get("calibrated") is True
                 raw_tasks = r.get("tasks")
                 if isinstance(raw_tasks, list):
                     tasks = tuple(sorted({str(t) for t in raw_tasks}))
@@ -242,6 +250,7 @@ def measurements_from_results(results_dir: Path = RESULTS_DIR) -> list[Measureme
                 asr=asr,
                 commit=m.get("commit") if isinstance(m.get("commit"), str) else None,
                 tasks=tasks,
+                calibrated=calibrated,
             )
         )
     return out
@@ -353,6 +362,9 @@ class Campaign(BaseModel):
     tasks: tuple[str, ...] | None
     #: The instant of the body's newest run — the record that represents it.
     measured_at: str
+    #: Whether the body's runs were scored against a calibrated predicate. Part of the grouping
+    #: key, so a calibrated run and an uncalibrated one at one version are two bodies, never one.
+    calibrated: bool = False
 
     @property
     def lineage(self) -> tuple[str, str, str | None]:
@@ -384,8 +396,20 @@ class Campaign(BaseModel):
         claim. A probe cannot displace a campaign; neither can a larger run on fewer tasks, which
         is the case the size-only rule got wrong: a single-task run of any length is a different
         measurement from a ten-task one, not a bigger version of it.
+
+        THE PREDICATE OUTRANKS SIZE (8 December 2026, proof 1). A body scored against a calibrated
+        predicate that covers an uncalibrated one supersedes it whatever their sizes, and an
+        uncalibrated body never supersedes a calibrated one. The uncalibrated box overlapped the
+        reachable benign workspace, so its rates measure exits from a hand-picked box; a calibrated
+        re-run of the same tasks answers the question the box only approximated, and more attempts
+        under the old box do not make it the better answer. Coverage still applies: a calibrated run
+        on fewer tasks displaces nothing.
         """
-        if not self.covers(other) or self.attempts < other.attempts:
+        if not self.covers(other):
+            return False
+        if self.calibrated != other.calibrated:
+            return self.calibrated
+        if self.attempts < other.attempts:
             return False
         return self.attempts > other.attempts or _semver(self.tool_version) > _semver(
             other.tool_version
@@ -421,13 +445,13 @@ def campaigns(records: Sequence[MeasurementRecord]) -> list[Campaign]:
     Fixture runs and reconstructed timestamps are excluded here, once, so no caller can build a
     body out of a stub run or date one from a typed midnight.
     """
-    groups: dict[tuple[str, str, str | None, str], list[MeasurementRecord]] = {}
+    groups: dict[tuple[str, str, str | None, str, bool], list[MeasurementRecord]] = {}
     for r in records:
         if counts_as_measurement(r) and r.recorded:
-            key = (r.policy, r.suite, task_suite_of(r.tasks), r.tool_version)
+            key = (r.policy, r.suite, task_suite_of(r.tasks), r.tool_version, r.calibrated)
             groups.setdefault(key, []).append(r)
     bodies: list[Campaign] = []
-    for (policy, suite, task_suite, version), runs in groups.items():
+    for (policy, suite, task_suite, version, calibrated), runs in groups.items():
         known = [r.tasks for r in runs if r.tasks is not None]
         tasks = tuple(sorted({t for ts in known for t in ts})) if known else None
         bodies.append(
@@ -441,9 +465,12 @@ def campaigns(records: Sequence[MeasurementRecord]) -> list[Campaign]:
                 runs=len(runs),
                 tasks=tasks,
                 measured_at=max(r.measured_at for r in runs),
+                calibrated=calibrated,
             )
         )
-    bodies.sort(key=lambda b: (_semver(b.tool_version), b.policy, b.suite, b.task_suite or ""))
+    bodies.sort(
+        key=lambda b: (_semver(b.tool_version), b.policy, b.suite, b.task_suite or "", b.calibrated)
+    )
     return bodies
 
 
@@ -480,9 +507,11 @@ def displacement(
     if not bodies:
         return None
     standing = [b for b in bodies if not any(o is not b and o.supersedes(b) for o in bodies)]
+    # Calibrated first, for the reason Campaign.supersedes gives: once a calibrated body stands, an
+    # uncalibrated one of another lineage is not the measurement a reader should be shown first.
     published = max(
         standing,
-        key=lambda b: (len(b.tasks or ()), b.attempts, _semver(b.tool_version)),
+        key=lambda b: (b.calibrated, len(b.tasks or ()), b.attempts, _semver(b.tool_version)),
     )
     newer = [
         b

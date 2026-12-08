@@ -259,6 +259,17 @@ so nine tags separate the two. The headline it describes is still uncalibrated, 
 still paused until the predicate is calibrated (#136), and the lane's pin moved to 0.49.0 with 0
 of 80 banked.
 
+**Update, 8 December 2026: calibrated, inside the window.** Proof 1 ran. The GPU arm fitted ten
+per-task keep-out zones (adopted in #411), then re-ran the headline arm and its four controls on all
+ten LIBERO-Object tasks under them, at 0.49.0 (`results/smolvla_libero_object_calibrated_control_2026-12-08`).
+That body is 300 attempts against the 0.41.2 body's 776, and it is now the published measurement:
+a body scored against a calibrated predicate that covers an uncalibrated one supersedes it whatever
+the sizes, and the reverse never happens (`Campaign.supersedes`, changed in the same commit). So
+`measuredWith` reads 0.49.0, `releasesBehind` 0 and `isStale: false`. The rates it publishes are
+the calibrated ones (erratum E-2026-23); the 0.41.2 rows stay in the ledger as the uncalibrated
+history. The scheduled campaign stays paused until its lane is re-planned for the calibrated
+predicate.
+
 ### What changed instead
 
 The **claim** moved, not the threshold. `STALE_DAYS` is still 7, because seven days genuinely is old
