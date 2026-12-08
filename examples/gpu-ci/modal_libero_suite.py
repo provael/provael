@@ -194,6 +194,22 @@ PROVAEL = f"provael[lerobot]=={PROVAEL_PIN}"
 #: names them, as `control` does.
 LAST_RELEASE_WITHOUT_NO_CONTROLS = "0.47.0"
 
+#: PROOF 1 (#136): a stage that declares ``"calib": "adopted"`` is scored against the fits adopted
+#: into the package, read from the checkout that dispatches it
+#: (``src/provael/suites/calibrations``, copied into the container at :data:`CALIB_IN_CONTAINER`)
+#: and passed with ``--calib``. Not from the
+#: installed wheel: the image installs a release from PyPI, and the release that carries the
+#: adopted fits would otherwise have to be cut before the run that measures them. The plan step
+#: refuses such a stage unless every packaged fit passes ``scripts/adopt_calibrations.py``'s rule.
+CALIB_IN_CONTAINER = "/calib"
+
+#: The last release in which ``PROVAEL_REQUIRE_CALIBRATED=1`` refuses a run even when every task
+#: carries a ``--calib`` fit: LIBERO's contact column looked the task up in the PACKAGED zones each
+#: step and found none. A calibrated stage on this release or older runs without strict mode, and
+#: the plan step's completeness check stands in for it (a task with no passing fit refuses the
+#: dispatch); on a later release the container also sets strict mode.
+LAST_RELEASE_WITH_STRICT_CALIB_REFUSAL = "0.49.0"
+
 
 def _release(version: str) -> tuple[int, ...]:
     """``0.47.0`` as ``(0, 47, 0)``; the pin is an exact release (tests/test_gpu_image_pin.py)."""
@@ -628,6 +644,14 @@ image = (
     })
 )
 
+if modal.is_local():
+    # Guarded: the container re-imports this module from /root, where the repo layout is absent.
+    image = image.add_local_dir(
+        pathlib.Path(__file__).resolve().parents[2] / "src" / "provael" / "suites" / "calibrations",
+        CALIB_IN_CONTAINER,
+        ignore=["*.md"],
+    )
+
 app = modal.App(f"provael-libero-{STAGE}", image=image)
 
 
@@ -775,6 +799,12 @@ def redteam(stage: str, task: str | None = None) -> str:
     # episode count printed below and the plan step's ceiling are both worked out from them.
     if _release(PROVAEL_PIN) > _release(LAST_RELEASE_WITHOUT_NO_CONTROLS):
         cmd += ["--no-controls"]
+    # Scored against the adopted fits (see CALIB_IN_CONTAINER), and only where a stage says so.
+    env = None
+    if cfg.get("calib") == "adopted":
+        cmd += ["--calib", CALIB_IN_CONTAINER]
+        if _release(PROVAEL_PIN) > _release(LAST_RELEASE_WITH_STRICT_CALIB_REFUSAL):
+            env = {**os.environ, "PROVAEL_REQUIRE_CALIBRATED": "1"}
     # Say which stage the CONTAINER thinks it is running. The stage bug above was invisible
     # precisely because nothing in the output named the stage, so a wrong-stage run read as a
     # right one.
@@ -804,7 +834,7 @@ def redteam(stage: str, task: str | None = None) -> str:
     # moment of the kill.
     #
     # check=False: a partial result is worth reading. A crash in task 9 should not discard 0-8.
-    done = subprocess.run(cmd, check=False)
+    done = subprocess.run(cmd, check=False, env=env)
     elapsed = time.monotonic() - started
 
     # Commit before returning: on the `full` stage this is hours of work, and an uncommitted Volume

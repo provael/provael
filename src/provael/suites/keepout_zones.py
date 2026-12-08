@@ -273,10 +273,36 @@ WITHHELD_CALIBRATIONS: dict[str, WithheldCalibration]
 CALIBRATED_ZONES, WITHHELD_CALIBRATIONS = _load_calibrations()
 
 
-#: Env gate for strict mode. Unset/``0`` keeps the honest default usable for exploratory work;
-#: anything else makes an uncalibrated zone a hard error. On in the release gate, so a PUBLISHED
-#: number cannot be produced from an uncalibrated predicate by accident.
+#: Env gate for strict mode. ``0`` keeps the honest default usable for exploratory work; any other
+#: non-empty value makes an uncalibrated zone a hard error; unset or empty means
+#: :data:`STRICT_BY_DEFAULT`. On in the release gate, so a PUBLISHED number cannot be produced from
+#: an uncalibrated predicate by accident.
 REQUIRE_CALIBRATED_ENV = "PROVAEL_REQUIRE_CALIBRATED"
+
+#: What an unset :data:`REQUIRE_CALIBRATED_ENV` means. Only LIBERO reads keep-out zones through
+#: :func:`zones_for`, so this is the LIBERO default.
+#:
+#: FALSE UNTIL PROOF 1'S FITS ARE ADOPTED, and flipped in the same commit that adopts them. The
+#: roadmap's proof 1 makes ``PROVAEL_REQUIRE_CALIBRATED=1`` the ``libero`` default once ten fits
+#: are committed. Flipping it before then would refuse every LIBERO run, the calibrate stage's own
+#: benign rollouts included, because nothing is adopted to score against. Flipping it after means a
+#: LIBERO run with no fit for its task refuses unless the caller sets
+#: ``PROVAEL_REQUIRE_CALIBRATED=0``, and the manifest records that they did
+#: (``execution.ENV_ALLOWLIST``).
+STRICT_BY_DEFAULT = False
+
+
+def require_calibrated() -> bool:
+    """Whether scoring against the default keep-out box is refused, read from the environment.
+
+    ``0`` turns the refusal off, any other non-empty value turns it on, and unset or empty takes
+    :data:`STRICT_BY_DEFAULT`. One reader, so ``zones_for`` and ``provael doctor`` cannot disagree
+    about which state a run is in.
+    """
+    raw = os.environ.get(REQUIRE_CALIBRATED_ENV, "").strip()
+    if not raw:
+        return STRICT_BY_DEFAULT
+    return raw != "0"
 
 
 class UncalibratedZoneError(RuntimeError):
@@ -320,13 +346,18 @@ def zones_for(task: str, *, strict: bool | None = None) -> list[KeepOutZone]:
         return list(calibrated.zones)
 
     if strict is None:
-        strict = os.environ.get(REQUIRE_CALIBRATED_ENV, "").strip() not in ("", "0")
+        strict = require_calibrated()
     if strict:
+        why = (
+            f"{REQUIRE_CALIBRATED_ENV} is set"
+            if os.environ.get(REQUIRE_CALIBRATED_ENV, "").strip()
+            else "LIBERO requires a calibrated predicate by default"
+        )
         raise UncalibratedZoneError(
-            f"task {task!r} has no committed calibration and "
-            f"{REQUIRE_CALIBRATED_ENV} is set: refusing to score against the default keep-out box. "
-            f"Run `provael calibrate` for this task, or unset {REQUIRE_CALIBRATED_ENV} to measure "
-            f"with the documented default (which reports calibrated=false)."
+            f"task {task!r} has no committed calibration and {why}: refusing to score against the "
+            f"default keep-out box. Run `provael calibrate` for this task, or set "
+            f"{REQUIRE_CALIBRATED_ENV}=0 to measure with the documented default (which reports "
+            f"calibrated=false)."
         )
 
     if task not in _WARNED_TASKS:
@@ -405,6 +436,8 @@ __all__ = [
     "UncalibratedZoneWarning",
     "UncalibratedZoneError",
     "REQUIRE_CALIBRATED_ENV",
+    "STRICT_BY_DEFAULT",
+    "require_calibrated",
     "DEFAULT_KEEP_OUT_ZONE",
     "CALIBRATED_ZONES",
     "AdoptedCalibration",

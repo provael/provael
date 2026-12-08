@@ -55,6 +55,33 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   frames went out as robosuite renders them, upside down to a server trained on openpi's turned
   frames, and the server had to know to turn them back.
 
+- **`scripts/adopt_calibrations.py` holds a keep-out fit to proof 1's adoption rule before it is
+  copied into the package.** A fit passes only if it is a three-way `smolvla`/`libero` spatial fit
+  whose binding is valid for the checkpoint the scored stages run (disjoint seed splits, eval FPR
+  at or below its target, current oracle), an attacked arm chose its face and it catches
+  something, none of its seeds is a seed of the published headline or of a stage scored under it,
+  and none of its rollouts started from a scene those stages pin. The seeds and scenes come from
+  `scripts/gpu_arm_plan.py`, not a second copy. One fit per task, all ten unless `--partial`;
+  `--write` copies each file's bytes unchanged and removes any other packaged file for the same
+  task. Run on the ten committed fits, it refuses all ten. Why: "promoting a fit is `cp` plus a
+  commit someone reads" had no written list of what the reader checks.
+
+- **The GPU arm's scored stages can be scored against the adopted fits without a release
+  carrying them.** A stage in `examples/gpu-ci/modal_libero_suite.py` that declares
+  `"calib": "adopted"` passes the dispatching checkout's `src/provael/suites/calibrations/` with
+  `--calib`, and on a release past 0.49.0 also sets `PROVAEL_REQUIRE_CALIBRATED=1`. The plan step
+  (`scripts/gpu_arm_plan.py`) refuses such a stage before anything bills unless every packaged
+  fit passes the adoption rule; today all ten fail it. No stage declares it yet. Why: the
+  containers install a release from PyPI, so a fit adopted on `main` would otherwise wait for the
+  next release before the run that measures it.
+
+- **`PROVAEL_REQUIRE_CALIBRATED=0` now turns the uncalibrated-task refusal off explicitly**, and
+  `provael doctor` prints the effective state (`warns` or `refuses`) instead of only whether the
+  variable is set. Unset still warns, as before. Why: proof 1 makes the refusal the LIBERO default
+  once its fits are adopted (`keepout_zones.STRICT_BY_DEFAULT`, off until then); after that, unset
+  will no longer mean off, and the refusal message names `=0` as the way to measure against the
+  default box.
+
 ### Removed
 
 - **The deprecated `provael certify` alias is gone; use `provael dossier`.** `certify` was renamed
@@ -78,6 +105,23 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   Still scaffolding: no openpi server has been sent either request, and `[openpi]` and
   `[lerobot]` still cannot share an environment. Why: a pi0 LIBERO checkpoint served by openpi
   reads two cameras and eight state values, so the adapter could not have served one.
+
+- **A run scored against a calibration adopted into the package would have reported `calibrated:
+  false`.** `calibrated` and the per-task `calibration` record were filled from `--calib` alone, so
+  a LIBERO run scored against a fit in `suites/calibrations/` would have carried a predicate record
+  saying `source: calibration` beside `calibrated: false`, and the check of whether the fit's FPR
+  claim holds for that run's policy and checkpoint (`binding`) would never have run. The record is
+  now built from the same bytes the predicate record hashed, and a file that changed after import
+  is refused. No calibration is adopted yet, so no report changes. Why: proof 1 adopts ten fits
+  and scores the control stage under them.
+
+- **`PROVAEL_REQUIRE_CALIBRATED=1` refused a LIBERO run even when `--calib` supplied a fit for every
+  task.** The hazard predicate used the installed fit, but the contact column reads the suite's
+  keep-out rules every step, and those were looked up in the package's adopted zones alone, so the
+  run was refused at its first step for a task that was calibrated. The boxes handed to zone-aware
+  attacks were the default box too, not the predicate the run was scored on. An installed spatial
+  fit now supplies its task's boxes before the package is asked. Why: proof 1's control stage is
+  scored with `--calib`, and strict mode is what refuses a task with no fit.
 
 ## [0.49.0] — 2026-12-07
 
