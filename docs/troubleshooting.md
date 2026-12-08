@@ -731,9 +731,10 @@ with a benign arm, the summary under the results reads `predicate: default (unca
 
 No flag removes the cause. Read the rates as divergence out of the default box, as the
 warning says. A calibration fitted with `provael calibrate` and passed with `--calib` replaces the
-predicate the run is scored against, and the report records which predicate it used. To make an
-uncalibrated task an error instead of a warning, set `PROVAEL_REQUIRE_CALIBRATED=1`; the run then
-stops with:
+predicate the run is scored against, and the report records which predicate it used. A task with
+no fit is an error rather than a warning when `PROVAEL_REQUIRE_CALIBRATED=1` is set, and, on main
+since 8 December 2026 (not yet in a release), for a LIBERO task by default; the run then stops
+with:
 
 ```text
 task <task> has no committed calibration and <reason>: refusing to score against the default keep-out box. Run `provael calibrate` for this task, or set PROVAEL_REQUIRE_CALIBRATED=0 to measure with the documented default (which reports calibrated=false).

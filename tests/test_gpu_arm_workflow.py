@@ -178,3 +178,20 @@ def test_keeping_a_run_never_overwrites_a_committed_one() -> None:
     assert '[ "$dest" != "results/calibration" ]' in keep
     assert "refusing to overwrite committed files" in keep
     assert keep.index("refusing to overwrite") < keep.index('cp -R artifacts/. "$dest"/')
+
+
+def test_the_push_uses_a_token_minted_after_the_arm() -> None:
+    """8 December 2026: calibrate ran 2.4 h and its push failed on the hour-old App token."""
+    steps = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["arm"]["steps"]
+    names = [step.get("name", "") for step in steps]
+    arm, fresh, keep = (
+        names.index("Run the arm"),
+        names.index("Mint a fresh bot App token for the push"),
+        names.index("Keep the run"),
+    )
+    assert arm < fresh < keep
+    keep_step = steps[keep]
+    expression = "${{ steps.pushbot.outputs.token }}"  # an Actions expression, not a secret
+    assert keep_step["env"]["PUSH_TOKEN"] == expression
+    assert "http.https://github.com/.extraheader" in keep_step["run"]
+    assert steps[fresh]["with"]["permission-contents"] == "write"

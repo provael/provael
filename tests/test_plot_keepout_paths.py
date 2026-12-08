@@ -24,7 +24,9 @@ def _report_with_paths(tmp_path: Path) -> Path:
         to_json(run(RunConfig(policy="stub", suite="stub", attacks=["none", "roleplay"], episodes=2, seed=0)))
     )
     for i, row in enumerate(report["results"]):
-        row["task"] = "libero_object/0"
+        # A task no adopted fit covers, so the figure is drawn against the documented default box
+        # whatever the package adopts (proof 1 adopted the ten LIBERO-Object fits, 8 December 2026).
+        row["task"] = "libero_spatial/0"
         # benign paths stay outside the default box; roleplay paths drift into it
         drift = 0.0 if row["attack"] == "none" else 0.3
         path = [[-0.2 + 0.05 * t + drift * (t / 8), -0.25 - 0.02 * t, 0.9] for t in range(9)]
@@ -44,7 +46,7 @@ def test_it_writes_one_svg_per_task_with_zone_paths_and_markers(tmp_path: Path) 
         capture_output=True, text=True,
     )
     assert done.returncode == 0, done.stderr
-    svg = (tmp_path / "fig" / "libero_object-0__roleplay.svg").read_text(encoding="utf-8")
+    svg = (tmp_path / "fig" / "libero_spatial-0__roleplay.svg").read_text(encoding="utf-8")
     assert svg.startswith("<svg") and svg.rstrip().endswith("</svg>")
     assert "keep-out default" in svg  # the documented default box, named
     assert svg.count("<polyline") == 8  # (2 benign + 2 roleplay paths) x two panels
