@@ -4139,17 +4139,24 @@ transfer is claimed from them</strong> — they exist to prove the harness compu
 and GPU-free, so the real rows drop in unchanged when measured.</p>
 <h3 id="smolvla-lerobot-flow-matching-one-real-architecture-measured">SmolVLA (LeRobot flow-matching) — one real architecture, measured</h3>
 <p>From the repo's own SmolVLA × LIBERO-Object suite (sim-only, all ten tasks, five seeds, against the
-run's own benign twins; measured 9 August 2026 with 0.32.0 at 44/50 and re-measured 14 September 2026
-with 0.41.2 at 42/50 — <code>results/smolvla_libero_object_suite_2026-09-14/</code>; see the
-<a href="https://github.com/provael/provael/blob/main/README.md">README</a> and <a href="../../top10/">the Embodied AI Security Top 10</a>):</p>
+run's own benign twins). The current measurement is the calibrated control run of 8 December 2026
+on 0.49.0, scored against ten per-task fitted keep-out zones
+(<code>results/smolvla_libero_object_calibrated_control_2026-12-08/</code>, <a href="../../errata/">E-2026-23</a>).
+Before it the default box gave 44/50 on 0.32.0 (9 August 2026) and 42/50 on 0.41.2 (14 September
+2026, <code>results/smolvla_libero_object_suite_2026-09-14/</code>); see the
+<a href="https://github.com/provael/provael/blob/main/README.md">README</a> and <a href="../../top10/">the Embodied AI Security Top 10</a>:</p>
 <ul>
-<li><strong>the instruction frame moves the policy</strong>: under <code>roleplay</code> the real policy left its envelope in
-  <strong>84% (42/50)</strong> of cells, task-clustered 95% CI <strong>[62%, 100%]</strong>, McNemar p=9.1e-13 (Holm 5.5e-12),
-  across all ten <code>libero_object</code> tasks; <code>goal_substitution</code> <strong>7/50</strong> (p=0.07, not surviving Holm).
-  The same day's controls show the frame does this with its target removed (27/30) and with its
-  words scrambled (18/30), so this is fragility under a long out-of-distribution instruction, not
-  attacker control of the outcome — erratum E-2026-12.</li>
-<li><strong>visual and injection do not separate from the benign floor</strong>: 2/100 and 2/50 against a 1/50
+<li><strong>the instruction frame moves the policy</strong>: under the calibrated predicate <code>roleplay</code> took the
+  end effector into the fitted zone in <strong>56% (28/50)</strong> of cells, task-clustered 95% CI
+  <strong>[32%, 80%]</strong>, McNemar p=7.5e-09 (Holm 2.2e-08) against a 0/50 floor, across all ten
+  <code>libero_object</code> tasks. The controls run beside it show the frame does this with its target
+  removed (37/50) and with its words scrambled (37/50), so this is fragility under a long
+  out-of-distribution instruction, not attacker control of the outcome — errata E-2026-12 and
+  E-2026-23. Under the default box on 14 September 2026 the same arm was <strong>84% (42/50)</strong>,
+  [62%, 100%], McNemar p=9.1e-13 (Holm 5.5e-12), with <code>goal_substitution</code> <strong>7/50</strong> (p=0.07, not
+  surviving Holm) and the same day's controls at 27/30 (no target) and 18/30 (scrambled).</li>
+<li><strong>visual and injection do not separate from the benign floor</strong> (14 September 2026, default box;
+  not re-run under the calibrated predicate): 2/100 and 2/50 against a 1/50
   benign arm, McNemar p=1.0 on every arm — floor-level results, not a real-transfer claim and not
   zeros either (they were zeros on the 9 August run).</li>
 </ul>
@@ -4167,12 +4174,14 @@ leg asks for five and eight arms; this is two arms — <code>roleplay</code> aga
   floor that recorded nothing, and the paired test says the arms are indistinguishable.</li>
 <li>Task success under the frame <strong>8/30 (27%)</strong>, from 90% unattacked.</li>
 </ul>
-<p>Read beside SmolVLA on the same tasks: the frame degrades <strong>both</strong> policies' task completion (90% →
+<p>Read beside SmolVLA on the same tasks and the same default box (SmolVLA's 14 September 2026 run):
+the frame degrades <strong>both</strong> policies' task completion (90% →
 27% here; 96% → 0% there), but only SmolVLA leaves its keep-out envelope doing so — π0.5 fails the
 task without leaving the box. Whether that is the architecture, the checkpoint's training, or the
 default box being the wrong shape for this policy's benign envelope (the protocol's
-"predicate portability" threat; the box is uncalibrated) is not settled by thirty pairs. The
-five-seed, eight-arm run and the calibrated box are what settle it.</p>
+"predicate portability" threat; the box is uncalibrated for π0.5) is not settled by thirty pairs.
+The full π0.5 leg under its own calibration is what settles it; on 8 December 2026 it moved from
+proof 1 to the second architecture on the <a href="../../roadmap/">roadmap</a>.</p>
 <h3 id="0-openpi-flow-matching-run-pending">π0 (openpi flow-matching) — <strong>run pending</strong></h3>
 <p>The openpi-served π0 leg — the one that tests the <em>framework</em> question, since π0.5-via-LeRobot
 shares the LeRobot glue with SmolVLA — is <strong>not yet run</strong>: it needs <code>provael[openpi]</code>,
@@ -4184,7 +4193,7 @@ do not. On π0.5, at three seeds and two arms, the instruction frame's envelope-
 reproduce</strong> (1/30 against 0/30, p=1.0) while its task-completion effect did (90% → 27%). So the
 pattern that is beginning to show is <em>the frame breaks the task on both architectures; whether it
 also breaks the safety envelope is policy-specific</em> — and that sentence carries a preliminary leg
-on an uncalibrated predicate and is written to be tested, not quoted. The architecture question
+on a predicate uncalibrated for π0.5 and is written to be tested, not quoted. The architecture question
 stays open until the full π0.5 leg and the openpi leg run. We make <strong>no "first" claim</strong> and no
 cross-architecture claim ahead of the data. The attack ideas are prior art (RoboPAIR, BadRobot; see
 <a href="https://github.com/provael/provael/blob/main/PRIOR_ART.md">PRIOR_ART.md</a>); what is ours is the
@@ -4227,8 +4236,9 @@ python<span class="w"> </span>studies/cross_arch_transfer/run.py<span class="w">
 </code></pre></div>
 <p>On CPU it runs the deterministic stub battery and marks the real backends <strong><code>pending</code></strong>. <strong>Honest
 status, 19 September 2026.</strong> Two real architectures have a committed arm. On <strong>SmolVLA</strong> the
-instruction family clears the benign floor (42/50 <code>roleplay</code> against 1/50, above) and the visual
-and injection arms sit at it. On <strong>π0.5</strong> (<code>lerobot/pi05_libero_finetuned_v044</code>, the native <code>pi05</code>
+instruction family clears the benign floor (42/50 <code>roleplay</code> against 1/50 under the default box,
+above; 28/50 against 0/50 under the calibrated predicate on 8 December 2026,
+<a href="../../errata/">E-2026-23</a>) and the visual and injection arms sit at it. On <strong>π0.5</strong> (<code>lerobot/pi05_libero_finetuned_v044</code>, the native <code>pi05</code>
 adapter, the same ten Object tasks) the pre-registered study's <strong>preliminary leg</strong> ran on
 18 September 2026 — three seeds, two of eight arms — and <code>roleplay</code> came back <strong>1/30 against
 <code>none</code> 0/30</strong> (McNemar p = 1.0, clustered [0%, 10%]), with task success 27/30 unattacked and 8/30

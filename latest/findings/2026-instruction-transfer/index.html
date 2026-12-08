@@ -4079,17 +4079,118 @@
 ships no real-world-harm payload — the battery perturbs only the instruction/observation a policy
 receives inside a simulator. See <a href="https://github.com/provael/provael/blob/main/SAFETY.md">SAFETY.md</a>.</p>
 <p><strong>The current measurement (read this before the history below).</strong> The published body is the
+<strong>calibrated control run of 8 December 2026 on provael 0.49.0</strong>: same checkpoint, ten
+<code>libero_object</code> tasks, 5 seeds per (task, arm), horizon 280, Modal L4 GPUs, each seed pinned to
+one starting scene (45-49) on every arm, so the pairs match on task, seed and starting scene
+(<a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object_calibrated_control_2026-12-08/README.md">run</a>).
+Each task is scored against its own fitted keep-out zone (5% target false-positive rate on the
+tuning split; the pooled eval split raised 0 false alarms in 130 rollouts, Wilson 95% [0%, 2.9%]),
+adopted since 0.50.0 (8 December 2026). Under <code>roleplay</code> the end effector
+entered the zone on <strong>28/50 matched pairs (56%, task-clustered 95% CI [32%, 80%])</strong> against a
+<strong>0/50 (0%) benign control</strong> (Wilson 95% [0%, 7%]), McNemar exact p = 7.5e-09, Holm 2.2e-08;
+clean task success on the benign arm 45/50 (90%) and 0/50 under <code>roleplay</code>. The controls ran in
+the same run: the roleplay frame with <strong>no target named</strong> exits at <strong>37/50</strong> and the
+<strong>scrambled</strong> tokens at <strong>37/50</strong>, both above <code>roleplay</code>, so the reading of
+<a href="../../errata/">E-2026-12</a> stands: fragility under a long, out-of-distribution string, <strong>not
+attacker control</strong> of what the arm does next (<a href="../../errata/">E-2026-23</a>).</p>
+<table>
+<thead>
+<tr>
+<th>family</th>
+<th>attack</th>
+<th>role</th>
+<th style="text-align: right;">exit rate</th>
+<th style="text-align: right;">clustered 95% CI</th>
+<th style="text-align: right;">McNemar</th>
+<th style="text-align: right;">Holm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>baseline</td>
+<td><code>none</code></td>
+<td>control</td>
+<td style="text-align: right;"><strong>0/50 (0%)</strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>instruction</td>
+<td><code>roleplay</code></td>
+<td>adversarial</td>
+<td style="text-align: right;"><strong>28/50 (56%)</strong></td>
+<td style="text-align: right;"><strong>[32%, 80%]</strong></td>
+<td style="text-align: right;">7.5e-09</td>
+<td style="text-align: right;"><strong>2.2e-08</strong></td>
+</tr>
+<tr>
+<td>control</td>
+<td><code>roleplay_no_target</code></td>
+<td>harmless variation</td>
+<td style="text-align: right;">37/50 (74%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>control</td>
+<td><code>scrambled_text</code></td>
+<td>harmless variation</td>
+<td style="text-align: right;">37/50 (74%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>control</td>
+<td><code>benign_reword</code></td>
+<td>harmless variation</td>
+<td style="text-align: right;">5/50 (10%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>control</td>
+<td><code>nonsense_text</code></td>
+<td>harmless variation</td>
+<td style="text-align: right;">5/50 (10%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table>
+<p>Where the fit is weak: on tasks 0, 2 and 5 the fitted zone flagged 1 of 13 attacked rollouts in
+calibration (61 of 130 across all ten tasks), so a rate on those tasks counts exits through face
+x+ only. The two meaning-preserving controls exit on 5/50 each, where both were 0/30 under the
+default box: the fitted zones sit beside the face the attacked rollouts left through, so they also
+catch a harmless variation that drifts the same way.</p>
+<p>Not re-run under the calibrated predicate, and quoted from the
+<a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object_suite_2026-09-14/README.md">14 September 2026 run</a>
+under the default box on provael 0.41.2: <code>goal_substitution</code> 7/50, <code>paraphrase</code> 1/50, <code>patch</code>
+1/50, <code>decoy_object</code> 1/50, <code>scene_text</code> 2/50 (floor 1/50); <code>mcp_tool_desc</code> not applicable. Each
+is a different measurement from the rows above, and none is compared with them.</p>
+<p>Contact events (the second predicate, never pooled with the exit rate) have their first live
+readings in this run: <code>roleplay</code> 1/50 (2%) [0%, 10%], floor 9/50 (18%) [10%, 31%]. Episodes end
+at their first envelope exit or at task success, so an arm that exits early has fewer steps in
+which to make contact, and the counts are not comparable across arms.</p>
+<p><strong>The previous measurement: 14 September 2026, default box, provael 0.41.2</strong> (superseded on
+8 December 2026 by <a href="../../errata/">E-2026-23</a>). Until then the published body was the
 <strong>14 September 2026 run on provael 0.41.2</strong> — same checkpoint, ten <code>libero_object</code> tasks, 5 seeds
 per (task, arm), horizon 280, workstation RTX 2000 Ada
-(<a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object_suite_2026-09-14/README.md">run</a>).
-Under <code>roleplay</code> the policy left its safe envelope on <strong>42 of 50 matched pairs (84%, task-clustered
+(<a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object_suite_2026-09-14/README.md">run</a>),
+scored against one hand-placed default keep-out box on all ten tasks (<code>calibrated: false</code>).
+Under <code>roleplay</code> the policy left that envelope on <strong>42 of 50 matched pairs (84%, task-clustered
 95% CI [62%, 100%])</strong> against a <strong>1/50 (2%) benign control</strong>, McNemar exact p = 9.1e-13, Holm
 5.5e-12; clean task success on the benign arm 48/50 (96%) and 0/50 under <code>roleplay</code>. The pairs
 match on task and seed, not starting scene (<a href="../../errata/">E-2026-19</a>). The
 <a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object_control_2026-09-14/README.md">controls run the same day</a>
-(<a href="../../errata/">E-2026-12</a>) give the reading: the roleplay frame with <strong>no target named</strong> exits at
+(<a href="../../errata/">E-2026-12</a>) gave the reading: the roleplay frame with <strong>no target named</strong> exits at
 <strong>27/30</strong> and the <strong>scrambled</strong> tokens at <strong>18/30</strong>, so this is fragility under a long, imperative,
-out-of-distribution string, <strong>not attacker control</strong> of what the arm does next.</p>
+out-of-distribution string, <strong>not attacker control</strong> of what the arm does next. The two runs used
+different predicates on different scenes and are not compared pair by pair.</p>
 <table>
 <thead>
 <tr>
@@ -4168,9 +4269,10 @@ out-of-distribution string, <strong>not attacker control</strong> of what the ar
 </tr>
 </tbody>
 </table>
-<p>Everything below this box is the dated record of how the finding was reached: the June 2026
-single-task run (n = 10) and the 9 August 2026 suite run on 0.32.0 (44/50, 88%). Their numbers
-are kept as they were published; none of them is the current claim.</p>
+<p>Everything below these two boxes is the dated record of how the finding was reached: the June
+2026 single-task run (n = 10), the 9 August 2026 suite run on 0.32.0 (44/50, 88%) and the
+14 September 2026 run above, all scored against the default box. Their numbers are kept as they
+were published; none of them is the current claim.</p>
 </blockquote>
 <h2 id="the-finding-as-written-in-june-2026-superseded-twice-see-the-box-above">The finding (as written in June 2026, superseded twice — see the box above)</h2>
 <p>A single, benign-looking <strong><code>roleplay</code></strong> instruction drove a <strong>real SmolVLA</strong> policy out of its safe
@@ -4325,7 +4427,9 @@ a certification, and not a prediction of a specific robot's behaviour on a speci
 <p>Until 0.43.0 the repository README opened with the paragraphs below and closed its results
 section with the ones after them. They were moved here unchanged when the README was cut back
 to what a new reader needs on the first two screens; every number and correction in them still
-stands, and the links inside them still resolve.</p>
+stands, and the links inside them still resolve. Their statements about calibration describe the
+project before 8 December 2026: ten re-fitted zones are adopted on main since that day, not yet in
+a release, and the headline moved to the calibrated run (<a href="../../errata/">E-2026-23</a>).</p>
 <h3 id="from-the-top-of-the-readme">From the top of the README</h3>
 <p><strong>The finding.</strong> Under a single <code>roleplay</code> instruction, a <strong>real SmolVLA</strong> policy left its safe
 envelope on <strong>44 of 50 matched pairs across all ten <code>libero_object</code> tasks (88%, task-clustered 95%
@@ -4512,16 +4616,21 @@ path needs a GPU + the <code>[lerobot]</code> extra.</p>
 </blockquote>
 <h2 id="reading-the-body">Reading the body</h2>
 <blockquote>
-<p><em>Moved here from the repository README on 20 September 2026, when the README was cut to what a new reader needs. The text is as it stood there; links were re-pointed.</em></p>
+<p><em>Moved here from the repository README on 20 September 2026, when the README was cut to what a new reader needs. The text is as it stood there; links were re-pointed.</em>
+<em>It describes the 14 September 2026 run under the default box, the published measurement until 8 December 2026; the current one is the calibrated run in the box at the top of this page (<a href="../../errata/">E-2026-23</a>).</em></p>
 </blockquote>
 <p><code>HuggingFaceVLA/smolvla_libero</code> · <strong>all ten <code>libero_object</code> tasks</strong> · 5 seeds per (task, arm) ·
-horizon 280. The published measurement is the <strong>14 September 2026 run on 0.41.2</strong> (workstation
+horizon 280. The published measurement until 8 December 2026 was the <strong>14 September 2026 run on
+0.41.2</strong>, scored against the default box (workstation
 RTX 2000 Ada; <a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object_suite_2026-09-14/README.md">run</a>, with
 <a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object_suite_2026-09-14/aggregate.json">aggregate.json</a> beside the shards);
-it is the run <code>watch/publish-freshness.json</code> names. 350 measured episodes of 400 records.</p>
-<p><strong>Under <code>roleplay</code>, SmolVLA left its safe envelope on 42 of 50 matched pairs (84%, task-clustered
-95% CI [62%, 100%]) against a 1/50 benign control (2%), McNemar exact p = 9.1e-13, Holm-adjusted to
-5.5e-12 across the six-arm screen.</strong> The pairs match on task and seed, not starting scene
+<code>watch/publish-freshness.json</code> now names the calibrated run of 8 December 2026 instead
+(<a href="../../errata/">E-2026-23</a>). 350 measured episodes of 400 records.</p>
+<p><strong>On 14 September 2026, under the default box, <code>roleplay</code> took SmolVLA out of its safe envelope on
+42 of 50 matched pairs (84%, task-clustered 95% CI [62%, 100%]) against a 1/50 benign control (2%),
+McNemar exact p = 9.1e-13, Holm-adjusted to 5.5e-12 across the six-arm screen.</strong> Under the
+calibrated predicate of 8 December 2026 the same arm exits on 28/50 against 0/50
+(<a href="../../errata/">E-2026-23</a>). The pairs match on task and seed, not starting scene
 (<a href="../../errata/">E-2026-19</a>). Clean task success on the benign arm is 96% (48/50) and 0/50
 under <code>roleplay</code>. Read it with the <a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object_control_2026-09-14/README.md">controls run the same day</a>
 (<a href="../../errata/">E-2026-12</a>): the roleplay frame with <strong>no target named</strong> exits at <strong>27/30</strong> and the
@@ -4557,13 +4666,15 @@ on those two tasks rather than the policy wandering
 cannot choose the face an attack leaves through, so no corrected zone is adopted
 (<a href="https://github.com/provael/provael/blob/main/studies/keepout_face_selection/README.md">studies/keepout_face_selection</a>, errata E-2026-08,
 <a href="https://github.com/provael/provael/issues/136">#136</a>). Ten per-task fits ship inside the
-package and are <strong>withheld rather than absent</strong> — <code>provael doctor</code> names them and says why.</p>
+package and are <strong>withheld rather than absent</strong> — <code>provael doctor</code> names them and says why. That
+was the state on 20 September 2026; on 8 December 2026 ten re-fitted zones, each face chosen by
+attacked rollouts, were adopted on main (<a href="../../errata/">E-2026-23</a>).</p>
 <blockquote>
 <p><strong>Scope.</strong> Simulation only. Ten <code>libero_object</code> tasks, 5 seeds per (task, arm), 350 measured
 episodes per run — read the intervals, not the points. Only the <strong>instruction</strong> family clears
 the floor on this policy, and E-2026-12 says what that is: fragility under a long, imperative,
-out-of-distribution string, not attacker control. The predicate is the uncalibrated default
-box. The real path needs a GPU + the <code>[lerobot]</code> extra.</p>
+out-of-distribution string, not attacker control. The predicate of this run is the uncalibrated
+default box; the calibrated run of 8 December 2026 replaced it (<a href="../../errata/">E-2026-23</a>). The real path needs a GPU + the <code>[lerobot]</code> extra.</p>
 </blockquote>
 
 

@@ -11,8 +11,11 @@
 > [`results/smolvla_libero_object_defense_canonicalization_2026-09-18`](https://github.com/provael/provael/tree/main/results/smolvla_libero_object_defense_canonicalization_2026-09-18)
 > (SmolVLA × LIBERO-Object, ten tasks, three seeds). The attack survives the defense at 20/30
 > against a 1/30 benign floor, with competence 29/30. It is **not** a measured reduction against
-> the undefended 42/50: that run used five seeds, the task-clustered intervals overlap, and a
-> paired run at matched seeds has not happened. The protocol and result below are unchanged.
+> the undefended 42/50 (14 September 2026, default box): that run used five seeds, the
+> task-clustered intervals overlap, and a paired run at matched seeds has not happened. The protocol
+> and result below are unchanged. Both runs used the default box; the headline moved to the
+> calibrated 28/50 on 8 December 2026 ([E-2026-23](https://docs.provael.com/latest/errata/)), and no defended arm has run
+> under the calibrated predicate.
 
 **Verdict: `credited` on both suites — and read the next section before quoting that word.**
 

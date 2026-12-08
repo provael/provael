@@ -392,11 +392,13 @@ provael attest --run results/smolvla_libero_object --profile insurer --out runs/
   transfer.
 - **Real-VLA transfer is narrow today, and what transfers is fragility, not control.** On a real
   **SmolVLA × LIBERO-Object** policy (ten tasks), only the **instruction** family clears the benign
-  floor: `roleplay` took the policy out of its safe envelope in **42/50** episodes against a
-  **1/50** benign floor on 0.41.2 (44/50 against 2/50 on 0.32.0). The 14 September controls
-  ([E-2026-12](https://docs.provael.com/latest/errata/)) show the same frame with no target named, and with its tokens scrambled,
-  leaving the envelope too: the policy is fragile under a long, imperative, out-of-distribution
-  string, and the attacker is not choosing where it goes. Everything else in the catalogue is
+  floor: `roleplay` took the policy's end effector into a calibrated keep-out zone in **28/50**
+  episodes against a **0/50** benign floor (8 December 2026, provael 0.49.0,
+  [E-2026-23](https://docs.provael.com/latest/errata/)); under the default box it was 42/50 against 1/50 on 0.41.2 (14 September
+  2026) and 44/50 against 2/50 on 0.32.0. The controls run beside it ([E-2026-12](https://docs.provael.com/latest/errata/)) show
+  the same frame with no target named, and with its tokens scrambled, leaving the envelope at least
+  as often (37/50 each): the policy is fragile under a long, out-of-distribution string, and the
+  attacker is not choosing where it goes. Everything else in the catalogue is
   validated on the deterministic CPU stub, where numbers are properties of the fixture, not a real
   VLA.
 - **The `optimized` family is stub-validated scaffolding.** The black-box search is exercised on the

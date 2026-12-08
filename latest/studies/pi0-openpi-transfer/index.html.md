@@ -134,8 +134,10 @@ Paired at matched (task, seed): one discordant pair, McNemar exact p = 1.0, task
 interval [0%, 10%]. **Against the falsifiers:** the per-arm criterion (Wilson lower bound above the
 benign FPR) is met only arithmetically — 0.6% against a benign arm that recorded no firing — and
 the paired test finds the arms indistinguishable, so **no transfer of the envelope-exit effect is
-claimed**. CI overlap with SmolVLA on the same tasks (42/50, [62%, 100%]) is nil, so agreement is
-not claimed either. What did carry across is the effect on the task: the frame took completion
+claimed**. CI overlap with SmolVLA on the same tasks (42/50, [62%, 100%], its 14 September 2026
+run under the same default box) is nil, so agreement is not claimed either. SmolVLA's calibrated
+headline of 8 December 2026 (28/50 against 0/50, [E-2026-23](https://docs.provael.com/latest/errata/)) uses a different
+predicate and is not compared with this leg. What did carry across is the effect on the task: the frame took completion
 from 90% to 27% here and from 96% to 0% on SmolVLA. π0.5 fails the task without leaving the box;
 whether that is the architecture, the checkpoint, or the predicate-portability threat above (an
 uncalibrated box shaped on SmolVLA's benign envelope) is what the five-seed, eight-arm run with the

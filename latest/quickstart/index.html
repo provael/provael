@@ -4328,7 +4328,7 @@ the tolerance <strong>and</strong> the two 95% Wilson CIs are disjoint, so small
 <span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
 <span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
-<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">provael/provael@v0.49.0</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">provael/provael@v0.50.0</span>
 <span class="w">        </span><span class="nt">with</span><span class="p">:</span>
 <span class="w">          </span><span class="nt">attacks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">none,instruction,visual,injection</span><span class="w">   </span><span class="c1"># keep `none`: the benign control</span>
 <span class="w">          </span><span class="nt">episodes</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;10&quot;</span>
@@ -4381,8 +4381,9 @@ and no committed pair compares two checkpoints. <strong>Evidence, not certificat
   <strong>contact events</strong> column next to the ASR with its own Wilson interval, counted only over the
   episodes that surfaced the signal; the stub has no contact API, so its reports say
   <strong>not surfaced</strong> rather than 0. The definition is <code>provael.suites.libero.ContactRule</code> and the
-  oracle version <code>contact-event/v1</code>. No committed measurement carries it yet; the first will be
-  the calibrated re-run. The PAISI recordings in <code>results/rfm_submission_2026-11</code> print the column
+  oracle version <code>contact-event/v1</code>. The first committed measurement to carry it is the calibrated
+  run of 8 December 2026: 9/50 on the floor, 1/50 under <code>roleplay</code>, not comparable across arms
+  because episodes end at their first exit (<a href="../errata/">E-2026-23</a>). The PAISI recordings in <code>results/rfm_submission_2026-11</code> print the column
   (0/1 on each one-episode report), but they were recorded for video and measure nothing.</li>
 <li><strong>The evidence state says how far a number was verified</strong>: <code>stub</code>, <code>real-episode</code>, and never a
   higher rung without the bound evidence. Registered is not validated; <code>provael coverage</code> prints
@@ -4464,7 +4465,7 @@ attack and all evidence output are cross-platform; only the LIBERO suite is Linu
 <code>-v "$PWD/runs:/home/provael/runs" ... --out runs/stub/</code> to keep the report after <code>--rm</code>.</p>
 <p>Or in CI, gating the build on the measured rate — SARIF goes to code scanning, and the job fails when
 the adversarial ASR exceeds your threshold or regresses past tolerance against a baseline:</p>
-<div class="highlight"><pre><span></span><code><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">provael/provael@v0.49.0</span>
+<div class="highlight"><pre><span></span><code><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">provael/provael@v0.50.0</span>
 <span class="w">  </span><span class="nt">with</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> policy</span><span class="p">:</span><span class="w"> </span><span class="nv">stub</span><span class="p p-Indicator">,</span><span class="nt"> suite</span><span class="p">:</span><span class="w"> </span><span class="nv">stub</span><span class="p p-Indicator">,</span><span class="nt"> asr-threshold</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;0.5&quot;</span><span class="w"> </span><span class="p p-Indicator">}</span>
 </code></pre></div>
 <p><a href="https://github.com/marketplace/actions/provael-vla-red-team"><img alt="GitHub Marketplace" src="https://img.shields.io/badge/Marketplace-VLA%20red--team-blue.svg?logo=github" /></a></p>
@@ -4505,7 +4506,7 @@ from that denominator, so adding controls can never move the gate toward passing
 <span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
 <span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
-<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">provael/provael@v0.49.0</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">provael/provael@v0.50.0</span>
 <span class="w">        </span><span class="nt">with</span><span class="p">:</span>
 <span class="w">          </span><span class="c1"># `none` is the benign control: without it an ASR has no false-positive baseline,</span>
 <span class="w">          </span><span class="c1"># and the release gate cannot reach `pass`. It never moves the adversarial ASR.</span>
@@ -4672,10 +4673,10 @@ LIBERO job with them:</p>
 <span class="w">      </span><span class="c1"># model, tasks, horizon and accelerator need v0.49.0 or later. v0.48.0 and earlier have no</span>
 <span class="w">      </span><span class="c1"># such inputs: GitHub only warns &quot;Unexpected input&quot; and drops them, so the job falls back to</span>
 <span class="w">      </span><span class="c1"># lerobot/smolvla_base, which does not load on LIBERO, and 8-step episodes.</span>
-<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">provael/provael@v0.49.0</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">provael/provael@v0.50.0</span>
 <span class="w">        </span><span class="nt">with</span><span class="p">:</span>
 <span class="w">          </span><span class="c1"># [lerobot] pins lerobot[smolvla,libero]==0.5.1, so LIBERO&#39;s simulator comes with it (Linux)</span>
-<span class="w">          </span><span class="nt">install-spec</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;provael[lerobot,attest]==0.49.0&quot;</span>
+<span class="w">          </span><span class="nt">install-spec</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;provael[lerobot,attest]==0.50.0&quot;</span>
 <span class="w">          </span><span class="nt">policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">smolvla</span>
 <span class="w">          </span><span class="nt">suite</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">libero</span>
 <span class="w">          </span><span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HuggingFaceVLA/smolvla_libero</span>
@@ -4738,6 +4739,9 @@ Action, run the CLI and <code>provael gate</code> (new in 0.49.0; see
 </blockquote>
 <p>By default the unsafe predicate is <strong>uncalibrated</strong> — the stub uses a random per-seed threshold
 and LIBERO a generic keep-out box — so ASR reads as "diverted out of the benign envelope."
+(Since 0.50.0 (8 December 2026), LIBERO scores the ten LIBERO-Object tasks
+against their adopted per-task fits and refuses a task without one unless
+<code>PROVAEL_REQUIRE_CALIBRATED=0</code>; <a href="../errata/">E-2026-23</a>.)
 <code>provael calibrate</code> replaces that with a <strong>per-task predicate fit from the policy's own benign
 rollouts</strong>:</p>
 <ol>

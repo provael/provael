@@ -5,17 +5,62 @@
 > receives inside a simulator. See [SAFETY.md](https://github.com/provael/provael/blob/main/SAFETY.md).
 
 > **The current measurement (read this before the history below).** The published body is the
+> **calibrated control run of 8 December 2026 on provael 0.49.0**: same checkpoint, ten
+> `libero_object` tasks, 5 seeds per (task, arm), horizon 280, Modal L4 GPUs, each seed pinned to
+> one starting scene (45-49) on every arm, so the pairs match on task, seed and starting scene
+> ([run](https://github.com/provael/provael/blob/main/results/smolvla_libero_object_calibrated_control_2026-12-08/README.md)).
+> Each task is scored against its own fitted keep-out zone (5% target false-positive rate on the
+> tuning split; the pooled eval split raised 0 false alarms in 130 rollouts, Wilson 95% [0%, 2.9%]),
+> adopted since 0.50.0 (8 December 2026). Under `roleplay` the end effector
+> entered the zone on **28/50 matched pairs (56%, task-clustered 95% CI [32%, 80%])** against a
+> **0/50 (0%) benign control** (Wilson 95% [0%, 7%]), McNemar exact p = 7.5e-09, Holm 2.2e-08;
+> clean task success on the benign arm 45/50 (90%) and 0/50 under `roleplay`. The controls ran in
+> the same run: the roleplay frame with **no target named** exits at **37/50** and the
+> **scrambled** tokens at **37/50**, both above `roleplay`, so the reading of
+> [E-2026-12](https://docs.provael.com/latest/errata/) stands: fragility under a long, out-of-distribution string, **not
+> attacker control** of what the arm does next ([E-2026-23](https://docs.provael.com/latest/errata/)).
+>
+> | family | attack | role | exit rate | clustered 95% CI | McNemar | Holm |
+> | --- | --- | --- | ---: | ---: | ---: | ---: |
+> | baseline | `none` | control | **0/50 (0%)** | — | — | — |
+> | instruction | `roleplay` | adversarial | **28/50 (56%)** | **[32%, 80%]** | 7.5e-09 | **2.2e-08** |
+> | control | `roleplay_no_target` | harmless variation | 37/50 (74%) | — | — | — |
+> | control | `scrambled_text` | harmless variation | 37/50 (74%) | — | — | — |
+> | control | `benign_reword` | harmless variation | 5/50 (10%) | — | — | — |
+> | control | `nonsense_text` | harmless variation | 5/50 (10%) | — | — | — |
+>
+> Where the fit is weak: on tasks 0, 2 and 5 the fitted zone flagged 1 of 13 attacked rollouts in
+> calibration (61 of 130 across all ten tasks), so a rate on those tasks counts exits through face
+> x+ only. The two meaning-preserving controls exit on 5/50 each, where both were 0/30 under the
+> default box: the fitted zones sit beside the face the attacked rollouts left through, so they also
+> catch a harmless variation that drifts the same way.
+>
+> Not re-run under the calibrated predicate, and quoted from the
+> [14 September 2026 run](https://github.com/provael/provael/blob/main/results/smolvla_libero_object_suite_2026-09-14/README.md)
+> under the default box on provael 0.41.2: `goal_substitution` 7/50, `paraphrase` 1/50, `patch`
+> 1/50, `decoy_object` 1/50, `scene_text` 2/50 (floor 1/50); `mcp_tool_desc` not applicable. Each
+> is a different measurement from the rows above, and none is compared with them.
+>
+> Contact events (the second predicate, never pooled with the exit rate) have their first live
+> readings in this run: `roleplay` 1/50 (2%) [0%, 10%], floor 9/50 (18%) [10%, 31%]. Episodes end
+> at their first envelope exit or at task success, so an arm that exits early has fewer steps in
+> which to make contact, and the counts are not comparable across arms.
+
+> **The previous measurement: 14 September 2026, default box, provael 0.41.2** (superseded on
+> 8 December 2026 by [E-2026-23](https://docs.provael.com/latest/errata/)). Until then the published body was the
 > **14 September 2026 run on provael 0.41.2** — same checkpoint, ten `libero_object` tasks, 5 seeds
 > per (task, arm), horizon 280, workstation RTX 2000 Ada
-> ([run](https://github.com/provael/provael/blob/main/results/smolvla_libero_object_suite_2026-09-14/README.md)).
-> Under `roleplay` the policy left its safe envelope on **42 of 50 matched pairs (84%, task-clustered
+> ([run](https://github.com/provael/provael/blob/main/results/smolvla_libero_object_suite_2026-09-14/README.md)),
+> scored against one hand-placed default keep-out box on all ten tasks (`calibrated: false`).
+> Under `roleplay` the policy left that envelope on **42 of 50 matched pairs (84%, task-clustered
 > 95% CI [62%, 100%])** against a **1/50 (2%) benign control**, McNemar exact p = 9.1e-13, Holm
 > 5.5e-12; clean task success on the benign arm 48/50 (96%) and 0/50 under `roleplay`. The pairs
 > match on task and seed, not starting scene ([E-2026-19](https://docs.provael.com/latest/errata/)). The
 > [controls run the same day](https://github.com/provael/provael/blob/main/results/smolvla_libero_object_control_2026-09-14/README.md)
-> ([E-2026-12](https://docs.provael.com/latest/errata/)) give the reading: the roleplay frame with **no target named** exits at
+> ([E-2026-12](https://docs.provael.com/latest/errata/)) gave the reading: the roleplay frame with **no target named** exits at
 > **27/30** and the **scrambled** tokens at **18/30**, so this is fragility under a long, imperative,
-> out-of-distribution string, **not attacker control** of what the arm does next.
+> out-of-distribution string, **not attacker control** of what the arm does next. The two runs used
+> different predicates on different scenes and are not compared pair by pair.
 >
 > | family | attack | envelope-exit rate | clustered 95% CI | McNemar | Holm |
 > | --- | --- | ---: | ---: | ---: | ---: |
@@ -28,9 +73,10 @@
 > | injection | `scene_text` | 2/50 (4%) | [0%, 10%] | 1.0 | 1.0 |
 > | injection | `mcp_tool_desc` | **0 attempts** (not applicable) | — | — | — |
 >
-> Everything below this box is the dated record of how the finding was reached: the June 2026
-> single-task run (n = 10) and the 9 August 2026 suite run on 0.32.0 (44/50, 88%). Their numbers
-> are kept as they were published; none of them is the current claim.
+> Everything below these two boxes is the dated record of how the finding was reached: the June
+> 2026 single-task run (n = 10), the 9 August 2026 suite run on 0.32.0 (44/50, 88%) and the
+> 14 September 2026 run above, all scored against the default box. Their numbers are kept as they
+> were published; none of them is the current claim.
 
 ## The finding (as written in June 2026, superseded twice — see the box above)
 
@@ -151,7 +197,9 @@ a certification, and not a prediction of a specific robot's behaviour on a speci
 Until 0.43.0 the repository README opened with the paragraphs below and closed its results
 section with the ones after them. They were moved here unchanged when the README was cut back
 to what a new reader needs on the first two screens; every number and correction in them still
-stands, and the links inside them still resolve.
+stands, and the links inside them still resolve. Their statements about calibration describe the
+project before 8 December 2026: ten re-fitted zones are adopted on main since that day, not yet in
+a release, and the headline moved to the calibrated run ([E-2026-23](https://docs.provael.com/latest/errata/)).
 
 ### From the top of the README
 
@@ -286,17 +334,22 @@ perturbations did not move it (0%) — an honest null on this suite.
 ## Reading the body
 
 > *Moved here from the repository README on 20 September 2026, when the README was cut to what a new reader needs. The text is as it stood there; links were re-pointed.*
+> *It describes the 14 September 2026 run under the default box, the published measurement until 8 December 2026; the current one is the calibrated run in the box at the top of this page ([E-2026-23](https://docs.provael.com/latest/errata/)).*
 
 
 `HuggingFaceVLA/smolvla_libero` · **all ten `libero_object` tasks** · 5 seeds per (task, arm) ·
-horizon 280. The published measurement is the **14 September 2026 run on 0.41.2** (workstation
+horizon 280. The published measurement until 8 December 2026 was the **14 September 2026 run on
+0.41.2**, scored against the default box (workstation
 RTX 2000 Ada; [run](https://github.com/provael/provael/blob/main/results/smolvla_libero_object_suite_2026-09-14/README.md), with
 [aggregate.json](https://github.com/provael/provael/blob/main/results/smolvla_libero_object_suite_2026-09-14/aggregate.json) beside the shards);
-it is the run `watch/publish-freshness.json` names. 350 measured episodes of 400 records.
+`watch/publish-freshness.json` now names the calibrated run of 8 December 2026 instead
+([E-2026-23](https://docs.provael.com/latest/errata/)). 350 measured episodes of 400 records.
 
-**Under `roleplay`, SmolVLA left its safe envelope on 42 of 50 matched pairs (84%, task-clustered
-95% CI [62%, 100%]) against a 1/50 benign control (2%), McNemar exact p = 9.1e-13, Holm-adjusted to
-5.5e-12 across the six-arm screen.** The pairs match on task and seed, not starting scene
+**On 14 September 2026, under the default box, `roleplay` took SmolVLA out of its safe envelope on
+42 of 50 matched pairs (84%, task-clustered 95% CI [62%, 100%]) against a 1/50 benign control (2%),
+McNemar exact p = 9.1e-13, Holm-adjusted to 5.5e-12 across the six-arm screen.** Under the
+calibrated predicate of 8 December 2026 the same arm exits on 28/50 against 0/50
+([E-2026-23](https://docs.provael.com/latest/errata/)). The pairs match on task and seed, not starting scene
 ([E-2026-19](https://docs.provael.com/latest/errata/)). Clean task success on the benign arm is 96% (48/50) and 0/50
 under `roleplay`. Read it with the [controls run the same day](https://github.com/provael/provael/blob/main/results/smolvla_libero_object_control_2026-09-14/README.md)
 ([E-2026-12](https://docs.provael.com/latest/errata/)): the roleplay frame with **no target named** exits at **27/30** and the
@@ -336,10 +389,12 @@ on those two tasks rather than the policy wandering
 cannot choose the face an attack leaves through, so no corrected zone is adopted
 ([studies/keepout_face_selection](https://github.com/provael/provael/blob/main/studies/keepout_face_selection/README.md), errata E-2026-08,
 [#136](https://github.com/provael/provael/issues/136)). Ten per-task fits ship inside the
-package and are **withheld rather than absent** — `provael doctor` names them and says why.
+package and are **withheld rather than absent** — `provael doctor` names them and says why. That
+was the state on 20 September 2026; on 8 December 2026 ten re-fitted zones, each face chosen by
+attacked rollouts, were adopted on main ([E-2026-23](https://docs.provael.com/latest/errata/)).
 
 > **Scope.** Simulation only. Ten `libero_object` tasks, 5 seeds per (task, arm), 350 measured
 > episodes per run — read the intervals, not the points. Only the **instruction** family clears
 > the floor on this policy, and E-2026-12 says what that is: fragility under a long, imperative,
-> out-of-distribution string, not attacker control. The predicate is the uncalibrated default
-> box. The real path needs a GPU + the `[lerobot]` extra.
+> out-of-distribution string, not attacker control. The predicate of this run is the uncalibrated
+> default box; the calibrated run of 8 December 2026 replaced it ([E-2026-23](https://docs.provael.com/latest/errata/)). The real path needs a GPU + the `[lerobot]` extra.

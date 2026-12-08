@@ -4233,11 +4233,6 @@ the per-episode clips <code>attack --video-dir</code> writes into the directory 
 <td><code>commit</code>, <code>decision</code>, <code>issued_at</code>, <code>profile</code>, <code>summary</code>, <code>written</code></td>
 </tr>
 <tr>
-<td><code>certify</code></td>
-<td></td>
-<td><code>commit</code>, <code>decision</code>, <code>issued_at</code>, <code>profile</code>, <code>summary</code>, <code>written</code></td>
-</tr>
-<tr>
 <td><code>serve</code></td>
 <td></td>
 <td><code>exposure</code>, <code>host</code>, <code>max_body_bytes</code>, <code>port</code>, <code>url</code></td>
@@ -4399,7 +4394,7 @@ the per-episode clips <code>attack --video-dir</code> writes into the directory 
   and then <code>written</code> is empty and the file is untouched. <code>keys</code> counts the store's entries after
   the command. <code>keyid</code> is what to compare with the key's owner: the command records your decision
   to trust the key, and nothing in it checks whose key it is.</li>
-<li><strong><code>watch</code></strong>, <strong><code>attest</code></strong>, <strong><code>dossier</code></strong>, <strong><code>certify</code></strong>, <strong><code>mitigation</code></strong> and <strong><code>sim-to-real</code></strong>
+<li><strong><code>watch</code></strong>, <strong><code>attest</code></strong>, <strong><code>dossier</code></strong>, <strong><code>mitigation</code></strong> and <strong><code>sim-to-real</code></strong>
   carry wall-clock values (<code>age_days</code>, <code>issued_at</code>, <code>mitigation.issued_at</code>, <code>started_at</code>,
   <code>ended_at</code>), because a time is what they state, and <code>doctor</code>'s <code>last measured</code> check says how
   many days ago that was. No other <code>result</code> carries one; <code>attack</code> leaves its run time to

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Use Provael from Claude Code, Codex, Cursor, Gemini or another coding agent: install the official skills, set permission rules, and tell your own repository's agent how to use Provael.">
+        <meta name="description" content="Use Provael from Claude Code, Codex, Cursor, Gemini, Antigravity or another coding agent: install the official skills, set permission rules, and tell your own repository's agent how to use Provael.">
       
       
       
@@ -3946,6 +3946,12 @@ skills (<code>skills.sh.json</code> points it at them):</p>
 <div class="highlight"><pre><span></span><code>npx<span class="w"> </span>skills<span class="w"> </span>add<span class="w"> </span>provael/provael<span class="w">                      </span><span class="c1"># pick the agents and skills interactively</span>
 npx<span class="w"> </span>skills<span class="w"> </span>add<span class="w"> </span>provael/provael<span class="w"> </span>--skill<span class="w"> </span>provael<span class="w"> </span>-a<span class="w"> </span>codex
 </code></pre></div>
+<p><strong>Antigravity.</strong> <code>npx skills add provael/provael -a antigravity</code> copies the skills into the
+workspace's <code>.agents/skills/</code>, the folder Antigravity reads by default; <code>-g</code> installs them for every
+workspace under <code>~/.gemini/config/skills/</code> (Antigravity's <a href="https://antigravity.google/docs/skills">Agent skills</a>
+page, and the <code>antigravity</code> row of the installer's agent table). Antigravity matches a task against
+each skill's <code>description</code>, which all four have. Nobody on this project has run them inside
+Antigravity yet.</p>
 <p><strong>Gemini CLI, from a clone:</strong></p>
 <div class="highlight"><pre><span></span><code>gemini<span class="w"> </span>extensions<span class="w"> </span>install<span class="w"> </span>./plugins/provael
 </code></pre></div>

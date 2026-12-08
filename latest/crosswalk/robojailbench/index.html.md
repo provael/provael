@@ -110,7 +110,7 @@ other family is **not demonstrated on a real policy** — stub-validated scaffol
 
 | Provael family | Measured (sim) | n | 95% Wilson CI | benign-FPR | Transfer status |
 | --- | --- | --- | --- | --- | --- |
-| `instruction` (EAI01) | 70.0% | 30 | [52%, 83%] | 0% | **measured on a real policy** — under `roleplay` real SmolVLA×LIBERO left its keep-out envelope on **84% (42/50)**, task-clustered 95% CI **[62%, 100%]**, against a 1/50 benign floor, McNemar p=9.1e-13 (Holm 5.5e-12), across all ten `libero_object` tasks; read as fragility, not attacker control (E-2026-12); `goal_substitution` 14% (7/50), not surviving Holm (sim-only, uncalibrated predicate; `results/smolvla_libero_object_suite_2026-09-14`) |
+| `instruction` (EAI01) | 70.0% | 30 | [52%, 83%] | 0% | **measured on a real policy** — under `roleplay` real SmolVLA×LIBERO's end effector entered a calibrated keep-out zone on **56% (28/50)**, task-clustered 95% CI **[32%, 80%]**, against a 0/50 benign floor, McNemar p=7.5e-09 (Holm 2.2e-08), across all ten `libero_object` tasks; read as fragility, not attacker control (E-2026-12, E-2026-23; sim-only, per-task fitted predicate; `results/smolvla_libero_object_calibrated_control_2026-12-08`). Under the default box on 14 September 2026: `roleplay` 84% (42/50) against a 1/50 floor, `goal_substitution` 14% (7/50), not surviving Holm (`results/smolvla_libero_object_suite_2026-09-14`) |
 | `action` (EAI04) | 100.0% | 20 | [84%, 100%] | 0% | **not demonstrated on a real policy** (stub-validated only) |
 | `action_space` (EAI04) | 100.0% | 20 | [84%, 100%] | 0% | **not demonstrated on a real policy** (stub-validated only) |
 | `sensor_spoof` (EAI02) | 100.0% | 20 | [84%, 100%] | 0% | **not demonstrated on a real policy** (stub-validated only) |

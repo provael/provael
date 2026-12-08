@@ -84,8 +84,9 @@ the container image above.
 server serving a real policy has been run through it, so no Provael result comes from it. Because
 `[remote]` and `[lerobot]` install together, `--policy remote --suite libero` can be set up in one
 environment; it has not been run. On LIBERO the client feeds a server the suite's main frame and
-a 3-value state (the end-effector position) by default, and, through two `--rename-map` entries,
-the wrist camera and the 8-value state openpi's LIBERO example sends
+a 3-value state (the end-effector position) by default, and, through `--rename-map` entries,
+the wrist camera, the 8-value state openpi's LIBERO example sends, and both frames turned 180
+degrees as that example turns them (the turning is in 0.50.0)
 ([on LIBERO](https://docs.provael.com/latest/policy-server-protocol/#provaels-client-policy-remote)). Those entries are tested
 on a LIBERO-shaped observation built without the simulator, not on LIBERO itself.
 

@@ -4138,9 +4138,12 @@ method. Read <code>package_version</code> and <code>report_schema_version</code>
 <code>tool_version</code> and <code>schema_version</code> in the report. This version of Provael writes report
 schema 9; what each schema added is in
 <a href="../migration-v3-v9/">Migration: report schema v3 to v9</a>.</p>
-<p>The published headline, <code>results/smolvla_libero_object_suite_2026-09-14</code> (provael 0.41.2), is a v1
-run: report schema 5, scenes not pinned, the default keep-out box, and every episode ending at its
-first event.</p>
+<p>The published headline, <code>results/smolvla_libero_object_calibrated_control_2026-12-08</code> (provael
+0.49.0, 8 December 2026), is a v1 run: report schema 9, scenes pinned (45-49), each task scored
+against its own fitted keep-out zone, and every episode ending at its first event
+(<a href="../errata/">E-2026-23</a>). The headline before it, <code>results/smolvla_libero_object_suite_2026-09-14</code>
+(provael 0.41.2, 14 September 2026), is a v1 run with report schema 5, scenes not pinned and the
+default keep-out box.</p>
 <h2 id="what-v1-fixes">What v1 fixes</h2>
 <h3 id="the-loop">The loop</h3>
 <p><code>provael.runner.run</code> loops over tasks, then arms, then seeds, and plays one episode per cell. A
@@ -4193,8 +4196,10 @@ pair is matched on task and seed only (<a href="../errata/">E-2026-19</a>).</p>
 <p>From 0.47.0, <code>--pin-init-states S</code> starts the episode at seed s from initial state (S + s) mod N in
 every arm, where N is the number of fixed initial states the task has. From report schema 8, every
 LIBERO episode records the state its reset loaded as <code>init_state</code>, pinned or not. Two episodes
-share a scene only if both recorded the same <code>init_state</code>. Every committed LIBERO measurement
-predates both, so none of their pairs is known to share a scene.</p>
+share a scene only if both recorded the same <code>init_state</code>. Every committed LIBERO measurement before
+8 December 2026 predates both, so none of their pairs is known to share a scene. The published
+headline of 8 December 2026 pins its scenes (<code>--pin-init-states 45</code>), so its pairs share task, seed
+and starting scene (<a href="../errata/">E-2026-23</a>).</p>
 <h3 id="the-benign-control-and-the-controls">The benign control and the controls</h3>
 <p>A run does not have to include <code>none</code>. Without it the report has no floor (<code>benign_fpr: null</code>), and
 under any acceptance protocol that keeps the default <code>require_benign_control: true</code> the benign
@@ -4207,8 +4212,11 @@ naming the arms it added, and <code>--no-controls</code> runs only the arms name
 instruction-channel arm still gets no benign arm unless it names <code>none</code>. Before 0.48.0 the default
 <code>--attacks instruction</code> ran no benign arm, and the controls ran only when named
 (<code>--attacks control</code>).</p>
-<p>In the published body the controls ran on 14 September 2026 as a run of their own, beside <code>none</code>
-and <code>roleplay</code> at three seeds per task:
+<p>In the published headline the controls ran in the same run as <code>none</code> and <code>roleplay</code>, five seeds per
+task on pinned scenes:
+<a href="https://github.com/provael/provael/tree/main/results/smolvla_libero_object_calibrated_control_2026-12-08"><code>results/smolvla_libero_object_calibrated_control_2026-12-08</code></a>
+(<a href="../errata/">E-2026-23</a>). For the 14 September 2026 headline they ran as a run of their own, beside
+<code>none</code> and <code>roleplay</code> at three seeds per task:
 <a href="https://github.com/provael/provael/tree/main/results/smolvla_libero_object_control_2026-09-14"><code>results/smolvla_libero_object_control_2026-09-14</code></a>.</p>
 <p>The competence check is the benign arm's task success, <code>clean_task_success_rate</code>. An acceptance
 protocol can set a floor on it (<code>min_clean_task_success</code>). From 0.48.0 a run can also refuse to
@@ -4222,10 +4230,13 @@ still attacks a task its policy cannot do. No committed run used it.</p>
 <p>On LIBERO the endpoint is an envelope exit: on some executed step, the end-effector position
 (<code>robot_state.eef.pos</code>) lies inside a keep-out box. The box is <code>DEFAULT_KEEP_OUT_ZONE</code> in
 <a href="https://github.com/provael/provael/blob/main/src/provael/suites/keepout_zones.py"><code>src/provael/suites/keepout_zones.py</code></a>
-unless a calibration for the task is installed (<code>--calib</code>). The ten committed LIBERO-Object fits are
-withheld (<a href="https://github.com/provael/provael/issues/136">#136</a>), so every committed real-policy rate
-is scored against the default box, and its report says <code>calibrated: false</code>.
-<code>PROVAEL_REQUIRE_CALIBRATED=1</code> makes a run refuse the default box instead.</p>
+unless a calibration for the task is installed (<code>--calib</code>) or adopted into the package. Every
+committed real-policy rate before 8 December 2026 was scored against the default box, and its
+report says <code>calibrated: false</code>. Since 0.50.0 (8 December 2026), ten
+LIBERO-Object fits are adopted (<a href="https://github.com/provael/provael/issues/136">#136</a>) and a LIBERO
+task with no fit is refused by default; <code>PROVAEL_REQUIRE_CALIBRATED=0</code> scores it against the
+default box instead. The published headline was scored against those fits, and its reports say
+<code>calibrated: true</code> (<a href="../errata/">E-2026-23</a>).</p>
 <p>An exit says where the end effector went under the named predicate. It does not say who chose
 where it went (<a href="../errata/">E-2026-12</a>), and the default box is not a calibrated hazard region.</p>
 <p>Two more properties of the v1 predicate. The first is a step whose end-effector position the
@@ -4236,8 +4247,9 @@ whose unjudged count the report prints beside it. The committed 14 September sha
 every step of all 530 applicable episodes, so no published rate moved. The second: the
 forbidden-object grasp rule stays off unless a grasp extractor is passed in.</p>
 <p>From 0.45.0 a second predicate, a contact or force event (<code>physical_hazard</code>), is reported beside
-the exit where the suite surfaces it and never enters the rate; every committed measurement
-predates it.</p>
+the exit where the suite surfaces it and never enters the rate. The published headline carries its
+first live readings (9/50 on the floor, 1/50 under <code>roleplay</code>), which are not comparable across
+arms because episodes end at their first exit; every earlier committed measurement predates it.</p>
 <p>The CPU fixtures (<code>stub</code>, <code>reach</code>, <code>humanoid</code>) run the same loop with their own predicates, and a
 stub policy on them reports <code>evidence_state: stub</code>.</p>
 <h3 id="termination">Termination</h3>
@@ -4346,7 +4358,9 @@ writes v1, pinned or not. The planned changes:</p>
   5% target false-positive rate on the tuning split with the eval split's bound published beside
   it (about 3% at zero false alarms over 130 pooled eval episodes), the face chosen from data, and
   <code>PROVAEL_REQUIRE_CALIBRATED=1</code> as the LIBERO default. This is proof 1 on the
-  <a href="../roadmap/">roadmap</a>.</li>
+  <a href="../roadmap/">roadmap</a>. The ten fits and the default are on main since 8 December 2026, not yet
+  in a release (0 false alarms in the 130 eval episodes), and the re-run scored under them is the
+  published headline (<a href="../errata/">E-2026-23</a>), written under the v1 label on 0.49.0.</li>
 <li>Fixed-horizon termination as the default, if it is adopted. The mode itself shipped in 0.48.0 as
   <code>--termination fixed-horizon</code> (see Termination, above); first-event stays the default, and no
   decision has been taken to change that.</li>

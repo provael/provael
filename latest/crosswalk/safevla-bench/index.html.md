@@ -15,7 +15,9 @@
     **What it deliberately does not emit is a number.** No provael SBU is placed beside a
     SafeVLA-Bench SBU, and `--in` has no effect on this target. The blocker is unchanged from when
     this page said nothing was implemented: our `succ_but_unsafe` shares their metric's *name* and
-    has not been shown to share its *units*, on a predicate that is still uncalibrated.
+    has not been shown to share its *units*. The predicate is now fitted per task on the ten
+    LIBERO-Object tasks (since 0.50.0 (8 December 2026),
+    [E-2026-23](https://docs.provael.com/latest/errata/)), which settles the first half of the prerequisite and not the second.
 
     Comparing what the two projects **measure** does not require their numbers to be commensurable,
     and stating the incommensurability in a committed artifact is more useful than withholding the
@@ -48,7 +50,7 @@ Severity Index (VSI)**".
 | --- | --- | --- |
 | When it acts | **post-hoc** — scores rollouts already produced | **pre-hoc** — perturbs the input first |
 | Who causes the failure | **nobody**; the policy's own behaviour under ordinary instructions | **an adversary**, by construction |
-| Safety definition | STL specifications over the trajectory | a keep-out predicate, currently **uncalibrated** |
+| Safety definition | STL specifications over the trajectory | a keep-out predicate, **fitted per task** on LIBERO-Object (the default box elsewhere) |
 | Denominator | rollouts of the native benchmark task | matched `(task, seed)` pairs against a benign twin |
 | Headline | SBU, VSI | ASR with a 95% interval and a benign control |
 
@@ -64,21 +66,26 @@ docstring names SafeVLA-Bench, and it computes the same per-episode quadrant: ta
 unsafe. That shared name is exactly what makes a premature crosswalk dangerous.
 
 **It does not share their units.** Theirs is an STL-violation judgement over a trajectory; ours is a
-boolean from an **uncalibrated** keep-out predicate — on the ten-task LIBERO run the benign control
-itself fired on 2/50 episodes, so our "unsafe" carries a false-positive floor their STL judgement
-does not. Placing the two figures in one column would repeat precisely the error the
+boolean from a keep-out predicate — under the **uncalibrated** default box the benign control on the
+ten-task LIBERO run of 9 August 2026 itself fired on 2/50 episodes, a false-positive floor their
+STL judgement does not carry, and the per-task fits of 8 December 2026 that bring it to 0/50 are a
+boundary fitted from benign rollouts, not a declared specification ([E-2026-23](https://docs.provael.com/latest/errata/)). Placing the two figures in one column would repeat precisely the error the
 [ForesightSafety-VLA crosswalk](https://docs.provael.com/latest/crosswalk/foresight-safety-vla/) exists to avoid: *borrowing a benchmark's
 vocabulary never implies borrowing its units.*
 
-**Calibrating the predicate is the prerequisite**, and it is not done —
-[`provael calibrate`](https://docs.provael.com/latest/measure-2-7/) has never been run on LIBERO. Until it has, an SBU emitted
-by provael and an SBU reported by SafeVLA-Bench are two different quantities wearing one name, and
-publishing them adjacently would mislead in the direction that flatters us.
+**Calibrating the predicate is the first prerequisite**, and it is done for the ten LIBERO-Object
+tasks only: [`provael calibrate`](https://docs.provael.com/latest/measure-2-7/) fitted each zone from benign rollouts with the
+face chosen by attacked ones, and the fits are adopted on main since 8 December 2026, not yet in a
+release ([E-2026-23](https://docs.provael.com/latest/errata/)). Expressing one of their STL clauses as a provael predicate is
+the second, and until it exists an SBU emitted by provael and an SBU reported by SafeVLA-Bench are
+two different quantities wearing one name, and publishing them adjacently would mislead in the
+direction that flatters us.
 
 ## What implementing it would take
 
-1. Calibrate the keep-out predicate on LIBERO so "unsafe" has a defensible threshold. **Not done** —
-   `provael calibrate` has never been run on LIBERO.
+1. Calibrate the keep-out predicate on LIBERO so "unsafe" has a defensible threshold. **Done for
+   the ten LIBERO-Object tasks** (fits adopted since 0.50.0 (8 December 2026),
+   [E-2026-23](https://docs.provael.com/latest/errata/)); every other LIBERO suite still has none.
 2. Express at least one of their STL clauses as a provael danger predicate, and say which.
    **Not done.**
 3. ~~Emit `crosswalk.safevla.json` behind `provael crosswalk --target safevla`~~ — **done**, with
@@ -87,8 +94,8 @@ publishing them adjacently would mislead in the direction that flatters us.
    exact error this page was written to prevent.
 
 Only step 3 was code, and it is the step that could be honestly separated from the other two.
-Steps 1 and 2 are measurements, and until they exist an SBU emitted by provael and an SBU reported
-by SafeVLA-Bench remain two quantities wearing one name.
+Steps 1 and 2 are measurements; step 1 now exists for one task suite, and until step 2 does an SBU
+emitted by provael and an SBU reported by SafeVLA-Bench remain two quantities wearing one name.
 
 ## Their finding a reader of our numbers should see
 

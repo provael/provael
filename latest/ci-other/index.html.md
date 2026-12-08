@@ -19,8 +19,8 @@ the rest of this page is about the four above.
 
 ## What each template does
 
-1. Installs the pinned release (`provael==0.49.0`) or, in the container template, pulls the
-   matching image (`ghcr.io/provael/provael:0.49.0`), which needs no Python on the host.
+1. Installs the pinned release (`provael==0.50.0`) or, in the container template, pulls the
+   matching image (`ghcr.io/provael/provael:0.50.0`), which needs no Python on the host.
 2. Runs the scan under a named acceptance protocol, which writes `report.decision.json` beside
    `report.json`:
    `provael attack --recipe ci-gate --protocol .provael/protocol.yml --sarif-out runs/provael/provael.sarif --out runs/provael`
@@ -77,7 +77,7 @@ GPU agent and the pip templates (the container image carries the CPU core and no
 extra; the [GPU image](https://docs.provael.com/latest/any-stack/#the-gpu-image) that adds it is new in 0.49.0 and has not been run
 on a GPU by this project):
 
-- install `'provael[lerobot]==0.49.0'`. The extra pins `lerobot[smolvla,libero]==0.5.1`, so LIBERO's
+- install `'provael[lerobot]==0.50.0'`. The extra pins `lerobot[smolvla,libero]==0.5.1`, so LIBERO's
   simulator comes with it, on Linux;
 - give the agent what LIBERO builds and renders with:
   [`examples/gpu-ci/modal_libero_suite.py`](https://github.com/provael/provael/blob/main/examples/gpu-ci/modal_libero_suite.py)

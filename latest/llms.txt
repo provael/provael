@@ -12,7 +12,7 @@ Provael is an open-source command-line tool that red-teams open Vision-Language-
 - [Examples gallery](https://docs.provael.com/latest/examples/index.html.md): Runnable examples, simplest first.
 - [CLI reference](https://docs.provael.com/latest/cli/index.html.md): Every Provael command and option: help text, default, choices and range.
 - [Python API](https://docs.provael.com/latest/python-api/index.html.md): Use Provael as a Python library: wrap a VLA robot policy and a simulation suite in two small interfaces, then run attacks from code.
-- [Use Provael from a coding agent](https://docs.provael.com/latest/agents/index.html.md): Use Provael from Claude Code, Codex, Cursor, Gemini or another coding agent: install the official skills, set permission rules, and tell your own repository's agent how to use Provael.
+- [Use Provael from a coding agent](https://docs.provael.com/latest/agents/index.html.md): Use Provael from Claude Code, Codex, Cursor, Gemini, Antigravity or another coding agent: install the official skills, set permission rules, and tell your own repository's agent how to use Provael.
 
 ## Method
 
