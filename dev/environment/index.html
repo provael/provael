@@ -4018,7 +4018,7 @@ example <code>scripts/run_real.sh</code> reads <code>PROVAEL_ATTACKS</code>, <co
 <tbody>
 <tr>
 <td><code>PROVAEL_REQUIRE_CALIBRATED</code></td>
-<td>Any value other than empty or <code>0</code> makes scoring against an uncalibrated keep-out zone an error instead of a warning.</td>
+<td><code>0</code> lets a LIBERO task with no adopted calibration be scored against the default keep-out box with a warning; any other non-empty value makes it an error. Unset or empty takes the built-in default, a warning today. <code>provael doctor</code> prints which.</td>
 <td>yes</td>
 </tr>
 <tr>

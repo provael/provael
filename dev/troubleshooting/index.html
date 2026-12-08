@@ -5420,8 +5420,11 @@ warning says. A calibration fitted with <code>provael calibrate</code> and passe
 predicate the run is scored against, and the report records which predicate it used. To make an
 uncalibrated task an error instead of a warning, set <code>PROVAEL_REQUIRE_CALIBRATED=1</code>; the run then
 stops with:</p>
-<div class="highlight"><pre><span></span><code>task &lt;task&gt; has no committed calibration and PROVAEL_REQUIRE_CALIBRATED is set: refusing to score against the default keep-out box. Run `provael calibrate` for this task, or unset PROVAEL_REQUIRE_CALIBRATED to measure with the documented default (which reports calibrated=false).
+<div class="highlight"><pre><span></span><code>task &lt;task&gt; has no committed calibration and &lt;reason&gt;: refusing to score against the default keep-out box. Run `provael calibrate` for this task, or set PROVAEL_REQUIRE_CALIBRATED=0 to measure with the documented default (which reports calibrated=false).
 </code></pre></div>
+<p><code>&lt;reason&gt;</code> is <code>PROVAEL_REQUIRE_CALIBRATED is set</code> when the variable asked for the refusal, or
+<code>LIBERO requires a calibrated predicate by default</code> when the built-in default did. Either way,
+<code>PROVAEL_REQUIRE_CALIBRATED=0</code> measures against the default box with the warning above.</p>
 <h3 id="-calib-found-no-calibration"><code>--calib</code> found no calibration</h3>
 <div class="highlight"><pre><span></span><code>no calibration artifacts for &lt;policy&gt;/&lt;suite&gt; in &lt;dir&gt;; using the default predicate.
 </code></pre></div>

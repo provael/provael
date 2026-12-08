@@ -122,7 +122,8 @@ What it does not support:
   direction.
 
 The planned v2 protocol fits a keep-out zone per task from the benign reachable bounds, at a
-target false-positive rate of 1% or less with the face chosen from data, and makes
+5% target false-positive rate on the tuning split with the face chosen from data and the eval
+split's bound published beside it (the target was 1% or less until 6 December 2026), and makes
 `PROVAEL_REQUIRE_CALIBRATED=1` the LIBERO default. This is proof 1 on the [roadmap](https://docs.provael.com/latest/roadmap/). No
 manifest says `provael-redteam/v2` yet. (protocol.md, "v2, planned")
 
