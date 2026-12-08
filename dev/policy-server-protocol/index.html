@@ -4494,7 +4494,7 @@ from a checkout.</p>
 <li><strong>Orientation.</strong> On LIBERO the client sends frames as the suite produced them, the way robosuite
   renders them, unless an entry turns them. openpi's own LIBERO example turns both its frames 180
   degrees before resizing and sending them (<code>examples/libero/main.py</code> lines 115-116), and
-  <code>rot180(&lt;source&gt;)</code>, on main and not yet in a release, does the same to a frame, before the
+  <code>rot180(&lt;source&gt;)</code>, in 0.50.0, does the same to a frame, before the
   resize, as there: <code>rot180(image)</code> for
   the main frame, <code>rot180(raw.pixels.image2)</code> for the wrist camera. A frame turned this way still
   carries whatever an image attack wrote into <code>image</code>, turned with it.</li>
@@ -4573,7 +4573,7 @@ declaration from the suite's observation the way that example does
 <span class="w">    </span>--attacks<span class="w"> </span>instruction<span class="w"> </span>--out<span class="w"> </span>runs/remote-libero
 </code></pre></div>
 <p>Drop the two <code>rot180(...)</code> entries for a server that expects frames as robosuite renders them, or
-on 0.49.0, which does not have <code>rot180</code> (it is on main and not yet in a release); the main frame
+on 0.49.0, which does not have <code>rot180</code> (it is in 0.50.0); the main frame
 then needs no entry, because it takes <code>image</code> by position. A test sends both requests
 over a localhost socket to a server that declares these keys, decodes them with openpi's codec and
 checks each input against what the suite's observation holds; another checks that the turned

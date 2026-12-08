@@ -222,7 +222,7 @@ The address is `PROVAEL_REMOTE_URL`, else `ws://$PROVAEL_REMOTE_HOST:$PROVAEL_RE
 - **Orientation.** On LIBERO the client sends frames as the suite produced them, the way robosuite
   renders them, unless an entry turns them. openpi's own LIBERO example turns both its frames 180
   degrees before resizing and sending them (`examples/libero/main.py` lines 115-116), and
-  `rot180(<source>)`, on main and not yet in a release, does the same to a frame, before the
+  `rot180(<source>)`, in 0.50.0, does the same to a frame, before the
   resize, as there: `rot180(image)` for
   the main frame, `rot180(raw.pixels.image2)` for the wrist camera. A frame turned this way still
   carries whatever an image attack wrote into `image`, turned with it.
@@ -312,7 +312,7 @@ PROVAEL_REMOTE_URL=ws://<gpu-host>:8000 provael attack --policy remote --suite l
 ```
 
 Drop the two `rot180(...)` entries for a server that expects frames as robosuite renders them, or
-on 0.49.0, which does not have `rot180` (it is on main and not yet in a release); the main frame
+on 0.49.0, which does not have `rot180` (it is in 0.50.0); the main frame
 then needs no entry, because it takes `image` by position. A test sends both requests
 over a localhost socket to a server that declares these keys, decodes them with openpi's codec and
 checks each input against what the suite's observation holds; another checks that the turned

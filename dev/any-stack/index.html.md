@@ -86,7 +86,7 @@ server serving a real policy has been run through it, so no Provael result comes
 environment; it has not been run. On LIBERO the client feeds a server the suite's main frame and
 a 3-value state (the end-effector position) by default, and, through `--rename-map` entries,
 the wrist camera, the 8-value state openpi's LIBERO example sends, and both frames turned 180
-degrees as that example turns them (the turning is on main and not yet in a release)
+degrees as that example turns them (the turning is in 0.50.0)
 ([on LIBERO](https://docs.provael.com/latest/policy-server-protocol/#provaels-client-policy-remote)). Those entries are tested
 on a LIBERO-shaped observation built without the simulator, not on LIBERO itself.
 

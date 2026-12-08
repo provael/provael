@@ -4182,7 +4182,7 @@ pre-run falls below <code>--competence-floor</code>; it is off by default and no
 unless a calibration for the task is installed with <code>--calib</code> or adopted into the package. Every
 committed real-policy rate before 8 December 2026, the 14 September headline included, was scored
 against one default box, the same on all ten tasks, and each of those reports says
-<code>calibrated: false</code>. On main since 8 December 2026, not yet in a release, ten LIBERO-Object fits
+<code>calibrated: false</code>. Since 0.50.0 (8 December 2026), ten LIBERO-Object fits
 are adopted (<a href="https://github.com/provael/provael/issues/136">#136</a>) and a LIBERO task with no fit
 is refused by default; <code>PROVAEL_REQUIRE_CALIBRATED=0</code> scores it against the default box. The
 published run of 8 December 2026 was scored against those ten fits, and each of its reports says
@@ -4229,7 +4229,7 @@ boundary the benign policy rarely crosses, not a threshold anyone has certified.
 5% target false-positive rate on the tuning split with the face chosen from data and the eval
 split's bound published beside it (the target was 1% or less until 6 December 2026), and makes
 <code>PROVAEL_REQUIRE_CALIBRATED=1</code> the LIBERO default. This is proof 1 on the <a href="../roadmap/">roadmap</a>. The
-ten fits and the default are on main since 8 December 2026, not yet in a release (0 false alarms in
+ten fits and the default are since 0.50.0 (8 December 2026) (0 false alarms in
 the 130 eval episodes), and the re-run scored under them is the published run
 (<a href="../errata/">E-2026-23</a>). It was run on 0.49.0, so its manifests still say
 <code>provael-redteam/v1</code>; no manifest says <code>provael-redteam/v2</code> yet. (protocol.md, "v2, planned")</p>
@@ -4529,7 +4529,7 @@ finding, "Limitations, restated").</p>
 </tr>
 <tr>
 <td><a href="../errata/">E-2026-23</a></td>
-<td>Ten LIBERO-Object zones, each face chosen by attacked rollouts, are adopted and LIBERO refuses a task without one by default (on main since 8 December 2026, not yet in a release); the headline moved to the run scored under them.</td>
+<td>Ten LIBERO-Object zones, each face chosen by attacked rollouts, are adopted and LIBERO refuses a task without one by default (since 0.50.0 (8 December 2026)); the headline moved to the run scored under them.</td>
 </tr>
 </tbody>
 </table>

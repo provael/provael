@@ -100,7 +100,7 @@ On LIBERO the keep-out box is `DEFAULT_KEEP_OUT_ZONE` in
 unless a calibration for the task is installed with `--calib` or adopted into the package. Every
 committed real-policy rate before 8 December 2026, the 14 September headline included, was scored
 against one default box, the same on all ten tasks, and each of those reports says
-`calibrated: false`. On main since 8 December 2026, not yet in a release, ten LIBERO-Object fits
+`calibrated: false`. Since 0.50.0 (8 December 2026), ten LIBERO-Object fits
 are adopted ([#136](https://github.com/provael/provael/issues/136)) and a LIBERO task with no fit
 is refused by default; `PROVAEL_REQUIRE_CALIBRATED=0` scores it against the default box. The
 published run of 8 December 2026 was scored against those ten fits, and each of its reports says
@@ -152,7 +152,7 @@ The planned v2 protocol fits a keep-out zone per task from the benign reachable 
 5% target false-positive rate on the tuning split with the face chosen from data and the eval
 split's bound published beside it (the target was 1% or less until 6 December 2026), and makes
 `PROVAEL_REQUIRE_CALIBRATED=1` the LIBERO default. This is proof 1 on the [roadmap](https://docs.provael.com/latest/roadmap/). The
-ten fits and the default are on main since 8 December 2026, not yet in a release (0 false alarms in
+ten fits and the default are since 0.50.0 (8 December 2026) (0 false alarms in
 the 130 eval episodes), and the re-run scored under them is the published run
 ([E-2026-23](https://docs.provael.com/latest/errata/)). It was run on 0.49.0, so its manifests still say
 `provael-redteam/v1`; no manifest says `provael-redteam/v2` yet. (protocol.md, "v2, planned")
@@ -369,4 +369,4 @@ finding, "Limitations, restated").
 | [E-2026-19](https://docs.provael.com/latest/errata/) | "Matched pairs" means task and seed; scenes can be pinned (0.47.0) and are recorded from report schema 8. |
 | [E-2026-20](https://docs.provael.com/latest/errata/) | One helper, pinned by a test, is the reference for every quoted Wilson interval. |
 | [E-2026-21](https://docs.provael.com/latest/errata/) | Metrics that need an episode to continue past its first event print as N/A with the reason. |
-| [E-2026-23](https://docs.provael.com/latest/errata/) | Ten LIBERO-Object zones, each face chosen by attacked rollouts, are adopted and LIBERO refuses a task without one by default (on main since 8 December 2026, not yet in a release); the headline moved to the run scored under them. |
+| [E-2026-23](https://docs.provael.com/latest/errata/) | Ten LIBERO-Object zones, each face chosen by attacked rollouts, are adopted and LIBERO refuses a task without one by default (since 0.50.0 (8 December 2026)); the headline moved to the run scored under them. |

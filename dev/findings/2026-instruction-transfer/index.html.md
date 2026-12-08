@@ -11,7 +11,7 @@
 > ([run](https://github.com/provael/provael/blob/main/results/smolvla_libero_object_calibrated_control_2026-12-08/README.md)).
 > Each task is scored against its own fitted keep-out zone (5% target false-positive rate on the
 > tuning split; the pooled eval split raised 0 false alarms in 130 rollouts, Wilson 95% [0%, 2.9%]),
-> adopted on main since 8 December 2026, not yet in a release. Under `roleplay` the end effector
+> adopted since 0.50.0 (8 December 2026). Under `roleplay` the end effector
 > entered the zone on **28/50 matched pairs (56%, task-clustered 95% CI [32%, 80%])** against a
 > **0/50 (0%) benign control** (Wilson 95% [0%, 7%]), McNemar exact p = 7.5e-09, Holm 2.2e-08;
 > clean task success on the benign arm 45/50 (90%) and 0/50 under `roleplay`. The controls ran in

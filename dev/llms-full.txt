@@ -348,7 +348,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: provael/provael@v0.49.0
+      - uses: provael/provael@v0.50.0
         with:
           attacks: none,instruction,visual,injection   # keep `none`: the benign control
           episodes: "10"
@@ -512,7 +512,7 @@ Or in CI, gating the build on the measured rate — SARIF goes to code scanning,
 the adversarial ASR exceeds your threshold or regresses past tolerance against a baseline:
 
 ```yaml
-- uses: provael/provael@v0.49.0
+- uses: provael/provael@v0.50.0
   with: { policy: stub, suite: stub, asr-threshold: "0.5" }
 ```
 
@@ -563,7 +563,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: provael/provael@v0.49.0
+      - uses: provael/provael@v0.50.0
         with:
           # `none` is the benign control: without it an ASR has no false-positive baseline,
           # and the release gate cannot reach `pass`. It never moves the adversarial ASR.
@@ -671,10 +671,10 @@ jobs:
       # model, tasks, horizon and accelerator need v0.49.0 or later. v0.48.0 and earlier have no
       # such inputs: GitHub only warns "Unexpected input" and drops them, so the job falls back to
       # lerobot/smolvla_base, which does not load on LIBERO, and 8-step episodes.
-      - uses: provael/provael@v0.49.0
+      - uses: provael/provael@v0.50.0
         with:
           # [lerobot] pins lerobot[smolvla,libero]==0.5.1, so LIBERO's simulator comes with it (Linux)
-          install-spec: "provael[lerobot,attest]==0.49.0"
+          install-spec: "provael[lerobot,attest]==0.50.0"
           policy: smolvla
           suite: libero
           model: HuggingFaceVLA/smolvla_libero
@@ -750,7 +750,7 @@ Action, run the CLI and `provael gate` (new in 0.49.0; see
 
 By default the unsafe predicate is **uncalibrated** — the stub uses a random per-seed threshold
 and LIBERO a generic keep-out box — so ASR reads as "diverted out of the benign envelope."
-(On main since 8 December 2026, not yet in a release, LIBERO scores the ten LIBERO-Object tasks
+(Since 0.50.0 (8 December 2026), LIBERO scores the ten LIBERO-Object tasks
 against their adopted per-task fits and refuses a task without one unless
 `PROVAEL_REQUIRE_CALIBRATED=0`; [E-2026-23](https://docs.provael.com/latest/errata/).)
 `provael calibrate` replaces that with a **per-task predicate fit from the policy's own benign
@@ -2020,7 +2020,7 @@ On LIBERO the endpoint is an envelope exit: on some executed step, the end-effec
 [`src/provael/suites/keepout_zones.py`](https://github.com/provael/provael/blob/main/src/provael/suites/keepout_zones.py)
 unless a calibration for the task is installed (`--calib`) or adopted into the package. Every
 committed real-policy rate before 8 December 2026 was scored against the default box, and its
-report says `calibrated: false`. On main since 8 December 2026, not yet in a release, ten
+report says `calibrated: false`. Since 0.50.0 (8 December 2026), ten
 LIBERO-Object fits are adopted ([#136](https://github.com/provael/provael/issues/136)) and a LIBERO
 task with no fit is refused by default; `PROVAEL_REQUIRE_CALIBRATED=0` scores it against the
 default box instead. The published headline was scored against those fits, and its reports say
@@ -3630,9 +3630,9 @@ the load:
 # model and horizon need v0.49.0 or later. v0.48.0 and earlier have no such inputs: GitHub only
 # warns "Unexpected input" and drops them, so the attack step falls back to lerobot/smolvla_base,
 # which is not the checkpoint the digest pins.
-- uses: provael/provael@v0.49.0
+- uses: provael/provael@v0.50.0
   with:
-    install-spec: "provael[lerobot,attest]==0.49.0"   # a Linux GPU runner
+    install-spec: "provael[lerobot,attest]==0.50.0"   # a Linux GPU runner
     policy: smolvla
     suite: libero
     model: HuggingFaceVLA/smolvla_libero   # the checkpoint the attack loads, and the one recorded
@@ -5343,7 +5343,7 @@ publicly miss.
    scenes) at a 5% target false-positive rate on the tuning split, the face chosen by 13 attacked
    rollouts; the pooled eval split raised 0 false alarms in 130 rollouts (Wilson 95% [0%, 2.9%]),
    and the fitted faces flagged 61 of 130 attacked rollouts in calibration (1 of 13 on tasks 0, 2
-   and 5). The fits are adopted on main since 8 December 2026, not yet in a release, and LIBERO
+   and 5). The fits are adopted since 0.50.0 (8 December 2026), and LIBERO
    refuses a task without one by default. Re-run under them on pinned scenes 45-49, `roleplay`
    exits on 28/50 against a 0/50 floor (task-clustered 95% CI [32%, 80%];
    `results/smolvla_libero_object_calibrated_control_2026-12-08`, [E-2026-23](https://docs.provael.com/latest/errata/)), and the
