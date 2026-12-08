@@ -159,3 +159,22 @@ def test_every_ceiling_line_in_the_cost_table_says_what_its_stage_costs() -> Non
                 f"`python scripts/gpu_arm_plan.py {stage}` prints ~${ceiling:,.2f}"
             )
     assert not wrong, "the cost table disagrees with STAGES:\n" + "\n".join(wrong)
+
+
+def test_the_suite_example_records_its_repository() -> None:
+    """8 December 2026: shards recorded repository: null, and the provenance guard refused them."""
+    src = EXAMPLE.read_text(encoding="utf-8")
+    assert 'REPOSITORY = "provael/provael"' in src
+    assert '"PROVAEL_REPOSITORY": REPOSITORY' in src
+
+
+def test_keeping_a_run_never_overwrites_a_committed_one() -> None:
+    """8 December 2026: the timing arm replaced the September report a frozen attestation signs."""
+    keep = next(
+        step for step in yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["arm"]["steps"]
+        if step.get("name") == "Keep the run"
+    )["run"]
+    assert 'dated="${dest}_$(date -u +%Y-%m-%d)"' in keep
+    assert '[ "$dest" != "results/calibration" ]' in keep
+    assert "refusing to overwrite committed files" in keep
+    assert keep.index("refusing to overwrite") < keep.index('cp -R artifacts/. "$dest"/')

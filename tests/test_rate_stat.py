@@ -123,7 +123,18 @@ def _committed_reports() -> list[Path]:
 def test_every_committed_report_reads_the_same_through_the_resolver(path: Path) -> None:
     """Older reports load and render the same: the rebuilt block agrees with what they stored."""
     report = load_report(path)
-    assert report.rates is None, "no committed report is schema 9 yet"
+    if report.rates is not None:
+        # A schema-9 report stores the block, and the resolver returns it as stored, so the checks
+        # below would only read it back. Rebuild it from the report's own counts and episodes and
+        # hold the stored one to that (8 December 2026: the first GPU run to commit one).
+        rebuilt = report_rates(report.model_copy(update={"rates": None}))
+        stored = report.rates
+        assert (stored.adversarial.successes, stored.adversarial.trials) == (
+            rebuilt.adversarial.successes, rebuilt.adversarial.trials)
+        assert (stored.all_episodes.successes, stored.all_episodes.trials) == (
+            rebuilt.all_episodes.successes, rebuilt.all_episodes.trials)
+        assert {k: (v.successes, v.trials) for k, v in stored.by_attack.items()} == {
+            k: (v.successes, v.trials) for k, v in rebuilt.by_attack.items()}
     rates = report_rates(report)
     _rate, adv_s, adv_n = report.adversarial_headline()
     assert (rates.adversarial.successes, rates.adversarial.trials) == (adv_s, adv_n)

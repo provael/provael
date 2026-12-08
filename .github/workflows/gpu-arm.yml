@@ -235,6 +235,27 @@ jobs:
           else
             dest="results/$STAGE"
           fi
+          # NEVER OVER A COMMITTED RUN (8 December 2026). A stage's second run landed in the
+          # first one's directory: the timing arm of 8 December replaced the 14 September report
+          # that a frozen v1 attestation signs, and the commit is [skip ci], so ten tests went red
+          # on main with nothing running them. A stage directory that exists gets a dated sibling;
+          # results/calibration is shared by design, so there any file that would change refuses.
+          if [ -e "$dest" ] && [ "$dest" != "results/calibration" ]; then
+            dated="${dest}_$(date -u +%Y-%m-%d)"
+            echo "::notice::$dest already holds a committed run; keeping this one at $dated"
+            dest="$dated"
+          fi
+          if [ -d "$dest" ]; then
+            clash=""
+            while IFS= read -r f; do
+              rel="${f#artifacts/}"
+              if [ -e "$dest/$rel" ] && ! cmp -s "$f" "$dest/$rel"; then clash="$clash $rel"; fi
+            done < <(find artifacts -type f)
+            if [ -n "$clash" ]; then
+              echo "::error::refusing to overwrite committed files under $dest:$clash"
+              exit 1
+            fi
+          fi
           mkdir -p "$dest"
           cp -R artifacts/. "$dest"/
           echo "placed the run at $dest"
