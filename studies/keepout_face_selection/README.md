@@ -4,9 +4,16 @@
 **Tool version:** 0.40.0
 
 > *Note, 6 December 2026.* Written before the 14 September 2026 re-measure. The published headline
-> is now that run (42/50 against a 1/50 floor, `results/smolvla_libero_object_suite_2026-09-14`), and
+> was then that run (42/50 against a 1/50 floor, `results/smolvla_libero_object_suite_2026-09-14`), and
 > it records report schema 5 with per-step trajectories, so "the published ten-task result records
-> no trajectories" below describes the 9 August run (44/50), not the current one.
+> no trajectories" below describes the 9 August run (44/50), not that one.
+>
+> *Note, 8 December 2026.* The GPU arm this page asks for below ran: each task fitted from 40 pinned
+> benign rollouts with the face chosen by 13 attacked ones, 0 false alarms in 130 pooled eval
+> rollouts, and the fitted faces flagged 61 of 130 attacked rollouts in calibration (1 of 13 on tasks
+> 0, 2 and 5). The ten fits are adopted on main, not yet in a release, and the headline moved to the
+> calibrated run (`roleplay` 28/50 against a 0/50 floor,
+> `results/smolvla_libero_object_calibrated_control_2026-12-08`; erratum E-2026-23).
 
 ## What was believed
 

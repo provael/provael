@@ -29,6 +29,10 @@ Every row is honest about how strong its number is:
 
 ## The published result
 
+> The project's headline moved on 8 December 2026 to the calibrated control run (`roleplay` 28/50
+> against a 0/50 floor, [E-2026-23](errata.md)); this board still shows the 14 September 2026 run
+> under the default box.
+
 The board aggregates one run — **`results/smolvla_libero_object_suite_2026-09-14`**, the ten
 `libero_object` tasks on the real **SmolVLA × LIBERO** policy, **measured with `provael 0.41.2`** on
 14 September 2026 — into four family rows. The figures below are copied from

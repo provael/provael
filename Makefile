@@ -54,7 +54,7 @@ check-docs: check-doc-counts check-measurement-ledger check-release check-publis
 check-delivery-pack: ## Fail if the reference delivery pack would change when regenerated
 	$(PY) scripts/gen_delivery_pack.py --check
 
-gen-delivery-pack: ## Regenerate examples/delivery-pack from the published body
+gen-delivery-pack: ## Regenerate examples/delivery-pack from the 14 September 2026 run
 	$(PY) scripts/gen_delivery_pack.py
 
 check-report-json-reference: ## Fail if docs/report-json.md is stale against the report models

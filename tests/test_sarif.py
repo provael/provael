@@ -159,7 +159,7 @@ def test_an_arm_at_the_floor_is_no_longer_a_warning() -> None:
     assert level_for_asr(1 / 50) == "warning"  # the old point-rate rule
     level, props = level_from_intervals(rate_stat(1, 50), floor)
     assert (level, props["undetermined"]) == ("note", True)
-    # the published headline separates: 42/50 [71.5%, 91.7%] against 1/50 [0.4%, 10.5%]
+    # the 14 Sep headline (default box) separates: 42/50 [71.5%, 91.7%] against 1/50 [0.4%, 10.5%]
     assert level_from_intervals(rate_stat(42, 50), floor)[0] == "error"
     # 7/50 [7.0%, 26.2%] overlaps 1/50's [0.4%, 10.5%]: goal_substitution on the 14 Sep run
     assert level_from_intervals(rate_stat(7, 50), floor)[1]["floorComparison"] == "overlaps"

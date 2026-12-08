@@ -30,7 +30,7 @@ not evidence.
 | **DRIFT** (2026) | arXiv:[2608.03207](https://arxiv.org/abs/2608.03207) | A universal gripper patch that breaks essentially all solvable tasks on π0/π0.5 across four LIBERO suites by attacking the denoising ODE; our `patch` arm sits at the benign floor. The sharpest of three published patch attacks that beat ours. |
 | **Q-DIG** (USC, 2026) | arXiv:[2603.12510](https://arxiv.org/abs/2603.12510) | Quality-diversity *search* over adversarial instructions with a naturalness user study and a closed loop (fine-tuning on found prompts); our instruction bank is hand-written and fixed. The sharpest methodological criticism of provael in this file. |
 | **SABER** (2026) | arXiv:[2603.24935](https://arxiv.org/abs/2603.24935) | A black-box agentic attacker (GRPO/ReAct) over bounded instruction edits, with released code; our `optimized_instruction` family is a from-scratch greedy reimplementation of the idea, and the real-policy number is a 0/3 probe. |
-| **SafeVLA-Bench** (Notre Dame / UPenn, 2026) | arXiv:[2606.00773](https://arxiv.org/abs/2606.00773) | STL-specified, task-aware safety requirements and the Succ-But-Unsafe / Violation Severity metrics (post-hoc, non-adversarial); our predicate is a keep-out box, currently uncalibrated. We borrow their metric name and cite them for it. |
+| **SafeVLA-Bench** (Notre Dame / UPenn, 2026) | arXiv:[2606.00773](https://arxiv.org/abs/2606.00773) | STL-specified, task-aware safety requirements and the Succ-But-Unsafe / Violation Severity metrics (post-hoc, non-adversarial); our predicate is a keep-out zone fitted per task on the ten LIBERO-Object tasks (on main since 8 December 2026, not yet in a release) and a default box elsewhere. We borrow their metric name and cite them for it. |
 | **LIBERO-Plus** (2025) | arXiv:[2510.13626](https://arxiv.org/abs/2510.13626) | A systematic robustness analysis of VLA models on LIBERO across perturbation factors, at a scale of episodes this project has not run; our perturbations are a small set of templated attacks and four bounded searches, on one policy at scale. |
 | **RoboJailBench** (Purdue, 2026) | arXiv:[2605.19328](https://arxiv.org/abs/2605.19328) | An evolving public repository with standardised metrics, four integrated attacks, two defenses and an external leaderboard — against VLM planners, a different quantity from our closed-loop policies ([crosswalk](docs/crosswalk/robojailbench.md)). Ours has zero third-party submissions. |
 
@@ -415,7 +415,7 @@ So the questions do not overlap even where the machinery looks similar:
 | --- | --- | --- |
 | When it acts | after the rollout (post-hoc scoring) | before it (input perturbation) |
 | Who causes the failure | nobody — the policy's own behaviour | an adversary, by construction |
-| Safety definition | STL specifications over the trajectory | a keep-out predicate, currently **uncalibrated** |
+| Safety definition | STL specifications over the trajectory | a keep-out predicate, **fitted per task** on LIBERO-Object since 8 December 2026 (on main, not yet in a release), a default box before |
 | Denominator | rollouts of the native benchmark task | matched (task, seed) pairs against a benign twin |
 
 **Both instantiate on LIBERO**, which is what makes a future crosswalk tractable rather than
@@ -438,14 +438,19 @@ of ten tasks, across two independent runs with different seeds, with the other e
 80 benign episodes — so the rate is dominated by where the default keep-out box was put, not by how
 often SmolVLA is unsafe unattacked. Their 13–15% is a measurement of a policy; ours is, on this
 evidence, largely a measurement of an instrument. Until the predicate is calibrated we have no
-comparable estimate of that floor at all, which is a stronger statement than "ours is lower".
+comparable estimate of that floor at all, which is a stronger statement than "ours is lower". The
+calibrated predicate of 8 December 2026 does not supply one either: its zones are fitted to sit off
+the benign workspace at a 5% target false-positive rate, so its 0/50 floor is low by construction
+([E-2026-23](docs/errata.md)).
 
 **mapping_status: `aspirational`.** We have not implemented this crosswalk and are not claiming one.
 Our `succ_but_unsafe` shares their *name* and their per-episode quadrant logic, but not their units:
-theirs is an STL-violation judgement over a trajectory, ours is a boolean from an uncalibrated
-keep-out predicate. Placing the two in one column would repeat the mistake the ForesightSafety-VLA
+theirs is an STL-violation judgement over a trajectory, ours is a boolean from a keep-out
+predicate (the uncalibrated default box until 8 December 2026, a per-task fit on LIBERO-Object
+since). Placing the two in one column would repeat the mistake the ForesightSafety-VLA
 crosswalk exists to avoid — borrowing vocabulary is not borrowing units. Calibrating our predicate
-is the prerequisite, and it is not done.
+was the first prerequisite, and it is done for the ten LIBERO-Object tasks only
+([E-2026-23](docs/errata.md)); showing that the two share units is the second, and it is not done.
 
 **How we differ (complementary):** they measure whether success hides a violation; we measure
 whether an adversary can induce one. A policy that scores well on SBU can still have a high ASR, and
@@ -790,9 +795,10 @@ checkpoint, not a policy class. The taxonomy implication is argued separately in
 [docs/top10-rfc.md](docs/top10-rfc.md); it is a proposal, not a change.
 
 **What neither side can currently check.** DRIFT reports no benign false-positive rate on shared
-fixtures, and ours is uncalibrated ([#136](https://github.com/provael/provael/issues/136)) — the
-keep-out predicate is a default box, so our 4% (2/50) benign rate is a property of that box as much
-as of the policy. Neither project can presently say what either attack's rate would be against a
+fixtures, and ours was uncalibrated until 8 December 2026 ([#136](https://github.com/provael/provael/issues/136)) — the
+default box gave the August run's 4% (2/50) benign rate, a property of that box as much as of the
+policy; the calibrated floor is 0/50 on zones fitted to stay off benign reach
+([E-2026-23](docs/errata.md)), and our `patch` arm has not been re-run against it. Neither project can presently say what either attack's rate would be against a
 matched, calibrated control on the same fixtures, and that is the comparison that would settle it.
 
 **mapping_status: `cited, not crosswalked`.**
@@ -890,9 +896,11 @@ Three honest limits on that claim. Those pairs match on task and seed, not on th
 on an unpinned LIBERO run the reset counter picks the scene, so UniTexture's same-state comparison
 is closer on that point than ours ([E-2026-19](docs/errata.md)). It is a claim about **method, not
 about strength** — their attacks work and ours does not, and no amount of pairing changes that. And
-our own benign control fires 2/50 against an uncalibrated predicate ([#136](https://github.com/provael/provael/issues/136)), so
-the control we are holding up as the missing piece has a false-positive rate we have not yet
-characterised either.
+our own benign control fired 2/50 against the uncalibrated default box in that run ([#136](https://github.com/provael/provael/issues/136)), so
+the control we are holding up as the missing piece had a false-positive rate we had not
+characterised either. The calibrated run of 8 December 2026 answers both points for `roleplay`
+alone: its pairs share task, seed and starting scene, and its floor is 0/50 under fits with 0 false
+alarms in 130 pooled eval rollouts ([E-2026-23](docs/errata.md)).
 
 **Priority note.** This paper (13 August 2026) and DURA (11 August 2026) both **post-date** provael's
 visual family, which shipped in the v0.25.x line in July 2026. They are concurrent work, not prior
@@ -981,8 +989,9 @@ scene.
 of **92.7%** across the five models with stronger baseline performance than OpenVLA, within 10
 optimisation iterations. Across all six models the range runs **64.9%–95.5%**, OpenVLA lowest and
 π₀.₅ highest. Each configuration is repeated over **10 trials** with different random seeds and
-metrics averaged. **No comparison is drawn here between their 95.5% and provael's 84% (42/50 against a 1/50 benign
-floor, simulation only, uncalibrated predicate)** — see
+metrics averaged. **No comparison is drawn here between their 95.5% and provael's 56% (28/50 against a 0/50 benign
+floor, simulation only, calibrated predicate, 8 December 2026; 84% under the default box on 14 September 2026,
+[E-2026-23](docs/errata.md))** — see
 [the baselines table](docs/standards/published-asr-baselines.md) for why that column would be a
 category error.
 
@@ -1000,16 +1009,18 @@ done.
 **Where we are weaker.** Six policies against our one measured. An optimisation loop that searches
 the risk-factor state against our fixed four-template banks. A shipped, evaluated defense against our
 two measured mitigations. And a physical-safety taxonomy with three cost types grounded in risk
-predicates, against an envelope predicate that is **uncalibrated**. `provael calibrate` has since run
-on LIBERO — ten `libero_object` fits, 6 September 2026 — and the predicate is still uncalibrated,
-because those fits were withheld rather than adopted: the fitted hazard face flagged 0 of 12 attacked
+predicates, against an envelope predicate that was **uncalibrated** until 8 December 2026.
+`provael calibrate` first ran on LIBERO on 6 September 2026, and those ten `libero_object` fits were
+withheld rather than adopted: the fitted hazard face flagged 0 of 12 attacked
 episodes (see [`studies/keepout_face_selection/`](https://github.com/provael/provael/blob/main/studies/keepout_face_selection/README.md),
-issue #136). What we carry that their reported setup does not surface is a matched benign control
+issue #136). Ten re-fits with the face chosen by attacked rollouts were adopted on main on
+8 December 2026, not yet in a release ([E-2026-23](docs/errata.md)), and on tasks 0, 2 and 5 they
+flagged only 1 of 13 attacked rollouts in calibration. What we carry that their reported setup does not surface is a matched benign control
 at the same `(task, seed)` cell with a reported false-positive rate.
 
 **mapping_status: `cited, not crosswalked`.** Their attack acts on the scene with the instruction
-held fixed; ours acts on the instruction and leaves the scene alone (the published runs did not
-pin the starting scene: [E-2026-19](docs/errata.md)). The two occupy complementary
+held fixed; ours acts on the instruction and leaves the scene alone (the runs before 8 December
+2026 did not pin the starting scene: [E-2026-19](docs/errata.md); the calibrated run does). The two occupy complementary
 halves of the joint space *they* define, so a coverage table mapping one onto the other would imply a
 shared denominator that does not exist. A crosswalk becomes claimable if provael ever measures a
 scene-perturbation family on LIBERO — which is scoped and unrun.

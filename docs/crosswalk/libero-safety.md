@@ -59,7 +59,9 @@ and it is recorded here as owed, not as delivered — which is why `mapping_stat
 `not-yet-crosswalked` rather than naming a coverage level this card cannot support.
 
 The rates are also not comparable today, in either direction, because neither side publishes a
-benign false-positive rate on shared fixtures. Provael's is **4% (2/50), Wilson 95% [1.1%, 13.5%]**,
-and it is **uncalibrated** — the same default keep-out box on every task, tracked as
-[issue #136](https://github.com/provael/provael/issues/136). Putting our number and theirs in one
-column would assert a comparability that neither project has established.
+benign false-positive rate on shared fixtures. Provael's was **4% (2/50), Wilson 95% [1.1%, 13.5%]**
+on 9 August 2026 under the **uncalibrated** default keep-out box, the same on every task
+([issue #136](https://github.com/provael/provael/issues/136)); under the per-task fits of
+8 December 2026 it is **0/50, Wilson 95% [0%, 7%]** ([E-2026-23](../errata.md)), on fixtures their
+benchmark does not share. Putting our number and theirs in one column would assert a comparability
+that neither project has established.

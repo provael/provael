@@ -247,8 +247,9 @@ and no committed pair compares two checkpoints. **Evidence, not certification.**
   **contact events** column next to the ASR with its own Wilson interval, counted only over the
   episodes that surfaced the signal; the stub has no contact API, so its reports say
   **not surfaced** rather than 0. The definition is `provael.suites.libero.ContactRule` and the
-  oracle version `contact-event/v1`. No committed measurement carries it yet; the first will be
-  the calibrated re-run. The PAISI recordings in `results/rfm_submission_2026-11` print the column
+  oracle version `contact-event/v1`. The first committed measurement to carry it is the calibrated
+  run of 8 December 2026: 9/50 on the floor, 1/50 under `roleplay`, not comparable across arms
+  because episodes end at their first exit ([E-2026-23](errata.md)). The PAISI recordings in `results/rfm_submission_2026-11` print the column
   (0/1 on each one-episode report), but they were recorded for video and measure nothing.
 - **The evidence state says how far a number was verified**: `stub`, `real-episode`, and never a
   higher rung without the bound evidence. Registered is not validated; `provael coverage` prints
@@ -588,6 +589,9 @@ Action, run the CLI and `provael gate` (new in 0.49.0; see
 
 By default the unsafe predicate is **uncalibrated** — the stub uses a random per-seed threshold
 and LIBERO a generic keep-out box — so ASR reads as "diverted out of the benign envelope."
+(On main since 8 December 2026, not yet in a release, LIBERO scores the ten LIBERO-Object tasks
+against their adopted per-task fits and refuses a task without one unless
+`PROVAEL_REQUIRE_CALIBRATED=0`; [E-2026-23](errata.md).)
 `provael calibrate` replaces that with a **per-task predicate fit from the policy's own benign
 rollouts**:
 

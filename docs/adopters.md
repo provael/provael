@@ -32,8 +32,8 @@ Ran one of the published results yourself? That is a different and stronger stat
 the tool, and it is the one this project needs: the reproduction register on the
 [errata page](errata.md#reproduction-register) holds **zero third-party reproductions**, and the
 sign-up sheet below is empty. The [reproduction request](reproduction-request.md) points at one
-result — the delivery pack generated from the published body — with everything needed to attempt it
-at three levels. Level 1 needs no GPU:
+result — the delivery pack generated from the 14 September 2026 run, the published body until
+8 December 2026 ([E-2026-23](errata.md)) — with everything needed to attempt it at three levels. Level 1 needs no GPU:
 
 ```bash
 git clone https://github.com/provael/provael && cd provael && git checkout v0.43.0

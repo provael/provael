@@ -77,10 +77,12 @@ unreproduced, which is a case the census's framework does not distinguish.
 
 The barrier is one step later, and it is not a documentation defect:
 
-> Reproducing the **headline SmolVLA result** — the 42/50 figure the README leads with — takes ten
-> containers, roughly 2 hours wall clock, **15.4 GPU-hours, and about $12 on an L4**. That is
-> stated, with the exact command, in
+> Reproducing the **headline SmolVLA result** — the 42/50 figure the README led with when this was
+> written — takes ten containers, roughly 2 hours wall clock, **15.4 GPU-hours, and about $12 on an
+> L4**. That is stated, with the exact command, in
 > [`results/smolvla_libero_object_suite/README.md`](https://github.com/provael/provael/blob/main/results/smolvla_libero_object_suite/README.md).
+> Since 8 December 2026 the README leads with the calibrated run (28/50 against a 0/50 floor), which
+> took about 11.6 GPU-hours on L4s ([E-2026-23](errata.md)).
 
 Twenty seconds gets a stranger a fixture result. The claim worth reproducing costs them a GPU
 budget and a Modal account. No amount of README polish moves that line, and pretending the gap is

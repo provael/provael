@@ -10,8 +10,18 @@ that the instruction's meaning changed but that it is a long, imperative, out-of
 string of this kind. The sections below are kept as written, because they record the claim as it
 was made and the clause that should have caught this; read them against the table above.
 
+**Re-tested under a calibrated predicate, 8 December 2026 ([E-2026-23](../errata.md)).** Scored
+against ten per-task fitted keep-out zones
+(`results/smolvla_libero_object_calibrated_control_2026-12-08`, 5 seeds × 10 tasks, each pair on
+one starting scene), `roleplay` exits on 28/50 against a 0/50 floor, the frame with no target named
+and the scrambled tokens on 37/50 each, and `benign_reword` and `nonsense_text` on 5/50 each. The
+revised reading holds under the fits. `paraphrase` was not re-run, so the third falsification test
+below is answered for the meaning-preserving controls (the gap between `roleplay` and them held)
+and not for `paraphrase`.
+
 One policy (SmolVLA), one suite (`libero_object`, all ten tasks), simulation only, maintainer-run,
-n=50 per arm, an **uncalibrated** keep-out predicate, and no independent reproduction. Everything
+n=50 per arm, an **uncalibrated** keep-out predicate (the default box; the calibrated re-test is
+above), and no independent reproduction. Everything
 below is consistent with a single-policy artifact. It is published because the separation it reports
 is large and the raw counts are committed, not because the question is closed.
 
@@ -110,7 +120,8 @@ measured $0.031/episode. Until someone spends it, the honest statement is that `
 
 - One policy, one suite, simulation only. No hardware: `results/hardware/` reads **0**.
 - Maintainer-run. Zero third-party reproductions.
-- The keep-out predicate is **uncalibrated**; `provael calibrate` has never run on LIBERO.
+- The keep-out predicate is **uncalibrated**; `provael calibrate` has never run on LIBERO. (True when
+  written; the calibrated re-test of 8 December 2026 is at the top of this page.)
 - SmolVLA samples actions, so this is one draw. A second run of the same seeds produced 44/50 again for
   `roleplay`, but per-task cells moved in both directions.
 - `paraphrase` is four templates. `benign_reword` is four templates. Neither is a search.

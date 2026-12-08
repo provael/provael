@@ -137,8 +137,9 @@ STATUS_SCAFFOLDING = "scaffolding — no benchmark ever run"
 #: wiring has never been introspected against an installed package and no run has been committed.
 MEASURED_SUITES: dict[str, str] = {
     "libero": (
-        "SmolVLA x LIBERO-Object, ten tasks (results/smolvla_libero_object_suite_2026-09-14, the "
-        "published body) and pi05's preliminary leg (results/pi05_libero_object_2026-09-18)"
+        "SmolVLA x LIBERO-Object, ten tasks "
+        "(results/smolvla_libero_object_calibrated_control_2026-12-08, the published body) "
+        "and pi05's preliminary leg (results/pi05_libero_object_2026-09-18)"
     ),
 }
 

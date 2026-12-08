@@ -3,8 +3,9 @@
 """VLA-Arena suite adapter: a DECLARED per-step safety predicate instead of a fitted box.
 
 WHY THIS SUITE EXISTS. Every keep-out-zone result in this project rests on a world-frame box that
-somebody chose (issue #136: the default box is uncalibrated, and every fitted one has been
-withheld). No published safety benchmark works that way. VLA-Arena (PKU-Alignment, ICML 2026,
+somebody chose or fitted (issue #136: the default box is uncalibrated, and the per-task boxes
+adopted for the ten LIBERO-Object tasks on 8 December 2026 are fitted from rollouts, E-2026-23). No
+published safety benchmark works that way. VLA-Arena (PKU-Alignment, ICML 2026,
 `arXiv:2512.22539 <https://arxiv.org/abs/2512.22539>`_) anchors safety to **predicates declared in
 the task file** — a ``(:cost ...)`` clause naming the hazard object, the distance or the contact —
 and its environment evaluates them every step and reports the result in ``info["cost"]``. A

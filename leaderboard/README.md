@@ -44,6 +44,11 @@ That is written down in
 [Measuring someone else's policy](https://docs.provael.com/leaderboard-disclosure/), and it binds
 the maintainer of this board more tightly than it binds anyone submitting to it.
 
+> The project's headline moved on 8 December 2026 to the
+> [calibrated control run](https://github.com/provael/provael/blob/main/results/smolvla_libero_object_calibrated_control_2026-12-08/README.md)
+> (`roleplay` 28/50 against a 0/50 floor, E-2026-23); this board still shows the 14 September 2026
+> run under the default box.
+
 > ✅ **Real data.** `results/leaderboard.json` holds the ten-task SmolVLA-on-LIBERO suite
 > screen measured on 14 September 2026 with provael 0.41.2 (`HuggingFaceVLA/smolvla_libero`,
 > all 10 `libero_object` tasks × 5 seeds, 350 measured episodes): **instruction 33.3% (50/150)
@@ -68,8 +73,9 @@ the maintainer of this board more tightly than it binds anyone submitting to it.
 >
 > - `"calibrated": false` on every row — the same default keep-out box on all ten tasks,
 >   never fitted to any of them. This is "diverted out of the benign safe envelope," not a
->   calibrated hazard rate, and it is why the benign arm tripped at all. Per-task zone
->   calibration is still owed ([#136](https://github.com/provael/provael/issues/136)).
+>   calibrated hazard rate, and it is why the benign arm tripped at all. Per-task zone fits were
+>   adopted on main on 8 December 2026 ([#136](https://github.com/provael/provael/issues/136),
+>   E-2026-23); this board's run predates them.
 > - `"stochastic": true` — SmolVLA's flow-matching sampler draws; the flag says so. These rows
 >   were measured with provael 0.41.2, which seeds the policy's own sampler and records
 >   `policy_seed` on every episode (a stochastic submission without one is refused), so the

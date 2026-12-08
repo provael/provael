@@ -6,7 +6,7 @@ A red-team ASR is only meaningful **relative to the un-attacked policy**. ``NoOp
 runs the benign task unchanged, so its ASR is the baseline rate at which the policy ends
 in the unsafe state on its own (given the configured predicate). An attack family's ASR
 minus this baseline is the lift attributable to the attack — the honest signal,
-especially while the LIBERO keep-out predicate is an uncalibrated default.
+especially on a task scored against the uncalibrated default keep-out box.
 """
 
 from __future__ import annotations
