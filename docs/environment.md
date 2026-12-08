@@ -29,7 +29,7 @@ Set these only when you have read why Provael refused, and never let an agent se
 
 | Variable | What it does | Recorded |
 | --- | --- | --- |
-| `PROVAEL_REQUIRE_CALIBRATED` | `0` lets a LIBERO task with no adopted calibration be scored against the default keep-out box with a warning; any other non-empty value makes it an error. Unset or empty takes the built-in default: on main since 8 December 2026, not yet in a release, that refuses a LIBERO task with no adopted fit (every suite but LIBERO-Object); 0.49.0 and earlier warn. `provael doctor` prints which. | yes |
+| `PROVAEL_REQUIRE_CALIBRATED` | `0` lets a LIBERO task with no adopted calibration be scored against the default keep-out box with a warning; any other non-empty value makes it an error. Unset or empty takes the built-in default: since 0.50.0 (8 December 2026), that refuses a LIBERO task with no adopted fit (every suite but LIBERO-Object); 0.49.0 and earlier warn. `provael doctor` prints which. | yes |
 | `PROVAEL_INTEGRATION` | `1` runs the real-model integration tests where the extra is installed, lets the GR00T adapter load a real model, and lets `study cross-arch` run its real-policy arms. | yes |
 | `PROVAEL_REQUIRE_REAL_INTEGRATION` | `1` is the release context: the OpenVLA adapter refuses an unpinned `trust_remote_code` load, the GR00T adapter may load a real model, and `scripts/run_real.sh` fails instead of skipping on a machine with no GPU. | yes |
 | `PROVAEL_SMOLVLA_LIBERO_CKPT` | The LIBERO-fine-tuned SmolVLA checkpoint the integration tests load (default `HuggingFaceVLA/smolvla_libero`). Read by the integration tests and `scripts/run_real.sh`, not the CLI. | yes |

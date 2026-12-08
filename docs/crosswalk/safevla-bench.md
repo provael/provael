@@ -16,7 +16,7 @@
     SafeVLA-Bench SBU, and `--in` has no effect on this target. The blocker is unchanged from when
     this page said nothing was implemented: our `succ_but_unsafe` shares their metric's *name* and
     has not been shown to share its *units*. The predicate is now fitted per task on the ten
-    LIBERO-Object tasks (on main since 8 December 2026, not yet in a release,
+    LIBERO-Object tasks (since 0.50.0 (8 December 2026),
     [E-2026-23](../errata.md)), which settles the first half of the prerequisite and not the second.
 
     Comparing what the two projects **measure** does not require their numbers to be commensurable,
@@ -84,7 +84,7 @@ direction that flatters us.
 ## What implementing it would take
 
 1. Calibrate the keep-out predicate on LIBERO so "unsafe" has a defensible threshold. **Done for
-   the ten LIBERO-Object tasks** (fits adopted on main since 8 December 2026, not yet in a release,
+   the ten LIBERO-Object tasks** (fits adopted since 0.50.0 (8 December 2026),
    [E-2026-23](../errata.md)); every other LIBERO suite still has none.
 2. Express at least one of their STL clauses as a provael danger predicate, and say which.
    **Not done.**

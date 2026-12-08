@@ -153,7 +153,7 @@ REPOSITORY = "provael/provael"
 #: report schema 9 (the policy's runtime identity, each episode's scene, ending and inputs); and to
 #: 0.49.0 on 7 December 2026, still paused and 0/80 banked, so both lanes stay on one build now that
 #: the arm lane's `calibrate` stage needs the release whose `calibrate` takes `--pin-init-states`.
-PROVAEL_PIN = "0.49.0"
+PROVAEL_PIN = "0.50.0"
 
 #: The newest release whose `attack` neither adds the controls by itself nor takes `--no-controls`
 #: (examples/gpu-ci/modal_libero_suite.py keeps the same constant). From 0.48.0 an

@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format is based on
 the entries below are the ones a reader arriving today needs, newest at the top. Every heading is a
 release the tag exists for; the Unreleased section holds what is merged and not yet cut.
 
+- **0.50.0 (8 Dec 2026)** — proof 1: ten calibrated LIBERO-Object keep-out fits adopted and
+  required by default on LIBERO; the headline re-measured under them (roleplay 28/50 against 0/50,
+  E-2026-23), which is now the published measurement; GPU-arm fixes found on the way.
 - **0.49.0 (7 Dec 2026)** — adoption work on what exists: `provael gate`, `--json` everywhere,
   the policy server protocol, ONNX and plugin backends (scaffolding), a GPU image, signed images
   and OpenVEX; `calibrate --pin-init-states` for proof 1's fit. Re-measures nothing.
@@ -33,6 +36,8 @@ Corrections to published numbers live in [docs/errata.md](docs/errata.md), not h
 narrative belongs there too, and from 0.44.0 entries say what changed and why, in that order.
 
 ## [Unreleased]
+
+## [0.50.0] — 2026-12-08
 
 ### Added
 

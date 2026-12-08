@@ -9,7 +9,7 @@ This is the test.
 
 > *Note, 8 December 2026.* This study reads the two default-box runs of August 2026 and is kept as
 > written. The re-run it asks for below has happened: ten per-task fits, each face chosen by
-> attacked rollouts, are adopted on main (not yet in a release), and under them the benign floor of
+> attacked rollouts, are adopted in 0.50.0, and under them the benign floor of
 > the calibrated run is 0/50 on every task
 > (`results/smolvla_libero_object_calibrated_control_2026-12-08`; erratum E-2026-23).
 

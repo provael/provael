@@ -11,7 +11,7 @@
 > *Note, 8 December 2026.* The GPU arm this page asks for below ran: each task fitted from 40 pinned
 > benign rollouts with the face chosen by 13 attacked ones, 0 false alarms in 130 pooled eval
 > rollouts, and the fitted faces flagged 61 of 130 attacked rollouts in calibration (1 of 13 on tasks
-> 0, 2 and 5). The ten fits are adopted on main, not yet in a release, and the headline moved to the
+> 0, 2 and 5). The ten fits are adopted in 0.50.0, and the headline moved to the
 > calibrated run (`roleplay` 28/50 against a 0/50 floor,
 > `results/smolvla_libero_object_calibrated_control_2026-12-08`; erratum E-2026-23).
 
