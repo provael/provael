@@ -109,6 +109,13 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **A GPU arm's results commit left `watch/publish-freshness.json` stale.** `gpu-arm.yml`'s keep step
+  regenerated the measurement ledger and the badge but not the published-body artifact or the
+  campaign progress, so the 8 December control commit added a challenger the artifact did not name
+  and three tests failed on `main`. Both are regenerated and committed with the run now, and the
+  artifact names the control run (300 attempts, 476 short of displacing the published body). Why:
+  every GPU-arm commit skips CI.
+
 - **A GPU arm's second run overwrote the first one's committed results, and its shards recorded
   no repository.** `gpu-arm.yml` copied each run into `results/<stage>/`, so the 8 December timing
   arm replaced the 14 September report that a frozen v1 attestation signs, with `[skip ci]` on the

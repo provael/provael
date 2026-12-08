@@ -195,3 +195,16 @@ def test_the_push_uses_a_token_minted_after_the_arm() -> None:
     assert keep_step["env"]["PUSH_TOKEN"] == expression
     assert "http.https://github.com/.extraheader" in keep_step["run"]
     assert steps[fresh]["with"]["permission-contents"] == "write"
+
+
+def test_keeping_a_run_regenerates_every_artifact_the_ledger_feeds() -> None:
+    """8 December 2026: the control commit left watch/publish-freshness.json naming no challenger."""
+    keep = next(
+        step for step in yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["arm"]["steps"]
+        if step.get("name") == "Keep the run"
+    )["run"]
+    for script in ("gen_measurement_ledger.py", "gen_publish_freshness_artifact.py",
+                   "gen_campaign_progress.py"):
+        assert f"python scripts/{script}" in keep, f"{script} is not regenerated before the commit"
+    for artifact in ("watch/publish-freshness.json", "watch/campaign.json"):
+        assert artifact in keep, f"{artifact} is regenerated but not committed"
