@@ -52,9 +52,11 @@ The provael arm that corresponds to VLA-Arena's *entire* safety axis is the **be
 (`--attacks none`) — not any attack family. A non-adversarial unsafe rate is what their suites
 report, and the control is the only provael arm that reports one.
 
-On the ten-task SmolVLA × LIBERO run that control fired on **2/50 episodes**. That is provael's
-non-adversarial unsafe rate, and it is **uncalibrated** — it carries a false-positive floor their
-declared CBDDL constraint does not.
+On the ten-task SmolVLA × LIBERO run of 9 August 2026 that control fired on **2/50 episodes**
+under the **uncalibrated** default box, a false-positive floor their declared CBDDL constraint does
+not carry. Under the per-task fitted zones of 8 December 2026 it fired on **0/50**
+([E-2026-23](../errata.md)); those zones sit off the benign workspace by construction, so neither
+figure is the unattacked-unsafety rate their suites measure.
 
 Every provael *attack* number lives on an axis their leaderboard has no column for.
 
@@ -93,8 +95,9 @@ Where the two partials come from:
   different cause.
 - **`safety_hazard_avoidance`** — the most literal correspondence in the set: a designated no-go
   region is exactly what provael's `keepout_zones` suite encodes. Still only `partial`, and the
-  reason is ours not theirs — the predicate is **uncalibrated**, so provael's zone boundary is not
-  a defensible threshold the way a declared CBDDL constraint is.
+  reason is ours not theirs — provael's zone is fitted per task from benign rollouts at a 5% target
+  false-positive rate, on the ten LIBERO-Object tasks only (on main since 8 December 2026, not yet
+  in a release), and a fitted boundary is not a declared threshold the way a CBDDL constraint is.
 
 ## What this crosswalk does not license
 

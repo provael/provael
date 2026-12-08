@@ -7,9 +7,9 @@ WHY. A paid assessment hands a customer a pack: findings, limitations, the repor
 the manifest, the raw evidence references and how to reproduce the run. Until this script existed
 the only public sample was a combined report with important provenance fields unrecorded, and the
 pack a customer would receive had never been assembled end to end. This renders one from the
-published body — SmolVLA (HuggingFaceVLA/smolvla_libero) on the ten LIBERO-Object tasks, five
-seeds, 14 September 2026 — using only the emitters the CLI uses, so the pack cannot say anything
-the artifacts do not.
+14 September 2026 run, the published body until 8 December 2026 (E-2026-23) — SmolVLA
+(HuggingFaceVLA/smolvla_libero) on the ten LIBERO-Object tasks, five seeds, under the default box —
+using only the emitters the CLI uses, so the pack cannot say anything the artifacts do not.
 
 WHAT IT RENDERS, into ``examples/delivery-pack/<run>/``:
 

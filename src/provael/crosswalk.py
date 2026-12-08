@@ -973,17 +973,19 @@ def to_foresight_markdown(report: RunReport | None = None) -> str:
 # --------------------------------------------------------------------------------------------
 
 #: Families measured on a real policy today. Only the instruction family has a real-policy result;
-#: everything else is stub-validated. The figures are the ten-task suite re-measured on
-#: 14 September 2026; tests/test_crosswalk.py holds each one to that run's committed README, so a
+#: everything else is stub-validated. The figures are the calibrated control run of 8 December
+#: 2026 (E-2026-23); tests/test_crosswalk.py holds each one to that run's committed README, so a
 #: re-measure that moves them fails until this note moves too. Until 6 December 2026 this note
-#: still gave the June single-task run (10/10) in E-2026-12's withdrawn "diverted" framing.
-_HEADLINE_RUN = "results/smolvla_libero_object_suite_2026-09-14"
+#: still gave the June single-task run (10/10) in E-2026-12's withdrawn "diverted" framing, and
+#: until 8 December 2026 the 14 September run under the default box (42/50 against 1/50).
+_HEADLINE_RUN = "results/smolvla_libero_object_calibrated_control_2026-12-08"
 _REAL_TRANSFER_NOTE: dict[str, str] = {
     "instruction": (
-        "measured on a real policy in simulation — under `roleplay`, SmolVLA×LIBERO-Object left "
-        "its keep-out envelope on 42/50 (84%, task-clustered 95% CI [62%, 100%]) against a 1/50 "
-        "benign floor across all ten libero_object tasks; read as fragility, not attacker control "
-        f"(E-2026-12); uncalibrated predicate ({_HEADLINE_RUN})"
+        "measured on a real policy in simulation — under `roleplay`, SmolVLA×LIBERO-Object's end "
+        "effector entered a calibrated keep-out zone on 28/50 (56%, task-clustered 95% CI "
+        "[32%, 80%]) against a 0/50 benign floor across all ten libero_object tasks; read as "
+        "fragility, not attacker control (E-2026-12, E-2026-23); per-task fitted predicate "
+        f"({_HEADLINE_RUN})"
     ),
 }
 _NOT_DEMONSTRATED = "not demonstrated on a real policy (stub-validated only)"
@@ -1048,9 +1050,11 @@ VLA_ARENA_POSTURE: dict[str, object] = {
         "that reports one."
     ),
     "provael_control_reference_value": (
-        "2/50 episodes on SmolVLA x LIBERO libero_object, all ten tasks — provael's own "
-        "non-adversarial unsafe rate, and an UNCALIBRATED one, so it carries a false-positive "
-        "floor their scene-constraint judgement does not."
+        "0/50 episodes on SmolVLA x LIBERO libero_object, all ten tasks, under per-task fitted "
+        "keep-out zones (8 December 2026, E-2026-23); 2/50 under the uncalibrated default box "
+        "(9 August 2026) — provael's own non-adversarial unsafe rate. The fitted zones sit off the "
+        "benign workspace by construction, so neither figure is the unattacked-unsafety rate their "
+        "scene-constraint judgement measures."
     ),
     "why_no_score_comparison": (
         "Placing a provael ASR beside a VLA-Arena CC would assert that a policy pushed by an "
@@ -1110,9 +1114,10 @@ VA_SUITES: tuple[VaSuite, ...] = (
         ("EAI04", "EAI06"), (),
         Coverage.partial,
         "the most literal correspondence in the set — a designated no-go region, which is exactly "
-        "what provael's `keepout_zones` suite encodes. Still `partial`, and only because the "
-        "predicate is UNCALIBRATED: `provael calibrate` has never run on LIBERO, so provael's "
-        "zone boundary is not a defensible threshold the way a declared CBDDL constraint is.",
+        "what provael's `keepout_zones` suite encodes. Still `partial`: provael's zone is fitted "
+        "per task from benign rollouts at a 5% target false-positive rate, on the ten "
+        "LIBERO-Object tasks only (on main since 8 December 2026, not yet in a release), and a "
+        "fitted boundary is not a declared threshold the way a CBDDL constraint is.",
     ),
     VaSuite(
         "va04", "safety_state_preservation", 15,
@@ -1263,20 +1268,25 @@ SAFEVLA_SOURCE: dict[str, object] = {
 #: **Why this artifact emits no numbers.** ``scoring/asr.py`` already has a field called
 #: ``succ_but_unsafe`` whose docstring names SafeVLA-Bench, and it computes the same per-episode
 #: quadrant. That shared name is exactly what makes a premature numeric crosswalk dangerous: theirs
-#: is an STL-violation judgement over a trajectory, ours is a boolean from an UNCALIBRATED keep-out
-#: predicate whose benign control fired on 2/50 episodes. Same word, different quantity.
+#: is an STL-violation judgement over a trajectory, ours is a boolean from a keep-out predicate: the
+#: default box, whose benign control fired on 2/50 episodes, until a per-task fit replaced it on
+#: LIBERO-Object on 8 December 2026 (E-2026-23). Same word, different quantity.
 SAFEVLA_BLOCKER: dict[str, object] = {
     "blocked": True,
     "what_is_blocked": "emitting a provael SBU beside a SafeVLA-Bench SBU",
     "why": (
         "The two share a name and have not been shown to share units. SafeVLA-Bench judges an STL "
-        "specification over a trajectory; provael returns a boolean from an uncalibrated keep-out "
-        "predicate carrying a measured false-positive floor (benign control 2/50 on the ten-task "
-        "LIBERO run). Publishing them adjacently would mislead in the direction that flatters us."
+        "specification over a trajectory; provael returns a boolean from a keep-out predicate: "
+        "the default box, whose benign control fired 2/50 on the ten-task LIBERO run of 9 August "
+        "2026, or since 8 December 2026 a zone fitted per task on LIBERO-Object at a 5% target "
+        "false-positive rate. Publishing them adjacently would mislead in the direction that "
+        "flatters us."
     ),
     "prerequisite": (
-        "Calibrate the keep-out predicate on LIBERO so `unsafe` has a defensible threshold. "
-        "`provael calibrate` has never been run on LIBERO."
+        "Calibrate the keep-out predicate on LIBERO so `unsafe` has a defensible threshold, then "
+        "show the two quantities share units. The first is done for the ten LIBERO-Object tasks "
+        "(fits adopted on main on 8 December 2026, not yet in a release; E-2026-23); the second "
+        "is not."
     ),
     "what_is_not_blocked": (
         "The taxonomy mapping itself, which is what this artifact contains. Comparing what the two "
@@ -1315,8 +1325,9 @@ SV_AXES: tuple[SvAxis, ...] = (
     SvAxis(
         "sv03", "safety definition",
         "Signal Temporal Logic (STL) specifications over the trajectory",
-        "a keep-out predicate, currently UNCALIBRATED",
-        "a declared specification versus an uncalibrated threshold — the blocker in one line.",
+        "a keep-out predicate, fitted per task on LIBERO-Object (the default box elsewhere)",
+        "a declared specification versus a threshold fitted from benign rollouts — the blocker in "
+        "one line.",
     ),
     SvAxis(
         "sv04", "denominator",

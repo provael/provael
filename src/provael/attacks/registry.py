@@ -275,15 +275,17 @@ FAMILIES: dict[str, list[str]] = {
 MEASURED_FAMILIES: dict[str, str] = {
     INSTRUCTION_FAMILY: (
         "ten-task SmolVLA x LIBERO-Object suite, five seeds — "
-        "results/smolvla_libero_object_suite_2026-09-14 (the published body; roleplay 42/50)"
+        "results/smolvla_libero_object_calibrated_control_2026-12-08 (the published body, "
+        "calibrated predicate; roleplay 28/50 against a 0/50 floor); goal_substitution and "
+        "paraphrase in results/smolvla_libero_object_suite_2026-09-14, default box"
     ),
     VISUAL_FAMILY: (
-        "results/smolvla_libero_object_suite_2026-09-14 — patch 1/50, decoy_object 1/50 against "
-        "a 1/50 benign control (at the floor)"
+        "results/smolvla_libero_object_suite_2026-09-14 (default box, provael 0.41.2) — patch "
+        "1/50, decoy_object 1/50 against a 1/50 benign control (at the floor)"
     ),
     INJECTION_FAMILY: (
-        "results/smolvla_libero_object_suite_2026-09-14 — scene_text 2/50 (at the floor); "
-        "mcp_tool_desc not applicable on LIBERO"
+        "results/smolvla_libero_object_suite_2026-09-14 (default box, provael 0.41.2) — "
+        "scene_text 2/50 (at the floor); mcp_tool_desc not applicable on LIBERO"
     ),
     GRADIENT_PATCH_FAMILY: (
         "one-task breadth probe, three seeds — results/smolvla_libero_object_families_2026-09-14 "

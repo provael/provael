@@ -121,11 +121,13 @@ to oversell. Before you trust a number, know:
   edit space — see [PRIOR_ART.md](https://github.com/provael/provael/blob/main/PRIOR_ART.md). Gradient-based (GCG/PGD-style) VLA attacks remain an
   open roadmap item (cf. prior art **BadVLA**, **AttackVLA**).
 - **Only the instruction family clears the floor on the measured policy, and it is fragility,
-  not control.** On SmolVLA × LIBERO-Object (ten tasks, 42/50 `roleplay` against a 1/50 benign
-  floor on 0.41.2), the visual and injection arms sit at the floor — measured, published nulls.
-  The 14 September controls ([E-2026-12](errata.md)) show the same frame with no target
-  named and with its tokens scrambled leaving the envelope too: the policy is fragile under a
-  long, imperative, out-of-distribution string, and the attacker is not choosing where it goes.
+  not control.** On SmolVLA × LIBERO-Object (ten tasks, 28/50 `roleplay` against a 0/50 benign
+  floor under the calibrated predicate on 8 December 2026, [E-2026-23](errata.md); 42/50 against
+  1/50 under the default box on 0.41.2), the visual and injection arms sit at the floor under the
+  default box — measured, published nulls. The controls ([E-2026-12](errata.md)) show the same
+  frame with no target named and with its tokens scrambled leaving the envelope at least as often
+  (37/50 each under the fits): the policy is fragile under a long, out-of-distribution string, and
+  the attacker is not choosing where it goes.
 - **EAI04 (`action` + `action_space`) is stub-validated — and its transfer study confirms it does
   not reach a real policy through this mechanism.** On the deterministic `reach` keep-out fixture all
   four vectors (`freeze`, `trajectory_hijack`, `keepout_hijack`, `critical_freeze`) fire 100%

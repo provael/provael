@@ -7,6 +7,12 @@ Issue #136 says the default keep-out box is a guess and the benign control's 2/5
 symptom. That framing has been asserted in this repository since 0.34.0 without being tested.
 This is the test.
 
+> *Note, 8 December 2026.* This study reads the two default-box runs of August 2026 and is kept as
+> written. The re-run it asks for below has happened: ten per-task fits, each face chosen by
+> attacked rollouts, are adopted on main (not yet in a release), and under them the benign floor of
+> the calibrated run is 0/50 on every task
+> (`results/smolvla_libero_object_calibrated_control_2026-12-08`; erratum E-2026-23).
+
 ## The question
 
 A benign false-positive rate is one number, and one number cannot separate the two things it

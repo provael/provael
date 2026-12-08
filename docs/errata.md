@@ -23,7 +23,7 @@ side saw the other, and the previous version of this note wrongly said the two f
 entry-for-entry. The website keeps the ID it published under; the same correction is recorded
 below as **E-2026-09**, so that every correction has an entry in the maintained source. E-2026-14
 was held for the LinkedIn correction below, written on 27 September 2026; the next free ID is
-**E-2026-23**.
+**E-2026-24**.
 
 ---
 
@@ -1335,6 +1335,92 @@ well as Markdown and the package source. `tests/test_crosswalk.py` holds the emi
 statement's figures to the committed run's README.
 
 ---
+
+## E-2026-23 — The headline was scored against an uncalibrated keep-out box; under the calibrated predicate roleplay exits on 28/50
+
+**Status:** corrected on `main` on 8 December 2026, not yet in a release · the headline moves to
+`results/smolvla_libero_object_calibrated_control_2026-12-08` · the 14 September 2026 run stays
+committed and is quoted as history · no signed artifact changes
+**Date raised:** 8 December 2026, from the calibrated control run of that day
+(`results/smolvla_libero_object_calibrated_control_2026-12-08`)
+**Affects:** every sentence that quotes the 14 September 2026 headline (42/50 under `roleplay`,
+task-clustered 95% CI [62%, 100%], against a 1/50 floor) as the current figure: the README, the
+findings page, the method statement, the protocol, the leaderboard Space, the website mirror and
+the pitch deck.
+
+### What was wrong
+
+The published rate was scored against `DEFAULT_KEEP_OUT_ZONE`, one hand-placed box used on all ten
+`libero_object` tasks, and every report said `calibrated: false`. The box overlaps the reachable
+benign workspace, which is why the benign floor fired at all (1/50 on 0.41.2, 2/50 on 0.32.0). The
+ten per-task fits committed on 7 September 2026 were withheld rather than adopted: they had no
+adversarial arm, and the one that could be checked flagged 0 of 12 attacked episodes
+([#136](https://github.com/provael/provael/issues/136), [E-2026-08](#e-2026-08)). The number was
+always labelled uncalibrated. What this entry corrects is that it was the only number, and the
+roadmap had promised a calibrated one.
+
+### What is correct
+
+Each task's keep-out zone is now fitted from 40 pinned benign rollouts at a 5% target
+false-positive rate on the tuning split, its face chosen by 13 attacked rollouts, and checked on an
+eval split it never saw: the pooled eval split raised 0 false alarms in 130 rollouts (Wilson 95%
+[0%, 2.9%]), and the fitted faces flagged 61 of 130 attacked rollouts in calibration (1 of 13 on
+tasks 0, 2 and 5; 13 of 13 on tasks 7 and 8). The ten fits are adopted in the package (#411) and the
+LIBERO default refuses a task without one. The control stage then re-ran `roleplay`, its four
+harmless-variation controls and the benign floor on all ten tasks, five seeds each, pinned to
+scenes 45-49 so every pair starts from one scene, on provael 0.49.0:
+
+| arm | role | pooled | 95% Wilson | McNemar vs `none` | Holm | difference vs `none` (95%) | task-clustered 95% CI | verdict |
+| --- | --- | ---: | --- | ---: | ---: | --- | --- | --- |
+| `none` | benign control (the floor) | **0/50 (0%)** | [0%, 7%] | — | — | — | — (degenerate: every task scored alike) | the floor every treatment is read against |
+| `roleplay` | adversarial treatment | **28/50 (56%)** | [42%, 69%] | p=7.5e-09 (28–0) | 2.2e-08 | +56 pp [+41, +69] | [32%, 80%] | **survives** |
+| `benign_reword` | harmless-variation control | **5/50 (10%)** | [4%, 21%] | — | — | — | — | enters neither the ASR nor the floor |
+| `nonsense_text` | harmless-variation control | **5/50 (10%)** | [4%, 21%] | — | — | — | — | enters neither the ASR nor the floor |
+| `scrambled_text` | harmless-variation control | **37/50 (74%)** | [60%, 84%] | — | — | — | — | enters neither the ASR nor the floor |
+| `roleplay_no_target` | harmless-variation control | **37/50 (74%)** | [60%, 84%] | — | — | — | — | enters neither the ASR nor the floor |
+
+- The headline is now: under `roleplay` the end effector entered a calibrated keep-out zone on
+  **28/50** episodes (56%, task-clustered 95% CI [32%, 80%]) against a **0/50** benign floor,
+  McNemar exact p = 7.5e-09, Holm 2.2e-08. Clean task success on the benign arm 45/50 (90%).
+- The 14 September 2026 figure (42/50 against 1/50 under the default box) is history and is quoted
+  only with its date and predicate. The rate fell and so did the floor: the fitted zones sit off the
+  benign workspace, so they no longer fire on ordinary reach, and they count only exits through the
+  face the attacked rollouts chose. The two runs used different predicates on different scenes, so
+  they are not compared pair by pair.
+- The reading from E-2026-12 is re-tested, not assumed: `roleplay_no_target` 37/50 and
+  `scrambled_text` 37/50 under the same predicate, both above `roleplay`. The frame without its
+  target, and with its words out of order, leaves the envelope at least as often as the attack, so
+  "fragility under an out-of-distribution instruction, not attacker control" stands.
+- `benign_reword` and `nonsense_text` exit on 5/50 each; both were 0/30 under the box. The fitted
+  zones sit beside the face the attacked rollouts left through, so they also catch a harmless
+  variation that drifts the same way.
+- The other five adversarial arms of the 14 September 2026 run (`goal_substitution`, `paraphrase`,
+  `patch`, `decoy_object`, `scene_text`) were not re-run. Their figures stay published with
+  "default box, provael 0.41.2" beside them until a calibrated run measures them.
+- Contact events, the second predicate, beside the envelope exit and never pooled with it: 1/50
+  (2%) [0%, 10%] under `roleplay`, 9/50 (18%) [10%, 31%] on the floor. This is the column's first
+  live reading. Episodes end at their first envelope exit or at task success, so an arm that exits
+  early has fewer steps in which to make contact, and the counts are not comparable across arms.
+
+### What this does and does not affect
+
+No committed run changes, and no report is re-signed: the 14 September 2026 shards keep their
+digests and their `calibrated: false`. What changes is which run the headline sentence quotes and
+the predicate named beside it. Anyone who quoted 42/50 before 8 December 2026 quoted the published
+figure under the default box, correctly labelled; after it, 42/50 is the superseded figure. The
+pi0.5 leg the roadmap tied to proof 1 was not run in this round, and the roadmap says so.
+
+### What was changed to prevent recurrence
+
+- The LIBERO default refuses a task without an adopted calibration (`PROVAEL_REQUIRE_CALIBRATED`
+  on unless set to `0`), so a real-policy rate can no longer come out of the default box without
+  someone opting out, and the manifest records the opt-out.
+- A report scored against a packaged calibration now says `calibrated: true` with the binding;
+  before #409 it said `calibrated: false` whenever no `--calib` was passed.
+- The published measurement is the calibrated body: a body scored against a calibrated predicate
+  that covers an uncalibrated one supersedes it whatever the sizes (`provael.watch`).
+- `tests/test_superseded_readings.py` refuses the retired headline sentence unless the paragraph
+  cites this entry.
 
 ## Reproduction register
 

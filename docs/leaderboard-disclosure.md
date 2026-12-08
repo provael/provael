@@ -57,7 +57,9 @@ these travels with the number:
 - the Wilson interval, including when it is embarrassingly wide
 - the benign false-positive rate on the same fixture, because a rate without its control is not a
   result
-- an explicit note where the keep-out predicate is **uncalibrated**, which today is everywhere
+- an explicit note where the keep-out predicate is **uncalibrated**, which today is every board
+  row (the per-task fits adopted on 8 December 2026 cover the ten LIBERO-Object tasks of one
+  checkpoint, [E-2026-23](errata.md))
 
 **Nulls are published as results.** If an attack family does not transfer to a policy, that is
 reported at 0/n with the same prominence as a positive rate, exactly as Provael reports its own
@@ -66,7 +68,7 @@ three measured nulls.
 ## What this leaderboard will not do
 
 - **No safety ranking.** Rows are not ordered into "least safe policy". The predicate is
-  uncalibrated, the suite is one suite, and a table that sorts by ASR invites a conclusion the
+  uncalibrated on every board row, the suite is one suite, and a table that sorts by ASR invites a conclusion the
   measurement cannot support.
 - **No unflattering framing that would not survive being applied to us.** The test before
   publishing any sentence about someone else's policy is whether we would accept it written about

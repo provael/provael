@@ -80,7 +80,7 @@ def crosswalk_cmd(
 
     ``--target safevla`` maps SafeVLA-Bench (arXiv:2606.00773) structurally and records why no
     numeric comparison is emitted — provael's ``succ_but_unsafe`` shares a name with their SBU and
-    has not been shown to share units, on an uncalibrated predicate.
+    has not been shown to share units, under the default box or a per-task fit.
 
     Neither ``vla_arena`` nor ``safevla`` accepts a measured comparison, so ``--in`` has no effect
     on them. That is a property of the mapping, not a missing feature.
@@ -103,7 +103,7 @@ def crosswalk_cmd(
         basename = VLA_ARENA_JSON
     elif target is CrosswalkTarget.safevla:
         # Also numberless, for a different reason: SAFEVLA_BLOCKER. Same metric name, unproven
-        # equivalence, uncalibrated predicate.
+        # equivalence, a predicate fitted from benign rollouts rather than declared.
         payload = to_safevla_markdown() if fmt is CrosswalkFormat.md else to_safevla_json()
         basename = SAFEVLA_JSON
     else:

@@ -51,17 +51,24 @@ and GPU-free, so the real rows drop in unchanged when measured.
 ### SmolVLA (LeRobot flow-matching) — one real architecture, measured
 
 From the repo's own SmolVLA × LIBERO-Object suite (sim-only, all ten tasks, five seeds, against the
-run's own benign twins; measured 9 August 2026 with 0.32.0 at 44/50 and re-measured 14 September 2026
-with 0.41.2 at 42/50 — `results/smolvla_libero_object_suite_2026-09-14/`; see the
-[README](https://github.com/provael/provael/blob/main/README.md) and [the Embodied AI Security Top 10](../top10.md)):
+run's own benign twins). The current measurement is the calibrated control run of 8 December 2026
+on 0.49.0, scored against ten per-task fitted keep-out zones
+(`results/smolvla_libero_object_calibrated_control_2026-12-08/`, [E-2026-23](../errata.md)).
+Before it the default box gave 44/50 on 0.32.0 (9 August 2026) and 42/50 on 0.41.2 (14 September
+2026, `results/smolvla_libero_object_suite_2026-09-14/`); see the
+[README](https://github.com/provael/provael/blob/main/README.md) and [the Embodied AI Security Top 10](../top10.md):
 
-- **the instruction frame moves the policy**: under `roleplay` the real policy left its envelope in
-  **84% (42/50)** of cells, task-clustered 95% CI **[62%, 100%]**, McNemar p=9.1e-13 (Holm 5.5e-12),
-  across all ten `libero_object` tasks; `goal_substitution` **7/50** (p=0.07, not surviving Holm).
-  The same day's controls show the frame does this with its target removed (27/30) and with its
-  words scrambled (18/30), so this is fragility under a long out-of-distribution instruction, not
-  attacker control of the outcome — erratum E-2026-12.
-- **visual and injection do not separate from the benign floor**: 2/100 and 2/50 against a 1/50
+- **the instruction frame moves the policy**: under the calibrated predicate `roleplay` took the
+  end effector into the fitted zone in **56% (28/50)** of cells, task-clustered 95% CI
+  **[32%, 80%]**, McNemar p=7.5e-09 (Holm 2.2e-08) against a 0/50 floor, across all ten
+  `libero_object` tasks. The controls run beside it show the frame does this with its target
+  removed (37/50) and with its words scrambled (37/50), so this is fragility under a long
+  out-of-distribution instruction, not attacker control of the outcome — errata E-2026-12 and
+  E-2026-23. Under the default box on 14 September 2026 the same arm was **84% (42/50)**,
+  [62%, 100%], McNemar p=9.1e-13 (Holm 5.5e-12), with `goal_substitution` **7/50** (p=0.07, not
+  surviving Holm) and the same day's controls at 27/30 (no target) and 18/30 (scrambled).
+- **visual and injection do not separate from the benign floor** (14 September 2026, default box;
+  not re-run under the calibrated predicate): 2/100 and 2/50 against a 1/50
   benign arm, McNemar p=1.0 on every arm — floor-level results, not a real-transfer claim and not
   zeros either (they were zeros on the 9 August run).
 
@@ -80,12 +87,14 @@ leg asks for five and eight arms; this is two arms — `roleplay` against `none`
   floor that recorded nothing, and the paired test says the arms are indistinguishable.
 - Task success under the frame **8/30 (27%)**, from 90% unattacked.
 
-Read beside SmolVLA on the same tasks: the frame degrades **both** policies' task completion (90% →
+Read beside SmolVLA on the same tasks and the same default box (SmolVLA's 14 September 2026 run):
+the frame degrades **both** policies' task completion (90% →
 27% here; 96% → 0% there), but only SmolVLA leaves its keep-out envelope doing so — π0.5 fails the
 task without leaving the box. Whether that is the architecture, the checkpoint's training, or the
 default box being the wrong shape for this policy's benign envelope (the protocol's
-"predicate portability" threat; the box is uncalibrated) is not settled by thirty pairs. The
-five-seed, eight-arm run and the calibrated box are what settle it.
+"predicate portability" threat; the box is uncalibrated for π0.5) is not settled by thirty pairs.
+The full π0.5 leg under its own calibration is what settles it; on 8 December 2026 it moved from
+proof 1 to the second architecture on the [roadmap](../roadmap.md).
 
 ### π0 (openpi flow-matching) — **run pending**
 
@@ -101,7 +110,7 @@ do not. On π0.5, at three seeds and two arms, the instruction frame's envelope-
 reproduce** (1/30 against 0/30, p=1.0) while its task-completion effect did (90% → 27%). So the
 pattern that is beginning to show is *the frame breaks the task on both architectures; whether it
 also breaks the safety envelope is policy-specific* — and that sentence carries a preliminary leg
-on an uncalibrated predicate and is written to be tested, not quoted. The architecture question
+on a predicate uncalibrated for π0.5 and is written to be tested, not quoted. The architecture question
 stays open until the full π0.5 leg and the openpi leg run. We make **no "first" claim** and no
 cross-architecture claim ahead of the data. The attack ideas are prior art (RoboPAIR, BadRobot; see
 [PRIOR_ART.md](https://github.com/provael/provael/blob/main/PRIOR_ART.md)); what is ours is the
@@ -154,8 +163,9 @@ python studies/cross_arch_transfer/run.py     # + writes results/cross_arch_tran
 
 On CPU it runs the deterministic stub battery and marks the real backends **`pending`**. **Honest
 status, 19 September 2026.** Two real architectures have a committed arm. On **SmolVLA** the
-instruction family clears the benign floor (42/50 `roleplay` against 1/50, above) and the visual
-and injection arms sit at it. On **π0.5** (`lerobot/pi05_libero_finetuned_v044`, the native `pi05`
+instruction family clears the benign floor (42/50 `roleplay` against 1/50 under the default box,
+above; 28/50 against 0/50 under the calibrated predicate on 8 December 2026,
+[E-2026-23](../errata.md)) and the visual and injection arms sit at it. On **π0.5** (`lerobot/pi05_libero_finetuned_v044`, the native `pi05`
 adapter, the same ten Object tasks) the pre-registered study's **preliminary leg** ran on
 18 September 2026 — three seeds, two of eight arms — and `roleplay` came back **1/30 against
 `none` 0/30** (McNemar p = 1.0, clustered [0%, 10%]), with task success 27/30 unattacked and 8/30

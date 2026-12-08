@@ -13,7 +13,7 @@
       },
       {
         "extra": "lerobot",
-        "measured_evidence": "real SmolVLA (HuggingFaceVLA/smolvla_libero) x LIBERO-Object, ten tasks, five seeds — results/smolvla_libero_object_suite_2026-09-14 (the published body); earlier runs under results/smolvla_libero_object*",
+        "measured_evidence": "real SmolVLA (HuggingFaceVLA/smolvla_libero) x LIBERO-Object, ten tasks, five seeds — results/smolvla_libero_object_calibrated_control_2026-12-08 (the published body, calibrated predicate); earlier runs under results/smolvla_libero_object*",
         "name": "smolvla",
         "ready_here": "<depends on installed extras>",
         "scaffolding_note": null,

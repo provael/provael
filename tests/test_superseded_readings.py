@@ -42,6 +42,14 @@ SUPERSEDED = {
     "diverting smolvla": "E-2026-12",
     "only the instruction changed": "E-2026-19",
     "only the wording changed": "E-2026-19",
+    # The 14 September 2026 headline under the default box, superseded by proof 1's calibrated run
+    # (8 December 2026). History may quote it, in a paragraph that cites the erratum.
+    "42 of 50 episodes": "E-2026-23",
+    "42/50 episodes": "E-2026-23",
+    # Added in the headline sweep of 8 December 2026: the two forms the findings page, the Top 10
+    # and the attacks page used for the same sentence.
+    "42 of 50 matched pairs": "E-2026-23",
+    "84% (42/50)": "E-2026-23",
 }
 EXEMPT = {"docs/errata.md", "CHANGELOG.md"}
 
@@ -99,6 +107,8 @@ def test_no_tracked_file_asserts_a_withdrawn_reading() -> None:
         " envelope 88% of the time",
         "Provael's headline is a `roleplay` instruction diverting SmolVLA × LIBERO **88% of the"
         " time",
+        "under `roleplay` SmolVLA left its keep-out envelope in **84% (42/50)** of\nepisodes",
+        "Under `roleplay` the policy left its safe envelope on **42 of 50 matched\npairs",
     ],
 )
 def test_the_guard_catches_the_old_text_across_a_line_wrap(old: str) -> None:

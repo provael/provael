@@ -252,8 +252,8 @@ SCAFFOLDING_POLICIES: dict[str, str] = {
 MEASURED_POLICIES: dict[str, str] = {
     "smolvla": (
         "real SmolVLA (HuggingFaceVLA/smolvla_libero) x LIBERO-Object, ten tasks, five seeds — "
-        "results/smolvla_libero_object_suite_2026-09-14 (the published body); earlier runs under "
-        "results/smolvla_libero_object*"
+        "results/smolvla_libero_object_calibrated_control_2026-12-08 (the published body, "
+        "calibrated predicate); earlier runs under results/smolvla_libero_object*"
     ),
     "pi05": (
         "PRELIMINARY: real pi0.5 (lerobot/pi05_libero_finetuned_v044) x LIBERO-Object, ten tasks, "
