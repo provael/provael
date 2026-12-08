@@ -82,6 +82,23 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   will no longer mean off, and the refusal message names `=0` as the way to measure against the
   default box.
 
+### Changed
+
+- **Proof 1's ten LIBERO-Object keep-out fits are adopted, and a LIBERO task with no fit is now
+  refused by default.** The GPU arm's calibrate stage (run 47992387712, 0.49.0,
+  `HuggingFaceVLA/smolvla_libero`) fitted each task from 40 pinned benign rollouts (seeds 20-59,
+  scenes 0-39, split 14 / 13 / 13) and 13 attacked rollouts that chose the face; all ten passed
+  `scripts/adopt_calibrations.py` and replace the September fits in `suites/calibrations/` byte for
+  byte, with the raw artifacts under `results/calibration/libero_object_calibrate_2026-12-08/` (the
+  September fits stay where they were). Every fit
+  scored 0 false alarms on its 13 untouched eval rollouts (130 pooled; about 2.9% by Wilson) and
+  chose face x+; attacked rollouts flagged range from 1/13 (tasks 0, 2, 5) to 13/13 (tasks 7, 8).
+  `keepout_zones.STRICT_BY_DEFAULT` is now true, so an unset `PROVAEL_REQUIRE_CALIBRATED` refuses a
+  LIBERO task with no adopted fit (every suite but LIBERO-Object); `=0` measures it against the
+  default box with the warning. The GPU arm's `control` and `declarative` stages declare
+  `"calib": "adopted"`. No published number moves: every committed rate was scored against the
+  default box, and the re-run under these fits is proof 1's next step. Why: proof 1 (#136).
+
 ### Removed
 
 - **The deprecated `provael certify` alias is gone; use `provael dossier`.** `certify` was renamed

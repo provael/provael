@@ -236,8 +236,8 @@ def _configure_zones(attacks: list[Attack], suite: SuiteAdapter, task: str) -> N
     whose zones vary by task the search was configured with whatever task the adapter happened to
     be constructed with, for every task in the run.
 
-    It was harmless only by accident: ``CALIBRATED_ZONES`` is empty, so ``zones_for`` returns the
-    same documented default box for every task and the mistake could not be observed. Committing
+    It was harmless only by accident: ``CALIBRATED_ZONES`` was empty, so ``zones_for`` returned
+    the same documented default box for every task and the mistake could not be observed. Committing
     the first per-task calibration — which is exactly what issue #136 exists to do — would have
     made every optimized attack on a multi-task run search task 0's geometry on all ten tasks,
     silently, with no test failing and every number still looking plausible.

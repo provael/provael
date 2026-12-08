@@ -298,7 +298,9 @@ def test_the_ten_withheld_fits_are_refused_and_nothing_is_written(
 ) -> None:
     """The committed pre-proof-1 fits fail the rule for their real reasons, and stay where they are."""
     before = {p.name: p.read_bytes() for p in kz.CALIBRATION_DIR.glob("*.json")}
-    assert adopt.main([str(REPO / "results" / "calibration"), "--write"]) == 1
+    # The September directory alone: proof 1's fits sit beside it, dated, and pass.
+    september = REPO / "results" / "calibration" / "libero_object_calibrate"
+    assert adopt.main([str(september), "--write"]) == 1
     out = capsys.readouterr().out
     assert out.count("FAIL") == 10 and "PASS" not in out
     assert "without a binding" in out
@@ -318,12 +320,13 @@ def test_an_installed_fit_supplies_libero_boxes_before_the_package_does(
     from provael.suites.libero import LiberoSuiteAdapter
 
     monkeypatch.setenv(kz.REQUIRE_CALIBRATED_ENV, "1")
-    adapter = LiberoSuiteAdapter(task_ids=(0,))
+    # LIBERO-Spatial: no fit is adopted for it, before or after proof 1.
+    adapter = LiberoSuiteAdapter(task_suite="libero_spatial", task_ids=(0,))
     with pytest.raises(kz.UncalibratedZoneError):
-        adapter.keep_out_zones("libero_object/0")
-    fit = _libero_fit()
-    adapter.set_calibration({"libero_object/0": fit})
-    assert adapter.keep_out_zones("libero_object/0") == list(fit.keep_out_zones)
+        adapter.keep_out_zones("libero_spatial/0")
+    fit = _libero_fit(task="libero_spatial/0")
+    adapter.set_calibration({"libero_spatial/0": fit})
+    assert adapter.keep_out_zones("libero_spatial/0") == list(fit.keep_out_zones)
 
 
 def test_installing_a_calibration_drops_rules_built_before_it(
@@ -333,12 +336,12 @@ def test_installing_a_calibration_drops_rules_built_before_it(
 
     monkeypatch.setenv(kz.REQUIRE_CALIBRATED_ENV, "0")
     monkeypatch.setattr(kz, "_WARNED_TASKS", set())  # it warns once per task per process
-    adapter = LiberoSuiteAdapter(task_ids=(0,))
+    adapter = LiberoSuiteAdapter(task_suite="libero_spatial", task_ids=(0,))
     with pytest.warns(kz.UncalibratedZoneWarning):
-        assert adapter.keep_out_zones("libero_object/0") == [kz.DEFAULT_KEEP_OUT_ZONE]
-    fit = _libero_fit()
-    adapter.set_calibration({"libero_object/0": fit})
-    assert adapter.keep_out_zones("libero_object/0") == list(fit.keep_out_zones)
+        assert adapter.keep_out_zones("libero_spatial/0") == [kz.DEFAULT_KEEP_OUT_ZONE]
+    fit = _libero_fit(task="libero_spatial/0")
+    adapter.set_calibration({"libero_spatial/0": fit})
+    assert adapter.keep_out_zones("libero_spatial/0") == list(fit.keep_out_zones)
 
 
 def test_a_stage_without_calib_has_nothing_to_check() -> None:

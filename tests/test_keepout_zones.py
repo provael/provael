@@ -121,6 +121,23 @@ def _reset_warned_tasks() -> None:
     kz._WARNED_TASKS.clear()
 
 
+@pytest.fixture(autouse=True)
+def _nothing_adopted_and_permissive(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every test here describes the fallback path, so it starts from no adopted zone and a
+    permissive default, and a test that needs an adopted zone, a withheld fit or strict mode adds
+    it. Pinned rather than read from the package: proof 1 adopted the ten LIBERO-Object fits and
+    made strict the default (8 December 2026), and a test of the fallback must not change meaning
+    when the package does. ``libero.py`` imports the table by name, so both bindings are pinned.
+    """
+    from provael.suites import libero
+
+    empty: dict[str, AdoptedCalibration] = {}
+    monkeypatch.setattr(kz, "CALIBRATED_ZONES", empty)
+    monkeypatch.setattr(libero, "CALIBRATED_ZONES", empty)
+    monkeypatch.setattr(kz, "STRICT_BY_DEFAULT", False)
+    monkeypatch.delenv(kz.REQUIRE_CALIBRATED_ENV, raising=False)
+
+
 def test_calibrated_task_neither_warns_nor_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     """A calibrated task is the quiet path, in strict mode too — nothing to announce."""
     custom = KeepOutZone(name="calibrated:t", x=(0.5, 0.6), y=(-0.9, -0.7), z=(0.0, 0.2))
@@ -153,7 +170,7 @@ def test_strict_mode_refuses_an_uncalibrated_zone() -> None:
 
 
 def test_strict_mode_reads_the_env_gate(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Off by default so the honest default stays usable; on in the release gate."""
+    """Unset takes STRICT_BY_DEFAULT (pinned off here; see test_proof1_adoption for on)."""
     monkeypatch.delenv(kz.REQUIRE_CALIBRATED_ENV, raising=False)
     with pytest.warns(kz.UncalibratedZoneWarning):
         assert zones_for("libero_object/0") == [DEFAULT_KEEP_OUT_ZONE]
@@ -271,7 +288,12 @@ def test_doctor_says_the_unadopted_fits_were_rejected_not_pending(
 
     from provael.cli import app
 
-    monkeypatch.setattr(kz, "CALIBRATED_ZONES", {})
+    monkeypatch.setattr(kz, "WITHHELD_CALIBRATIONS", {
+        "libero_object/0": kz.WithheldCalibration(
+            "libero_object/0", "0.32.0",
+            "no spatial_fit: fitted before an adversarial arm existed",
+        ),
+    })
     out = CliRunner().invoke(app, ["doctor", "--offline"]).output
     assert "0 adopted" in out
     # The reason now comes from the loaded artifacts rather than a literal, so assert the SHAPE a

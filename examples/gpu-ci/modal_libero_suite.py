@@ -466,6 +466,8 @@ STAGES: dict[str, dict[str, str]] = {
         "attacks": "none,roleplay,benign_reword,nonsense_text,scrambled_text,roleplay_no_target",
         "seeds": "5", "episodes_per_seed": "1", "timeout": "9000",
         "pin_init_states": "45",
+        # Proof 1: scored against the adopted fits, passed with --calib (see CALIB_IN_CONTAINER).
+        "calib": "adopted",
     },
     # THE FIRST OF THE TWO ARMS ERRATUM E-2026-12 LEFT OPEN, OPT-IN. The 14 September controls
     # showed the roleplay frame leaving the envelope with no target named and with its words
@@ -489,6 +491,7 @@ STAGES: dict[str, dict[str, str]] = {
         "tasks": ALL_TASKS, "attacks": "none,roleplay,declarative_text",
         "seeds": "5", "episodes_per_seed": "1", "timeout": "5400",
         "pin_init_states": "45",
+        "calib": "adopted",
     },
     # THE NEXT ARM, and the only optimized family with a measured basis for asking.
     #

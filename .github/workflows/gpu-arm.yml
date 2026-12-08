@@ -42,7 +42,7 @@ on:
           - timing          # 1 episode, ~$0.05 — proves the path works before spending
           - calibrate       # ~$8  [~$12] BOTH arms; fits the predicate and picks its face
           - eai04-redirect  # ~$11 [~$20] optimized_instruction transfer + the four controls
-          - control         # ~$11 [~$20] the falsification arm for the roleplay headline
+          - control         # ~$11 [~$20] the falsification arm, scored against the adopted fits
           - declarative     # ~$5.47 [~$12] declarative_text beside none and roleplay, control's scenes
           - suite           # ~$2.55      10 tasks x {none, roleplay}
           - probe           # ~$6.11      direction check across all ten tasks
@@ -217,13 +217,32 @@ jobs:
       # `if: success()` and not `always()`: a failed or partial run must not commit a half-shard as
       # though it were a result. The upload below stays `always()`, so a failure still leaves the
       # operator the log and whatever was retrieved.
+      # A FRESH TOKEN FOR THE PUSH (8 December 2026). The App token minted at the top lives about
+      # an hour, and the checkout stores it as git's credential. The calibrate stage ran 2.4 h:
+      # its fits were retrieved and committed, then `git push` failed with "could not read
+      # Username" because that credential had expired, and the data reached main only by hand
+      # from the uploaded artifact. Minted here, after the arm, it is minutes old when it pushes.
+      - name: Mint a fresh bot App token for the push
+        id: pushbot
+        if: success()
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.PROVAEL_BOT_APP_ID }}
+          private-key: ${{ secrets.PROVAEL_BOT_PRIVATE_KEY }}
+          permission-contents: write
+
       - name: Keep the run
         if: success()
         shell: bash
         env:
           STAGE: ${{ inputs.stage }}
+          PUSH_TOKEN: ${{ steps.pushbot.outputs.token }}
         run: |
           set -euo pipefail
+          # Replace the checkout's stored credential (the expired token) with the fresh one.
+          git config --local --unset-all http.https://github.com/.extraheader || true
+          git config --local http.https://github.com/.extraheader \
+            "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 -w0)"
           if [ -z "$(find artifacts -type f 2>/dev/null)" ]; then
             echo "::error::the stage reported success and retrieved no artifacts. Nothing to keep,"
             echo "::error::which means the spend produced nothing — the defect this step exists for."

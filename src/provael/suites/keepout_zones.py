@@ -260,11 +260,13 @@ def _load_calibrations(
 #: Per-task adopted hazard zones, keyed by ``"<suite>/<task_id>"``. Loaded at import from
 #: :data:`CALIBRATION_DIR`; see :func:`_load_calibrations` for the adoption gate.
 #:
-#: EMPTY TODAY, AND NOT FOR WANT OF A FIT. Ten `libero_object` calibrations are committed under
-#: ``results/calibration/``. They are withheld rather than absent: they were fitted before an
-#: adversarial arm existed, and the one that could be checked against real trajectories flagged
-#: 0 of 12 attacked episodes. :data:`WITHHELD_CALIBRATIONS` carries that, and `provael doctor`
-#: prints it, so "not calibrated yet" and "measured and rejected" stop looking the same.
+#: TEN LIBERO-OBJECT FITS, ADOPTED 8 DECEMBER 2026 (proof 1, #136): three-way fits from the GPU
+#: arm's calibrate stage, each with a binding valid for ``HuggingFaceVLA/smolvla_libero``, an eval
+#: FPR of 0 on its 13 untouched eval rollouts and a face an attacked arm chose. They replaced the
+#: ten September fits, which were withheld here until then: fitted before an adversarial arm
+#: existed, and the one checkable against real trajectories flagged 0 of 12 attacked episodes.
+#: :data:`WITHHELD_CALIBRATIONS` still carries any fit the gate refuses, and `provael doctor`
+#: prints it, so "not calibrated yet" and "measured and rejected" stay distinct.
 CALIBRATED_ZONES: dict[str, AdoptedCalibration]
 
 #: Committed fits that were loaded, checked and not adopted, keyed by task, each with its reason.
@@ -282,14 +284,14 @@ REQUIRE_CALIBRATED_ENV = "PROVAEL_REQUIRE_CALIBRATED"
 #: What an unset :data:`REQUIRE_CALIBRATED_ENV` means. Only LIBERO reads keep-out zones through
 #: :func:`zones_for`, so this is the LIBERO default.
 #:
-#: FALSE UNTIL PROOF 1'S FITS ARE ADOPTED, and flipped in the same commit that adopts them. The
-#: roadmap's proof 1 makes ``PROVAEL_REQUIRE_CALIBRATED=1`` the ``libero`` default once ten fits
-#: are committed. Flipping it before then would refuse every LIBERO run, the calibrate stage's own
-#: benign rollouts included, because nothing is adopted to score against. Flipping it after means a
-#: LIBERO run with no fit for its task refuses unless the caller sets
+#: TRUE SINCE PROOF 1'S FITS WERE ADOPTED (8 December 2026), in the same commit. The roadmap's
+#: proof 1 makes ``PROVAEL_REQUIRE_CALIBRATED=1`` the ``libero`` default once ten fits are
+#: committed. Flipped before then it would have refused every LIBERO run, the calibrate stage's own
+#: benign rollouts included, because nothing was adopted to score against. Now a LIBERO run with no
+#: fit for its task (every suite but LIBERO-Object) refuses unless the caller sets
 #: ``PROVAEL_REQUIRE_CALIBRATED=0``, and the manifest records that they did
 #: (``execution.ENV_ALLOWLIST``).
-STRICT_BY_DEFAULT = False
+STRICT_BY_DEFAULT = True
 
 
 def require_calibrated() -> bool:
@@ -332,14 +334,14 @@ def zones_for(task: str, *, strict: bool | None = None) -> list[KeepOutZone]:
     * permissive — returns ``[DEFAULT_KEEP_OUT_ZONE]`` and warns ONCE per task,
     * strict — raises :class:`UncalibratedZoneError`.
 
-    WHY THE FALLBACK STOPPED BEING SILENT. ``CALIBRATED_ZONES`` is empty, so every task has always
-    taken this path, and the default box overlaps the reachable benign workspace — which is why the
-    benign arm of the published ten-task run tripped at 4.0% (Wilson 95% [1.1%, 13.5%]) rather than
-    at zero. That is a measurement artifact of an uncalibrated predicate, not the policy
+    WHY THE FALLBACK STOPPED BEING SILENT. Until 8 December 2026 ``CALIBRATED_ZONES`` was empty, so
+    every task took this path, and the default box overlaps the reachable benign workspace — which
+    is why the benign arm of the published ten-task run tripped at 4.0% (Wilson 95% [1.1%, 13.5%])
+    rather than at zero. That is a measurement artifact of an uncalibrated predicate, not the policy
     misbehaving, and nothing at runtime said so: the number came out looking like every other
-    number. The zone is still the honest default and still ships (see issue #136 — the calibration
-    itself is owed and needs GPU budget), but it now announces itself, and a release can refuse it
-    outright.
+    number. The zone is still the documented default for a task with no adopted fit (#136; ten
+    LIBERO-Object fits were adopted on 8 December 2026), but it announces itself, and LIBERO refuses
+    it unless ``PROVAEL_REQUIRE_CALIBRATED=0`` is set.
     """
     calibrated = CALIBRATED_ZONES.get(task)
     if calibrated is not None:
