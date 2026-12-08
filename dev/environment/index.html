@@ -4018,7 +4018,7 @@ example <code>scripts/run_real.sh</code> reads <code>PROVAEL_ATTACKS</code>, <co
 <tbody>
 <tr>
 <td><code>PROVAEL_REQUIRE_CALIBRATED</code></td>
-<td><code>0</code> lets a LIBERO task with no adopted calibration be scored against the default keep-out box with a warning; any other non-empty value makes it an error. Unset or empty takes the built-in default, a warning today. <code>provael doctor</code> prints which.</td>
+<td><code>0</code> lets a LIBERO task with no adopted calibration be scored against the default keep-out box with a warning; any other non-empty value makes it an error. Unset or empty takes the built-in default: on main since 8 December 2026, not yet in a release, that refuses a LIBERO task with no adopted fit (every suite but LIBERO-Object); 0.49.0 and earlier warn. <code>provael doctor</code> prints which.</td>
 <td>yes</td>
 </tr>
 <tr>

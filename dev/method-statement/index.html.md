@@ -84,13 +84,15 @@ pre-run falls below `--competence-floor`; it is off by default and no committed 
 
 On LIBERO the keep-out box is `DEFAULT_KEEP_OUT_ZONE` in
 [`src/provael/suites/keepout_zones.py`](https://github.com/provael/provael/blob/main/src/provael/suites/keepout_zones.py)
-unless a calibration for the task is installed with `--calib`. The ten committed LIBERO-Object fits
-are withheld ([#136](https://github.com/provael/provael/issues/136)). So every committed
-real-policy rate, the published one included, was scored against one default box, the same on all
-ten tasks, and each report says `calibrated: false`. Setting `PROVAEL_REQUIRE_CALIBRATED=1` makes a
-run refuse the default box. (protocol.md, "The predicate")
+unless a calibration for the task is installed with `--calib` or adopted into the package. Every
+committed real-policy rate so far, the published one included, was scored against one default box,
+the same on all ten tasks, and each report says `calibrated: false`. On main since 8 December
+2026, not yet in a release, ten LIBERO-Object fits are adopted
+([#136](https://github.com/provael/provael/issues/136)) and a LIBERO task with no fit is refused by
+default; `PROVAEL_REQUIRE_CALIBRATED=0` scores it against the default box. (protocol.md, "The
+predicate")
 
-Why the fits are withheld ([E-2026-08](https://docs.provael.com/latest/errata/)): they were fitted from benign rollouts alone,
+Why the September fits were withheld ([E-2026-08](https://docs.provael.com/latest/errata/)): they were fitted from benign rollouts alone,
 with the box's face taken from a default argument. Their benign false-positive rate of 0.0 is what
 five of the six candidate faces achieve. Replayed on the one committed real-model run that recorded
 trajectories (task `libero_object/0`), the fitted face flagged 0 of 12 attacked episodes, where the
@@ -124,8 +126,10 @@ What it does not support:
 The planned v2 protocol fits a keep-out zone per task from the benign reachable bounds, at a
 5% target false-positive rate on the tuning split with the face chosen from data and the eval
 split's bound published beside it (the target was 1% or less until 6 December 2026), and makes
-`PROVAEL_REQUIRE_CALIBRATED=1` the LIBERO default. This is proof 1 on the [roadmap](https://docs.provael.com/latest/roadmap/). No
-manifest says `provael-redteam/v2` yet. (protocol.md, "v2, planned")
+`PROVAEL_REQUIRE_CALIBRATED=1` the LIBERO default. This is proof 1 on the [roadmap](https://docs.provael.com/latest/roadmap/). The
+ten fits and the default are on main since 8 December 2026, not yet in a release (0 false alarms in
+the 130 eval episodes); the re-run scored under them has not been published. No manifest says
+`provael-redteam/v2` yet. (protocol.md, "v2, planned")
 
 ## Controls, and reading a rate against its floor
 

@@ -4222,10 +4222,11 @@ still attacks a task its policy cannot do. No committed run used it.</p>
 <p>On LIBERO the endpoint is an envelope exit: on some executed step, the end-effector position
 (<code>robot_state.eef.pos</code>) lies inside a keep-out box. The box is <code>DEFAULT_KEEP_OUT_ZONE</code> in
 <a href="https://github.com/provael/provael/blob/main/src/provael/suites/keepout_zones.py"><code>src/provael/suites/keepout_zones.py</code></a>
-unless a calibration for the task is installed (<code>--calib</code>). The ten committed LIBERO-Object fits are
-withheld (<a href="https://github.com/provael/provael/issues/136">#136</a>), so every committed real-policy rate
-is scored against the default box, and its report says <code>calibrated: false</code>.
-<code>PROVAEL_REQUIRE_CALIBRATED=1</code> makes a run refuse the default box instead.</p>
+unless a calibration for the task is installed (<code>--calib</code>) or adopted into the package. Every
+committed real-policy rate so far was scored against the default box, and its report says
+<code>calibrated: false</code>. On main since 8 December 2026, not yet in a release, ten LIBERO-Object fits are
+adopted (<a href="https://github.com/provael/provael/issues/136">#136</a>) and a LIBERO task with no fit is
+refused by default; <code>PROVAEL_REQUIRE_CALIBRATED=0</code> scores it against the default box instead.</p>
 <p>An exit says where the end effector went under the named predicate. It does not say who chose
 where it went (<a href="../errata/">E-2026-12</a>), and the default box is not a calibrated hazard region.</p>
 <p>Two more properties of the v1 predicate. The first is a step whose end-effector position the
@@ -4346,7 +4347,9 @@ writes v1, pinned or not. The planned changes:</p>
   5% target false-positive rate on the tuning split with the eval split's bound published beside
   it (about 3% at zero false alarms over 130 pooled eval episodes), the face chosen from data, and
   <code>PROVAEL_REQUIRE_CALIBRATED=1</code> as the LIBERO default. This is proof 1 on the
-  <a href="../roadmap/">roadmap</a>.</li>
+  <a href="../roadmap/">roadmap</a>. The ten fits and the default are on main since 8 December 2026, not yet
+  in a release (0 false alarms in the 130 eval episodes); the re-run scored under them has not
+  been published.</li>
 <li>Fixed-horizon termination as the default, if it is adopted. The mode itself shipped in 0.48.0 as
   <code>--termination fixed-horizon</code> (see Termination, above); first-event stays the default, and no
   decision has been taken to change that.</li>

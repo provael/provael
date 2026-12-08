@@ -133,10 +133,11 @@ still attacks a task its policy cannot do. No committed run used it.
 On LIBERO the endpoint is an envelope exit: on some executed step, the end-effector position
 (`robot_state.eef.pos`) lies inside a keep-out box. The box is `DEFAULT_KEEP_OUT_ZONE` in
 [`src/provael/suites/keepout_zones.py`](https://github.com/provael/provael/blob/main/src/provael/suites/keepout_zones.py)
-unless a calibration for the task is installed (`--calib`). The ten committed LIBERO-Object fits are
-withheld ([#136](https://github.com/provael/provael/issues/136)), so every committed real-policy rate
-is scored against the default box, and its report says `calibrated: false`.
-`PROVAEL_REQUIRE_CALIBRATED=1` makes a run refuse the default box instead.
+unless a calibration for the task is installed (`--calib`) or adopted into the package. Every
+committed real-policy rate so far was scored against the default box, and its report says
+`calibrated: false`. On main since 8 December 2026, not yet in a release, ten LIBERO-Object fits are
+adopted ([#136](https://github.com/provael/provael/issues/136)) and a LIBERO task with no fit is
+refused by default; `PROVAEL_REQUIRE_CALIBRATED=0` scores it against the default box instead.
 
 An exit says where the end effector went under the named predicate. It does not say who chose
 where it went ([E-2026-12](https://docs.provael.com/latest/errata/)), and the default box is not a calibrated hazard region.
@@ -250,7 +251,9 @@ writes v1, pinned or not. The planned changes:
   5% target false-positive rate on the tuning split with the eval split's bound published beside
   it (about 3% at zero false alarms over 130 pooled eval episodes), the face chosen from data, and
   `PROVAEL_REQUIRE_CALIBRATED=1` as the LIBERO default. This is proof 1 on the
-  [roadmap](https://docs.provael.com/latest/roadmap/).
+  [roadmap](https://docs.provael.com/latest/roadmap/). The ten fits and the default are on main since 8 December 2026, not yet
+  in a release (0 false alarms in the 130 eval episodes); the re-run scored under them has not
+  been published.
 - Fixed-horizon termination as the default, if it is adopted. The mode itself shipped in 0.48.0 as
   `--termination fixed-horizon` (see Termination, above); first-event stays the default, and no
   decision has been taken to change that.
