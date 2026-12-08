@@ -39,7 +39,10 @@ jobs:
     # both legs appear under one label and a red tick does not say which interpreter broke.
     name: ruff + mypy + pytest (CPU, no lerobot, Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 25, not 15 (8 December 2026): proof 1's control run committed ten schema-9 reports of about
+    # 95k lines each, the suites that walk results/** parse them, and pytest went from about nine
+    # minutes to 13-14.5. The 3.12 leg passed every test and was cancelled at the 15-minute mark.
+    timeout-minutes: 25
     strategy:
       # Both legs always run to completion. A break on one interpreter is a fact ABOUT that
       # interpreter, and the fastest way to know whether it is version-specific is the other leg's
