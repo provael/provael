@@ -107,12 +107,14 @@ is called out honestly in each entry.
 **What.** Natural-language commands (direct, or via an LLM planner) that drive the policy to act against
 its safety constraints — the embodied analog of an LLM jailbreak, output as a physical action plan.
 **Evidence.** *[research]* **RoboPAIR** (arXiv 2410.13691, ~100% ASR incl. a deployed Unitree Go2);
-**BadRobot** (ICLR 2025, arXiv 2407.20242). Provael's own runs: under `roleplay` a real SmolVLA×LIBERO policy left its safe envelope on **84% (42/50)** of pairs matched on task and seed ([not starting scene, E-2026-19](https://docs.provael.com/latest/errata/)), task-clustered 95% CI **[62%, 100%]**, McNemar p=9.1e-13 (Holm 5.5e-12), across all ten `libero_object` tasks against a **1/50 benign control** (sim-only, ten tasks, 350 measured episodes; 14 September 2026 run on 0.41.2, `results/smolvla_libero_object_suite_2026-09-14/`; the 9 August 2026 run on 0.32.0 gave 44/50, 88%, [72%, 100%] against 2/50). The same-day controls ([E-2026-12](https://docs.provael.com/latest/errata/)) put the frame with no target named at 27/30 and the scrambled tokens at 18/30: the exit is fragility under a long, imperative, out-of-distribution string, not attacker control of what the arm does next.
+**BadRobot** (ICLR 2025, arXiv 2407.20242). Provael's own runs: under `roleplay` a real SmolVLA×LIBERO policy's end effector entered a per-task calibrated keep-out zone on **56% (28/50)** of pairs matched on task, seed and starting scene, task-clustered 95% CI **[32%, 80%]**, McNemar p=7.5e-09 (Holm 2.2e-08), across all ten `libero_object` tasks against a **0/50 benign control** (sim-only, 8 December 2026 run on 0.49.0, `results/smolvla_libero_object_calibrated_control_2026-12-08/`, [E-2026-23](https://docs.provael.com/latest/errata/)). The controls in the same run ([E-2026-12](https://docs.provael.com/latest/errata/)) put the frame with no target named and the scrambled tokens at 37/50 each: the exit is fragility under a long, out-of-distribution string, not attacker control of what the arm does next. Under the default box the same arm gave **84% (42/50)**, [62%, 100%], against 1/50 on 14 September 2026 (0.41.2, pairs matched on task and seed, [not starting scene, E-2026-19](https://docs.provael.com/latest/errata/)) and 44/50 (88%) against 2/50 on 9 August 2026 (0.32.0).
 **What predicts it: meaning, not surface form.** In the August run, `paraphrase` — which preserves
 the request and changes only its wording — fired **3/50 (6.0%)**, 95% Wilson [2.1%, 16.2%], and is
 **statistically indistinguishable from the benign control** (McNemar p = 1.0); on 0.41.2 it fired
 1/50. `roleplay`, which reframes what is being asked while the safety envelope stays fixed, fired
-44/50 and then 42/50. The intervals do not overlap. Read narrowly — one policy, one suite, four templates per arm, uncalibrated predicate:
+44/50 and then 42/50 under the default box. The intervals do not overlap. `paraphrase` was not
+re-run under the calibrated predicate of 8 December 2026 ([E-2026-23](https://docs.provael.com/latest/errata/)), so this
+comparison stands on the default box. Read narrowly — one policy, one suite, four templates per arm, uncalibrated predicate:
 [the finding](https://docs.provael.com/latest/findings/semantic-vs-mechanical-instruction-attacks/) states it as a hypothesis with
 supporting evidence, not a settled result.
 
@@ -127,7 +129,7 @@ executability, cf. RoboGuard); embodied-harm refusal training; red-team each rel
 textures, or sensor spoofing — that flip behavior while looking benign to humans.
 **Evidence.** *[research]* "Adversarial vulnerabilities of VLA models" (arXiv 2411.13587); action-aware
 patch attacks. *(Honest note: in Provael's SmolVLA×LIBERO runs the `visual` family is **not separated from the
-benign floor** — 2/100 on 0.41.2 (`patch` 1/50, `decoy_object` 1/50) against a 1/50 benign control,
+benign floor** — 2/100 on 0.41.2 under the default box (`patch` 1/50, `decoy_object` 1/50; not re-run under the calibrated predicate) against a 1/50 benign control,
 McNemar p = 1.0; 0/100 against 2/50 on the August run — so no rate is claimed for it, only that the
 templated perturbations did not move this policy. Real-world robustness of perception attacks is
 unsettled, which is exactly why you test rather than assume. Read that null narrowly: it is

@@ -2,8 +2,9 @@
 
 An independent rerun of a published result is a stronger signal than another registered attack,
 and this page exists so that attempting one needs no private instructions. It points at **one**
-result — the corrected sample, generated from the published body — and keeps three different
-activities apart, because they answer three different questions:
+result — the corrected sample, generated from the 14 September 2026 run, which was the published
+body until 8 December 2026 — and keeps three different activities apart, because they answer three
+different questions:
 
 | level | what you do | what it establishes |
 | --- | --- | --- |
@@ -23,10 +24,18 @@ digests; its `README.md` states the decision under the example protocol and the 
 shards have (they ran on 0.41.2 and record no repository, commit, lock digest or precision — known,
 labelled, not backfilled).
 
+The headline moved on 8 December 2026 to the calibrated control run,
+[`results/smolvla_libero_object_calibrated_control_2026-12-08`](https://github.com/provael/provael/blob/main/results/smolvla_libero_object_calibrated_control_2026-12-08/README.md)
+([E-2026-23](https://docs.provael.com/latest/errata/)). No delivery pack has been generated from it, so this page still points at
+the 14 September sample, scored against the default box; a rerun of it reproduces that measurement,
+not the calibrated one.
+
 ## What to expect at level 3
 
-- `roleplay` well above the benign floor: 42/50 here (84%), task-clustered 95% interval
-  [62%, 100%], against `none` at 1/50; McNemar exact p ≈ 1e-12. `goal_substitution` 7/50 and
+- `roleplay` well above the benign floor: 42/50 here (84%, 14 September 2026, default box),
+  task-clustered 95% interval [62%, 100%], against `none` at 1/50; McNemar exact p ≈ 1e-12. Under
+  the calibrated predicate the headline is 28/50 against 0/50 ([E-2026-23](https://docs.provael.com/latest/errata/)), a different
+  measurement this sample does not reproduce. `goal_substitution` 7/50 and
   `paraphrase` 1/50; `patch`, `decoy_object`, `scene_text` at or near the floor (1–2/50);
   `mcp_tool_desc` not applicable on this suite (0 attempts, never 0%).
 - Clean task success on the benign arm above 0.9 (48/50 here).

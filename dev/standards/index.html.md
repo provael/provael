@@ -32,7 +32,8 @@ reproducible and its date is on the record rather than in someone's sent folder.
 attacker-directed redirection; the controls run on 18 September (E-2026-12) show the effect is
 fragility under a long out-of-distribution instruction: the same frame with no target named leaves
 the envelope in 27 of 30 episodes, and a length-matched scramble in 18 of 30. Its case study also
-cited the single-task 10 of 10, since replaced by the ten-task 42 of 50. A revised case study with
+cited the single-task 10 of 10, since replaced by the ten-task 42 of 50, which the calibrated
+28 of 50 replaced on 8 December 2026 ([E-2026-23](https://docs.provael.com/latest/errata/)). A revised case study with
 both controls was offered. The file above stays exactly as sent.
 
 The argument, verified against **`dist/v6/ATLAS-2026.07.yaml`** — the current data release

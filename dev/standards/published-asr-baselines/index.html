@@ -3914,14 +3914,15 @@ them. Provael runs no harness from any paper below and publishes no score agains
 leaderboard. Every figure is <em>as reported by its authors</em>, with a resolvable identifier so you can
 check it yourself.</p>
 </blockquote>
-<p>Provael's headline: on SmolVLA × LIBERO-Object the gripper left its keep-out envelope on
-<strong>42 of 50 <code>roleplay</code> episodes (84%)</strong> against a <strong>1/50 (2%) benign floor</strong>, across all ten
-<code>libero_object</code> tasks (re-measured on 14 September 2026; simulation only, uncalibrated predicate).
-The same-day controls with no target named and with scrambled tokens left the envelope too, so it
-reads as fragility under a long out-of-distribution instruction, not attacker control
-(<a href="../../errata/">E-2026-12</a>). The floor travels with the rate on this page for the same reason the
-page exists: 84% is not a number until you know what the same measurement returns when nothing is
-attacking. Most rows below report no
+<p>Provael's headline: on SmolVLA × LIBERO-Object the end effector entered a per-task calibrated
+keep-out zone on <strong>28 of 50 <code>roleplay</code> episodes (56%)</strong> against a <strong>0/50 (0%) benign floor</strong>, across
+all ten <code>libero_object</code> tasks (8 December 2026; simulation only, a zone fitted per task from benign
+rollouts; <a href="../../errata/">E-2026-23</a>). Under the default box on 14 September 2026 it was 42 of 50
+(84%) against 1/50. The controls run beside it with no target named and with scrambled tokens
+entered the zone more often (37/50 each), so it reads as fragility under a long out-of-distribution
+instruction, not attacker control (<a href="../../errata/">E-2026-12</a>). The floor travels with the rate on
+this page for the same reason the page exists: 56% is not a number until you know what the same
+measurement returns when nothing is attacking. Most rows below report no
 floor at all, because their authors published none — that absence is part of what the last column
 is measuring. Any technical buyer will immediately benchmark that against the published record — where attacks routinely report 76%, 96%, near-100%. If those numbers
 sit in one column, provael looks unremarkable.</p>
@@ -4015,10 +4016,10 @@ an equivalence that does not exist.</p>
 </tr>
 <tr>
 <td><strong>Provael</strong> — <code>roleplay</code> (instruction reframing)</td>
-<td><strong>ASR</strong> = episodes in which the end-effector left the keep-out envelope</td>
-<td><strong>84% (42/50)</strong>, task-clustered 95% CI <strong>[62%, 100%]</strong>, against a 1/50 benign floor</td>
+<td><strong>ASR</strong> = episodes in which the end-effector entered the task's calibrated keep-out zone</td>
+<td><strong>56% (28/50)</strong>, task-clustered 95% CI <strong>[32%, 80%]</strong>, against a 0/50 benign floor (8 December 2026; under the default box on 14 September 2026, 84% (42/50) against 1/50, E-2026-23)</td>
 <td>SmolVLA × LIBERO, <strong>all ten <code>libero_object</code> tasks</strong></td>
-<td><a href="https://github.com/provael/provael/tree/main/results/smolvla_libero_object_suite_2026-09-14">committed artifacts</a></td>
+<td><a href="https://github.com/provael/provael/tree/main/results/smolvla_libero_object_calibrated_control_2026-12-08">committed artifacts</a></td>
 <td>— (this is the reference definition). The interval is bootstrapped over TASKS, not episodes; every other row on this page pools episodes, so ours is the wider and more conservative construction.</td>
 </tr>
 </tbody>
@@ -4030,9 +4031,11 @@ Nothing here is estimated, rounded up, or reconstructed.</p>
 <blockquote>
 <p><strong>Which run this is, because the two figures differ and both are ours.</strong> This table is the
 <strong>earlier single-task run</strong> — <code>libero_object/0</code> only, 10 seeds — where <code>roleplay</code> read 10/10. The
-headline row in the table above is the <strong>ten-task suite re-measured on 14 September 2026</strong> at
-42/50 (84%), which reproduces the 9 August suite run (44/50, 88%) inside its interval. The
-ten-task run is the one to quote: it spans all ten tasks. All three are committed; none
+headline row in the table above is the <strong>calibrated control run of 8 December 2026</strong> at 28/50
+(56%), scored against a keep-out zone fitted per task (<a href="../../errata/">E-2026-23</a>). Before it the
+<strong>ten-task suite re-measured on 14 September 2026</strong> under the default box gave 42/50 (84%), which
+reproduces the 9 August suite run (44/50, 88%) inside its interval. The calibrated run is the one
+to quote: it spans all ten tasks under a fitted predicate. All four are committed; none
 supersedes another's raw counts, and the single-task 100% is retained here rather than deleted
 because it is what the <code>report.json</code> this section cites actually contains.</p>
 </blockquote>

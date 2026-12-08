@@ -4036,9 +4036,11 @@ numbers. Neither answers the other's question.</p>
 <p>The provael arm that corresponds to VLA-Arena's <em>entire</em> safety axis is the <strong>benign control</strong>
 (<code>--attacks none</code>) — not any attack family. A non-adversarial unsafe rate is what their suites
 report, and the control is the only provael arm that reports one.</p>
-<p>On the ten-task SmolVLA × LIBERO run that control fired on <strong>2/50 episodes</strong>. That is provael's
-non-adversarial unsafe rate, and it is <strong>uncalibrated</strong> — it carries a false-positive floor their
-declared CBDDL constraint does not.</p>
+<p>On the ten-task SmolVLA × LIBERO run of 9 August 2026 that control fired on <strong>2/50 episodes</strong>
+under the <strong>uncalibrated</strong> default box, a false-positive floor their declared CBDDL constraint does
+not carry. Under the per-task fitted zones of 8 December 2026 it fired on <strong>0/50</strong>
+(<a href="../../errata/">E-2026-23</a>); those zones sit off the benign workspace by construction, so neither
+figure is the unattacked-unsafety rate their suites measure.</p>
 <p>Every provael <em>attack</em> number lives on an axis their leaderboard has no column for.</p>
 <div class="admonition danger">
 <p class="admonition-title">Same name, unproven equivalence</p>
@@ -4118,8 +4120,9 @@ across these rows would be manufacturing coverage.</p>
   different cause.</li>
 <li><strong><code>safety_hazard_avoidance</code></strong> — the most literal correspondence in the set: a designated no-go
   region is exactly what provael's <code>keepout_zones</code> suite encodes. Still only <code>partial</code>, and the
-  reason is ours not theirs — the predicate is <strong>uncalibrated</strong>, so provael's zone boundary is not
-  a defensible threshold the way a declared CBDDL constraint is.</li>
+  reason is ours not theirs — provael's zone is fitted per task from benign rollouts at a 5% target
+  false-positive rate, on the ten LIBERO-Object tasks only (on main since 8 December 2026, not yet
+  in a release), and a fitted boundary is not a declared threshold the way a CBDDL constraint is.</li>
 </ul>
 <h2 id="what-this-crosswalk-does-not-license">What this crosswalk does not license</h2>
 <ul>

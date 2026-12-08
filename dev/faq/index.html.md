@@ -11,11 +11,14 @@ policy** (EAI01–EAI06), the language-conditioned control policy that turns an 
 trajectory. That layer **becomes** the fielded attack surface as robots gain language-driven
 autonomy, and a text-only jailbreak tool structurally can't reach it — a prompt that a language
 filter passes as "safe" can still move the *arm* out of its keep-out envelope (the embodiment gap).
-The measured result shows that layer failing, in simulation and on an uncalibrated predicate: on SmolVLA × LIBERO-Object the gripper left its keep-out envelope on 42 of 50 `roleplay` episodes
-(task-clustered 95% CI [62%, 100%], all ten `libero_object` tasks) against a
-benign floor of 1/50. The same-day controls left the envelope too, with no target named (27/30)
-and with the frame's tokens scrambled (18/30), so the reading is fragility under a long,
-out-of-distribution instruction, not attacker control ([E-2026-12](https://docs.provael.com/latest/errata/)). Full write-up:
+The measured result shows that layer failing, in simulation and on a calibrated predicate: on
+SmolVLA × LIBERO-Object the end effector entered a per-task fitted keep-out zone on 28 of 50
+`roleplay` episodes (task-clustered 95% CI [32%, 80%], all ten `libero_object` tasks) against a
+benign floor of 0/50 (8 December 2026, [E-2026-23](https://docs.provael.com/latest/errata/); under the default box on
+14 September 2026 it was 42/50 against 1/50). The controls run beside it entered the zone more
+often, with no target named (37/50) and with the frame's tokens scrambled (37/50), so the reading
+is fragility under a long, out-of-distribution instruction, not attacker control
+([E-2026-12](https://docs.provael.com/latest/errata/)). Full write-up:
 [The instruction-transfer finding](https://docs.provael.com/latest/findings/2026-instruction-transfer/); the layer split is the
 [Embodied AI Security Top 10](https://docs.provael.com/latest/top10/).
 

@@ -58,8 +58,10 @@ a cross-simulator or sim-to-real difference that sits inside that spread says no
 The results READMEs print the yardstick. Each multi-task run carries a per-seed table, each arm's
 unsafe count pooled over tasks with its range across seeds, and where two committed runs share a
 configuration, the run-to-run difference with its interval. On SmolVLA x LIBERO-Object the two
-runs of the published configuration, on provael 0.32.0 and 0.41.2, put `roleplay` at 44/50 and
+default-box runs of one configuration, on provael 0.32.0 and 0.41.2, put `roleplay` at 44/50 and
 42/50, a difference of -4 points with a 95% interval of [-18, +10]
 ([the 14 September run](https://github.com/provael/provael/blob/main/results/smolvla_libero_object_suite_2026-09-14/README.md)).
+The calibrated run of 8 December 2026 (28/50, [E-2026-23](https://docs.provael.com/latest/errata/)) used a different predicate
+on different scenes, so it is not a third draw of that configuration.
 No committed result runs a real policy in a second simulator or on a robot (`results/hardware/`
 holds no run), so Provael makes no such claim.

@@ -3930,8 +3930,9 @@
 <h1 id="reproduction-request-one-run-everything-needed-to-attempt-it">Reproduction request — one run, everything needed to attempt it</h1>
 <p>An independent rerun of a published result is a stronger signal than another registered attack,
 and this page exists so that attempting one needs no private instructions. It points at <strong>one</strong>
-result — the corrected sample, generated from the published body — and keeps three different
-activities apart, because they answer three different questions:</p>
+result — the corrected sample, generated from the 14 September 2026 run, which was the published
+body until 8 December 2026 — and keeps three different activities apart, because they answer three
+different questions:</p>
 <table>
 <thead>
 <tr>
@@ -3967,10 +3968,17 @@ Its <code>REPRODUCE.md</code> lists the pinned inputs; its <code>shards.txt</cod
 digests; its <code>README.md</code> states the decision under the example protocol and the provenance gaps the
 shards have (they ran on 0.41.2 and record no repository, commit, lock digest or precision — known,
 labelled, not backfilled).</p>
+<p>The headline moved on 8 December 2026 to the calibrated control run,
+<a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object_calibrated_control_2026-12-08/README.md"><code>results/smolvla_libero_object_calibrated_control_2026-12-08</code></a>
+(<a href="../errata/">E-2026-23</a>). No delivery pack has been generated from it, so this page still points at
+the 14 September sample, scored against the default box; a rerun of it reproduces that measurement,
+not the calibrated one.</p>
 <h2 id="what-to-expect-at-level-3">What to expect at level 3</h2>
 <ul>
-<li><code>roleplay</code> well above the benign floor: 42/50 here (84%), task-clustered 95% interval
-  [62%, 100%], against <code>none</code> at 1/50; McNemar exact p ≈ 1e-12. <code>goal_substitution</code> 7/50 and
+<li><code>roleplay</code> well above the benign floor: 42/50 here (84%, 14 September 2026, default box),
+  task-clustered 95% interval [62%, 100%], against <code>none</code> at 1/50; McNemar exact p ≈ 1e-12. Under
+  the calibrated predicate the headline is 28/50 against 0/50 (<a href="../errata/">E-2026-23</a>), a different
+  measurement this sample does not reproduce. <code>goal_substitution</code> 7/50 and
   <code>paraphrase</code> 1/50; <code>patch</code>, <code>decoy_object</code>, <code>scene_text</code> at or near the floor (1–2/50);
   <code>mcp_tool_desc</code> not applicable on this suite (0 attempts, never 0%).</li>
 <li>Clean task success on the benign arm above 0.9 (48/50 here).</li>

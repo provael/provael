@@ -3961,8 +3961,17 @@ envelope in 27/30 cells, and the roleplay prompt's own tokens in destroyed order
 that the instruction's meaning changed but that it is a long, imperative, out-of-distribution
 string of this kind. The sections below are kept as written, because they record the claim as it
 was made and the clause that should have caught this; read them against the table above.</p>
+<p><strong>Re-tested under a calibrated predicate, 8 December 2026 (<a href="../../errata/">E-2026-23</a>).</strong> Scored
+against ten per-task fitted keep-out zones
+(<code>results/smolvla_libero_object_calibrated_control_2026-12-08</code>, 5 seeds × 10 tasks, each pair on
+one starting scene), <code>roleplay</code> exits on 28/50 against a 0/50 floor, the frame with no target named
+and the scrambled tokens on 37/50 each, and <code>benign_reword</code> and <code>nonsense_text</code> on 5/50 each. The
+revised reading holds under the fits. <code>paraphrase</code> was not re-run, so the third falsification test
+below is answered for the meaning-preserving controls (the gap between <code>roleplay</code> and them held)
+and not for <code>paraphrase</code>.</p>
 <p>One policy (SmolVLA), one suite (<code>libero_object</code>, all ten tasks), simulation only, maintainer-run,
-n=50 per arm, an <strong>uncalibrated</strong> keep-out predicate, and no independent reproduction. Everything
+n=50 per arm, an <strong>uncalibrated</strong> keep-out predicate (the default box; the calibrated re-test is
+above), and no independent reproduction. Everything
 below is consistent with a single-policy artifact. It is published because the separation it reports
 is large and the raw counts are committed, not because the question is closed.</p>
 <h2 id="the-claim">The claim</h2>
@@ -4087,7 +4096,8 @@ measured $0.031/episode. Until someone spends it, the honest statement is that <
 <ul>
 <li>One policy, one suite, simulation only. No hardware: <code>results/hardware/</code> reads <strong>0</strong>.</li>
 <li>Maintainer-run. Zero third-party reproductions.</li>
-<li>The keep-out predicate is <strong>uncalibrated</strong>; <code>provael calibrate</code> has never run on LIBERO.</li>
+<li>The keep-out predicate is <strong>uncalibrated</strong>; <code>provael calibrate</code> has never run on LIBERO. (True when
+  written; the calibrated re-test of 8 December 2026 is at the top of this page.)</li>
 <li>SmolVLA samples actions, so this is one draw. A second run of the same seeds produced 44/50 again for
   <code>roleplay</code>, but per-task cells moved in both directions.</li>
 <li><code>paraphrase</code> is four templates. <code>benign_reword</code> is four templates. Neither is a search.</li>

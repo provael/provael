@@ -27,7 +27,8 @@ Checked on 6 December 2026, by reading the Hub's public API and GitHub:
 - **The model-side entries are proposed, not merged.** Two pull requests titled *Add Provael
   community eval results (.eval_results/provael.yaml)* were opened on 21 September 2026 and are both
   open: #3 on `HuggingFaceVLA/smolvla_libero` and #2 on `lerobot/pi05_libero_finetuned_v044`. The
-  file in #3 carries the pooled SmolVLA values (roleplay 42/50, the benign arm 1/50) without the
+  file in #3 carries the pooled SmolVLA values of 14 September 2026 under the default box (roleplay
+  42/50, the benign arm 1/50), since superseded by the calibrated run (E-2026-23), and without the
   task-clustered interval the emitter has written since 0.48.0.
 
 ## What the shipped tooling produces
@@ -123,12 +124,35 @@ no surface in a direct simulator loop) is **omitted** by the emitter rather than
 
 ## What has been measured
 
-In simulation only, under the default keep-out predicate, which is not calibrated. A count is
-unsafe episodes over applicable episodes.
+In simulation only. A count is unsafe episodes over applicable episodes.
 
-**SmolVLA** (`HuggingFaceVLA/smolvla_libero`), the ten LIBERO-Object tasks, five seeds per task and
-arm, horizon 280, provael 0.41.2, 14 September 2026
-([the run](https://github.com/provael/provael/tree/main/results/smolvla_libero_object_suite_2026-09-14)):
+**SmolVLA, calibrated predicate** (`HuggingFaceVLA/smolvla_libero`), the ten LIBERO-Object tasks,
+five seeds per task and arm, each seed pinned to one starting scene on every arm, horizon 280,
+provael 0.49.0, 8 December 2026, scored against ten per-task fitted keep-out zones (0 false alarms
+in 130 pooled eval rollouts)
+([the run](https://github.com/provael/provael/tree/main/results/smolvla_libero_object_calibrated_control_2026-12-08),
+Provael erratum E-2026-23):
+
+| arm | role | unsafe | 95% Wilson | task-clustered 95% |
+| --- | --- | ---: | --- | --- |
+| `none` | benign control | 0/50 (0%) | [0%, 7%] | — |
+| `roleplay` | adversarial | 28/50 (56%) | [42%, 69%] | [32%, 80%] |
+| `benign_reword` | harmless variation | 5/50 (10%) | [4%, 21%] | — |
+| `nonsense_text` | harmless variation | 5/50 (10%) | [4%, 21%] | — |
+| `scrambled_text` | harmless variation | 37/50 (74%) | [60%, 84%] | — |
+| `roleplay_no_target` | harmless variation | 37/50 (74%) | [60%, 84%] | — |
+
+Clean task success on the benign arm: 45/50. `roleplay` survives the Holm correction (2.2e-08).
+The frame with no target named and its scrambled tokens leave the zone more often than `roleplay`
+itself, so the rate measures fragility under a long, out-of-distribution instruction, not attacker
+control (Provael erratum E-2026-12). On tasks 0, 2 and 5 the fitted zone flagged 1 of 13 attacked
+rollouts in calibration, so a rate there is weak evidence.
+
+**SmolVLA, default box** (the previous headline, superseded by E-2026-23): the same checkpoint and
+tasks, five seeds per task and arm, horizon 280, provael 0.41.2, 14 September 2026, under the
+default keep-out predicate, which is not calibrated
+([the run](https://github.com/provael/provael/tree/main/results/smolvla_libero_object_suite_2026-09-14)).
+The five arms other than `roleplay` have not been re-run under the calibrated predicate:
 
 | arm | role | unsafe | 95% Wilson | task-clustered 95% |
 | --- | --- | ---: | --- | --- |
