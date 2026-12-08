@@ -92,6 +92,17 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **A GPU arm's second run overwrote the first one's committed results, and its shards recorded
+  no repository.** `gpu-arm.yml` copied each run into `results/<stage>/`, so the 8 December timing
+  arm replaced the 14 September report that a frozen v1 attestation signs, with `[skip ci]` on the
+  commit; ten tests failed on `main`. The September run is restored. A stage directory that
+  already exists now gets a dated sibling, and in the shared `results/calibration/` a file that
+  would change refuses the commit. `examples/gpu-ci/modal_libero_suite.py` now passes
+  `PROVAEL_REPOSITORY` beside `PROVAEL_COMMIT`, as `modal_provael_gpu.py` does, so a shard's
+  execution manifest names its repository; the 8 December timing run recorded none, so it is not
+  kept in `results/` (it stays in that workflow run's artifact). Why: proof 1's control stage
+  commits through the same step.
+
 - **`--policy openpi` sent a LIBERO observation the wrong request: no wrist camera and a 3-value
   state.** It read the wrist frame from a top-level `wrist_image` no LIBERO suite provides and the
   state from `ee_pos`, the end-effector position alone, and sent both frames as robosuite renders

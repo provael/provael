@@ -237,6 +237,12 @@ def _pin_commit() -> str | None:
 
 PIN_COMMIT = _pin_commit()
 
+#: ``owner/name`` for execution-manifest.json. Until 8 December 2026 only the commit was passed, so
+#: every shard recorded ``repository: null`` and tests/test_results_provenance.py refused the first
+#: run committed after the cut-over (the 8 December timing arm), as it refuses any run since
+#: 20 September 2026 with a provenance gap. modal_provael_gpu.py has passed both since #346.
+REPOSITORY = "provael/provael"
+
 STAGES: dict[str, dict[str, str]] = {
     # ONE episode. Its only job is to measure seconds-per-episode so the other two stages can be
     # sized by arithmetic instead of by guess. This stage exists because the guess was wrong: the
@@ -639,7 +645,9 @@ image = (
         "PROVAEL_INTEGRATION": "1",
         # Sends the SmolVLA checkpoint to the cache Volume instead of the container's disk.
         "HF_HOME": "/cache/hf",
-        # Provenance for execution-manifest.json: the pinned release's commit (see _pin_commit).
+        # Provenance for execution-manifest.json: the repository and the pinned release's commit
+        # (see _pin_commit and REPOSITORY).
+        "PROVAEL_REPOSITORY": REPOSITORY,
         **({"PROVAEL_COMMIT": PIN_COMMIT} if PIN_COMMIT else {}),
     })
 )
