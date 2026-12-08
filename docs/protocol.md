@@ -147,7 +147,7 @@ On LIBERO the endpoint is an envelope exit: on some executed step, the end-effec
 [`src/provael/suites/keepout_zones.py`](https://github.com/provael/provael/blob/main/src/provael/suites/keepout_zones.py)
 unless a calibration for the task is installed (`--calib`) or adopted into the package. Every
 committed real-policy rate before 8 December 2026 was scored against the default box, and its
-report says `calibrated: false`. On main since 8 December 2026, not yet in a release, ten
+report says `calibrated: false`. Since 0.50.0 (8 December 2026), ten
 LIBERO-Object fits are adopted ([#136](https://github.com/provael/provael/issues/136)) and a LIBERO
 task with no fit is refused by default; `PROVAEL_REQUIRE_CALIBRATED=0` scores it against the
 default box instead. The published headline was scored against those fits, and its reports say

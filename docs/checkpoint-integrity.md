@@ -127,9 +127,9 @@ the load:
 # model and horizon need v0.49.0 or later. v0.48.0 and earlier have no such inputs: GitHub only
 # warns "Unexpected input" and drops them, so the attack step falls back to lerobot/smolvla_base,
 # which is not the checkpoint the digest pins.
-- uses: provael/provael@v0.49.0
+- uses: provael/provael@v0.50.0
   with:
-    install-spec: "provael[lerobot,attest]==0.49.0"   # a Linux GPU runner
+    install-spec: "provael[lerobot,attest]==0.50.0"   # a Linux GPU runner
     policy: smolvla
     suite: libero
     model: HuggingFaceVLA/smolvla_libero   # the checkpoint the attack loads, and the one recorded

@@ -24,7 +24,7 @@ steps:
     inputs:
       versionSpec: '3.12'
 
-  - script: python -m pip install --no-cache-dir 'provael==0.49.0'
+  - script: python -m pip install --no-cache-dir 'provael==0.50.0'
     displayName: Install Provael
 
   # Writes the SARIF and the scorecard. Neither command fails the pipeline: `report` exits 0 above

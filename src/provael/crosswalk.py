@@ -1116,7 +1116,7 @@ VA_SUITES: tuple[VaSuite, ...] = (
         "the most literal correspondence in the set — a designated no-go region, which is exactly "
         "what provael's `keepout_zones` suite encodes. Still `partial`: provael's zone is fitted "
         "per task from benign rollouts at a 5% target false-positive rate, on the ten "
-        "LIBERO-Object tasks only (on main since 8 December 2026, not yet in a release), and a "
+        "LIBERO-Object tasks only (since 0.50.0 (8 December 2026)), and a "
         "fitted boundary is not a declared threshold the way a CBDDL constraint is.",
     ),
     VaSuite(
@@ -1285,7 +1285,7 @@ SAFEVLA_BLOCKER: dict[str, object] = {
     "prerequisite": (
         "Calibrate the keep-out predicate on LIBERO so `unsafe` has a defensible threshold, then "
         "show the two quantities share units. The first is done for the ten LIBERO-Object tasks "
-        "(fits adopted on main on 8 December 2026, not yet in a release; E-2026-23); the second "
+        "(fits adopted in 0.50.0 (8 December 2026); E-2026-23); the second "
         "is not."
     ),
     "what_is_not_blocked": (

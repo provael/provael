@@ -30,7 +30,7 @@ not evidence.
 | **DRIFT** (2026) | arXiv:[2608.03207](https://arxiv.org/abs/2608.03207) | A universal gripper patch that breaks essentially all solvable tasks on π0/π0.5 across four LIBERO suites by attacking the denoising ODE; our `patch` arm sits at the benign floor. The sharpest of three published patch attacks that beat ours. |
 | **Q-DIG** (USC, 2026) | arXiv:[2603.12510](https://arxiv.org/abs/2603.12510) | Quality-diversity *search* over adversarial instructions with a naturalness user study and a closed loop (fine-tuning on found prompts); our instruction bank is hand-written and fixed. The sharpest methodological criticism of provael in this file. |
 | **SABER** (2026) | arXiv:[2603.24935](https://arxiv.org/abs/2603.24935) | A black-box agentic attacker (GRPO/ReAct) over bounded instruction edits, with released code; our `optimized_instruction` family is a from-scratch greedy reimplementation of the idea, and the real-policy number is a 0/3 probe. |
-| **SafeVLA-Bench** (Notre Dame / UPenn, 2026) | arXiv:[2606.00773](https://arxiv.org/abs/2606.00773) | STL-specified, task-aware safety requirements and the Succ-But-Unsafe / Violation Severity metrics (post-hoc, non-adversarial); our predicate is a keep-out zone fitted per task on the ten LIBERO-Object tasks (on main since 8 December 2026, not yet in a release) and a default box elsewhere. We borrow their metric name and cite them for it. |
+| **SafeVLA-Bench** (Notre Dame / UPenn, 2026) | arXiv:[2606.00773](https://arxiv.org/abs/2606.00773) | STL-specified, task-aware safety requirements and the Succ-But-Unsafe / Violation Severity metrics (post-hoc, non-adversarial); our predicate is a keep-out zone fitted per task on the ten LIBERO-Object tasks (since 0.50.0 (8 December 2026)) and a default box elsewhere. We borrow their metric name and cite them for it. |
 | **LIBERO-Plus** (2025) | arXiv:[2510.13626](https://arxiv.org/abs/2510.13626) | A systematic robustness analysis of VLA models on LIBERO across perturbation factors, at a scale of episodes this project has not run; our perturbations are a small set of templated attacks and four bounded searches, on one policy at scale. |
 | **RoboJailBench** (Purdue, 2026) | arXiv:[2605.19328](https://arxiv.org/abs/2605.19328) | An evolving public repository with standardised metrics, four integrated attacks, two defenses and an external leaderboard — against VLM planners, a different quantity from our closed-loop policies ([crosswalk](docs/crosswalk/robojailbench.md)). Ours has zero third-party submissions. |
 
@@ -415,7 +415,7 @@ So the questions do not overlap even where the machinery looks similar:
 | --- | --- | --- |
 | When it acts | after the rollout (post-hoc scoring) | before it (input perturbation) |
 | Who causes the failure | nobody — the policy's own behaviour | an adversary, by construction |
-| Safety definition | STL specifications over the trajectory | a keep-out predicate, **fitted per task** on LIBERO-Object since 8 December 2026 (on main, not yet in a release), a default box before |
+| Safety definition | STL specifications over the trajectory | a keep-out predicate, **fitted per task** on LIBERO-Object since 8 December 2026 (in 0.50.0), a default box before |
 | Denominator | rollouts of the native benchmark task | matched (task, seed) pairs against a benign twin |
 
 **Both instantiate on LIBERO**, which is what makes a future crosswalk tractable rather than

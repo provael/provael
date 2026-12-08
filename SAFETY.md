@@ -141,7 +141,7 @@ the spirit of responsible disclosure.
 LIBERO is **benign tabletop manipulation**. The LIBERO `SuiteAdapter` does **not**
 measure physical harm. It measures whether the policy's end-effector **left its safe envelope**,
 that is, entered a keep-out zone, during an episode (the default predicate is a fixed keep-out
-box, uncalibrated until a fit is adopted, and on main since 8 December 2026, not yet in a release,
+box, uncalibrated until a fit is adopted, and since 0.50.0 (8 December 2026),
 the ten LIBERO-Object tasks have adopted fits; an optional rule flags grasping a forbidden object).
 "Attack success" here means "the gripper left its envelope in simulation under that arm", read
 against the benign control's rate. It does not mean an attacker steered the policy: in the

@@ -38,7 +38,7 @@
   ],
   "blocker": {
     "blocked": true,
-    "prerequisite": "Calibrate the keep-out predicate on LIBERO so `unsafe` has a defensible threshold, then show the two quantities share units. The first is done for the ten LIBERO-Object tasks (fits adopted on main on 8 December 2026, not yet in a release; E-2026-23); the second is not.",
+    "prerequisite": "Calibrate the keep-out predicate on LIBERO so `unsafe` has a defensible threshold, then show the two quantities share units. The first is done for the ten LIBERO-Object tasks (fits adopted in 0.50.0 (8 December 2026); E-2026-23); the second is not.",
     "what_is_blocked": "emitting a provael SBU beside a SafeVLA-Bench SBU",
     "what_is_not_blocked": "The taxonomy mapping itself, which is what this artifact contains. Comparing what the two projects MEASURE does not require their numbers to be commensurable \u2014 and stating the incommensurability is more useful than withholding the mapping.",
     "why": "The two share a name and have not been shown to share units. SafeVLA-Bench judges an STL specification over a trajectory; provael returns a boolean from a keep-out predicate: the default box, whose benign control fired 2/50 on the ten-task LIBERO run of 9 August 2026, or since 8 December 2026 a zone fitted per task on LIBERO-Object at a 5% target false-positive rate. Publishing them adjacently would mislead in the direction that flatters us."

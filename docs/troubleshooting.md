@@ -733,7 +733,7 @@ No flag removes the cause. Read the rates as divergence out of the default box, 
 warning says. A calibration fitted with `provael calibrate` and passed with `--calib` replaces the
 predicate the run is scored against, and the report records which predicate it used. A task with
 no fit is an error rather than a warning when `PROVAEL_REQUIRE_CALIBRATED=1` is set, and, on main
-since 8 December 2026 (not yet in a release), for a LIBERO task by default; the run then stops
+since 0.50.0 (8 December 2026), for a LIBERO task by default; the run then stops
 with:
 
 ```text

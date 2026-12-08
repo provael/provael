@@ -1,6 +1,6 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://openvex.dev/docs/provael/provael-0.49.0-6834f7c89184e34b",
+  "@id": "https://openvex.dev/docs/provael/provael-0.50.0-c8d60ff08fd69242",
   "author": "Provael (https://github.com/provael/provael)",
   "statements": [
     {
@@ -8,7 +8,7 @@
       "justification": "vulnerable_code_not_in_execute_path",
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.49.0",
+          "@id": "pkg:pypi/provael@0.50.0",
           "subcomponents": [
             {
               "@id": "pkg:pypi/lerobot@0.5.1"
@@ -31,7 +31,7 @@
       "justification": "vulnerable_code_not_in_execute_path",
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.49.0",
+          "@id": "pkg:pypi/provael@0.50.0",
           "subcomponents": [
             {
               "@id": "pkg:pypi/accelerate@1.13.0"
@@ -55,7 +55,7 @@
       "justification": "vulnerable_code_not_in_execute_path",
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.49.0",
+          "@id": "pkg:pypi/provael@0.50.0",
           "subcomponents": [
             {
               "@id": "pkg:pypi/datasets@4.8.5"
@@ -79,7 +79,7 @@
       "justification": "vulnerable_code_not_in_execute_path",
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.49.0",
+          "@id": "pkg:pypi/provael@0.50.0",
           "subcomponents": [
             {
               "@id": "pkg:pypi/diffusers@0.35.2"
@@ -103,7 +103,7 @@
       "justification": "vulnerable_code_not_in_execute_path",
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.49.0",
+          "@id": "pkg:pypi/provael@0.50.0",
           "subcomponents": [
             {
               "@id": "pkg:pypi/diffusers@0.35.2"
@@ -127,7 +127,7 @@
       "justification": "vulnerable_code_not_in_execute_path",
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.49.0",
+          "@id": "pkg:pypi/provael@0.50.0",
           "subcomponents": [
             {
               "@id": "pkg:pypi/diffusers@0.35.2"
@@ -151,7 +151,7 @@
       "justification": "vulnerable_code_not_in_execute_path",
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.49.0",
+          "@id": "pkg:pypi/provael@0.50.0",
           "subcomponents": [
             {
               "@id": "pkg:pypi/fsspec@2026.2.0"
@@ -173,7 +173,7 @@
     {
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.49.0",
+          "@id": "pkg:pypi/provael@0.50.0",
           "subcomponents": [
             {
               "@id": "pkg:pypi/setuptools@80.10.2"
@@ -197,7 +197,7 @@
       "justification": "vulnerable_code_not_in_execute_path",
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.49.0",
+          "@id": "pkg:pypi/provael@0.50.0",
           "subcomponents": [
             {
               "@id": "pkg:pypi/setuptools@80.10.2"
@@ -217,7 +217,7 @@
       "justification": "vulnerable_code_not_in_execute_path",
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.49.0",
+          "@id": "pkg:pypi/provael@0.50.0",
           "subcomponents": [
             {
               "@id": "pkg:pypi/torch@2.10.0"
@@ -240,7 +240,7 @@
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.49.0",
+          "@id": "pkg:pypi/provael@0.50.0",
           "subcomponents": [
             {
               "@id": "pkg:pypi/torch@2.10.0"
@@ -262,7 +262,7 @@
     {
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.49.0",
+          "@id": "pkg:pypi/provael@0.50.0",
           "subcomponents": [
             {
               "@id": "pkg:pypi/transformers@5.3.0"
@@ -286,7 +286,7 @@
       "justification": "vulnerable_code_not_in_execute_path",
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.49.0",
+          "@id": "pkg:pypi/provael@0.50.0",
           "subcomponents": [
             {
               "@id": "pkg:pypi/transformers@5.3.0"
@@ -309,7 +309,7 @@
       "action_statement": "Applies only to the openvla policy from the [openvla] extra, which is declared scaffolding: no real forward pass has been run through it in this repository. That adapter loads with trust_remote_code=True, which runs the checkpoint repository's own code and, per the allow-list reason, lets from_pretrained reach the vulnerable load_custom_generate. Load only an OpenVLA checkpoint whose repository code you have reviewed, at a pinned commit: in Python, OpenVLAAdapter(revision=<commit SHA>). The CLI's openvla factory passes no revision, so a CLI run loads the repository's default branch. With PROVAEL_REQUIRE_REAL_INTEGRATION=1 Provael refuses an unpinned OpenVLA load (UnpinnedRemoteCodeError, src/provael/policies/openvla_adapter.py); without it, it warns and proceeds. OSV lists no fixed transformers version for this advisory (read 6 December 2026), and the lock holds transformers at 5.3.0 for lerobot 0.5.1.",
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.49.0",
+          "@id": "pkg:pypi/provael@0.50.0",
           "subcomponents": [
             {
               "@id": "pkg:pypi/transformers@5.3.0"
@@ -329,7 +329,7 @@
       }
     }
   ],
-  "timestamp": "2026-12-06T14:51:38Z",
+  "timestamp": "2026-12-08T16:37:29Z",
   "tooling": "scripts/gen_vex.py, from .github/pip-audit-extras-allowlist.toml",
-  "version": 2
+  "version": 3
 }

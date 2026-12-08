@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Provael red-team gate
-        uses: provael/provael@v0.49.0
+        uses: provael/provael@v0.50.0
         with:
           policy: stub
           suite: stub
@@ -73,10 +73,10 @@ jobs:
   #     # model, tasks, horizon and accelerator need v0.49.0 or later. v0.48.0 and earlier have
   #     # no such inputs: GitHub only warns "Unexpected input" and drops them, so the job falls
   #     # back to lerobot/smolvla_base, which does not load on LIBERO, and 8-step episodes.
-  #     - uses: provael/provael@v0.49.0
+  #     - uses: provael/provael@v0.50.0
   #       with:
   #         # [lerobot] pins lerobot[smolvla,libero]==0.5.1, so LIBERO's simulator comes with it.
-  #         install-spec: "provael[lerobot,attest]==0.49.0"
+  #         install-spec: "provael[lerobot,attest]==0.50.0"
   #         policy: smolvla
   #         suite: libero
   #         model: HuggingFaceVLA/smolvla_libero
