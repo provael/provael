@@ -283,10 +283,16 @@ jobs:
           # running them anyway is free and keeps the two paths identical.
           python scripts/gen_measurement_ledger.py
           provael watch --dir watch || true
+          # The published-body artifact and the campaign progress read the same ledger. Left out,
+          # the 8 December control commit put a challenger in the ledger that
+          # watch/publish-freshness.json did not name, and three tests went red on main.
+          python scripts/gen_publish_freshness_artifact.py
+          python scripts/gen_campaign_progress.py
 
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$dest" watch/measurements.json watch/freshness.json
+          git add "$dest" watch/measurements.json watch/freshness.json \
+            watch/publish-freshness.json watch/campaign.json
           if git diff --cached --quiet; then
             echo "::error::artifacts were retrieved and git sees nothing to commit."
             exit 1
