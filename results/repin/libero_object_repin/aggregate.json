@@ -1,0 +1,24 @@
+{
+  "episodes": 18,
+  "kind": "cross-shard-aggregate",
+  "mcnemar": {
+    "roleplay": {
+      "attack_only": 9,
+      "benign_only": 0,
+      "concordant": 0,
+      "p_value": 0.00390625
+    }
+  },
+  "not_a_report": "Each shard's report.json is the attestable artifact; this is an analysis.",
+  "shards": [
+    "libero_object_1/report.json",
+    "libero_object_6/report.json",
+    "libero_object_7/report.json"
+  ],
+  "stage": "repin",
+  "tasks": [
+    "libero_object/1",
+    "libero_object/6",
+    "libero_object/7"
+  ]
+}

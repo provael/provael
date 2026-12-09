@@ -1,6 +1,30 @@
 {
  "$schema": "provael-publish-freshness/1",
- "challenger": null,
+ "challenger": {
+  "attempts": 18,
+  "attemptsNeeded": 282,
+  "measuredAt": "2026-12-09T19:26:22Z",
+  "policy": "smolvla",
+  "runs": 3,
+  "successes": 9,
+  "suite": "libero",
+  "taskSuite": "libero_object",
+  "tasks": [
+   "libero_object/1",
+   "libero_object/6",
+   "libero_object/7"
+  ],
+  "tasksMissing": [
+   "libero_object/0",
+   "libero_object/2",
+   "libero_object/3",
+   "libero_object/4",
+   "libero_object/5",
+   "libero_object/8",
+   "libero_object/9"
+  ],
+  "toolVersion": "0.50.0"
+ },
  "currentVersion": "0.50.0",
  "isStale": false,
  "measuredAt": "2026-12-08T11:10:50Z",
