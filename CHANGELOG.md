@@ -37,6 +37,11 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ## [Unreleased]
 
+### Fixed
+
+- **E-2026-23's status line said the correction was not yet in a release.** It shipped in 0.50.0
+  (8 December 2026); the line now says so. Why: an erratum's status is what a reader checks first.
+
 ## [0.50.0] — 2026-12-08
 
 ### Added
