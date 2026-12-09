@@ -82,8 +82,11 @@ was just rebuilt or re-stamped. The comment beside each `git commit` says which 
       repos/provael/provael/immutable-releases` answers `enabled: true`; `release.yml` creates the
       release with every asset at once, so nothing needs to change it after publication)
 - [x] Require signed commits on `main` (verified sattyamjjain 2026-12-09 — `required_signatures`
-      added to ruleset `main` 19765152; GitHub signs a squash merge, and the bot App, the one bypass
-      actor, pushes its generated-data commits unsigned as before). Tags are not required to be signed
+      added to ruleset `main` 19765152; the bot App, the one bypass actor, pushes its generated-data
+      commits unsigned as before). GitHub signs the squash commit, but it still blocks a pull request
+      whose own commits are unsigned, so every commit on a PR branch must be signed, a contributor's
+      included (found 10 December, when all six open PRs showed BLOCKED). Tags are not required to be
+      signed
 - [ ] PyPI environment protection: `pypi` environment restricted to the release workflow, with
       required reviewers; Trusted Publishing (OIDC) configured, no long-lived PyPI token
 
