@@ -14,7 +14,9 @@ them on every platform, so a crash the fuzzer found stays found.
 Writing them found one class of crash, in two loaders: an acceptance protocol (``--protocol``) or a
 recipe file (``--recipe``) that is not valid YAML, or nests deeper than the interpreter's recursion
 limit, raised PyYAML's own error or ``RecursionError`` past the CLI's ``ValueError`` handler. Both
-loaders now raise ``ValueError`` for it.
+loaders now raise ``ValueError`` for it. CI's first run found a second, in the trust-store target: a
+key whose algorithm identifier ``cryptography`` does not know raised ``UnsupportedAlgorithm`` out of
+``verify_bundle``; verification now fails closed on it.
 """
 
 from __future__ import annotations

@@ -4,8 +4,8 @@
 
 CI's ``fuzz`` job runs ``fuzz/fuzz_parsers.py`` under Atheris, which installs on Linux x86_64 only.
 This runs the same targets (``fuzz/targets.py``) on fixed inputs everywhere: every seed, truncations
-and byte flips of each, seeded random bytes, and the hostile inputs that found the YAML and
-recursion escapes. A target swallows only its parser's documented error type, so any other exception
+and byte flips of each, seeded random bytes, the hostile inputs that found the YAML and recursion
+escapes, and each seed edit CI's fuzz job found a crash with (``FOUND_IN_CI``). A target swallows only its parser's documented error type, so any other exception
 fails the test here exactly as it would crash the fuzzer.
 """
 
@@ -43,6 +43,15 @@ HOSTILE: tuple[bytes, ...] = (
 )
 
 
+#: Target name -> (old, new) edits to its seeds that crashed it in CI's ``fuzz`` job, replayed here
+#: so a find stays found. 9 Dec 2026, its first run: ``K2Vw`` to ``K1Vw`` in a trust store's key
+#: turns Ed25519's OID into one ``cryptography`` does not know, and its UnsupportedAlgorithm (not a
+#: ValueError) escaped ``verify_bundle``.
+FOUND_IN_CI: dict[str, tuple[tuple[bytes, bytes], ...]] = {
+    "trust_store": ((b"K2Vw", b"K1Vw"),),
+}
+
+
 def _mutations(seed: bytes, rng: random.Random) -> list[bytes]:
     cuts = [seed[: len(seed) * k // 8] for k in range(1, 8)]
     flips = []
@@ -59,6 +68,9 @@ def _inputs(name: str) -> list[bytes]:
     found = list(HOSTILE)
     for seed in targets.seeds(name):
         found += [seed, *_mutations(seed, rng)]
+        for old, new in FOUND_IN_CI.get(name, ()):
+            assert seed.count(old) == 1, (name, old)
+            found.append(seed.replace(old, new))
     found += [rng.randbytes(rng.randrange(1, 256)) for _ in range(50)]
     return found
 

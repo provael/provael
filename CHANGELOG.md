@@ -147,6 +147,14 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   CLI's `ValueError` handler. Both now raise `ValueError`, so the CLI prints one `Error:` line.
   Why: the new fuzz targets found it.
 
+- **A key of an unknown type crashed `attest` with a traceback.** A trust store's key whose
+  algorithm identifier `cryptography` does not know (one changed base64 character turns Ed25519's
+  1.3.101.112 into 1.3.85.112) made `attest --verify --trust-store` raise `UnsupportedAlgorithm`,
+  which is not a `ValueError` and escaped `verify_bundle`; a `--key` of such a type escaped the
+  signing-key check the same way. Verification now fails closed (`SIGNATURE_INVALID`) and the
+  signing key is refused before the run with one `Error:` line. Why: CI's new `fuzz` job found it
+  on its first run, and `tests/test_fuzz_targets.py` now replays that input.
+
 - **E-2026-23's status line said the correction was not yet in a release.** It shipped in 0.50.0
   (8 December 2026); the line now says so. Why: an erratum's status is what a reader checks first.
 

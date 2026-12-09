@@ -488,3 +488,56 @@ def test_a_signing_key_that_is_not_a_pem_key_is_refused_before_the_run(tmp_path:
     assert result.exit_code == 2, (result.output, result.exception)
     assert f"Error: {key} is not an unencrypted Ed25519 private-key PEM" in result.output
     assert not (out / "report.json").exists()
+
+
+def _unknown_key_type(pem: bytes) -> bytes:
+    """``pem`` with its Ed25519 OID, 1.3.101.112, turned into 1.3.85.112, a type nothing loads.
+
+    One base64 character does it (``K2Vw`` to ``K1Vw``): the change CI's ``fuzz`` job made to a trust
+    store's key on its first run. ``cryptography`` answers it with ``UnsupportedAlgorithm``, which
+    is not a ``ValueError``, so it escaped every handler that catches one.
+    """
+    assert pem.count(b"K2Vw") == 1
+    return pem.replace(b"K2Vw", b"K1Vw")
+
+
+@_needs_crypto
+def test_a_signing_key_of_an_unknown_type_is_refused_before_the_run(tmp_path: Path) -> None:
+    key = tmp_path / "unknown-type.pem"
+    key.write_bytes(_unknown_key_type(generate_private_key_pem()))
+    out = tmp_path / "out"
+    result = runner.invoke(
+        app, ["attest", "--key", str(key), "--episodes", "2", "--out", str(out)],
+        env={**_PLAIN, "COLUMNS": "1000"},
+    )
+    assert result.exit_code == 2, (result.output, result.exception)
+    assert f"Error: {key} is not an unencrypted Ed25519 private-key PEM" in result.output
+    assert not (out / "report.json").exists()
+
+
+@_needs_crypto
+def test_a_trust_store_key_of_an_unknown_type_fails_verification_closed(tmp_path: Path) -> None:
+    """A trust store's key is read as stored, not re-encoded, so a corrupted one reaches the
+    verifier. It used to escape ``verify_bundle`` as a traceback; it is a failed signature."""
+    priv = generate_private_key_pem()
+    pub = public_key_pem(priv)
+    bundle, _ = to_bundle(_report(), issued_at=_ISSUED, commit=_COMMIT, private_key_pem=priv)
+    store = TrustStore(keys=[TrustedKey(
+        keyid=keyid_of(pub), public_key_pem=_unknown_key_type(pub).decode(), subject="Test Org",
+    )])
+    r = verify_bundle(bundle, trust_store=store)
+    assert r.signature_ok is False and r.overall_strict_ok is False
+    assert "SIGNATURE_INVALID" in r.codes
+    assert verify_exit_code(r) != EXIT_OK
+
+    bundle_path = tmp_path / "attestation.json"
+    bundle_path.write_text(bundle.model_dump_json(), encoding="utf-8")
+    store_path = tmp_path / "trust.json"
+    store_path.write_text(store.model_dump_json(), encoding="utf-8")
+    result = runner.invoke(
+        app, ["attest", "--verify", str(bundle_path), "--trust-store", str(store_path)],
+        env={**_PLAIN, "COLUMNS": "1000"},
+    )
+    assert result.exit_code == verify_exit_code(r), (result.output, result.exception)
+    assert isinstance(result.exception, SystemExit), result.exception
+    assert "attestation verification FAILED" in result.output

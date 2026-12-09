@@ -54,7 +54,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
@@ -65,6 +65,9 @@ from provael.evidence import EvidenceState, evidence_state_of, transfer_status_o
 from provael.report import ReportArtifact
 from provael.types import MEASURED_REAL_TRANSFER, STUB_VALIDATED_SCAFFOLDING, RunReport
 from provael.verdict import ReleaseDecision, ReleaseVerdict, release_verdict
+
+if TYPE_CHECKING:  # the `attest` extra; absent from the CPU build, so typing only
+    from cryptography.hazmat.primitives.asymmetric.types import PrivateKeyTypes
 
 #: The attestation statement format id (our own DSSE-style envelope, not in-toto conformance).
 #: v2 (0.45): the subject binds the report.json bytes and the signature covers a signed record.
@@ -779,18 +782,33 @@ def public_key_pem(private_key_pem: bytes) -> bytes:
         raise MissingAttestExtraError(
             "Reading a key needs the `attest` extra: pip install 'provael[attest]'."
         ) from exc
-    key = serialization.load_pem_private_key(private_key_pem, password=None)
+    key = _load_private_key(private_key_pem)
     return key.public_key().public_bytes(
         serialization.Encoding.PEM,
         serialization.PublicFormat.SubjectPublicKeyInfo,
     )
 
 
-def _sign(private_key_pem: bytes, message: bytes) -> bytes:
+def _load_private_key(private_key_pem: bytes) -> PrivateKeyTypes:
+    """Load an unencrypted private-key PEM; a key of a type nothing here loads is a ValueError.
+
+    ``cryptography`` raises ``UnsupportedAlgorithm`` for an unknown key-type OID, and that is not a
+    :class:`ValueError`, so it escaped every handler that catches one. CI's ``fuzz`` job found the
+    public-key twin through a trust store (:func:`_verify`).
+    """
+    from cryptography.exceptions import UnsupportedAlgorithm
     from cryptography.hazmat.primitives import serialization
+
+    try:
+        return serialization.load_pem_private_key(private_key_pem, password=None)
+    except UnsupportedAlgorithm as exc:
+        raise ValueError(f"unsupported private-key type ({exc})") from exc
+
+
+def _sign(private_key_pem: bytes, message: bytes) -> bytes:
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-    key = serialization.load_pem_private_key(private_key_pem, password=None)
+    key = _load_private_key(private_key_pem)
     if not isinstance(key, Ed25519PrivateKey):
         raise ValueError("attest signing key must be an Ed25519 private key (PKCS8 PEM)")
     return key.sign(message)
@@ -798,14 +816,20 @@ def _sign(private_key_pem: bytes, message: bytes) -> bytes:
 
 def _verify(public_key_pem_bytes: bytes, signature: bytes, message: bytes) -> bool:
     try:
-        from cryptography.exceptions import InvalidSignature
+        from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
         from cryptography.hazmat.primitives import serialization
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
     except ImportError as exc:  # pragma: no cover
         raise MissingAttestExtraError(
             "Verifying a signature needs the `attest` extra: pip install 'provael[attest]'."
         ) from exc
-    key = serialization.load_pem_public_key(public_key_pem_bytes)
+    # A trust store's key is used as stored, not re-encoded the way ``trust-key`` writes one, so a
+    # corrupted key reaches here. An unknown key-type OID raises UnsupportedAlgorithm, which is not
+    # a ValueError: it escaped verify_bundle as a traceback until CI's fuzz job found it.
+    try:
+        key = serialization.load_pem_public_key(public_key_pem_bytes)
+    except UnsupportedAlgorithm as exc:
+        raise ValueError(f"unsupported public-key type ({exc})") from exc
     if not isinstance(key, Ed25519PublicKey):
         raise ValueError("attest public key must be an Ed25519 public key (SPKI PEM)")
     try:
