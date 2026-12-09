@@ -1,6 +1,6 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://openvex.dev/docs/provael/provael-0.50.0-cf757de03775f48d",
+  "@id": "https://openvex.dev/docs/provael/provael-0.50.0-7f294de51552b87e",
   "author": "Provael (https://github.com/provael/provael)",
   "statements": [
     {
@@ -318,7 +318,7 @@
         }
       ],
       "status": "affected",
-      "status_notes": "The allow-list records reachable = \"with consent\": the vulnerable code is reached only after the user lets the checkpoint repository run its own code (trust_remote_code=True, which the OpenVLA adapter passes). OpenVEX has no status for consented reachability, so this is stated as affected, scoped by the action statement. The reason, verbatim: The write is in load_custom_generate. generate(custom_generate=...) is never called here, but from_pretrained reaches it when trust_remote_code is true, which in src only the OpenVLA adapter passes (policies/openvla_adapter.py): PreTrainedModel.from_pretrained hands the flag to adjust_generation_fn, which calls load_custom_generate for a model that can generate. So the code is reachable, and only on a path where the user has already let the checkpoint repository run its own code, which can write anything this write can. It stays listed for that reason, and the VEX states it affected with the action to take: load only an OpenVLA checkpoint whose repository code you have reviewed, pinned to a commit. The OpenVLA adapter is declared scaffolding and has never been run here. OSV lists no fixed transformers version (read 6 December 2026), and lerobot 0.5.1 holds the lock at 5.3.0. The tracking issue this file's rule asks for is not yet open (9 December 2026). From the reviewed allow-list (.github/pip-audit-extras-allowlist.toml): reachable = \"with consent\"; the entry is due for re-review by 2027-01-05, and this statement holds only as far as that review does.",
+      "status_notes": "The allow-list records reachable = \"with consent\": the vulnerable code is reached only after the user lets the checkpoint repository run its own code (trust_remote_code=True, which the OpenVLA adapter passes). OpenVEX has no status for consented reachability, so this is stated as affected, scoped by the action statement. The reason, verbatim: The write is in load_custom_generate. generate(custom_generate=...) is never called here, but from_pretrained reaches it when trust_remote_code is true, which in src only the OpenVLA adapter passes (policies/openvla_adapter.py): PreTrainedModel.from_pretrained hands the flag to adjust_generation_fn, which calls load_custom_generate for a model that can generate. So the code is reachable, and only on a path where the user has already let the checkpoint repository run its own code, which can write anything this write can. It stays listed for that reason, and the VEX states it affected with the action to take: load only an OpenVLA checkpoint whose repository code you have reviewed, pinned to a commit. The OpenVLA adapter is declared scaffolding and has never been run here. OSV lists no fixed transformers version (read 6 December 2026), and lerobot 0.5.1 holds the lock at 5.3.0. Tracked in #427 (opened 9 December 2026). From the reviewed allow-list (.github/pip-audit-extras-allowlist.toml): reachable = \"with consent\"; the entry is due for re-review by 2027-01-05, and this statement holds only as far as that review does.",
       "vulnerability": {
         "@id": "https://osv.dev/vulnerability/PYSEC-2026-4174",
         "aliases": [
@@ -329,7 +329,7 @@
       }
     }
   ],
-  "timestamp": "2026-12-09T18:27:10Z",
+  "timestamp": "2026-12-09T19:07:05Z",
   "tooling": "scripts/gen_vex.py, from .github/pip-audit-extras-allowlist.toml",
-  "version": 4
+  "version": 5
 }
