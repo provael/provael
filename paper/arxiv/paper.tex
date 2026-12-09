@@ -328,8 +328,8 @@ Compute: the fit and the re-run each run as ten shards, one
 task per shard, on single L4 GPUs hosted by Modal; each shard writes a report, which
 \texttt{provael attest} can sign, and an execution manifest bound to it by digest. The planning
 step prints a billed ceiling before dispatch, about \$20 for each, from ten shards at a 2.5-hour
-timeout (D7). The fit's shards ran for about 20.6 GPU-hours and the re-run's for about 11.6, about
-\$16.5 and \$9.3 at the \$0.7992 an hour that step prices an L4 at. % C2, C1, D7
+timeout (D7). The fit's shards ran for about 20.6 GPU-hours and the re-run's for about 11.6:
+about \$16.5 and \$9.3 at the planning step's L4 rate of \$0.7992 an hour. % C2, C1, D7
 
 % Still pending after proof 1: C1's NOTES say the pi0.5 leg was not run (the round's GPU budget
 % covered the calibrate and control stages). Filled by a run under its own fit, or by a sentence.
@@ -375,8 +375,8 @@ attack and the floor from the five-seed headline run, the controls from the thre
 run, provael 0.41.2). Right: the re-run, calibrated box, five seeds, scenes pinned to states 45 to
 49, Wilson 95\% and task-clustered 95\% intervals in percent, exact McNemar against \arm{none}
 (\arm{roleplay}'s 28 discordant pairs all went one way), Holm across the five arms tested against
-\arm{none}. The clustered interval
-for \arm{none} declines to answer, because every task scored the same.}
+\arm{none}. The clustered interval for \arm{none} declines to answer, because every task scored
+the same.}
 \label{tab:results}
 % Left column: U1 (none, roleplay) and U2 (controls). Right columns: C1.
 \setlength{\tabcolsep}{4pt}
@@ -527,8 +527,7 @@ Zenodo under the concept DOI 10.5281/zenodo.21984184. Each run directory holds e
 report and execution manifest, the aggregate and the generated tables, and the fits are committed
 in the same repository. The project keeps a public errata log, and the
 corrections this paper cites (E-2026-03, E-2026-08, E-2026-12, E-2026-19, E-2026-21, E-2026-23) are
-entries in
-it. Results for this paper: the re-run in
+entries in it. Results for this paper: the re-run in
 \texttt{results/smolvla\_libero\_object\_calibrated\_control\_2026-12-08} and the fits in
 \texttt{results/calibration/libero\_object\_calibrate\_2026-12-08}, both measured with release
 0.49.0; release 0.50.0 ships the fits in the package and moves the published headline to the re-run
