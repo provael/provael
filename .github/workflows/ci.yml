@@ -239,6 +239,64 @@ jobs:
       - name: Check distribution metadata
         run: uvx twine==7.0.0 check dist/*
 
+  # The wheel built twice from this commit, with SOURCE_DATE_EPOCH set to the commit time and the
+  # second build in another time zone, must be byte-identical: otherwise nobody can rebuild a release
+  # from its tag and compare it with what PyPI serves. Builds only; publishing is release.yml's job.
+  reproducible-wheel:
+    name: reproducible wheel (two builds, one sha256)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          # The script reads SOURCE_DATE_EPOCH from HEAD's commit time, which a shallow clone has.
+
+      - name: Install uv (pinned Python 3.12)
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.12"
+
+      - name: Build twice and compare
+        run: python3 scripts/check_reproducible_wheel.py
+
+  # Coverage-guided fuzzing of six parsers that read a file a user hands Provael (fuzz/targets.py):
+  # report.json, a calibration, an acceptance protocol, a recipe, an attestation bundle and a trust
+  # store. Atheris has Linux x86_64 wheels only, which this runner is, and the dev group installs it
+  # there alone. Five seconds a target keeps the job near a minute. tests/test_fuzz_targets.py, in
+  # the `check` job, replays the same targets on fixed inputs on every platform, so a crash found
+  # here becomes a regression test there.
+  fuzz:
+    name: fuzz the file parsers (Atheris, 5 s a target)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install uv (pinned Python 3.12)
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.12"
+
+      - name: Sync core + dev (Atheris included on Linux x86_64)
+        run: uv sync --locked
+
+      - name: Fuzz each target
+        shell: bash
+        run: |
+          set -euo pipefail
+          for target in $(uv run --no-sync python fuzz/targets.py); do
+            echo "::group::$target"
+            uv run --no-sync python fuzz/fuzz_parsers.py "$target" -max_total_time=5
+            echo "::endgroup::"
+          done
+
   # The CPU core on macOS. docs/quickstart.md says the CPU core, every CPU attack and all evidence
   # output are cross-platform, with LIBERO alone Linux-gated, and every other job in this file runs
   # on ubuntu-latest, so nothing exercised that sentence on a Mac. One job, one interpreter, no

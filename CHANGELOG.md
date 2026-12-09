@@ -53,6 +53,18 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   register gains its row. Why: the sample a buyer was pointed at still rendered the superseded,
   uncalibrated run (E-2026-23).
 
+- **Fuzz targets for six parsers that read a user's file, and a reproducible-wheel check.**
+  `fuzz/targets.py` holds six targets (`report.json`, a calibration, an acceptance protocol, a
+  recipe, an attestation bundle, a trust store), each swallowing only its parser's documented error.
+  CI's new `fuzz` job runs each under Atheris for five seconds (`fuzz/fuzz_parsers.py`); Atheris
+  joins the `dev` group on Linux x86_64 only, the one platform it ships wheels for, and
+  `tests/test_fuzz_targets.py` replays the same targets on fixed inputs everywhere. CI's new
+  `reproducible-wheel` job, also `make check-reproducible-wheel`, builds the wheel twice with
+  `SOURCE_DATE_EPOCH` at the commit time, the second in another time zone, and fails unless the two
+  sha256 digests match. `docs/maintainers/scorecard.md` explains both, and corrects its claim that
+  Scorecard does not count Python fuzzing (v5.7.0 looks for `import atheris`). Why: OpenSSF's
+  Fuzzing check read 0, and nothing showed the wheel was a function of its source.
+
 ### Changed
 
 - **The scheduled campaign is re-planned for the calibrated predicate, and stays paused.**
@@ -116,6 +128,12 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   2026/2274) and no standard on accuracy, robustness or cybersecurity, with links to the two
   Commission pages that list them. No other undated year-end promise was found in the repository.
   Why: a date with no source and no "as of" goes stale on its own.
+
+- **A protocol or recipe file that was not valid YAML crashed the CLI with a traceback.**
+  `AcceptanceProtocol.load` (`--protocol`) and `load_recipe` (`--recipe path.yml`) let PyYAML's own
+  errors, and a `RecursionError` from input nested past the interpreter's limit, escape past the
+  CLI's `ValueError` handler. Both now raise `ValueError`, so the CLI prints one `Error:` line.
+  Why: the new fuzz targets found it.
 
 - **E-2026-23's status line said the correction was not yet in a release.** It shipped in 0.50.0
   (8 December 2026); the line now says so. Why: an erratum's status is what a reader checks first.

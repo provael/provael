@@ -25,7 +25,7 @@ below.
 | Branch-Protection | 4 | No |
 | Contributors | 3 | No |
 | Code-Review | 0 | No |
-| Fuzzing | 0 | No |
+| Fuzzing | 0 | No; fuzz targets were added separately, below |
 | Vulnerabilities | 0 | No |
 
 ## Signed-Releases: 8
@@ -102,9 +102,31 @@ qualified maintainer exists, which is also when the review rows above can be swi
 
 ## Fuzzing: 0
 
-**Scorecard read:** "no fuzzer integrations found". Scorecard looks for OSS-Fuzz, ClusterFuzzLite, Go
-fuzz functions, and property-based testing libraries for Haskell, JavaScript and TypeScript, Erlang,
-C# and F#; Python is not on its list. Fuzzing is a separate item and not part of this change.
+**Scorecard read:** "no fuzzer integrations found". That run predates the fuzz targets below.
+
+Scorecard v5.7.0 does count Python fuzzing. Beside OSS-Fuzz, ClusterFuzzLite, Go fuzz functions and
+the property-based testing libraries of several languages, its Fuzzing check looks for
+`import atheris` in a `.py` file when Python is one of the repository's prominent languages
+(`checks/raw/fuzzing.go`). This page said before that Python was not on its list, which was wrong.
+
+**The targets.** `fuzz/targets.py` holds six, for parsers that read a file a user hands Provael:
+`report.json`, a calibration, an acceptance protocol, a recipe, an attestation bundle and a
+trust store. Each swallows only the error type its parser documents, so any other exception is a
+crash. CI's `fuzz` job runs each under Atheris for five seconds (`fuzz/fuzz_parsers.py`) on Linux
+x86_64, the only platform Atheris publishes wheels for, which is also why the `dev` group installs it
+there alone. `tests/test_fuzz_targets.py` replays the same targets on fixed inputs in the main test
+job on every platform, so a crash the fuzzer finds becomes a regression test. Writing the targets
+found one class of crash: a protocol or recipe file that was not valid YAML, or nested past the
+recursion limit, escaped the CLI as a traceback instead of an `Error:` line. Both loaders now raise
+`ValueError` for it. Five seconds a target is a smoke test, not a fuzzing campaign; a longer run is
+`uv run python fuzz/fuzz_parsers.py <target> -max_total_time=600` on a Linux x86_64 machine.
+
+**Beside it, a reproducible wheel.** Scorecard has no check for this. CI's `reproducible-wheel` job,
+and `make check-reproducible-wheel` locally, builds the wheel twice from the commit with
+`SOURCE_DATE_EPOCH` set to the commit time, the second build in another time zone, and fails unless
+the two sha256 digests match (`scripts/check_reproducible_wheel.py`). That shows the build is a
+function of the source on one runner with one hatchling. A rebuild elsewhere, with another
+build-backend version, is a separate question it does not answer.
 
 ## Vulnerabilities: 0
 

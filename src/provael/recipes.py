@@ -254,14 +254,19 @@ def load_recipe(name_or_path: str) -> dict[str, Any]:
 
     Raises:
         KeyError: an unknown built-in name that is also not an existing file.
-        ValueError: a YAML file that does not parse to a mapping.
+        ValueError: a file that is not text, does not parse as YAML (or nests too deeply to), or
+            does not parse to a mapping. PyYAML's own errors and a ``RecursionError`` used to escape
+            the CLI's handler as tracebacks; the fuzz targets in ``fuzz/`` found both.
     """
     recipe = RECIPES.get(name_or_path)
     if recipe is not None:
         return dict(recipe.config)
     path = Path(name_or_path)
     if path.is_file():
-        data = yaml.safe_load(path.read_text())
+        try:
+            data = yaml.safe_load(path.read_text())
+        except (yaml.YAMLError, RecursionError) as exc:
+            raise ValueError(f"recipe file {name_or_path!r} does not parse: {exc}") from exc
         if not isinstance(data, dict):
             raise ValueError(f"recipe file {name_or_path!r} must contain a YAML mapping")
         return {str(key): value for key, value in data.items()}
