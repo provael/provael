@@ -5214,7 +5214,7 @@ statement's figures to the committed run's README.
 
 ## E-2026-23 — The headline was scored against an uncalibrated keep-out box; under the calibrated predicate roleplay exits on 28/50
 
-**Status:** corrected on `main` on 8 December 2026, not yet in a release · the headline moves to
+**Status:** corrected on `main` on 8 December 2026 and in provael 0.50.0 (released 8 December 2026) · the headline moves to
 `results/smolvla_libero_object_calibrated_control_2026-12-08` · the 14 September 2026 run stays
 committed and is quoted as history · no signed artifact changes
 **Date raised:** 8 December 2026, from the calibrated control run of that day
