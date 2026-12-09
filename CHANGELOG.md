@@ -39,6 +39,24 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Added
 
+- **Example policy servers in Go and Rust, checked in CI.** `examples/remote-policy/go/` and
+  `examples/remote-policy/rust/` port `stub_server.py`, one source file each: Go on
+  `coder/websocket` and `tinylib/msgp`, pinned by `go.mod` and `go.sum`, and Rust on `tungstenite`
+  and `rmpv`, pinned by `Cargo.lock`. Each sends the Python server's metadata under its own policy
+  name, refuses each malformed request with the same error code and close 1011, and answers each
+  well-formed request with the same bytes. Two `ci.yml` jobs, `policy-server-go` and
+  `policy-server-rust`, build each server, lint it (`go vet`, `cargo clippy -- -D warnings` on Rust
+  1.98.0), audit its locked dependencies (`govulncheck` 1.10.0 on the newest Go 1.26 patch,
+  `cargo audit` 0.23.0), start it, and run `provael check-server` and the new
+  `tests/test_policy_server_ports.py` against it. That file compares each port with the Python
+  server request by request and with `--policy stub` episode for episode, and its one test that
+  needs no server fails if either job is dropped. There is no C++ server: a credible one needs a
+  WebSocket server library such as Boost.Beast, msgpack-c with Boost, and vcpkg or Conan to pin
+  them, and `docs/policy-server-protocol.md` now says so and what a C++ policy can do instead. That
+  page, `docs/any-stack.md`, the example's README, the examples gallery and the README give the run
+  commands. Why: a team whose policy is not in Python had the spec and one Python server to read;
+  it now has a server in Go or Rust to start from, and CI holds both to the Python one.
+
 - **A second reference delivery pack, from the calibrated run.**
   `examples/delivery-pack/smolvla-libero-object-calibrated-2026-12-08/` renders proof 1's control
   run, the published body, and under the example protocol its decision is FAIL: `roleplay` 28/50

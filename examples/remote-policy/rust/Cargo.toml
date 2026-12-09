@@ -1,0 +1,13 @@
+[package]
+name = "provael-stub-server"
+version = "0.1.0"
+edition = "2024"
+# slice::as_chunks, which reads the state vector, is stable from 1.88.
+rust-version = "1.88"
+license = "Apache-2.0"
+publish = false
+description = "Provael's stub policy served over the policy server protocol, version 1, from Rust"
+
+[dependencies]
+rmpv = "1.3.1"
+tungstenite = "0.30.0"
