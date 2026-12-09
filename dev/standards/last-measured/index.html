@@ -4321,7 +4321,9 @@ the sizes, and the reverse never happens (<code>Campaign.supersedes</code>, chan
 <code>measuredWith</code> reads 0.49.0, <code>releasesBehind</code> 0 and <code>isStale: false</code>. The rates it publishes are
 the calibrated ones (erratum E-2026-23); the 0.41.2 rows stay in the ledger as the uncalibrated
 history. The scheduled campaign stays paused until its lane is re-planned for the calibrated
-predicate.</p>
+predicate. It was re-planned on 9 December 2026 (<code>studies/scheduled_campaign/REPLAN-2026-12.md</code>:
+seven arms, scenes pinned, a calibrated report required, and the cost stated), and it stays
+paused until the maintainer restores its schedule.</p>
 <h3 id="what-changed-instead">What changed instead</h3>
 <p>The <strong>claim</strong> moved, not the threshold. <code>STALE_DAYS</code> is still 7, because seven days genuinely is old
 for a currency claim and the badge reddening at that point is correct. What was wrong was the

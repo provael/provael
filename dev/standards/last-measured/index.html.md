@@ -268,7 +268,9 @@ the sizes, and the reverse never happens (`Campaign.supersedes`, changed in the 
 `measuredWith` reads 0.49.0, `releasesBehind` 0 and `isStale: false`. The rates it publishes are
 the calibrated ones (erratum E-2026-23); the 0.41.2 rows stay in the ledger as the uncalibrated
 history. The scheduled campaign stays paused until its lane is re-planned for the calibrated
-predicate.
+predicate. It was re-planned on 9 December 2026 (`studies/scheduled_campaign/REPLAN-2026-12.md`:
+seven arms, scenes pinned, a calibrated report required, and the cost stated), and it stays
+paused until the maintainer restores its schedule.
 
 ### What changed instead
 

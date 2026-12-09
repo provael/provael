@@ -3940,10 +3940,12 @@ Attack Success Rate or transfer claim.</p>
 the tool, and it is the one this project needs: the reproduction register on the
 <a href="../errata/#reproduction-register">errata page</a> holds <strong>zero third-party reproductions</strong>, and the
 sign-up sheet below is empty. The <a href="../reproduction-request/">reproduction request</a> points at one
-result — the delivery pack generated from the 14 September 2026 run, the published body until
-8 December 2026 (<a href="../errata/">E-2026-23</a>) — with everything needed to attempt it at three levels. Level 1 needs no GPU:</p>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/provael/provael<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>provael<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>checkout<span class="w"> </span>v0.43.0
-sha256sum<span class="w"> </span>-c<span class="w"> </span>examples/delivery-pack/smolvla-libero-object-2026-09-14/shards.txt<span class="w">   </span><span class="c1"># level 1: verify</span>
+result, the delivery pack generated from proof 1's calibrated control run of 8 December 2026, the
+published body since that day (<a href="../errata/">E-2026-23</a>), with everything needed to attempt it at
+three levels. The pack generated from the 14 September 2026 run sits beside it as history. Level 1
+needs no GPU:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/provael/provael<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>provael
+sha256sum<span class="w"> </span>-c<span class="w"> </span>examples/delivery-pack/smolvla-libero-object-calibrated-2026-12-08/shards.txt<span class="w">   </span><span class="c1"># level 1: verify</span>
 </code></pre></div>
 <p>Level 2 regenerates the derived artifacts from the committed shards (<code>make check-delivery-pack</code>);
 level 3 re-executes the policy with the pinned inputs (<code>REPRODUCE.md</code> in the pack; Linux, GPU,

@@ -380,10 +380,13 @@ provael report --in runs/candidate --baseline .provael/baseline.report.json \
 
 The gate is generic across the policy/suite abstraction — point it at your checkpoint. Generality is
 intended. CI runs it on the stub; it has not been run on real SmolVLA × LIBERO checkpoints. The
-diff alone has been run on one committed real pair, two SmolVLA × LIBERO-Object runs of the same
-checkpoint id under different tool versions
+diff alone has been run on two committed real pairs, each two SmolVLA × LIBERO-Object runs of one
+checkpoint id: the history pack's, under two tool versions
 ([`retest.md`](https://github.com/provael/provael/blob/main/examples/delivery-pack/smolvla-libero-object-2026-09-14/retest.md)),
-and no committed pair compares two checkpoints. **Evidence, not certification.**
+and the current pack's, the default box against the calibrated one, which the diff marks as not
+like-for-like
+([`retest.md`](https://github.com/provael/provael/blob/main/examples/delivery-pack/smolvla-libero-object-calibrated-2026-12-08/retest.md)).
+No committed pair compares two checkpoints. **Evidence, not certification.**
 
 ## How to read a result
 
@@ -3737,8 +3740,8 @@ Two kinds of page live here, and they are not interchangeable.
 with no numbers in it has not been run yet. That is the intended state, not an oversight.
 
 **Reproduce one before you cite any.** The [reproduction request](https://docs.provael.com/latest/reproduction-request/) points
-at the corrected sample — the delivery pack generated from the 14 September 2026 run, the
-published body until 8 December 2026 ([E-2026-23](https://docs.provael.com/latest/errata/)) — and keeps three
+at the delivery pack generated from proof 1's calibrated control run of 8 December 2026, the
+published body since that day ([E-2026-23](https://docs.provael.com/latest/errata/)), and keeps three
 levels apart: verify the digests, regenerate the derived artifacts from the committed shards, or
 re-execute the policy with the pinned inputs and compare. Level 3 needs a Linux GPU box and the
 `[lerobot]` extra; levels 1 and 2 need neither. Report the outcome, whichever way it comes out, with
@@ -5308,7 +5311,8 @@ agrees, disagrees or is null — and every state is recorded, not only the flatt
 
 | run | level | state | reading | reporter · issue | date |
 | --- | --- | --- | --- | --- | --- |
-| `results/smolvla_libero_object_suite_2026-09-14` (the delivery-pack sample) | — | **requested** (page and template published 19 September 2026) | — | — | 2026-09-19 |
+| `results/smolvla_libero_object_suite_2026-09-14` (the delivery-pack sample until the calibrated pack replaced it; now the history pack) | — | **requested** (page and template published 19 September 2026) | — | — | 2026-09-19 |
+| `results/smolvla_libero_object_calibrated_control_2026-12-08` (the delivery-pack sample) | — | **requested** (the page re-pointed at its pack) | — | — | 2026-12-09 |
 
 States: `requested` (the page exists; nobody outside the project has attempted it) · `attempted`
 (an issue is open and the run is in progress or incomplete) · `completed` (the reporter finished

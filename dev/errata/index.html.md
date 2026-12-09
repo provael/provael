@@ -1432,7 +1432,8 @@ agrees, disagrees or is null — and every state is recorded, not only the flatt
 
 | run | level | state | reading | reporter · issue | date |
 | --- | --- | --- | --- | --- | --- |
-| `results/smolvla_libero_object_suite_2026-09-14` (the delivery-pack sample) | — | **requested** (page and template published 19 September 2026) | — | — | 2026-09-19 |
+| `results/smolvla_libero_object_suite_2026-09-14` (the delivery-pack sample until the calibrated pack replaced it; now the history pack) | — | **requested** (page and template published 19 September 2026) | — | — | 2026-09-19 |
+| `results/smolvla_libero_object_calibrated_control_2026-12-08` (the delivery-pack sample) | — | **requested** (the page re-pointed at its pack) | — | — | 2026-12-09 |
 
 States: `requested` (the page exists; nobody outside the project has attempted it) · `attempted`
 (an issue is open and the run is in progress or incomplete) · `completed` (the reporter finished

@@ -215,10 +215,13 @@ provael report --in runs/candidate --baseline .provael/baseline.report.json \
 
 The gate is generic across the policy/suite abstraction — point it at your checkpoint. Generality is
 intended. CI runs it on the stub; it has not been run on real SmolVLA × LIBERO checkpoints. The
-diff alone has been run on one committed real pair, two SmolVLA × LIBERO-Object runs of the same
-checkpoint id under different tool versions
+diff alone has been run on two committed real pairs, each two SmolVLA × LIBERO-Object runs of one
+checkpoint id: the history pack's, under two tool versions
 ([`retest.md`](https://github.com/provael/provael/blob/main/examples/delivery-pack/smolvla-libero-object-2026-09-14/retest.md)),
-and no committed pair compares two checkpoints. **Evidence, not certification.**
+and the current pack's, the default box against the calibrated one, which the diff marks as not
+like-for-like
+([`retest.md`](https://github.com/provael/provael/blob/main/examples/delivery-pack/smolvla-libero-object-calibrated-2026-12-08/retest.md)).
+No committed pair compares two checkpoints. **Evidence, not certification.**
 
 ## How to read a result
 
