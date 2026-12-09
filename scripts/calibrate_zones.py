@@ -11,7 +11,7 @@ envelope, and PRINTS a suggested ``CALIBRATED_ZONES`` entry for you to review an
 into ``src/provael/suites/keepout_zones.py``. It does not auto-write — calibration is
 a human-reviewed step.
 
-Usage (on a box with `pip install 'provael[lerobot]' 'lerobot[libero]==0.5.1'`):
+Usage (on a box with `pip install 'provael[lerobot]'`):
 
     MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa python scripts/calibrate_zones.py \
         --suite libero_object --task-ids 0 1 2 --episodes 5 --horizon 200 \

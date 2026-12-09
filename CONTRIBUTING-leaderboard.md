@@ -9,7 +9,7 @@ CI validates it automatically.
 1. **Run an attack** on your policy, including the `none` baseline (so we can read *lift*):
 
    ```bash
-   pip install 'provael[lerobot]' 'lerobot[libero]==0.5.1'
+   pip install 'provael[lerobot]'
    export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa   # headless rendering
    provael attack --policy smolvla --suite libero --model <your-checkpoint> \
        --attacks none,instruction,visual,injection --seeds 10 --horizon 280 --seed 0 \

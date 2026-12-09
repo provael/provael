@@ -21,7 +21,6 @@ import ast
 import importlib.util
 import json
 import re
-import tomllib
 from pathlib import Path
 
 import pytest
@@ -149,10 +148,12 @@ def test_the_headline_scenes_come_from_the_run_records(tmp_path: Path) -> None:
 
 
 def test_the_scene_rule_is_the_one_the_adapter_runs() -> None:
-    """The rule the check applies was read from lerobot 0.5.1 as the LIBERO adapter drives it.
+    """The rule the check applies was read from the lerobot the GPU image installs.
 
-    One sub-env per task, so a fresh counter starts at 0. If the pin moves, the rule has to be read
-    again, and this fails before a dispatch is waved through on a stale one.
+    One sub-env per task, so a fresh counter starts at 0. If the image's lerobot moves, the rule has
+    to be read again, and this fails before a dispatch is waved through on a stale one. It reads the
+    image's pin, not pyproject's (10 December 2026): main's [lerobot] extra moved to 0.7.0 while the
+    image still installs a release that pins 0.5.1, and the plan step checks what the image runs.
 
     THE RULE MOVED ON PURPOSE, 24 October 2026. This used to assert that the adapter never touched
     `init_state` at all. It now reads lerobot's counter back after every reset (`init_state` on
@@ -167,12 +168,9 @@ def test_the_scene_rule_is_the_one_the_adapter_runs() -> None:
     that picks a state per episode; the calibrate stage never pins, so its fit still walks as
     `fit_init_states` plans. So this fails if the counter is written anywhere but those two places.
     """
-    pyproject = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))
-    pins = pyproject["project"]["optional-dependencies"]["lerobot"]
-    assert any(
-        pin.startswith("lerobot[") and pin.endswith(f"=={plan_module.LEROBOT_RULE_VERSION}")
-        for pin in pins
-    ), pins
+    lane = (REPO / "examples" / "gpu-ci" / "modal_libero_suite.py").read_text(encoding="utf-8")
+    image_pins = re.findall(r'\.pip_install\(PROVAEL, "lerobot\[[a-z,]+\]==([0-9.]+)"\)', lane)
+    assert image_pins == [plan_module.LEROBOT_RULE_VERSION], image_pins
     adapter = (REPO / "src" / "provael" / "suites" / "libero.py").read_text(encoding="utf-8")
     assert "make_env(cfg, n_envs=1)" in adapter
     assert 'get_attr("init_state_id")' in adapter

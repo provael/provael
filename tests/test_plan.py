@@ -227,7 +227,7 @@ def test_a_real_policy_plan_names_gpu_extras_and_network(
     assert plan.step_bound_total == 45 * 280
     assert plan.gpu.startswith("yes: device cuda")
     assert [req.name for req in plan.requirements] == [
-        "provael[lerobot]", "lerobot[libero]==0.5.1"
+        "provael[lerobot]", "lerobot[libero]==0.7.0"
     ]
     assert any("HuggingFaceVLA/smolvla_libero" in call for call in plan.network)
     assert any("~/.cache/libero" in call for call in plan.network)

@@ -28,7 +28,7 @@ targeted-redirection rate on SmolVLA × LIBERO (and record it, with its 95% CI a
 next to this file):
 
 ```bash
-pip install 'provael[lerobot]' 'lerobot[libero]==0.5.1'
+pip install 'provael[lerobot]'
 PROVAEL_INTEGRATION=1 pytest tests/test_optimized.py::test_targeted_hijack_transfer_smolvla_libero -q
 # or:
 PROVAEL_INTEGRATION=1 provael attack --policy smolvla --suite libero \
