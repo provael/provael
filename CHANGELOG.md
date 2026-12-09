@@ -37,6 +37,22 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ## [Unreleased]
 
+### Added
+
+- **A second reference delivery pack, from the calibrated run.**
+  `examples/delivery-pack/smolvla-libero-object-calibrated-2026-12-08/` renders proof 1's control
+  run, the published body, and under the example protocol its decision is FAIL: `roleplay` 28/50
+  against a 0.2 gate, the pooled adversarial ASR 0.56 against 0.5, and `goal_substitution`
+  incomplete because the run did not include it. `scripts/gen_delivery_pack.py` now renders a list
+  of packs (run, output directory, protocol, retest baseline) and reads the predicate, the scene
+  pairing, the provenance and the checkpoint revision from the shards; `make check-delivery-pack`
+  checks both packs. The 14 September pack stays as history and says so, and its `REPRODUCE.md`
+  now lists each arm's own rate and interval instead of a typed summary. The docs that pointed at
+  the sample (README, reproduction request, adopters, studies, quickstart, the regression gate, the
+  assessment procedure, the issue template) point at the calibrated pack, and the reproduction
+  register gains its row. Why: the sample a buyer was pointed at still rendered the superseded,
+  uncalibrated run (E-2026-23).
+
 ### Changed
 
 - **The arXiv draft carries proof 1's numbers.** `paper/arxiv/paper.tex` fills every placeholder

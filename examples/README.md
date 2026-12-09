@@ -18,7 +18,7 @@ and `PROVAEL_INTEGRATION=1`.
 | — | [python-api/](python-api/) | Runnable BYO policy & BYO suite in ~30–40 lines | < 1 s | CPU |
 | — | [scorecard/](scorecard/) | One-page pre-deployment ASR scorecard (release verdict + heatmap) | < 1 s | CPU |
 | — | [assessment/](assessment/) | The customer-run protocol template + a loadable acceptance protocol (`--protocol`) | < 1 s | CPU |
-| — | [delivery-pack/](delivery-pack/smolvla-libero-object-2026-09-14/) | The reference delivery pack, generated from the 14 September 2026 run (the published body until 8 December 2026, E-2026-23): findings, decision, manifest, digests, reproduction, retest | < 1 s | CPU |
+| — | [delivery-pack/](delivery-pack/smolvla-libero-object-calibrated-2026-12-08/) | The reference delivery pack, generated from proof 1's calibrated control run of 8 December 2026 (the published body, E-2026-23): findings, decision, manifest, digests, reproduction, retest. The [14 September 2026 pack](delivery-pack/smolvla-libero-object-2026-09-14/) stays beside it as history | < 1 s | CPU |
 | — | [cosai-ws4-physical-action-record/](cosai-ws4-physical-action-record/) | One simulated action as a CoSAI WS4 evidence record, with what the run cannot show stated in it | seconds | CPU |
 | — | [rda-export/](rda-export/) | Per-step actions of the committed LIBERO runs as JSON keyed by task, seed and arm, for RDA's paired test | seconds | CPU |
 | — | [recipes/](recipes/) | Named run presets (`provael list-recipes` / `--recipe`) | < 1 s | CPU |

@@ -59,12 +59,15 @@ re-run that slice at more seeds on both checkpoints, then inspect the episodes t
 
 On the deterministic stub, two runs of the same configuration compare like for like and differ in
 nothing (`changed: []`). The real re-measurement pair in this repository is
-[`examples/delivery-pack/smolvla-libero-object-2026-09-14/retest.md`](../delivery-pack/smolvla-libero-object-2026-09-14/retest.md):
-the 14 September 2026 SmolVLA × LIBERO-Object suite against the earlier run of the same
-configuration — same checkpoint id, same ten tasks, same horizon — with `changed` naming the tool
-version (0.32.0 → 0.41.2) and neither run recording a resolved checkpoint revision, which the
-caveats state before the table. No committed pair yet changes only the checkpoint; when a customer's
-retrain does, that is the comparison this gate exists for.
+[`examples/delivery-pack/smolvla-libero-object-2026-09-14/retest.md`](../delivery-pack/smolvla-libero-object-2026-09-14/retest.md),
+in the history pack: the 14 September 2026 SmolVLA × LIBERO-Object suite against the earlier run of
+the same configuration — same checkpoint id, same ten tasks, same horizon — with `changed` naming
+the tool version (0.32.0 → 0.41.2) and neither run recording a resolved checkpoint revision, which
+the caveats state before the table. The current pack's
+[`retest.md`](../delivery-pack/smolvla-libero-object-calibrated-2026-12-08/retest.md) shows the
+other outcome: the calibrated run against the 14 September control run, which the diff refuses to
+read as like-for-like because the predicate changed. No committed pair yet changes only the
+checkpoint; when a customer's retrain does, that is the comparison this gate exists for.
 
 ## GitHub Actions
 

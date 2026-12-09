@@ -60,7 +60,7 @@ What leaves is the delivery pack and nothing under it: `report.json`, `report.md
 `report.decision.json` (the verdict under the agreed protocol), the scorecard, the evidence
 manifest, the execution manifest(s), the attestation bundle (signed with the operator's key when
 asked, digest-only otherwise), and the reproduction notes — the shape in
-[`examples/delivery-pack/`](https://github.com/provael/provael/blob/main/examples/delivery-pack/smolvla-libero-object-2026-09-14/README.md).
+[`examples/delivery-pack/`](https://github.com/provael/provael/blob/main/examples/delivery-pack/smolvla-libero-object-calibrated-2026-12-08/README.md).
 Every file is listed with its sha256 in a manifest sent alongside, so the customer can tell a
 complete pack from a truncated one. The trial ledger (`ledger.jsonl`) and any video clips are shared
 only if the protocol says so; they contain the customer's rendered frames.

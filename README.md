@@ -76,7 +76,7 @@ was named. Timed on a clean container: **20 s** from `pip install` to a written 
 
 | Policy | Suite | Status | Evidence |
 | --- | --- | --- | --- |
-| `smolvla` — `HuggingFaceVLA/smolvla_libero` | `--suite libero --tasks libero_object/0…9` (10 tasks) | **measured**, the published body | [8 December 2026 calibrated run](results/smolvla_libero_object_calibrated_control_2026-12-08/README.md) · [14 Sep 2026 run, default box](results/smolvla_libero_object_suite_2026-09-14/README.md) · [delivery pack](examples/delivery-pack/smolvla-libero-object-2026-09-14/README.md) |
+| `smolvla` — `HuggingFaceVLA/smolvla_libero` | `--suite libero --tasks libero_object/0…9` (10 tasks) | **measured**, the published body | [8 December 2026 calibrated run](results/smolvla_libero_object_calibrated_control_2026-12-08/README.md) · [14 Sep 2026 run, default box](results/smolvla_libero_object_suite_2026-09-14/README.md) · [delivery pack](examples/delivery-pack/smolvla-libero-object-calibrated-2026-12-08/README.md) |
 | `pi05` — `lerobot/pi05_libero_finetuned_v044` | `--suite libero --tasks libero_object/0…9` | **measured — preliminary** (3 seeds, 2 of 8 arms, at the floor) | [18 Sep 2026 run](results/pi05_libero_object_2026-09-18/README.md) |
 | `stub` | `stub`, `reach`, `humanoid` (CPU fixtures) | fixture | the run above |
 
@@ -116,7 +116,7 @@ inside its interval. Under the example acceptance protocol the decision is **FAI
 slice, and the pack says so:
 [run](results/smolvla_libero_object_suite_2026-09-14/README.md) ·
 [controls](results/smolvla_libero_object_control_2026-09-14/README.md) ·
-[delivery pack](examples/delivery-pack/smolvla-libero-object-2026-09-14/README.md) ·
+[delivery pack, history](examples/delivery-pack/smolvla-libero-object-2026-09-14/README.md) ·
 [write-up with the full tables](docs/findings/2026-instruction-transfer.md).
 
 **Reading any result:** the rate and its floor travel together; the endpoint is an envelope exit
