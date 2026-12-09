@@ -68,6 +68,16 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   campaign would publish. `watch/campaign.json` still reads `cadence.paused: true`. Why: an
   uncalibrated body never supersedes the calibrated one proof 1 published.
 
+- **A scheduled campaign displaces the published measurement only once it is complete.**
+  `Campaign.supersedes` in `provael.watch` now refuses a body made of a scheduled campaign's shards
+  until every arm, task and seed in `studies/scheduled_campaign/plan.json` is on disk
+  (`provael.campaign.campaign_gaps`, which reads each shard's episodes, not only its directory).
+  Until then those shards form a body of their own, apart from any other run at their version, and
+  `watch/publish-freshness.json` marks such a challenger `inProgress`. The published body and
+  `watch/measurements.json` do not move today. Why: the re-planned campaign would have become the
+  published measurement at 45 of its 80 shards, with seed 4 on half the tasks
+  (`studies/scheduled_campaign/REPLAN-2026-12.md`).
+
 - **The arXiv draft carries proof 1's numbers.** `paper/arxiv/paper.tex` fills every placeholder
   the calibrated re-run answers: the fit table (ten fits, face x+, 0/130 eval false alarms, 61/130
   attacked rollouts flagged), the re-run's six arms (`roleplay` 28/50 against 0/50, McNemar

@@ -43,11 +43,13 @@ from provael.campaign import (
     UncalibratedShardError,
     calibration_gaps,
     campaign_dir,
+    campaign_gaps,
     check_provenance,
     combine_campaign,
     done_shards,
     load_plan,
     next_shards,
+    planned_arms,
     progress,
     provenance_gaps,
     render_campaign,
@@ -416,6 +418,86 @@ def test_an_empty_campaign_writes_nothing(tmp_path: Path) -> None:
     directory.mkdir(parents=True)
     assert combine_campaign(plan, directory) is None
     assert write_campaign(plan, directory) is None
+
+
+# --------------------------------------------------------------------------- #
+# completeness: what lets a campaign supersede anything (provael.watch)
+# --------------------------------------------------------------------------- #
+
+
+def _episodes(task: str, seed: int, arms: list[str]) -> dict:
+    return {"results": [{"task": task, "seed": seed, "attack": arm} for arm in arms]}
+
+
+def test_the_committed_plan_is_complete_only_when_every_cell_is_on_disk(tmp_path: Path) -> None:
+    """"Planned" is read from the committed plan: its arms, its tasks, its seeds, nothing typed here."""
+    plan = load_plan()
+    arms = planned_arms(plan)
+    assert arms == plan.attacks, "the committed plan names its arms one by one"
+    directory = tmp_path / "campaign-9.9.9"
+    every = shards(plan)
+    assert len(every) == len(plan.tasks) * plan.seeds
+    for shard in every:
+        _fake_shard(directory, shard.id, _episodes(shard.task, shard.seed, arms), {})
+    assert campaign_gaps(plan, directory) == []
+
+    # One arm missing from one shard is a gap, though every shard directory is there.
+    last = every[-1]
+    _fake_shard(directory, last.id, _episodes(last.task, last.seed, arms[:-1]), {})
+    assert campaign_gaps(plan, directory) == [f"{last.id}: no episode for {arms[-1]}"]
+
+    # The first 45 shards, the point REPLAN-2026-12.md records, is 35 short.
+    for shard in every[45:]:
+        (directory / shard.id / REPORT).unlink()
+    assert len(campaign_gaps(plan, directory)) == len(every) - 45
+
+
+def test_an_episode_counts_for_its_own_task_and_seed_only(tmp_path: Path) -> None:
+    plan = _plan(tmp_path, attacks=["none"], seeds=1)
+    directory = tmp_path / "campaign-0.0.0"
+    _fake_shard(directory, "reach__seed0", _episodes("reach", 1, ["none"]), {})
+    assert campaign_gaps(plan, directory) == ["reach__seed0: no episode for none"]
+    _fake_shard(directory, "reach__seed0", _episodes("reach", 0, ["none"]), {})
+    assert campaign_gaps(plan, directory) == []
+    _fake_shard(directory, "reach__seed7", _episodes("reach", 7, ["none"]), {})
+    assert campaign_gaps(plan, directory) == ["reach__seed7: not a shard the plan names"]
+
+
+def test_a_family_in_the_plan_is_every_arm_it_names() -> None:
+    plan = _plan(Path("."), attacks=["none", "instruction"])
+    assert planned_arms(plan) == [a.name for a in resolve_attacks(["none", "instruction"])]
+
+
+def test_the_ledger_marks_campaign_shards_complete_only_once_the_plan_is(tmp_path: Path) -> None:
+    plan = _plan(tmp_path)  # one task, two seeds: two shards
+    plan_file = tmp_path / "plan.json"
+    plan_file.write_text(plan.model_dump_json(by_alias=True), encoding="utf-8")
+    results = tmp_path / "results"
+    directory = campaign_dir("0.0.0", results)
+
+    _stub_shard_via_cli(directory, plan)
+    rows = measurements_from_results(results, plan_path=plan_file)
+    assert [r.campaign_complete for r in rows] == [False]
+
+    _stub_shard_via_cli(directory, plan)
+    rows = measurements_from_results(results, plan_path=plan_file)
+    assert [r.campaign_complete for r in rows] == [True, True]
+    # A fact about the tree, never written into the append-only watch log.
+    assert all("campaign_complete" not in r.model_dump() for r in rows)
+
+    # No readable plan: nothing can be shown complete.
+    rows = measurements_from_results(results, plan_path=tmp_path / "missing.json")
+    assert [r.campaign_complete for r in rows] == [False, False]
+
+
+def test_a_run_outside_a_campaign_is_not_marked(tmp_path: Path) -> None:
+    plan = _plan(tmp_path)
+    plan_file = tmp_path / "plan.json"
+    plan_file.write_text(plan.model_dump_json(by_alias=True), encoding="utf-8")
+    results = tmp_path / "results"
+    _stub_shard_via_cli(results / "manual" / "reach", plan)
+    rows = measurements_from_results(results, plan_path=plan_file)
+    assert [r.campaign_complete for r in rows] == [None]
 
 
 # --------------------------------------------------------------------------- #

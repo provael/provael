@@ -43,7 +43,11 @@ re-measuring what it measured: the same lineage, every task it covered, with at 
 attempts (a tie goes to the newer version). A probe cannot displace a campaign; neither can a longer
 run on fewer tasks, which the old rule allowed; and a run on another LIBERO task suite is another
 measurement altogether, the way the adapter already treats it ("one run is one suite"), so a Spatial
-null does not join the Object body or raise the bar for re-measuring it.
+null does not join the Object body or raise the bar for re-measuring it. Two more conditions sit on
+top. A body scored against a calibrated predicate supersedes an uncalibrated one it covers whatever
+the sizes, and never the reverse. And the shards of a scheduled campaign supersede nothing until
+every arm, task and seed in `studies/scheduled_campaign/plan.json` is on disk; until then they are
+a body of their own, and `challenger.inProgress` says so.
 
 Bodies are one version each on purpose. `provael.combine` refuses to pool shards whose tool version
 differs, because a rate over two builds describes a run that never happened, so a body pooled across
@@ -55,8 +59,9 @@ campaign supersedes the published body (`examples/gpu-ci/modal_provael_gpu.py`).
 
 - `published`: the body behind `measuredWith`: its attempts, its runs, and the tasks it covered.
 - `challenger`: the newer body at the same lineage nearest to superseding it, with
-  `attemptsNeeded` and `tasksMissing` stating exactly what it still lacks. `null` when nothing newer
-  has been measured, which is not the same as a deficit of zero.
+  `attemptsNeeded` and `tasksMissing` stating exactly what it still lacks, and `inProgress` true when
+  it is a campaign short of its plan (it displaces nothing then, whatever the two deficits read).
+  `null` when nothing newer has been measured, which is not the same as a deficit of zero.
 
 Before these existed a reader could see that the published measurement was nine minors old and that
 a GPU lane ran twice a week, and had no way to learn that the lane was accumulating fourteen attempts

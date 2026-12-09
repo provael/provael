@@ -272,6 +272,15 @@ predicate. It was re-planned on 9 December 2026 (`studies/scheduled_campaign/REP
 seven arms, scenes pinned, a calibrated report required, and the cost stated), and it stays
 paused until the maintainer restores its schedule.
 
+**Update, 9 December 2026: a campaign publishes only once it is complete.** Under the rule above,
+the re-planned campaign would have become the published measurement at its 45th shard of 80: 315
+attempts against 300, all ten tasks covered, seeds 0 to 3 on every task and seed 4 on half of them.
+A scheduled campaign's shards now supersede nothing until every arm, task and seed its committed
+plan names is on disk (`Campaign.supersedes`, reading `campaign_gaps` in `provael.campaign`). Until
+then they form a body of their own, apart from any other run at their version, and
+`watch/publish-freshness.json` marks such a challenger `inProgress`. The calibrated and coverage
+rules apply once the campaign is complete.
+
 ### What changed instead
 
 The **claim** moved, not the threshold. `STALE_DAYS` is still 7, because seven days genuinely is old

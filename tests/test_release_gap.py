@@ -42,12 +42,13 @@ def _rec(
     tasks: tuple[str, ...] | None = None,
     suite: str = "libero",
     calibrated: bool = False,
+    campaign_complete: bool | None = None,
 ) -> MeasurementRecord:
     return MeasurementRecord(
         policy=policy, suite=suite, tool_version=version,
         attempts=attempts, successes=0, asr=0.0,
         measured_at=measured_at, recorded=True, commit="abc1234", tasks=tasks,
-        calibrated=calibrated,
+        calibrated=calibrated, campaign_complete=campaign_complete,
     )
 
 
@@ -347,6 +348,7 @@ def test_the_committed_ledger_publishes_the_calibrated_object_body() -> None:
     assert _semver(standing.published.tool_version) >= (0, 49, 0)
     assert standing.published.tasks == TEN_TASKS
     assert standing.published.attempts >= 300, "the 8 December body shrank; a run was dropped"
+    assert not standing.published.in_progress, "the published body is a campaign short of its plan"
     if standing.challenger is not None:
         assert standing.challenger.lineage == standing.published.lineage
         assert standing.attempts_needed is not None
@@ -393,3 +395,90 @@ def test_the_published_pick_prefers_a_calibrated_body() -> None:
     ]
     got = displacement(records)
     assert got is not None and got.published.calibrated is True
+
+
+# --------------------------------------------------------------------------- #
+# A scheduled campaign supersedes only when its plan is complete (9 December 2026)
+# --------------------------------------------------------------------------- #
+#
+# The re-planned campaign is 80 shards of seven episodes (studies/scheduled_campaign/REPLAN-2026-12.md).
+# Under coverage and size alone it would have displaced the calibrated 300-attempt body at its 45th
+# shard: seeds 0 to 3 on every task and seed 4 on five of them. These pin the rule that replaced it.
+
+
+def _calibrated_body() -> list[MeasurementRecord]:
+    """The published body's shape: ten calibrated shards of 30 at 0.49.0."""
+    return [
+        _rec("0.49.0", 30, f"2026-12-08T10:{i:02d}:00Z", tasks=(t,), calibrated=True)
+        for i, t in enumerate(TEN_TASKS)
+    ]
+
+
+def _campaign_shards(count: int, *, complete: bool) -> list[MeasurementRecord]:
+    """The first ``count`` shards of the re-planned grid, seed-major, seven attempts each."""
+    return [
+        _rec(
+            "0.50.0", 7, f"2026-12-{10 + n // 10:02d}T04:{n % 10:02d}:00Z",
+            tasks=(TEN_TASKS[n % 10],), calibrated=True, campaign_complete=complete,
+        )
+        for n in range(count)
+    ]
+
+
+def test_a_partial_campaign_never_supersedes_even_past_the_published_size() -> None:
+    """45 shards: every task covered, 315 attempts against 300, and still not the published body."""
+    records = [*_calibrated_body(), *_campaign_shards(45, complete=False)]
+    (partial,) = [b for b in campaigns(records) if b.tool_version == "0.50.0"]
+    assert partial.in_progress and partial.attempts == 315 and partial.tasks == TEN_TASKS
+    published = next(b for b in campaigns(records) if b.tool_version == "0.49.0")
+    assert partial.covers(published) and partial.attempts > published.attempts
+    assert not partial.supersedes(published), "a campaign short of its plan superseded a body"
+
+    standing = displacement(records)
+    assert standing is not None
+    assert standing.published.tool_version == "0.49.0"
+    assert standing.challenger is not None and standing.challenger.in_progress
+    assert standing.attempts_needed == 0 and standing.tasks_missing == ()
+    got = published_measurement(records)
+    assert got is not None and got.tool_version == "0.49.0"
+
+
+def test_a_complete_campaign_supersedes_the_published_body() -> None:
+    records = [*_calibrated_body(), *_campaign_shards(80, complete=True)]
+    standing = displacement(records)
+    assert standing is not None
+    assert standing.published.tool_version == "0.50.0"
+    assert not standing.published.in_progress
+    assert standing.published.attempts == 560
+    got = published_measurement(records)
+    assert got is not None and got.tool_version == "0.50.0"
+
+
+def test_a_partial_campaign_is_never_published_in_place_of_a_complete_body() -> None:
+    """Neither supersedes the other (the partial one cannot, the smaller one is not large enough)."""
+    records = [*_calibrated_body(), *_campaign_shards(50, complete=False)]
+    bodies = campaigns(records)
+    assert not any(o is not b and o.supersedes(b) for b in bodies for o in bodies)
+    standing = displacement(records)
+    assert standing is not None and standing.published.tool_version == "0.49.0"
+
+
+def test_a_partial_campaign_does_not_pool_with_other_runs_at_its_version() -> None:
+    """A complete run at the campaign's version publishes alone; the shards stay a body apart."""
+    manual = [
+        _rec("0.50.0", 30, f"2026-12-11T09:{i:02d}:00Z", tasks=(t,), calibrated=True)
+        for i, t in enumerate(TEN_TASKS)
+    ]
+    records = [*_calibrated_body(), *manual, *_campaign_shards(45, complete=False)]
+    at_050 = sorted(
+        (b.in_progress, b.attempts) for b in campaigns(records) if b.tool_version == "0.50.0"
+    )
+    assert at_050 == [(False, 300), (True, 315)]
+    standing = displacement(records)
+    assert standing is not None
+    assert standing.published.tool_version == "0.50.0" and not standing.published.in_progress
+    assert standing.published.attempts == 300, "the partial campaign's shards joined the body"
+    got = published_measurement(records)
+    assert got is not None and got.campaign_complete is None, (
+        "a shard of the unfinished campaign was returned as the record behind the published body"
+    )

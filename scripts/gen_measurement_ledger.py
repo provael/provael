@@ -52,11 +52,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from provael.watch import (  # noqa: E402  - after the sys.path insert above
+    body_key,
     counts_as_measurement,
     displacement,
     is_recording,
     measurements_from_results,
-    task_suite_of,
 )
 
 OUT = ROOT / "watch" / "measurements.json"
@@ -161,19 +161,16 @@ def build() -> dict[str, object]:
     real_records = [r for r in records if counts_as_measurement(r) and r.recorded]
     standing = displacement(real_records)
     published = standing.published if standing is not None else None
-    lineage = (
-        (published.policy, published.suite, published.task_suite, published.tool_version)
-        if published is not None
-        else None
-    )
+    # The body's whole key (lineage, version, predicate, and whether a campaign is still short of
+    # its plan), so a row is `published` exactly when provael.watch counted it into that body.
+    key = published.key if published is not None else None
     rows: list[dict[str, object]] = []
     for record, artifact in zip(records, dirs, strict=True):
         in_body = (
-            lineage is not None
+            key is not None
             and counts_as_measurement(record)
             and record.recorded
-            and (record.policy, record.suite, task_suite_of(record.tasks), record.tool_version)
-            == lineage
+            and body_key(record) == key
         )
         rows.append(
             {

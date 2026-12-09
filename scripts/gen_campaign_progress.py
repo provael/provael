@@ -53,8 +53,9 @@ NOTE = (
     "(studies/scheduled_campaign/plan.json), the release it is pinned at, the attempts it has to "
     "exceed to displace the published measurement (see watch/publish-freshness.json and "
     "provael.watch.displacement), what is banked so far from the committed shards, the committed "
-    "cadence, and the completion that cadence projects. `banked.attempts` counts the campaign's "
-    "own shards; the body the displacement rule sums may be larger if other runs landed at the "
+    "cadence, and the completion that cadence projects. The campaign displaces nothing until it "
+    "is `complete`, whatever it has banked. `banked.attempts` counts the campaign's own shards; "
+    "once complete, the body the displacement rule sums may be larger if other runs landed at the "
     "same version. There is deliberately NO generatedAt: `projected.completion` is dated from the "
     "newest shard's ended_at plus the runs still needed, and is null until the first shard lands."
 )
