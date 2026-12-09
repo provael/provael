@@ -8,7 +8,7 @@
   loads SmolVLA via the verified ``make_policy`` + processor path with LIBERO features.
   Enable on a provisioned box::
 
-      pip install 'provael[lerobot]' 'lerobot[libero]==0.5.1'
+      pip install 'provael[lerobot]'
       PROVAEL_INTEGRATION=1 pytest tests/test_lerobot_adapter.py -q
 """
 

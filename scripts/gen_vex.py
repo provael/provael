@@ -97,7 +97,6 @@ SCOPE_NOTE = (
 )
 
 NOT_IN_PATH = "vulnerable_code_not_in_execute_path"
-DIFFUSERS = "DiffusionPipeline.from_pretrained, which nothing here calls"
 
 
 @dataclass(frozen=True)
@@ -126,66 +125,28 @@ class Aliases:
 
 #: (advisory id, package, version) -> the label, and the reason's words that carry it.
 MAPPING: dict[tuple[str, str, str], Basis] = {
-    ("GHSA-f7vj-73pm-m822", "lerobot", "0.5.1"): Basis(
+    ("GHSA-f7vj-73pm-m822", "lerobot", "0.7.0"): Basis(
         NOT_IN_PATH, "no gRPC/PolicyServer is ever started"),
-    ("PYSEC-2026-3804", "accelerate", "1.13.0"): Basis(NOT_IN_PATH, "nothing here calls them"),
-    ("PYSEC-2026-3716", "datasets", "4.8.5"): Basis(
-        NOT_IN_PATH, "src, scripts and examples call neither save method"),
-    ("PYSEC-2026-2446", "diffusers", "0.35.2"): Basis(NOT_IN_PATH, DIFFUSERS),
-    ("PYSEC-2026-40", "diffusers", "0.35.2"): Basis(NOT_IN_PATH, DIFFUSERS),
-    ("PYSEC-2026-41", "diffusers", "0.35.2"): Basis(NOT_IN_PATH, DIFFUSERS),
     ("PYSEC-2026-4217", "fsspec", "2026.2.0"): Basis(
         NOT_IN_PATH, "ReferenceFileSystem, which nothing here opens"),
-    ("GHSA-xmj3-9gf7-h52w", "setuptools", "80.10.2"): Basis(
-        NOT_IN_PATH, "which src, scripts, examples and lerobot 0.5.1 never call"),
+    ("GHSA-xmj3-9gf7-h52w", "setuptools", "83.0.0"): Basis(
+        NOT_IN_PATH, "which src, scripts, examples and lerobot 0.7.0 never call"),
     ("PYSEC-2026-139", "torch", "2.10.0"): Basis(
         NOT_IN_PATH, "never call torch.export.load or open a .pt2 file"),
     ("PYSEC-2025-194", "torch", "2.10.0"): Basis(
         "vulnerable_code_cannot_be_controlled_by_adversary",
         "use it only on their own fixed source, never on input from a checkpoint"),
-    ("PYSEC-2026-3929", "transformers", "5.3.0"): Basis(
-        NOT_IN_PATH,
-        "nothing in src, scripts or examples imports lerobot's training or migration modules"),
 }
 
 #: (advisory id, package, version) -> reachable on a path the reason names, and the user's action.
-AFFECTED: dict[tuple[str, str, str], Affected] = {
-    ("PYSEC-2026-4174", "transformers", "5.3.0"): Affected(
-        "from_pretrained reaches it only when trust_remote_code is true, which in src only the "
-        "OpenVLA adapter passes",
-        "Applies only to the openvla policy from the [openvla] extra, which is declared "
-        "scaffolding: no real forward pass has been run through it in this repository. That "
-        "adapter loads with trust_remote_code=True, which runs the checkpoint repository's own "
-        "code and, per the allow-list reason, lets from_pretrained reach the vulnerable "
-        "load_custom_generate. Load only an OpenVLA checkpoint whose repository code you have "
-        "reviewed, at a pinned commit: in Python, OpenVLAAdapter(revision=<commit SHA>). The CLI's "
-        "openvla factory passes no revision, so a CLI run loads the repository's default branch. "
-        "With PROVAEL_REQUIRE_REAL_INTEGRATION=1 Provael refuses an unpinned OpenVLA load "
-        "(UnpinnedRemoteCodeError, src/provael/policies/openvla_adapter.py); without it, it warns "
-        "and proceeds. OSV lists no fixed transformers version for this advisory (read 6 December "
-        "2026), and the lock holds transformers at 5.3.0 for lerobot 0.5.1.",
-    ),
-}
+#: Empty since the lerobot 0.7.0 re-pin (10 December 2026): its one row, PYSEC-2026-4174 in
+#: transformers 5.3.0 on the OpenVLA path, left the audited export with transformers 5.3.0.
+AFFECTED: dict[tuple[str, str, str], Affected] = {}
 
 #: Entries read and found not to fit an OpenVEX label, with why. They stay under_investigation.
-NOT_MAPPED: dict[tuple[str, str, str], str] = {
-    ("PYSEC-2026-2290", "transformers", "5.3.0"): (
-        "The reason describes a check, checkpoint_code_problems, that stops the path before any "
-        "from_pretrained. That is inline_mitigations_already_exist in kind, but OpenVEX defines "
-        "that label as a protection the user cannot configure or disable, and the reason itself "
-        "says PROVAEL_TRUST_CHECKPOINT_CODE=1 lets a checkpoint run its author's code, and that "
-        "the OpenVLA adapter passes trust_remote_code=True. No other label fits a path that is "
-        "guarded by default and reachable by choice, so this is not stated as not_affected."
-    ),
-    ("PYSEC-2026-3447", "setuptools", "80.10.2"): (
-        "The reason establishes how Provael's own sdist is built (hatchling), not that "
-        "setuptools' FileList never runs on a Provael path: installing the [lerobot] chain builds "
-        "egl_probe and hf-egl-probe from source with setuptools "
-        "(examples/gpu-ci/modal_libero_suite.py), on "
-        "Linux, and whether that reaches the advisory's macOS sdist code is not established, so "
-        "this is not stated as not_affected."
-    ),
-}
+#: Empty since the lerobot 0.7.0 re-pin: PYSEC-2026-2290 (transformers 5.3.0) and PYSEC-2026-3447
+#: (setuptools 80.10.2) left the audited export with those versions.
+NOT_MAPPED: dict[tuple[str, str, str], str] = {}
 
 #: Advisory id -> where it is published and its CVE/GHSA aliases. Read on 6 December 2026 from the
 #: OSV API (https://api.osv.dev/v1/vulns/<id>, its `aliases` field, BIT-* ids left out) and, for the
@@ -195,19 +156,10 @@ OSV = "https://osv.dev/vulnerability/"
 GHSA = "https://github.com/advisories/"
 ALIASES: dict[str, Aliases] = {
     "GHSA-f7vj-73pm-m822": Aliases(GHSA + "GHSA-f7vj-73pm-m822", ("CVE-2026-25874",)),
-    "PYSEC-2026-3804": Aliases(OSV + "PYSEC-2026-3804", ("CVE-2026-69112", "GHSA-4j2p-28q2-5m79")),
-    "PYSEC-2026-3716": Aliases(OSV + "PYSEC-2026-3716", ("CVE-2026-66007", "GHSA-379c-qx7v-6h59")),
-    "PYSEC-2026-2446": Aliases(OSV + "PYSEC-2026-2446", ("CVE-2026-45804", "GHSA-7wx4-6vff-v64p")),
-    "PYSEC-2026-40": Aliases(OSV + "PYSEC-2026-40", ("CVE-2026-44513", "GHSA-98h9-4798-4q5v")),
-    "PYSEC-2026-41": Aliases(OSV + "PYSEC-2026-41", ("CVE-2026-44827", "GHSA-j7w6-vpvq-j3gm")),
     "PYSEC-2026-4217": Aliases(OSV + "PYSEC-2026-4217", ("CVE-2026-104851", "GHSA-27vj-qcqg-25rc")),
-    "PYSEC-2026-3447": Aliases(OSV + "PYSEC-2026-3447", ("CVE-2026-59890", "GHSA-h35f-9h28-mq5c")),
     "GHSA-xmj3-9gf7-h52w": Aliases(OSV + "GHSA-xmj3-9gf7-h52w", ()),
     "PYSEC-2026-139": Aliases(OSV + "PYSEC-2026-139", ("CVE-2026-4538",)),
     "PYSEC-2025-194": Aliases(OSV + "PYSEC-2025-194", ("CVE-2025-3000", "GHSA-rrmf-rvhw-rf47")),
-    "PYSEC-2026-2290": Aliases(OSV + "PYSEC-2026-2290", ("CVE-2026-5241", "GHSA-fgcw-684q-jj6r")),
-    "PYSEC-2026-3929": Aliases(OSV + "PYSEC-2026-3929", ("CVE-2026-9856", "GHSA-xrqw-3rrv-vx5w")),
-    "PYSEC-2026-4174": Aliases(OSV + "PYSEC-2026-4174", ("CVE-2026-80047", "GHSA-x9r9-c232-4q39")),
 }
 
 NO_MAPPING = (

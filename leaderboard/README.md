@@ -146,7 +146,7 @@ provael leaderboard build --runs runs/demo --out leaderboard/results   # writes 
 ### Real numbers (GPU box) — what's committed here
 
 ```bash
-pip install 'provael[lerobot]' 'lerobot[libero]==0.5.1'
+pip install 'provael[lerobot]'
 apt-get install -y libosmesa6 libgl1 libglx-mesa0       # headless GL (cloud images ship none)
 export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa
 provael attack --policy smolvla --suite libero --model HuggingFaceVLA/smolvla_libero \

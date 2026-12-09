@@ -171,7 +171,10 @@ statement lists the advisory's CVE and GHSA aliases, looked up in OSV and GitHub
 whose review dates have passed.
 
 **What it says.** A statement is `not_affected` with a justification, `affected` with an action
-statement, or `under_investigation` with a note saying why it is neither. Today:
+statement, or `under_investigation` with a note saying why it is neither. The repository's copy on
+`main` holds five statements, all `not_affected`: the lerobot 0.7.0 re-pin took transformers 5.3.0
+and setuptools 80.10.2 out of `uv.lock`, and the three statements that were not `not_affected` went
+with them. The 0.50.0 release's document still carries those three:
 
 - **PYSEC-2026-4174** (transformers) is `affected`. Its reason says `from_pretrained` reaches the
   vulnerable code when `trust_remote_code` is true, which the OpenVLA adapter passes. The allow-list

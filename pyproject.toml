@@ -92,29 +92,34 @@ provael = "provael.cli:app"
 # "No module named 'transformers'" on importing SmolVLAPolicy. The LIBERO simulator
 # additionally needs lerobot[libero] (Part 2).
 #
-# The 0.5.1 pin is held deliberately, not merely stale: lerobot_adapter.py's per-step rollout was
-# read off lerobot's own evaluator for exactly this version ("read, not guessed"), and 0.6.0 moved
-# import paths, split the dataset/training deps into new extras and raised the torch floor. Bumping
-# it therefore requires re-reading those call signatures and re-running the PROVAEL_INTEGRATION=1
-# lane on a GPU box — not a version-string edit. lerobot 0.6.0 (6 Jul 2026) and 0.6.1 (3 Aug 2026)
-# are both published on PyPI; pin only against a published release. The policy types and
-# processor steps provael.integrity lets a checkpoint use were also read in 0.5.1, so a bump
-# re-reads them too.
+# The pin is exact on purpose: lerobot_adapter.py's per-step rollout is read off lerobot's own
+# evaluator for exactly this version ("read, not guessed"). 0.7.0 (5 Nov 2026) replaced 0.5.1 after
+# a re-read: make_env now returns lerobot.sim.LocalVectorEnv with canonical observations, the
+# LIBERO env moved to lerobot.sim.integrations, its config's 360-pixel camera now reaches the
+# simulator (the suite pins 256, what every committed run saw), make_policy no longer checks a
+# checkpoint against the env (validate_checkpoint does), and torch from PyPI is CUDA 13 (driver
+# >= 580.65). A bump re-reads those call signatures, the policy types and processor steps
+# provael.integrity lets a checkpoint use, and re-runs the PROVAEL_INTEGRATION=1 lane on a GPU box
+# before any result is published on the new stack; it is not a version-string edit. Pin only
+# against a published release.
 [project.optional-dependencies]
 # smolvla -> the policy (transformers); libero -> the simulator (Part 2 above). Both ride this one
 # GPU extra so a single `pip install 'provael[lerobot]'` gives the full real SmolVLA x LIBERO path.
-lerobot = ["lerobot[smolvla,libero]==0.5.1"]
+lerobot = ["lerobot[smolvla,libero]==0.7.0", "imageio[ffmpeg]>=2.34.0,<3.0.0"]
 # SO-ARM101 (SO-101) hardware, for the pre-registered sim-to-real study. DELIBERATELY SEPARATE from
 # [lerobot] rather than folded into it: `feetech` is the STS3215 servo-bus driver, and the sim path
 # must never pull motor drivers it has no use for — someone installing provael to red-team a policy
-# in simulation should not end up with a package that can address a motor bus.
+# in simulation should not end up with a package that can address a motor bus. lerobot 0.7.0 drives
+# that bus through rustypot (0.5.1 used feetech-servo-sdk) and moved what its record and teleop
+# tools need (deepdiff, pynput, pyserial) out of its core into its own `hardware` extra, so both
+# are requested: without `hardware`, lerobot-record stops at its deepdiff check.
 #
 # THIS EXTRA ADDS NO ROBOT-CONTROL CODE TO PROVAEL, and provael ships none. provael scores; it does
 # not actuate. The extra exists so that on the day an arm arrives, `pip install 'provael[hardware]'`
 # gives the operator LeRobot's own SO-101 teleop/record tooling on the same interpreter and the same
 # pinned version as the policy — instead of a second environment resolved under time pressure with a
 # robot on the bench. See results/hardware/README.md and SAFETY.md.
-hardware = ["lerobot[smolvla,libero,feetech]==0.5.1"]
+hardware = ["lerobot[smolvla,libero,feetech,hardware]==0.7.0", "imageio[ffmpeg]>=2.34.0,<3.0.0"]
 # OpenVLA / OpenVLA-OFT via Hugging Face transformers (the non-LeRobot, model-agnostic path).
 # GPU-only; pulled in explicitly by the user, never by the default install or CPU CI.
 openvla = ["transformers>=4.40", "torch", "timm", "accelerate", "pillow>=13.0"]
@@ -326,7 +331,7 @@ module = [
     # gymnasium arrives with the [lerobot] extra; the LIBERO adapter's fixed-horizon step batches
     # an observation through it lazily, the way lerobot's vector env does.
     "gymnasium.*",
-    # pyserial arrives with the [hardware] extra (through lerobot and feetech-servo-sdk); the
+    # pyserial arrives with the [hardware] extra (lerobot's feetech and hardware extras); the
     # power-trace recorder (provael.power_trace) imports it lazily, and it ships no type stubs.
     "serial",
 ]

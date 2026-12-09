@@ -136,7 +136,6 @@ def test_every_statement_carries_its_looked_up_aliases() -> None:
     # The ones a scanner was seen reporting under another id (Scorecard, 30 November 2026), and
     # the lerobot advisory OSV does not hold, which GitHub's database maps to its CVE.
     assert "GHSA-rrmf-rvhw-rf47" in stmts["PYSEC-2025-194"]["vulnerability"]["aliases"]
-    assert "GHSA-fgcw-684q-jj6r" in stmts["PYSEC-2026-2290"]["vulnerability"]["aliases"]
     assert "CVE-2026-25874" in stmts["GHSA-f7vj-73pm-m822"]["vulnerability"]["aliases"]
 
 
@@ -156,17 +155,6 @@ def test_statuses_follow_the_reviewed_tables() -> None:
         assert "justification" not in stmt
         assert "not stated as not_affected" in stmt["status_notes"]
         assert "The reason, verbatim:" in stmt["status_notes"]
-
-
-def test_the_openvla_remote_code_advisory_is_affected_with_what_to_do() -> None:
-    """Its reason says from_pretrained reaches the code on the OpenVLA path; the action names the
-    pin, the release-gated refusal and the scaffolding status, all of which src holds."""
-    action = _by_name()["PYSEC-2026-4174"]["action_statement"]
-    for fact in ("revision=", "PROVAEL_REQUIRE_REAL_INTEGRATION=1", "UnpinnedRemoteCodeError",
-                 "scaffolding", "default branch"):
-        assert fact in action
-    adapter = (REPO / "src" / "provael" / "policies" / "openvla_adapter.py").read_text("utf-8")
-    assert "trust_remote_code=True" in adapter and "UnpinnedRemoteCodeError" in adapter
 
 
 def test_a_user_disableable_check_is_never_called_an_inline_mitigation() -> None:
@@ -193,8 +181,19 @@ def _entry(**over: Any) -> dict[str, Any]:
     return {**base, **over}
 
 
+#: The fixture entry's rows, as the real tables held them until the lerobot 0.7.0 re-pin retired
+#: the accelerate 1.13.0 advisory (10 December 2026). The generator's rules are tested on them.
+_FIXTURE_KEY = ("PYSEC-2026-3804", "accelerate", "1.13.0")
+_FIXTURE_BASIS = gen.Basis("vulnerable_code_not_in_execute_path", "nothing here calls them")
+_FIXTURE_ALIASES = gen.Aliases(
+    gen.OSV + "PYSEC-2026-3804", ("CVE-2026-69112", "GHSA-4j2p-28q2-5m79")
+)
+
+
 def _narrow(allowlist: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
     """Narrow the reviewed tables to the entries in this list, and give unknown ids aliases."""
+    monkeypatch.setattr(gen, "MAPPING", {**gen.MAPPING, _FIXTURE_KEY: _FIXTURE_BASIS})
+    monkeypatch.setattr(gen, "ALIASES", {**gen.ALIASES, _FIXTURE_KEY[0]: _FIXTURE_ALIASES})
     keys = {gen.key(raw) for raw in allowlist["advisory"]}
     ids = {k[0] for k in keys}
     for name in ("MAPPING", "AFFECTED", "NOT_MAPPED"):
@@ -251,8 +250,12 @@ def test_a_rewritten_reason_breaks_its_mapping(monkeypatch: pytest.MonkeyPatch) 
 
 
 def test_a_rewritten_reason_breaks_an_affected_row(monkeypatch: pytest.MonkeyPatch) -> None:
-    raw = next(e for e in _entries() if e["id"] == "PYSEC-2026-4174")
-    (problem,) = _only({"advisory": [{**raw, "reason": "Reworded."}]}, monkeypatch)
+    # A fixture row: the real AFFECTED table has been empty since the lerobot 0.7.0 re-pin moved
+    # transformers 5.3.0, and with it PYSEC-2026-4174, out of the audited export.
+    key = ("PYSEC-2099-3", "some-pkg", "1.13.0")
+    monkeypatch.setattr(gen, "AFFECTED", {key: gen.Affected("from_pretrained reaches it", "Pin it.")})
+    raw = _entry(id=key[0], package=key[1], version=key[2], reason="Reworded.")
+    (problem,) = _only({"advisory": [raw]}, monkeypatch)
     assert "which the reason no longer says" in problem
 
 

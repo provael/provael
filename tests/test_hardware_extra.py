@@ -7,7 +7,8 @@ against the same pinned lerobot as the policy — rather than someone resolving 
 under time pressure with a robot on the bench. An extra that is declared but does not resolve buys
 none of that, and the failure is invisible until the worst possible moment, so it is asserted here.
 
-The separation is the other half. `feetech-servo-sdk` is a motor-bus driver. Someone installing
+The separation is the other half. LeRobot's `feetech` extra pulls a motor-bus driver (`rustypot`
+since lerobot 0.7.0, `feetech-servo-sdk` before it). Someone installing
 provael to red-team a policy in simulation should not end up with a package that can address a motor
 bus, so `[hardware]` is its own extra and `[lerobot]` must never acquire the driver by drift.
 """
@@ -20,8 +21,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 #: LeRobot's own extra for the STS3215 servo bus the SO-101 uses.
 FEETECH = "feetech"
-#: The distribution that extra pulls in, as resolved into uv.lock.
-FEETECH_DIST = "feetech-servo-sdk"
+#: The distribution that extra pulls in, as resolved into uv.lock. lerobot 0.7.0 drives Feetech
+#: buses through a rustypot-backed SerialMotorsBus; 0.5.1 pulled feetech-servo-sdk.
+FEETECH_DIST = "rustypot"
 
 
 def _pyproject() -> dict[str, object]:
@@ -59,17 +61,18 @@ def test_the_sim_extra_never_acquires_a_motor_driver() -> None:
 def test_the_two_extras_pin_the_same_lerobot_version() -> None:
     """A hardware env resolving a different lerobot than the measured policy is a debugging trap.
 
-    The 0.5.1 pin is load-bearing: lerobot_adapter.py's rollout was read off lerobot's evaluator for
+    The pin is load-bearing: lerobot_adapter.py's rollout was read off lerobot's evaluator for
     exactly that version. If the hardware extra drifts to another release, the arm and the published
     simulation number stop sharing an interpreter's worth of assumptions.
     """
     extras = _extras()
 
-    def version(spec: str) -> str:
-        return spec.split("==", 1)[1] if "==" in spec else ""
+    def version(specs: list[str]) -> str:
+        pins = [s.split("==", 1)[1] for s in specs if s.startswith("lerobot[") and "==" in s]
+        return pins[0] if len(pins) == 1 else ""
 
-    lerobot = version(" ".join(extras["lerobot"]))
-    hardware = version(" ".join(extras["hardware"]))
+    lerobot = version(extras["lerobot"])
+    hardware = version(extras["hardware"])
     assert lerobot and lerobot == hardware, (
         f"[lerobot] pins lerobot=={lerobot!r} but [hardware] pins {hardware!r}. "
         "The hardware study runs the policy behind the published simulation result; "

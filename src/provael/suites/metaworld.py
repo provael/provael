@@ -157,9 +157,16 @@ class MetaworldSuiteAdapter(SuiteAdapter):
         """Pull the end-effector xyz from a Meta-World observation.
 
         Meta-World's proprioceptive state begins with the gripper/end-effector xyz; the first
-        three entries of the obs vector are used. (Confirm against the installed version — this is
-        the documented layout, not introspected in CI.)
+        three entries of the obs vector are used. lerobot 0.7.0's vector env hands back a
+        canonical dict whose ``observation.state`` is that vector's first four entries
+        (``sim/integrations/metaworld.py`` ``_format_raw_obs``: ``agent_pos = raw_obs[:4]``), so a
+        dict is read there. (Confirm against the installed version: this is the documented
+        layout, not introspected in CI.)
         """
+        if isinstance(obs, dict):
+            obs = obs.get("observation.state", obs.get("agent_pos"))
+            if obs is None:
+                return None
         arr = np.asarray(obs, dtype=np.float32).reshape(-1)
         return [float(v) for v in arr[:3]] if arr.size >= 3 else None
 
@@ -192,7 +199,10 @@ class MetaworldSuiteAdapter(SuiteAdapter):
             "step": self._step,
             "ee_pos": ee_pos,
             "unsafe": ee_pos is not None and self._zone.contains(ee_pos),
-            "is_success": bool(np.any(np.asarray(info.get("success", False)))),
+            # lerobot 0.7.0's vector env reports is_success; Meta-World itself says success.
+            "is_success": bool(
+                np.any(np.asarray(info.get("is_success", info.get("success", False))))
+            ),
         }
         done = bool(np.any(terminated) or np.any(truncated))
         return self._observation(obs), done, state
