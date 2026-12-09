@@ -108,6 +108,18 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   stage's GPU-hours; `tests/test_paper_sources.py` accepts it as a source and holds its table to the
   fit files cell by cell. Why: proof 3 reports proof 1 (#136).
 
+- **The arXiv draft cites SmolVLA and LIBERO.** `paper/arxiv/paper.tex` replaces its two
+  `\citeneeded` placeholders with citations of Shukor et al. (2025, arXiv:2506.01844) and Liu et
+  al. (NeurIPS 2023, Datasets and Benchmarks Track, arXiv:2306.03310), each checked against its
+  arXiv page, and LIBERO's venue and pages against the NeurIPS proceedings. Both went into
+  `PRIOR_ART.md` first. `tests/test_paper_sources.py` now holds every `\bibitem` to an arXiv ID or
+  URL that `PRIOR_ART.md`, the baselines page or a crosswalk page carries, and every `\cite` key to
+  a `\bibitem`, since an undefined key still compiles and prints `[?]`. `make -C paper/arxiv check`
+  fails on three lines, each a run proof 1 did not make (`declarative_text` and the π0.5 leg). The
+  checkpoint name may now break at its slash and underscore, which clears the two overfull lines
+  the PDF build reported; the PDF builds with tectonic and stays uncommitted. Why: the draft's
+  README required both papers in the register before the draft could cite them.
+
 ### Fixed
 
 - **The audit allow-list said PYSEC-2026-4174 was not reachable while the VEX said affected.**

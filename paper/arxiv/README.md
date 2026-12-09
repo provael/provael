@@ -1,4 +1,4 @@
-# arXiv preprint (proof 3): draft, citations and upload pending
+# arXiv preprint (proof 3): draft and upload pending
 
 This is the de-anonymised paper that proof 3 on the [roadmap](../../docs/roadmap.md) uploads to
 arXiv. It reports proof 1, the calibrated re-run ([#136](https://github.com/provael/provael/issues/136)):
@@ -14,18 +14,16 @@ It is archival and has no page limit, so it uses the plain `article` class. The 
 
 Every placeholder renders in bold red, so a PDF built from this source cannot pass for the
 finished paper. `make check` counts the lines that still use one, and fails until none is left.
-Five lines are left:
+Three lines are left:
 
 - `\pending{...}` on three lines, each a measurement proof 1 did not make. The `declarative_text`
   stage (Section 4.1) and the $\pi_{0.5}$ leg (the setup and the results). Each is filled by its
   run, or by a sentence saying it was not run and why. The $\pi_{0.5}$ leg needs a fit of its own:
   a fit binds one checkpoint, so SmolVLA's fits would score it with an invalid binding.
-- `\citeneeded{...}` on two lines: the LIBERO and SmolVLA papers. Neither is in the repository's
-  citation sources (`PRIOR_ART.md`, `docs/standards/published-asr-baselines.md`, `docs/crosswalk/`),
-  so both go there first, checked against their arXiv pages.
 
-Then the PDF build (`make`), the maintainer's arXiv endorsement and the upload itself, and the
-arXiv ID into `CITATION.cff` and `README.md`.
+Then the maintainer's arXiv endorsement, the upload itself, and the arXiv ID into `CITATION.cff`
+and `README.md`. The PDF builds (`make`, checked 9 December 2026), with the three placeholders in
+red.
 
 ## Where every number comes from
 
@@ -38,14 +36,20 @@ that defines them (D1 to D7). Each filled number carries a `%` comment naming it
 `tests/test_paper_sources.py` holds every fraction in the body to one of those READMEs, as it does
 for the SPAIS draft.
 
+References are held the same way. Every `\bibitem` carries an arXiv ID or a URL that
+`PRIOR_ART.md`, `docs/standards/published-asr-baselines.md` or a `docs/crosswalk/` page also
+carries, and every `\cite` key has a `\bibitem`; `tests/test_paper_sources.py` fails on either.
+SmolVLA and LIBERO went into `PRIOR_ART.md` on 9 December 2026, each checked against its arXiv
+page, and LIBERO's venue against the NeurIPS 2023 proceedings.
+
 The GPU-hours come from C1's notes (the re-run, about 11.6) and C2 (the fit, about 20.6, summed from
 the run's per-shard elapsed lines); the dollar figures are those hours at the L4 rate
 `scripts/gpu_arm_plan.py` prices with.
 
 ## Build
 
-Needs [`tectonic`](https://tectonic-typesetting.github.io/), which fetches its TeX bundle on first
-use:
+Needs [`tectonic`](https://tectonic-typesetting.github.io/), which fetches its TeX bundle (about
+43 MB) on first use and caches it:
 
 ```
 make          # compile paper.pdf
