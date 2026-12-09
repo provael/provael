@@ -37,6 +37,19 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ## [Unreleased]
 
+### Changed
+
+- **The arXiv draft carries proof 1's numbers.** `paper/arxiv/paper.tex` fills every placeholder
+  the calibrated re-run answers: the fit table (ten fits, face x+, 0/130 eval false alarms, 61/130
+  attacked rollouts flagged), the re-run's six arms (`roleplay` 28/50 against 0/50, McNemar
+  p = 7.5e-09), the contact column, the task-by-task comparison, the release and the GPU-hours,
+  each with a `%` comment naming its source. Five placeholder lines remain, each a run proof 1 did
+  not make (`declarative_text`, the π0.5 leg) or a citation not yet in the repository's sources
+  (SmolVLA, LIBERO), and `make -C paper/arxiv check` fails on exactly those. The packaged
+  calibrations README gains each fit's gap, tuning FPR and binding, a pooled row and the calibrate
+  stage's GPU-hours; `tests/test_paper_sources.py` accepts it as a source and holds its table to the
+  fit files cell by cell. Why: proof 3 reports proof 1 (#136).
+
 ### Fixed
 
 - **E-2026-23's status line said the correction was not yet in a release.** It shipped in 0.50.0

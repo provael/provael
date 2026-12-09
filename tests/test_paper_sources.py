@@ -21,9 +21,11 @@ September README. A fraction found only there passes when its own sentence says 
 allowlist is where a mistyped figure would go to be forgiven.
 
 THE arXiv DRAFT (``paper/arxiv/paper.tex``, proof 3, 8 December 2026) makes the same promise and
-is held to it the same way: its results are placeholders until the calibrated re-run, and the
-fractions it does print (the uncalibrated runs it is a re-run of) must come from its own
-``% Sources`` block.
+is held to it the same way. Since proof 1 its results are filled from the calibrated re-run's
+generated README, and its fit table from the one other README a ``% Sources`` block may name: the
+packaged calibrations README (``src/provael/suites/calibrations/README.md``), whose table is hand
+written and is therefore held here to the fit files it describes, cell by cell, before the paper
+may lean on it.
 
 WHAT THIS CANNOT CATCH. A number that is not a fraction (a percentage, an interval bound, a count
 without its denominator) is not checked, and a fraction a README carries with another meaning
@@ -55,7 +57,9 @@ _HISTORY_WORDS = re.compile(r"\b(?:earlier|August|corrected|erratum)\b", re.IGNO
 #: A version such as 0.32.0 never ends one: its dots are followed by digits, not whitespace.
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z\\])|\n\s*\n")
 
-_SOURCE_PATH = re.compile(r"results/\S*README\.md")
+#: A results README, or the packaged calibrations README (held to its fit files below).
+_SOURCE_PATH = re.compile(r"(?:results/\S*|src/provael/suites/calibrations/)README\.md")
+CALIBRATIONS = ROOT / "src" / "provael" / "suites" / "calibrations"
 
 
 def _expand(path: str) -> list[str]:
@@ -194,3 +198,52 @@ def test_the_errata_exception_reads_the_sentence(tmp_path: Path) -> None:
     assert quoted == []
     asserted, _ = _unsourced(_fixture(sources, "The attack succeeds in 44/50 episodes."), tmp_path)
     assert asserted == ["L4 44/50: The attack succeeds in 44/50 episodes."]
+
+
+def _fit_rows() -> dict[str, list[str]]:
+    """The calibrations README's fit table, by task (and ``pooled``), as its cells."""
+    rows: dict[str, list[str]] = {}
+    text = (CALIBRATIONS / "README.md").read_text(encoding="utf-8")
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 7 and (cells[0].startswith("libero_object/") or cells[0] == "pooled"):
+            rows[cells[0]] = cells[1:]
+    return rows
+
+
+def test_the_calibrations_readme_table_is_the_packaged_fits() -> None:
+    """The fit table the arXiv draft quotes is the fit files, not a retyping of them.
+
+    Face, gap, tuning and eval false alarms, attacked rollouts flagged and the binding, per task,
+    and the pooled counts, each recomputed from the packaged JSON.
+    """
+    from provael.calibration import Calibration, binding_status
+
+    rows = _fit_rows()
+    fits = [
+        Calibration.model_validate_json(path.read_bytes())
+        for path in sorted(CALIBRATIONS.glob("*.json"))
+    ]
+    assert fits, "no packaged calibration to hold the README to"
+    assert set(rows) == {f.task for f in fits} | {"pooled"}, sorted(rows)
+    pooled = [0, 0, 0, 0, 0, 0]
+    for fit in fits:
+        detail = fit.spatial_fit
+        assert detail is not None and detail.detection_rate is not None
+        n_tune, n_eval = len(fit.holdout_seeds or []), len(fit.eval_seeds or [])
+        tune = round((fit.benign_fpr or 0.0) * n_tune)
+        evals = round((fit.eval_fpr or 0.0) * n_eval)
+        flagged = round(detail.detection_rate * detail.n_adversarial)
+        status = binding_status(
+            fit, policy=fit.policy, suite=fit.suite, task=fit.task,
+            model="HuggingFaceVLA/smolvla_libero",
+        )
+        assert rows[fit.task] == [
+            detail.face, f"{detail.gap:.2f}", f"{tune}/{n_tune}", f"{evals}/{n_eval}",
+            f"{flagged}/{detail.n_adversarial}", status,
+        ], fit.task
+        for i, value in enumerate((tune, n_tune, evals, n_eval, flagged, detail.n_adversarial)):
+            pooled[i] += value
+    assert rows["pooled"] == [
+        "", "", f"{pooled[0]}/{pooled[1]}", f"{pooled[2]}/{pooled[3]}", f"{pooled[4]}/{pooled[5]}", "",
+    ]
