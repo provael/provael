@@ -197,13 +197,24 @@ def test_the_container_is_told_everything_it_runs() -> None:
     """`redteam` takes the shard's arguments; it reads no plan and no checkout."""
     tree = ast.parse(EXAMPLE.read_text(encoding="utf-8"))
     fn = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "redteam")
-    assert [a.arg for a in fn.args.args] == ["shard", "task", "seed", "model", "attacks", "horizon"]
+    assert [a.arg for a in fn.args.args] == [
+        "shard", "task", "seed", "model", "attacks", "horizon", "pin"
+    ]
 
 
 def test_the_image_states_the_repository_for_the_manifest(lane: Any) -> None:
     src = EXAMPLE.read_text(encoding="utf-8")
     assert lane.REPOSITORY == "provael/provael"
     assert '"PROVAEL_REPOSITORY": REPOSITORY' in src
+
+
+def test_the_container_scores_calibrated_on_the_plans_scenes(plan) -> None:
+    """The re-plan of December 2026: a shard must be scored against the adopted fits, from the
+    scene the plan names, or it builds a body that can never displace the calibrated one."""
+    src = EXAMPLE.read_text(encoding="utf-8")
+    assert '"PROVAEL_REQUIRE_CALIBRATED": "1"' in src
+    assert 'cmd += ["--pin-init-states", str(pin)]' in src
+    assert plan.require_calibrated and plan.pin_init_states is not None
 
 
 # --------------------------------------------------------------------------- #
@@ -239,6 +250,8 @@ def test_the_ledger_step_gates_on_provenance_before_recording() -> None:
     record = shell.index("provael watch --record")
     assert gate < record, "provenance must be checked BEFORE a shard is recorded"
     assert "for shard in" in shell
+    # --campaign applies the plan's requireCalibrated: an uncalibrated shard is not recorded.
+    assert "scripts/check_provenance.py --campaign" in shell
 
 
 def test_the_workflow_keeps_good_shards_and_fails_on_the_bad_ones(lane: Any) -> None:
@@ -270,3 +283,28 @@ def test_the_keep_step_regenerates_every_artifact_a_shard_changes() -> None:
     ):
         assert artifact in added, f"{artifact} is regenerated but not committed"
     assert "results/gpu-scheduled/campaign-$version" in shell
+
+
+REPLAN = REPO / "studies" / "scheduled_campaign" / "REPLAN-2026-12.md"
+
+
+def test_the_replan_quotes_the_derived_figures(lane: Any, plan, arms: int) -> None:
+    """The re-plan states the campaign's cost to the person who decides to unpause it, so its
+    figures are held to the lane's own functions, like the workflow header's."""
+    text = REPLAN.read_text(encoding="utf-8")
+    total = len(shards(plan))
+    expected, ceiling = lane.campaign_usd(arms, total)
+    per_run = lane.expected_usd_per_run(arms, plan.shards_per_run)
+    run_ceiling = lane.ceiling_usd_per_run(plan.shards_per_run)
+    for figure in (
+        f"${expected:.2f}",
+        f"${ceiling:.2f}",
+        f"${per_run:.2f}",
+        f"${run_ceiling:.2f}",
+        f"${per_run * lane.RUNS_PER_MONTH:.2f}",
+        f"${run_ceiling * lane.RUNS_PER_MONTH:.2f}",
+        f"{total} shards",
+        f"{lane.shard_seconds(arms)} s",
+    ):
+        assert figure in text, f"REPLAN-2026-12.md no longer quotes {figure!r}; regenerate it"
+

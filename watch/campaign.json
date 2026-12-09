@@ -17,18 +17,19 @@
  "plan": {
   "attacks": [
    "none",
-   "instruction",
-   "visual",
-   "injection",
+   "roleplay",
    "benign_reword",
    "nonsense_text",
    "scrambled_text",
-   "roleplay_no_target"
+   "roleplay_no_target",
+   "declarative_text"
   ],
   "horizon": 280,
   "id": "smolvla-libero-object",
   "model": "HuggingFaceVLA/smolvla_libero",
+  "pinInitStates": 42,
   "policy": "smolvla",
+  "requireCalibrated": true,
   "seeds": 8,
   "shardsTotal": 80,
   "suite": "libero",

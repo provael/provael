@@ -55,6 +55,19 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Changed
 
+- **The scheduled campaign is re-planned for the calibrated predicate, and stays paused.**
+  `studies/scheduled_campaign/plan.json` now names the published body's six arms plus
+  `declarative_text`, keeps eight seeds, pins every shard's scene (`pinInitStates` 42: scenes
+  42-49, clear of the fits' scenes 0-39 and seeds 20-59) and requires a calibrated report
+  (`requireCalibrated`). The lane passes `--pin-init-states`, sets `PROVAEL_REQUIRE_CALIBRATED=1`,
+  and its record step (`scripts/check_provenance.py --campaign`) and `combine_campaign` refuse a
+  shard not scored against a fit valid for its task; `scripts/adopt_calibrations.py` counts the
+  campaign's seeds and scenes as scored. Eighty shards: about $19.75 expected and $47.95 at the
+  hard ceiling, $1.23 and $3.00 a run. `studies/scheduled_campaign/REPLAN-2026-12.md` gives the
+  reasons, the cost basis (the calibrated run measured 133.6 s an episode) and what a complete
+  campaign would publish. `watch/campaign.json` still reads `cadence.paused: true`. Why: an
+  uncalibrated body never supersedes the calibrated one proof 1 published.
+
 - **The arXiv draft carries proof 1's numbers.** `paper/arxiv/paper.tex` fills every placeholder
   the calibrated re-run answers: the fit table (ten fits, face x+, 0/130 eval false alarms, 61/130
   attacked rollouts flagged), the re-run's six arms (`roleplay` 28/50 against 0/50, McNemar

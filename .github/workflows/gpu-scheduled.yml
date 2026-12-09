@@ -14,23 +14,25 @@
 # week and could not have displaced the published campaign this decade.
 #
 # So each run now measures the next shards of studies/scheduled_campaign/plan.json: the same
-# checkpoint and suite, all ten libero_object tasks, every arm the published body ran plus the
-# harmless-variation controls, eight seeds — eighty (task, seed) shards, one container each, at ONE
-# pinned release held until the campaign supersedes the published body (the 0.41.2 Object body of
-# 14 September 2026, 656 attempts over the same ten tasks, since the evening of 18 September). Which shards are done is
-# read from results/gpu-scheduled/campaign-<pin>/ (this workflow commits every shard there), so a
-# missed run costs a week and not correctness, and a re-run of a slot that already landed selects
-# the shards after it rather than writing a duplicate row. After each run the shards are combined
-# into campaign.json beside them (scripts/combine_campaign.py) and watch/campaign.json publishes how
-# far along the campaign is.
+# checkpoint and suite, all ten libero_object tasks, eight seeds — eighty (task, seed) shards, one
+# container each, at ONE pinned release held until the campaign supersedes the published body.
+# Since the re-plan of 9 December 2026 (studies/scheduled_campaign/REPLAN-2026-12.md) the published
+# body is proof 1's calibrated control run (300 attempts, 0.49.0), and the grid is its six arms plus
+# declarative_text, every shard's scene pinned (init state 42 + seed) and scored against the
+# adopted fits; the record step refuses an uncalibrated shard (check_provenance.py --campaign).
+# Which shards are done is read from results/gpu-scheduled/campaign-<pin>/ (this workflow commits
+# every shard there), so a missed run costs a week and not correctness, and a re-run of a slot that
+# already landed selects the shards after it rather than writing a duplicate row. After each run the
+# shards are combined into campaign.json beside them (scripts/combine_campaign.py) and
+# watch/campaign.json publishes how far along the campaign is.
 #
-# COST, DERIVED IN THE EXAMPLE AND HELD BY A TEST. Five shards a run, twelve episodes each, at the
-# measured ~134 s/episode plus ~174 s container setup: about $1.98 a run expected, $3.00 at the
-# 45-minute per-container ceiling; at Tuesday+Friday that is ~$17.19 a month expected and ~$26.05
+# COST, DERIVED IN THE EXAMPLE AND HELD BY A TEST. Five shards a run, seven episodes each, at the
+# measured ~134 s/episode plus ~174 s container setup: about $1.23 a run expected, $3.00 at the
+# 45-minute per-container ceiling; at Tuesday+Friday that is ~$10.73 a month expected and ~$26.05
 # worst case, of a $30/month credit shared with the manual arms in gpu-arm.yml. Sixteen runs, eight
-# weeks, about $32 for the whole campaign. tests/test_gpu_scheduled_plan.py recomputes those from
-# the example's constants and the plan and fails if the ceiling no longer fits — a cost figure in a
-# comment is a claim like any other.
+# weeks: about $19.75 expected for the whole campaign, $47.95 at the ceiling.
+# tests/test_gpu_scheduled_plan.py recomputes those from the example's constants and the plan
+# and fails if the ceiling no longer fits — a cost figure in a comment is a claim like any other.
 #
 # WHY TWICE A WEEK. The cadence is derived from the badge, not chosen: watch.py sets STALE_DAYS = 7,
 # so a seven-day cadence sits exactly on the red boundary and one missed run turns the badge red.
@@ -70,7 +72,10 @@ name: GPU red-team (scheduled, Modal)
 # (issue #136). The lane measured with the hand-picked keep-out box five times and every result was
 # discarded because the box fires on 4-5% of benign episodes; running it a sixth time would bank
 # more shards under the same predicate. Re-enable by restoring the schedule below once the
-# per-task calibration is committed and PROVAEL_REQUIRE_CALIBRATED=1 is the libero default:
+# per-task calibration is committed and PROVAEL_REQUIRE_CALIBRATED=1 is the libero default. Both
+# hold from 0.50.0, and the plan was re-planned for the calibrated predicate on 9 December 2026
+# (studies/scheduled_campaign/REPLAN-2026-12.md). Restoring the schedule is the maintainer's
+# decision, made with the cost that file states:
 #
 #   schedule:
 #     - cron: "17 4 * * 2,5"  # Tue + Fri 04:17 UTC (off-peak, off the :00 fleet spike)
@@ -225,7 +230,7 @@ jobs:
           # the field; a release whose wheel predates the fields fails here on every run, which is
           # the correct thing for it to do.
           shard_dirs="$(for report in $shards; do dirname "$report"; done)"
-          python scripts/check_provenance.py $shard_dirs
+          python scripts/check_provenance.py --campaign $shard_dirs
           for shard in $shard_dirs; do
             provael watch --record "$shard" --dir watch
             echo "recorded $shard/report.json"

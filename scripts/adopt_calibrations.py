@@ -14,8 +14,9 @@ written down so it is the same review every time:
    disjoint seed splits, eval FPR at or below its target, same policy, suite, task, checkpoint and
    oracle;
 4. an attacked arm chose the face and the zone catches something (detection rate above zero);
-5. none of its seeds is a seed of the published headline or of a stage scored under it;
-6. none of the scenes its rollouts started from is a scene a scored stage pins;
+5. none of its seeds is a seed of the published headline, of a stage scored under it, or of the
+   scheduled campaign (``studies/scheduled_campaign/plan.json``, scored under the packaged fits);
+6. none of the scenes its rollouts started from is a scene a scored stage or the campaign pins;
 7. one fit per task, and every task of the calibrate stage has one (unless ``--partial``).
 
 Without ``--write`` it only reports. With ``--write`` it copies each passing file's bytes
@@ -74,7 +75,12 @@ class Windows:
 
 
 def scored_windows(root: Path = gpu_arm_plan.ROOT) -> Windows:
-    """The calibrate stage's tasks, and the seeds and pinned scenes of what is scored under it."""
+    """The calibrate stage's tasks, and the seeds and pinned scenes of what is scored under it.
+
+    The scheduled campaign counts as scored under it once its plan pins scenes: its shards run the
+    release that packages the adopted fits, so a fit that rolled out on the campaign's seeds or
+    scenes would be scored on its own episodes there.
+    """
     every = gpu_arm_plan.stages()
     calibrate = every["calibrate"]
     _, headline, _ = gpu_arm_plan.headline_seeds(root)
@@ -86,6 +92,14 @@ def scored_windows(root: Path = gpu_arm_plan.ROOT) -> Windows:
         seeds[name] = set(range(start, start + int(cfg["seeds"])))
         if "pin_init_states" in cfg:
             scenes[name] = set(gpu_arm_plan.pinned_init_states(cfg))
+    from provael.campaign import load_plan
+
+    plan = load_plan()
+    if plan.pin_init_states is not None:
+        seeds["scheduled campaign"] = set(range(plan.seeds))
+        scenes["scheduled campaign"] = {
+            (plan.pin_init_states + s) % gpu_arm_plan.INIT_STATES for s in range(plan.seeds)
+        }
     return Windows(calibrate["tasks"].split(","), seeds, scenes)
 
 

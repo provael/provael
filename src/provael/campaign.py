@@ -49,6 +49,16 @@ names exactly which runs it rests on. Three things it is not, deliberately:
 And it is only written at all when every shard carries complete provenance
 (:func:`provenance_gaps`): repository, commit, dependency-lock digest and precision. A shard that
 cannot say what code and what package set produced it is not promoted into a published number.
+
+THE PREDICATE, SINCE PROOF 1 (December 2026). A body scored against a calibrated predicate
+supersedes an uncalibrated one whatever their sizes, and an uncalibrated body never supersedes a
+calibrated one (:meth:`provael.watch.Campaign.supersedes`). Once the published body was calibrated,
+a shard scored against the default box could only build a body that never displaces it. So a plan
+can declare ``requireCalibrated``, and then a shard whose report is not calibrated, or whose
+calibration binding is not ``valid`` on its task, is refused exactly where missing provenance is
+(:func:`calibration_gaps`); and it can declare ``pinInitStates``, the start the lane passes as
+``provael attack --pin-init-states`` so every arm of a (task, seed) shard starts from one scene,
+named in advance and kept off the scenes the adopted fits were fitted on.
 """
 
 from __future__ import annotations
@@ -109,6 +119,11 @@ class CampaignPlan(BaseModel):
     horizon: int
     shards_per_run: int = Field(alias="shardsPerRun")
     modelled_on: ModelledOn = Field(alias="modelledOn")
+    #: ``--pin-init-states`` for every shard: seed s starts every arm from init state
+    #: ``(pin_init_states + s) mod 50`` on LIBERO. ``None``: scenes are not pinned.
+    pin_init_states: int | None = Field(default=None, alias="pinInitStates", ge=0)
+    #: Refuse a shard whose report is not scored against a calibration valid for its task.
+    require_calibrated: bool = Field(default=False, alias="requireCalibrated")
 
     model_config = {"populate_by_name": True, "extra": "ignore"}
 
@@ -197,6 +212,47 @@ class IncompleteProvenanceError(ValueError):
     """A shard lacks provenance the campaign requires; it must not be recorded or combined."""
 
 
+def calibration_gaps(report: dict[str, object]) -> list[str]:
+    """Why a shard's report does not count as scored against a calibration, or ``[]``.
+
+    The report's own ``calibrated`` flag must be true, and every task it scored must carry a
+    calibration entry whose ``binding`` is ``valid``: a fit applied to another checkpoint still
+    scores the run, but its false-alarm claim does not hold there, and a campaign that would
+    supersede a calibrated body must not be built from such shards.
+    """
+    gaps: list[str] = []
+    if report.get("calibrated") is not True:
+        gaps.append("calibrated is not true")
+    raw = report.get("calibration")
+    entries: dict[str, object] = raw if isinstance(raw, dict) else {}
+    tasks = report.get("tasks")
+    for task in tasks if isinstance(tasks, list) else []:
+        entry = entries.get(task)
+        binding = entry.get("binding") if isinstance(entry, dict) else None
+        if binding != "valid":
+            gaps.append(f"{task}: binding {binding or 'absent'}")
+    return gaps
+
+
+def check_calibration(shard_dirs: list[Path]) -> dict[str, list[str]]:
+    """Calibration gaps per shard directory, keyed by path. Empty when every shard is calibrated."""
+    problems: dict[str, list[str]] = {}
+    for shard_dir in shard_dirs:
+        report_path = shard_dir / REPORT
+        if not report_path.is_file():
+            problems[str(shard_dir)] = ["report.json (absent)"]
+            continue
+        loaded = json.loads(report_path.read_text(encoding="utf-8"))
+        gaps = calibration_gaps(loaded if isinstance(loaded, dict) else {})
+        if gaps:
+            problems[str(shard_dir)] = gaps
+    return problems
+
+
+class UncalibratedShardError(ValueError):
+    """A plan that requires calibration holds a shard that was not scored against one."""
+
+
 def check_provenance(shard_dirs: list[Path]) -> dict[str, list[str]]:
     """Gaps per shard directory, keyed by path. Empty when every shard is complete."""
     problems: dict[str, list[str]] = {}
@@ -229,6 +285,16 @@ def combine_campaign(plan: CampaignPlan, directory: Path) -> dict[str, object] |
         raise IncompleteProvenanceError(
             f"refusing to combine {directory}: shards with incomplete provenance — {detail}"
         )
+    if plan.require_calibrated:
+        uncalibrated = check_calibration([path.parent for path, _ in loaded])
+        if uncalibrated:
+            detail = "; ".join(
+                f"{path}: {', '.join(gaps)}" for path, gaps in sorted(uncalibrated.items())
+            )
+            raise UncalibratedShardError(
+                f"refusing to combine {directory}: the plan requires a calibrated predicate and "
+                f"these shards were not scored against one valid for their task: {detail}"
+            )
     planned = {s.id for s in shards(plan)}
     present = {path.parent.name for path, _ in loaded}
     unplanned = sorted(present - planned)
@@ -393,6 +459,8 @@ def progress(
             "attacks": list(plan.attacks),
             "seeds": plan.seeds,
             "horizon": plan.horizon,
+            "pinInitStates": plan.pin_init_states,
+            "requireCalibrated": plan.require_calibrated,
             "shardsTotal": len(all_shards),
         },
         "toolVersion": version,
@@ -427,8 +495,11 @@ __all__ = [
     "CampaignPlan",
     "IncompleteProvenanceError",
     "Shard",
+    "UncalibratedShardError",
+    "calibration_gaps",
     "campaign_dir",
     "campaign_dirs",
+    "check_calibration",
     "check_provenance",
     "combine_campaign",
     "done_shards",
