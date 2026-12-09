@@ -81,7 +81,8 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 - **Proof 2's date is missed, and the target moves to 31 March 2027.** `docs/roadmap.md` now reads
   "target 31 December 2026, missed; new target 31 March 2027", with a status line dated 9 December
   2026: the SO-ARM101 arm was not ordered by then. `docs/studies/index.md`, which quoted the old
-  date, says the same. Why: the date could no longer be met, and the roadmap calls a miss a miss
+  date, says the same. Proof 1's line on the scheduled campaign now says it was re-planned on
+  9 December 2026, with the plan's cost, and stays paused until the maintainer restores it. Why: the date could no longer be met, and the roadmap calls a miss a miss
   beside the date, which also keeps `tests/test_roadmap_honesty.py` green after it passes.
 
 - **The arXiv draft carries proof 1's numbers.** `paper/arxiv/paper.tex` fills every placeholder
