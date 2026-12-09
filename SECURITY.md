@@ -25,10 +25,8 @@ Please report security issues **privately — do not open a public issue**:
 - **Preferred:** open a [GitHub private security advisory](https://github.com/provael/provael/security/advisories/new).
 - **Email:** **hello@provael.com** — use this if you can't open an advisory.
 
-As of 6 December 2026 GitHub's private advisory form is not enabled for this repository
-(private vulnerability reporting is off), so a reporter outside the project cannot open one.
-Please use the e-mail address until this line is removed. Turning the form on is listed under
-*Proposed* below.
+GitHub's private advisory form has been enabled for this repository since 9 December 2026
+(private vulnerability reporting is on), so anyone can open one from the *Security* tab.
 
 <!-- This address must match the Contact: line in the website's .well-known/security.txt. The two
      disagreed (security.txt said hello@provael.com, this file said a gmail address), which leaves a
@@ -75,9 +73,9 @@ not yet committed.
 
 ### The GitHub Security Advisory and CVE route
 
-Once private vulnerability reporting is on, a report filed through GitHub's form stays private
-on GitHub as a draft advisory until it is published. Until then a report arrives by e-mail, and a
-maintainer can open a draft advisory from it himself. From a draft, a maintainer can open a
+A report filed through GitHub's private vulnerability reporting form stays private
+on GitHub as a draft advisory until it is published. A report that arrives by e-mail instead can be
+opened as a draft advisory by a maintainer himself. From a draft, a maintainer can open a
 temporary private fork to develop the fix, and can request a CVE ID from GitHub, which is a CVE
 Numbering Authority. Per [GitHub's documentation](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/about-repository-security-advisories)
 (read 6 December 2026), GitHub usually reviews a CVE request within 72 hours, and requesting one
@@ -91,11 +89,6 @@ Nothing in this subsection is in force. Each item is a promise or a number this 
 made, written down so the maintainer can accept, change or delete it. An accepted item moves into
 the sections above, and this list shrinks.
 
-- **Enable private vulnerability reporting on this repository.** The *Preferred* route above links
-  to GitHub's advisory form, and GitHub shows outside researchers the *Report a vulnerability*
-  button only when the setting is on. The repository's API answered `"enabled": false` on
-  6 December 2026. This is a settings change, not a promise; until it is made, e-mail is the
-  route that works for everyone.
 - **An assessment target:** a written decision, in scope or not and why, with a severity, within
   10 business days of acknowledgement. Today the file promises only that the issue is confirmed.
 - **Severity by CVSS:** each confirmed issue's advisory carries a CVSS v4.0 base score and vector.

@@ -46,9 +46,10 @@ three give 9.2, so 9; four give 9.6, so 9; five give 10. The score stays 8 for 0
 release after it, and reaches 10 only once five consecutive releases carry the file, if nothing
 else about them changes.
 
-GitHub's immutable releases would also count as 10 per release. That is a repository setting, an
-admin decision with its own cost (a release cannot be amended after publication), and it is not
-part of this change.
+GitHub's immutable releases would also count as 10 per release. The setting has been on since
+9 December 2026 (`gh api repos/provael/provael/immutable-releases`: `enabled: true`), so a release
+cannot be amended after publication; releases from 0.50.1 on count 10 whether or not they carry the
+provenance file.
 
 ## Pinned-Dependencies: 8
 

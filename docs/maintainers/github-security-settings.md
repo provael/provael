@@ -75,8 +75,15 @@ was just rebuilt or re-stamped. The comment beside each `git commit` says which 
 
 ## Tags & releases
 
-- [ ] Protect release tags (`v*`) from deletion / re-pointing
-- [ ] Require signed commits/tags (if adopted)
+- [x] Protect release tags (`v*`) from deletion / re-pointing (verified sattyamjjain 2026-12-09 —
+      ruleset `release tags` id 29126854 on `refs/tags/v*`: `deletion`, `non_fast_forward`,
+      `update`; the repository admin role is the one bypass actor)
+- [x] Immutable releases (verified sattyamjjain 2026-12-09 — `gh api
+      repos/provael/provael/immutable-releases` answers `enabled: true`; `release.yml` creates the
+      release with every asset at once, so nothing needs to change it after publication)
+- [x] Require signed commits on `main` (verified sattyamjjain 2026-12-09 — `required_signatures`
+      added to ruleset `main` 19765152; GitHub signs a squash merge, and the bot App, the one bypass
+      actor, pushes its generated-data commits unsigned as before). Tags are not required to be signed
 - [ ] PyPI environment protection: `pypi` environment restricted to the release workflow, with
       required reviewers; Trusted Publishing (OIDC) configured, no long-lived PyPI token
 
@@ -90,11 +97,9 @@ was just rebuilt or re-stamped. The comment beside each `git commit` says which 
       `provael/website` and `provael/provael-api` the same evening — the website opened with 20,
       19 of them in build tooling)
 - [x] Dependabot security updates enabled (verified sattyamjjain 2026-09-20)
-- [ ] Private vulnerability reporting enabled. SECURITY.md's preferred route is GitHub's advisory
-      form, and outside researchers see its *Report a vulnerability* button only when this is on.
-      Read as off on 2026-12-06: `gh api repos/provael/provael/private-vulnerability-reporting`
-      answered `{"enabled":false}`. Settings, then Code security, then *Private vulnerability
-      reporting*; tick this row with your handle and date once it is on
+- [x] Private vulnerability reporting enabled (verified sattyamjjain 2026-12-09 — `gh api
+      repos/provael/provael/private-vulnerability-reporting` answers `enabled: true`; it read as off on
+      2026-12-06). SECURITY.md's preferred route, the advisory form, is open to outside researchers
 - [x] CodeQL default setup enabled for this repository (verified sattyamjjain 2026-09-20 —
       `code-scanning/default-setup` state `configured`, default suite); Scorecard runs weekly
       (`.github/workflows/scorecard.yml`) — re-read after the ruleset gains the PR and checks rules
