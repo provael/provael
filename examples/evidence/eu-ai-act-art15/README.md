@@ -39,6 +39,10 @@ provael report --in runs/art15 --format scorecard   --out scorecard.md         #
 | **consistent performance / accuracy declared** | benign-FPR control (the `none` baseline) + calibrated predicate |
 | **measurement methodology (no harmonised standard yet)** | calibrated envelope-exit rate + Wilson CI, following **ISO/IEC TR 24029** empirical robustness |
 
-> **No harmonised robustness standard exists yet** (CEN-CENELEC JTC 21 targets Q4 2026), so this
-> methodology follows ISO/IEC TR 24029 (statistical/empirical neural-network robustness). It is
+> **No harmonised robustness standard exists yet.** As of 9 December 2026 the Official Journal cites
+> one harmonised standard under the AI Act, EN 18286 on quality management (Article 17, cited on
+> 14 October 2026 by Implementing Decision (EU) 2026/2274), and none on accuracy, robustness or
+> cybersecurity ([Commission: harmonised standards for AI](https://single-market-economy.ec.europa.eu/single-market/goods/european-standards/harmonised-standards/artificial-intelligence-ai_en);
+> [AI Act standardisation](https://digital-strategy.ec.europa.eu/en/policies/ai-act-standardisation)).
+> So this methodology follows ISO/IEC TR 24029 (statistical/empirical neural-network robustness). It is
 > **evidence, not certification** — see the honest-scope caveats in the generated report.

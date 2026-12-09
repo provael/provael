@@ -107,6 +107,15 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   `"with consent"` and the reverse, and `vex/provael.openvex.json` is regenerated (version 4).
   Why: the two files a scanner and a reviewer read disagreed about one advisory.
 
+- **The Article 15 evidence example gave an undated, unsourced standards date.**
+  `examples/evidence/eu-ai-act-art15/README.md` said CEN-CENELEC JTC 21 "targets Q4 2026", which
+  would read as a missed promise from 1 January 2027, and none of the CEN-CENELEC, JTC 21 or
+  Commission pages read on 9 December 2026 states that date. It now says what the Official Journal cites as of 9 December 2026: EN 18286
+  (quality management, Article 17, cited on 14 October 2026 by Implementing Decision (EU)
+  2026/2274) and no standard on accuracy, robustness or cybersecurity, with links to the two
+  Commission pages that list them. No other undated year-end promise was found in the repository.
+  Why: a date with no source and no "as of" goes stale on its own.
+
 - **E-2026-23's status line said the correction was not yet in a release.** It shipped in 0.50.0
   (8 December 2026); the line now says so. Why: an erratum's status is what a reader checks first.
 
