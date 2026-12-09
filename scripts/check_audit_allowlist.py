@@ -16,7 +16,8 @@ problem, on:
 * an advisory not listed for that package and version;
 * a listed advisory the audit no longer reports (stale, so it gets removed);
 * a `review_by` that has passed, or that sits more than 60 days out;
-* an entry saying `reachable = "yes"`, which belongs in an issue rather than on a list;
+* an entry saying `reachable = "yes"`, which belongs in an issue rather than on a list (an entry
+  saying `"with consent"` is listed, and `scripts/gen_vex.py` states it affected);
 * a report that checked nothing: missing, unreadable, empty, or with a skipped dependency. pip-audit
   exits 1 both when it finds something and when it crashes, so the lane ignores its exit status and
   this is what stops a crash from reading as a pass.
@@ -63,7 +64,9 @@ DEFAULT_ALLOWLIST = ROOT / ".github" / "pip-audit-extras-allowlist.toml"
 REQUIRED_FIELDS = ("id", "package", "version", "reason", "reachable", "review_by")
 
 #: What an entry may say. "yes" is refused: a reachable advisory is an open issue, not an exception.
-LISTABLE = ("no", "not assessed")
+#: "with consent" is reachable only after the user lets a checkpoint repository run its own code;
+#: scripts/gen_vex.py states such an entry affected, and refuses one it has no action statement for.
+LISTABLE = ("no", "with consent", "not assessed")
 
 #: The longest a review can be put off.
 MAX_REVIEW_DAYS = 60

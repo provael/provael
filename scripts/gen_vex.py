@@ -16,7 +16,9 @@ paths, not code a model repo brings under trust_remote_code). What the generator
 status and label, from two reviewed tables, `MAPPING` (not_affected) and `AFFECTED`, each of which
 names the words of the reason it is read from. The generator refuses a row whose words are not in
 the reason, so a label cannot outlive the sentence it was read from. Keys include the version, the
-same way the allow-list's own matching does: a version bump asks for a fresh read.
+same way the allow-list's own matching does: a version bump asks for a fresh read. An `AFFECTED` row
+exists exactly when the entry says `reachable = "with consent"`, and the generator refuses either
+without the other, so the allow-list and the VEX cannot disagree about reachability again.
 
 WHAT DOES NOT MAP IS SAID SO. An entry with no row, an entry whose reachability is "not assessed",
 and an entry read and found not to fit any of OpenVEX's five labels (`NOT_MAPPED`, each with its
@@ -151,7 +153,7 @@ MAPPING: dict[tuple[str, str, str], Basis] = {
 #: (advisory id, package, version) -> reachable on a path the reason names, and the user's action.
 AFFECTED: dict[tuple[str, str, str], Affected] = {
     ("PYSEC-2026-4174", "transformers", "5.3.0"): Affected(
-        "from_pretrained reaches it only when trust_remote_code is true, which in src only the "
+        "from_pretrained reaches it when trust_remote_code is true, which in src only the "
         "OpenVLA adapter passes",
         "Applies only to the openvla policy from the [openvla] extra, which is declared "
         "scaffolding: no real forward pass has been run through it in this repository. That "
@@ -220,11 +222,14 @@ NOT_IN_FEED = (
     "audit cannot report it; it is listed so that it is re-read on schedule."
 )
 CONSENT = (
-    'The allow-list records reachable = "no", on the ground that trust_remote_code=True is the '
-    "OpenVLA adapter's explicit consent to run the checkpoint's code. OpenVEX has no status for "
-    "consented reachability, and the reason says the vulnerable code is reached on that path, so "
-    "this is stated as affected, scoped by the action statement."
+    'The allow-list records reachable = "with consent": the vulnerable code is reached only after '
+    "the user lets the checkpoint repository run its own code (trust_remote_code=True, which the "
+    "OpenVLA adapter passes). OpenVEX has no status for consented reachability, so this is stated "
+    "as affected, scoped by the action statement."
 )
+
+#: The allow-list's word for reachable only after the user trusts a checkpoint repository's code.
+WITH_CONSENT = "with consent"
 
 
 def key(raw: dict[str, Any]) -> tuple[str, str, str]:
@@ -254,6 +259,14 @@ def entry_problems(raw: dict[str, Any]) -> list[str]:
     if basis is not None and basis.justification not in JUSTIFICATIONS:
         return [f"{label}: {basis.justification!r} is not an OpenVEX justification"]
     affected = AFFECTED.get(key(raw))
+    # The allow-list and the VEX say one thing: an AFFECTED row exactly when the entry says "with
+    # consent". PYSEC-2026-4174 said "no" for a month while its statement said affected.
+    if raw["reachable"] == WITH_CONSENT and affected is None:
+        return [f'{label}: reachable = "{WITH_CONSENT}" needs an AFFECTED row with an action '
+                "statement in scripts/gen_vex.py; consented reachability is never not_affected"]
+    if affected is not None and raw["reachable"] != WITH_CONSENT:
+        return [f"{label}: scripts/gen_vex.py states this affected, but the allow-list says "
+                f'reachable = {raw["reachable"]!r}; an AFFECTED row needs "{WITH_CONSENT}"']
     words = basis.words if basis is not None else affected.words if affected is not None else None
     if words is not None and words not in raw["reason"]:
         return [f"{label}: the status is read from {words!r}, which the reason no longer says; "
@@ -296,7 +309,7 @@ def statement(raw: dict[str, Any], version: str) -> dict[str, Any]:
             f"The justification is read from these words of the reason: \"{basis.words}\". "
             + _notes(raw)
         )
-    elif raw["reachable"] == "no" and affected is not None:
+    elif raw["reachable"] == WITH_CONSENT and affected is not None:
         out.update(status="affected", action_statement=affected.action)
         out["status_notes"] = f"{CONSENT} The reason, verbatim: {reason} " + _notes(
             raw, scoped=False)

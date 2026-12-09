@@ -97,6 +97,16 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **The audit allow-list said PYSEC-2026-4174 was not reachable while the VEX said affected.**
+  The code sides with the VEX: the OpenVLA adapter passes `trust_remote_code=True`, and
+  transformers 5.3.0's `from_pretrained` hands that flag to `adjust_generation_fn`, which calls the
+  `load_custom_generate` the advisory names. The entry now says `reachable = "with consent"`, a
+  value the allow-list header defines (reached only after the user lets a checkpoint repository
+  run its own code; listed only with an affected VEX statement and a tracking issue), and its
+  reason says why it stays listed. `scripts/gen_vex.py` refuses an `AFFECTED` row without
+  `"with consent"` and the reverse, and `vex/provael.openvex.json` is regenerated (version 4).
+  Why: the two files a scanner and a reviewer read disagreed about one advisory.
+
 - **E-2026-23's status line said the correction was not yet in a release.** It shipped in 0.50.0
   (8 December 2026); the line now says so. Why: an erratum's status is what a reader checks first.
 

@@ -169,6 +169,35 @@ def test_the_openvla_remote_code_advisory_is_affected_with_what_to_do() -> None:
     assert "trust_remote_code=True" in adapter and "UnpinnedRemoteCodeError" in adapter
 
 
+def test_the_openvla_remote_code_advisory_is_reachable_with_consent_on_both_files() -> None:
+    """The allow-list said "no" for a month while the VEX said affected (fixed 9 December 2026).
+
+    The code decides it: the OpenVLA adapter passes trust_remote_code=True, and transformers'
+    from_pretrained hands that flag on to the load_custom_generate the advisory names. So the entry
+    is reachable with consent, the statement is affected, and both say so.
+    """
+    raw = next(e for e in _entries() if e["id"] == "PYSEC-2026-4174")
+    assert raw["reachable"] == gen.WITH_CONSENT == "with consent"
+    assert gen.key(raw) in gen.AFFECTED
+    stmt = _by_name()["PYSEC-2026-4174"]
+    assert stmt["status"] == "affected"
+    assert 'reachable = "with consent"' in stmt["status_notes"]
+    assert "trust_remote_code=True" in (
+        REPO / "src" / "provael" / "policies" / "openvla_adapter.py"
+    ).read_text("utf-8")
+
+
+def test_an_affected_row_needs_with_consent(monkeypatch: pytest.MonkeyPatch) -> None:
+    raw = next(e for e in _entries() if e["id"] == "PYSEC-2026-4174")
+    (problem,) = _only({"advisory": [{**raw, "reachable": "no"}]}, monkeypatch)
+    assert "an AFFECTED row needs" in problem
+
+
+def test_with_consent_needs_an_affected_row(monkeypatch: pytest.MonkeyPatch) -> None:
+    (problem,) = _only({"advisory": [_entry(reachable="with consent")]}, monkeypatch)
+    assert "needs an AFFECTED row" in problem
+
+
 def test_a_user_disableable_check_is_never_called_an_inline_mitigation() -> None:
     """OpenVEX: inline_mitigations_already_exist "cannot be configured or disabled by the user".
     Provael's checkpoint check can be, by PROVAEL_TRUST_CHECKPOINT_CODE=1."""
