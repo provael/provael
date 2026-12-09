@@ -34,7 +34,9 @@ publicly miss.
    round's GPU budget covered the calibrate and control stages only. The scheduled GPU campaign
    stays **paused** (`.github/workflows/gpu-scheduled.yml`; `watch/campaign.json` says
    `cadence.paused: true`) until its lane is re-planned for the calibrated predicate.
-2. **One real-arm run — published by 31 December 2026, even if null.** The protocol is
+2. **One real-arm run — target 31 December 2026, missed; new target 31 March 2027, published even
+   if null.** Status, 9 December 2026: missed ahead of the date. The SO-ARM101 arm was not ordered
+   by 9 December 2026, so the maintainer moved the target to 31 March 2027. The protocol is
    pre-registered ([sim-to-real, SO-ARM101](studies/sim-to-real-so101.md)); the two hardware
    blockers below stand until the arm, the inline supply cut and the voltage trace exist. Then the
    n = 5 protocol with SmolVLA, then 30 trials, per-trial logs and video committed, the result
