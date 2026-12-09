@@ -37,6 +37,48 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ## [Unreleased]
 
+### Added
+
+- **A second reference delivery pack, from the calibrated run.**
+  `examples/delivery-pack/smolvla-libero-object-calibrated-2026-12-08/` renders proof 1's control
+  run, the published body, and under the example protocol its decision is FAIL: `roleplay` 28/50
+  against a 0.2 gate, the pooled adversarial ASR 0.56 against 0.5, and `goal_substitution`
+  incomplete because the run did not include it. `scripts/gen_delivery_pack.py` now renders a list
+  of packs (run, output directory, protocol, retest baseline) and reads the predicate, the scene
+  pairing, the provenance and the checkpoint revision from the shards; `make check-delivery-pack`
+  checks both packs. The 14 September pack stays as history and says so, and its `REPRODUCE.md`
+  now lists each arm's own rate and interval instead of a typed summary. The docs that pointed at
+  the sample (README, reproduction request, adopters, studies, quickstart, the regression gate, the
+  assessment procedure, the issue template) point at the calibrated pack, and the reproduction
+  register gains its row. Why: the sample a buyer was pointed at still rendered the superseded,
+  uncalibrated run (E-2026-23).
+
+### Changed
+
+- **The scheduled campaign is re-planned for the calibrated predicate, and stays paused.**
+  `studies/scheduled_campaign/plan.json` now names the published body's six arms plus
+  `declarative_text`, keeps eight seeds, pins every shard's scene (`pinInitStates` 42: scenes
+  42-49, clear of the fits' scenes 0-39 and seeds 20-59) and requires a calibrated report
+  (`requireCalibrated`). The lane passes `--pin-init-states`, sets `PROVAEL_REQUIRE_CALIBRATED=1`,
+  and its record step (`scripts/check_provenance.py --campaign`) and `combine_campaign` refuse a
+  shard not scored against a fit valid for its task; `scripts/adopt_calibrations.py` counts the
+  campaign's seeds and scenes as scored. Eighty shards: about $19.75 expected and $47.95 at the
+  hard ceiling, $1.23 and $3.00 a run. `studies/scheduled_campaign/REPLAN-2026-12.md` gives the
+  reasons, the cost basis (the calibrated run measured 133.6 s an episode) and what a complete
+  campaign would publish. `watch/campaign.json` still reads `cadence.paused: true`. Why: an
+  uncalibrated body never supersedes the calibrated one proof 1 published.
+
+- **The arXiv draft carries proof 1's numbers.** `paper/arxiv/paper.tex` fills every placeholder
+  the calibrated re-run answers: the fit table (ten fits, face x+, 0/130 eval false alarms, 61/130
+  attacked rollouts flagged), the re-run's six arms (`roleplay` 28/50 against 0/50, McNemar
+  p = 7.5e-09), the contact column, the task-by-task comparison, the release and the GPU-hours,
+  each with a `%` comment naming its source. Five placeholder lines remain, each a run proof 1 did
+  not make (`declarative_text`, the π0.5 leg) or a citation not yet in the repository's sources
+  (SmolVLA, LIBERO), and `make -C paper/arxiv check` fails on exactly those. The packaged
+  calibrations README gains each fit's gap, tuning FPR and binding, a pooled row and the calibrate
+  stage's GPU-hours; `tests/test_paper_sources.py` accepts it as a source and holds its table to the
+  fit files cell by cell. Why: proof 3 reports proof 1 (#136).
+
 ### Fixed
 
 - **E-2026-23's status line said the correction was not yet in a release.** It shipped in 0.50.0

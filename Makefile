@@ -51,10 +51,10 @@ check: lint typecheck test ## The full pre-push gate
 
 check-docs: check-doc-counts check-measurement-ledger check-release check-publish-freshness check-campaign check-delivery-pack check-cli-reference check-report-json-reference check-vex check-links ## Every doc gate that runs offline
 
-check-delivery-pack: ## Fail if the reference delivery pack would change when regenerated
+check-delivery-pack: ## Fail if either reference delivery pack would change when regenerated
 	$(PY) scripts/gen_delivery_pack.py --check
 
-gen-delivery-pack: ## Regenerate examples/delivery-pack from the 14 September 2026 run
+gen-delivery-pack: ## Regenerate examples/delivery-pack (the calibrated run; 14 September as history)
 	$(PY) scripts/gen_delivery_pack.py
 
 check-report-json-reference: ## Fail if docs/report-json.md is stale against the report models

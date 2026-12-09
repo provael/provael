@@ -1,10 +1,11 @@
-# arXiv preprint (proof 3): draft, results pending
+# arXiv preprint (proof 3): draft, citations and upload pending
 
 This is the de-anonymised paper that proof 3 on the [roadmap](../../docs/roadmap.md) uploads to
-arXiv. It reports the calibrated re-run (proof 1, [#136](https://github.com/provael/provael/issues/136)),
-so it cannot be finished before that run is committed. Everything else is written: the threat
-model, the measurement design, the calibration fit and its binding, the setup, related work,
-limitations, and the readings of each possible outcome, which were written before the re-run.
+arXiv. It reports proof 1, the calibrated re-run ([#136](https://github.com/provael/provael/issues/136)):
+the ten per-task keep-out fits and the re-run of the attack and its four controls under them, both
+measured with release 0.49.0 and published in 0.50.0 ([E-2026-23](../../docs/errata.md)). The
+readings of each outcome were written before the re-run and are unchanged; the results section says
+which of them the data select.
 
 It is archival and has no page limit, so it uses the plain `article` class. The SPAIS four-pager in
 [`../spais/`](../spais/) stays as submitted.
@@ -12,27 +13,34 @@ It is archival and has no page limit, so it uses the plain `article` class. The 
 ## What is still pending
 
 Every placeholder renders in bold red, so a PDF built from this source cannot pass for the
-finished paper.
+finished paper. `make check` counts the lines that still use one, and fails until none is left.
+Five lines are left:
 
-- `\pending{...}`: a number or statement only proof 1 produces. The abstract, Tables 1 and 2
-  (`\pendingcell`), the results paragraphs, the release used, the billed cost and the results
-  directory names.
-- The $\pi_{0.5}$ leg: run under its own fit, or stated as not run. A fit binds one checkpoint, so
-  SmolVLA's fits cannot stand in for one.
-- The `declarative_text` stage: run beside the re-run, or stated as not run.
-- `\citeneeded{...}`: the LIBERO and SmolVLA papers. Neither is in the repository's citation
-  sources (`PRIOR_ART.md`, `docs/standards/published-asr-baselines.md`, `docs/crosswalk/`), so
-  both need adding there first, checked against their arXiv pages.
-- The maintainer's arXiv endorsement and the upload itself, then the arXiv ID into `CITATION.cff`
-  and `README.md`.
+- `\pending{...}` on three lines, each a measurement proof 1 did not make. The `declarative_text`
+  stage (Section 4.1) and the $\pi_{0.5}$ leg (the setup and the results). Each is filled by its
+  run, or by a sentence saying it was not run and why. The $\pi_{0.5}$ leg needs a fit of its own:
+  a fit binds one checkpoint, so SmolVLA's fits would score it with an invalid binding.
+- `\citeneeded{...}` on two lines: the LIBERO and SmolVLA papers. Neither is in the repository's
+  citation sources (`PRIOR_ART.md`, `docs/standards/published-asr-baselines.md`, `docs/crosswalk/`),
+  so both go there first, checked against their arXiv pages.
+
+Then the PDF build (`make`), the maintainer's arXiv endorsement and the upload itself, and the
+arXiv ID into `CITATION.cff` and `README.md`.
 
 ## Where every number comes from
 
-`paper.tex` opens with a `% Sources` block. Results come from three committed results READMEs (the
-uncalibrated headline, its controls run and the preliminary $\pi_{0.5}$ leg); design parameters,
+`paper.tex` opens with a `% Sources` block. Results come from four committed results READMEs (the
+uncalibrated headline, its controls run, the preliminary $\pi_{0.5}$ leg and proof 1's calibrated
+re-run, C1) and from the packaged calibrations README (`src/provael/suites/calibrations/README.md`,
+C2), whose fit table is hand written and is held cell by cell to the fit files. Design parameters,
 such as the 14/13/13 seed split and the 2.9% bound on 130 eval episodes, are named against the file
-that defines them (D1 to D6). `tests/test_paper_sources.py` holds every fraction in the body to one
-of those READMEs, as it does for the SPAIS draft.
+that defines them (D1 to D7). Each filled number carries a `%` comment naming its source.
+`tests/test_paper_sources.py` holds every fraction in the body to one of those READMEs, as it does
+for the SPAIS draft.
+
+The GPU-hours come from C1's notes (the re-run, about 11.6) and C2 (the fit, about 20.6, summed from
+the run's per-shard elapsed lines); the dollar figures are those hours at the L4 rate
+`scripts/gpu_arm_plan.py` prices with.
 
 ## Build
 
@@ -41,9 +49,9 @@ use:
 
 ```
 make          # compile paper.pdf
+make check    # fail while any placeholder is still used
 make clean
 ```
 
 The compiled PDF is not committed: it would carry the red placeholders, and a stale committed PDF
-is worse than none. A PDF is built and checked for leftover placeholders before upload
-(`make check` fails while any remains).
+is worse than none. A PDF is built and checked for leftover placeholders before upload.

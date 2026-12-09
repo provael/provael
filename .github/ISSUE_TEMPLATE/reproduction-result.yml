@@ -31,7 +31,7 @@ body:
     id: run
     attributes:
       label: Which published run
-      description: e.g. `results/smolvla_libero_object_suite_2026-09-14` (the delivery-pack sample) — one run per issue.
+      description: e.g. `results/smolvla_libero_object_calibrated_control_2026-12-08` (the delivery-pack sample) — one run per issue.
     validations:
       required: true
   - type: dropdown

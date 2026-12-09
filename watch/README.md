@@ -100,10 +100,12 @@ separate rows with their own execution dates; nothing here averages them into on
 
 The scheduled lane no longer probes; it measures the next shards of a declared campaign
 (`studies/scheduled_campaign/plan.json`: the published body's checkpoint, suite, ten tasks and
-horizon, every arm it ran plus the harmless-variation controls, eight seeds) at one held release, and
-`watch/campaign.json` publishes where that stands:
+horizon, its six arms plus `declarative_text`, eight seeds, each shard's scene pinned and scored
+against the adopted fits) at one held release, and `watch/campaign.json` publishes where that
+stands:
 
-- `plan`: the shape and size of the grid, and `shardsTotal`.
+- `plan`: the shape and size of the grid, `shardsTotal`, the pinned start (`pinInitStates`) and
+  whether a shard must be calibrated to count (`requireCalibrated`).
 - `toolVersion`: the release the campaign is pinned at (read from the lane's own `PROVAEL_PIN`).
 - `target.attemptsToDisplace` and `target.publishedWith`: the body it has to exceed, from the same
   rule `publish-freshness.json` applies.

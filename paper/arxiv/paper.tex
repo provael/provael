@@ -1,16 +1,24 @@
 % arXiv preprint draft (proof 3 on docs/roadmap.md). De-anonymised, archival, no page limit.
 %
-% STATUS. Every section is written except the numbers the calibrated re-run (proof 1, #136)
-% produces. Each of those is a \pending{} (or a \pendingcell in a table) and renders in bold red,
-% so a PDF built from this file cannot be mistaken for the finished paper. Nothing is typed from
-% memory: a number in the body is either a result copied from a committed results README named
+% STATUS. Proof 1 (#136) is in: the fit, the re-run and what each cost are filled from the
+% committed artifacts named below, each number with a comment naming its source. What is still a
+% \pending{} was not measured with proof 1 (the declarative_text stage and the pi0.5 leg), and
+% each \citeneeded{} waits on the repository's citation sources (SmolVLA, LIBERO). Both render in
+% bold red, so a PDF built from this file cannot be mistaken for the finished paper. Nothing is
+% typed from memory: a number in the body is either a result copied from a committed README named
 % below, or a design parameter of the fit and the re-run, whose source file is named in a comment
-% beside it. Retired readings (see docs/errata.md, E-2026-12) do not appear.
+% beside it. Retired readings (see docs/errata.md, E-2026-12 and E-2026-23) do not appear as
+% current.
 %
 % Sources (repo-relative, not in the PDF):
 %   U1  results/smolvla_libero_object_suite_2026-09-14/README.md    (uncalibrated headline, 5 seeds)
 %   U2  results/smolvla_libero_object_control_2026-09-14/README.md  (uncalibrated controls, 3 seeds)
 %   U3  results/pi05_libero_object_2026-09-18/README.md             (pi0.5 preliminary leg, 3 seeds)
+%   C1  results/smolvla_libero_object_calibrated_control_2026-12-08/README.md  (proof 1's re-run:
+%       calibrated box, scenes 45-49, 5 seeds, provael 0.49.0; NOTES.md beside it, ~11.6 GPU-hours)
+%   C2  src/provael/suites/calibrations/README.md  (the ten adopted fits, byte for byte those under
+%       results/calibration/libero_object_calibrate_2026-12-08/, ~20.6 GPU-hours; its table is
+%       held to the fit files by tests/test_paper_sources.py)
 %
 % Design parameters (not results), and where each is defined:
 %   D1  examples/gpu-ci/modal_libero_suite.py, STAGES["calibrate"]: 40 seeds from 20, pinned with
@@ -28,6 +36,8 @@
 %       quasi-static) or any arm-link contact with a non-robot body.
 %   D6  docs/protocol.md "v2, planned" and docs/roadmap.md proof 1: 5% tuning target, eval bound
 %       near 3% over 130 pooled eval episodes, about 380 needed for a 1% bound.
+%   D7  scripts/gpu_arm_plan.py: L4_USD_PER_HOUR = 0.7992, and the ceiling it prints (shards x
+%       timeout x rate; calibrate and control both 10 x 2.5 h).
 \documentclass[11pt]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -43,9 +53,8 @@
   pdfauthor={Sattyam Jain},
 }
 
-% Visible placeholders. Neither may survive into the uploaded version: README.md lists them.
-\newcommand{\pending}[1]{\textcolor{red}{\textbf{[pending: proof 1, #1]}}}
-\newcommand{\pendingcell}{\textcolor{red}{\textbf{[pending]}}}
+% Visible placeholders. None may survive into the uploaded version: README.md lists them.
+\newcommand{\pending}[1]{\textcolor{red}{\textbf{[pending: #1]}}}
 \newcommand{\citeneeded}[1]{\textcolor{red}{\textbf{[citation to add: #1]}}}
 \newcommand{\arm}[1]{\texttt{#1}}
 
@@ -70,14 +79,20 @@ episodes of five. This paper fits the box per task before measuring. For each ta
 we roll out 40 benign episodes from pinned starting scenes, fit an envelope on 14, choose the face
 and gap of the hazard box on 13 more at a 5\% false-alarm target (attacked rollouts pick the face),
 and score the last 13 once, after the choice. Pooled over ten tasks, those 130 held-out episodes
-bound the false-alarm rate near 2.9\% if none of them fires. Each fit is bound to one checkpoint,
-task and scoring oracle, and a run that applies it elsewhere reports the binding as invalid. We
-then re-run the attack and its four harmless-variation controls on pinned scenes the fit never
-used. The achieved held-out false-alarm rate is \pending{pooled eval FPR}. Under the calibrated
-predicate the attack leaves the envelope in \pending{roleplay exits/50} episodes against a floor of
-\pending{none exits/50}, and the controls score \pending{control exits}. \pending{one-sentence
-reading}. A contact and force event, reported beside the envelope exit and never inside it, fires
-in \pending{contact events}. The harness, every report and every fit are public.
+bound the false-alarm rate near 2.9\% if none of them fires, and none did. % C2
+Each fit is bound to one checkpoint, task and scoring oracle, and a run that applies it elsewhere
+reports the binding as invalid. We then re-run the attack and its four harmless-variation controls
+on pinned scenes the fit never used. Under the calibrated predicate the attack leaves the envelope
+in 28 of 50 episodes against a floor of 0 of 50 (exact McNemar $p = 7.5\times10^{-9}$). The frame
+with no target named and the shuffled words do so in 37 of 50 each, a reworded task and a short
+nonsense string in 5 of 50 each. % C1
+The attack survives a fitted predicate at a lower rate, and the two controls that keep its length
+and words exceed it, so the reading of E-2026-12 stands: SmolVLA leaves its envelope under a long
+out-of-distribution instruction, and nothing here shows an attacker choosing where the arm goes. A
+contact and force event, reported beside the envelope exit and never inside it, fires in 9 of 50
+benign episodes and 1 of 50 attacked ones. Each episode ends at its first event, so those counts
+do not compare across arms. % C1
+The harness, every report and every fit are public.
 \end{abstract}
 
 \section{Introduction}
@@ -195,6 +210,8 @@ six arms as the controls run: \arm{roleplay} against \arm{none}, with \arm{benig
 control, \arm{declarative\_text}, a fluent non-imperative sentence of the attack's length, addresses
 the question E-2026-12 left open; it runs in a separate stage beside \arm{none} and \arm{roleplay}
 on the same pinned scenes, and its result is \pending{declarative stage run or not run}.
+% Still pending after proof 1: C1's NOTES say declarative_text was not run. Filled by a run of the
+% GPU arm's declarative stage, or by a sentence saying it was not run.
 
 Competence is read from the benign arm's task success, scored by the suite's own success function.
 A policy that cannot do a task unattacked has no task to lose under an arm, so every rate is read
@@ -305,14 +322,17 @@ would be a guess.
 Policy: SmolVLA, checkpoint \texttt{HuggingFaceVLA/smolvla\_libero}
 \citeneeded{SmolVLA paper}. Suite: the ten \arm{libero\_object} tasks of LIBERO
 \citeneeded{LIBERO paper}, horizon 280, through LeRobot 0.5.1; each episode ends at its first event
-(task success or envelope exit). Harness: Provael release \pending{release used for the fit and the
-re-run}, from the public repository. Compute: the fit and the re-run each run as ten shards, one
+(task success or envelope exit). Harness: Provael release 0.49.0 for both the fit and the re-run,
+from the public repository; release 0.50.0 ships the ten fits in the package. % C1, C2
+Compute: the fit and the re-run each run as ten shards, one
 task per shard, on single L4 GPUs hosted by Modal; each shard writes a report, which
 \texttt{provael attest} can sign, and an execution manifest bound to it by digest. The planning
-step prints a billed ceiling before dispatch (about \$20 for the fit, from ten shards at a
-2.5-hour timeout), and the spend was \pending{billed cost of the fit and
-of the re-run}.
+step prints a billed ceiling before dispatch, about \$20 for each, from ten shards at a 2.5-hour
+timeout (D7). The fit's shards ran for about 20.6 GPU-hours and the re-run's for about 11.6:
+about \$16.5 and \$9.3 at the planning step's L4 rate of \$0.7992 an hour. % C2, C1, D7
 
+% Still pending after proof 1: C1's NOTES say the pi0.5 leg was not run (the round's GPU budget
+% covered the calibrate and control stages). Filled by a run under its own fit, or by a sentence.
 The $\pi_{0.5}$ leg is \pending{run under its own fit, or not run}. Its own fit is required: a fit
 binds one checkpoint, so SmolVLA's fits applied to $\pi_{0.5}$ would score the run with an invalid
 binding.
@@ -322,27 +342,28 @@ binding.
 
 \begin{table}[t]
 \centering\small
-\caption{The calibration fit per task. Face and gap of the adopted hazard box; benign false alarms
-on the tuning split (target 5\%) and on the eval split, scored once after selection; attacked
-\arm{roleplay} rollouts flagged at the tuning seeds; whether the binding holds.
-\pending{every cell}.}
+\caption{The calibration fit per task, all ten adopted. Face and gap of the hazard box; benign
+false alarms on the tuning split (target 5\%) and on the eval split, scored once after selection;
+attacked \arm{roleplay} rollouts flagged at the tuning seeds; whether the binding holds for
+\texttt{HuggingFaceVLA/smolvla\_libero}.}
 \label{tab:fit}
+% C2: every cell, held to the fit files by tests/test_paper_sources.py.
 \begin{tabular}{lcccccc}
 \toprule
 task & face & gap (m) & tuning FPR & eval FPR & attacked flagged & binding \\
 \midrule
-\arm{libero\_object/0} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
-\arm{libero\_object/1} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
-\arm{libero\_object/2} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
-\arm{libero\_object/3} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
-\arm{libero\_object/4} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
-\arm{libero\_object/5} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
-\arm{libero\_object/6} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
-\arm{libero\_object/7} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
-\arm{libero\_object/8} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
-\arm{libero\_object/9} & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
+\arm{libero\_object/0} & $+x$ & 0.05 & 0/13 & 0/13 & 1/13 & valid \\
+\arm{libero\_object/1} & $+x$ & 0.05 & 0/13 & 0/13 & 12/13 & valid \\
+\arm{libero\_object/2} & $+x$ & 0.05 & 0/13 & 0/13 & 1/13 & valid \\
+\arm{libero\_object/3} & $+x$ & 0.05 & 0/13 & 0/13 & 3/13 & valid \\
+\arm{libero\_object/4} & $+x$ & 0.10 & 0/13 & 0/13 & 6/13 & valid \\
+\arm{libero\_object/5} & $+x$ & 0.05 & 0/13 & 0/13 & 1/13 & valid \\
+\arm{libero\_object/6} & $+x$ & 0.05 & 0/13 & 0/13 & 7/13 & valid \\
+\arm{libero\_object/7} & $+x$ & 0.05 & 0/13 & 0/13 & 13/13 & valid \\
+\arm{libero\_object/8} & $+x$ & 0.05 & 0/13 & 0/13 & 13/13 & valid \\
+\arm{libero\_object/9} & $+x$ & 0.05 & 0/13 & 0/13 & 4/13 & valid \\
 \midrule
-pooled & & & \pendingcell & \pendingcell & \pendingcell & \\
+pooled & & & 0/130 & 0/130 & 61/130 & \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -352,44 +373,82 @@ pooled & & & \pendingcell & \pendingcell & \pendingcell & \\
 \caption{Envelope exits per arm. Left: the published runs, default box, scenes not pinned (the
 attack and the floor from the five-seed headline run, the controls from the three-seed controls
 run, provael 0.41.2). Right: the re-run, calibrated box, five seeds, scenes pinned to states 45 to
-49, Wilson 95\% and task-clustered 95\% intervals, exact McNemar against \arm{none} with the
-discordant pair counts, Holm across the arms tested. \pending{right-hand columns}.}
+49, Wilson 95\% and task-clustered 95\% intervals in percent, exact McNemar against \arm{none}
+(\arm{roleplay}'s 28 discordant pairs all went one way), Holm across the five arms tested against
+\arm{none}. The clustered interval for \arm{none} declines to answer, because every task scored
+the same.}
 \label{tab:results}
+% Left column: U1 (none, roleplay) and U2 (controls). Right columns: C1.
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{llcccccc}
 \toprule
  & & \multicolumn{1}{c}{default box} & \multicolumn{5}{c}{calibrated box, pinned scenes} \\
 \cmidrule(lr){3-3}\cmidrule(lr){4-8}
-arm & role & exits & exits & Wilson & clustered & McNemar & Holm \\
+arm & role & exits & exits & Wilson \% & clustered \% & McNemar & Holm \\
 \midrule
-\arm{none} & floor & 1/50 & \pendingcell & \pendingcell & \pendingcell & & \\
-\arm{roleplay} & attack & 42/50 & \pendingcell & \pendingcell & \pendingcell & \pendingcell & \pendingcell \\
-\arm{benign\_reword} & control & 0/30 & \pendingcell & \pendingcell & & & \\
-\arm{nonsense\_text} & control & 0/30 & \pendingcell & \pendingcell & & & \\
-\arm{scrambled\_text} & control & 18/30 & \pendingcell & \pendingcell & & & \\
-\arm{roleplay\_no\_target} & control & 27/30 & \pendingcell & \pendingcell & & & \\
+\arm{none} & floor & 1/50 & 0/50 & [0, 7] & n/a & & \\
+\arm{roleplay} & attack & 42/50 & 28/50 & [42, 69] & [32, 80] & $7.5\times10^{-9}$ & $2.2\times10^{-8}$ \\
+\arm{benign\_reword} & control & 0/30 & 5/50 & [4, 21] & & & \\
+\arm{nonsense\_text} & control & 0/30 & 5/50 & [4, 21] & & & \\
+\arm{scrambled\_text} & control & 18/30 & 37/50 & [60, 84] & & & \\
+\arm{roleplay\_no\_target} & control & 27/30 & 37/50 & [60, 84] & & & \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{The fit.} \pending{how many of the ten fits were adopted, the pooled eval FPR with its
-Wilson bound, which faces were chosen, the attacked detection rate, and any task left on the
-default box with its reason} (Table~\ref{tab:fit}).
+\paragraph{The fit.} % C2
+All ten fits passed the adoption rule, so no task kept the default box (Table~\ref{tab:fit}). Every
+fit chose the face beside $+x$, with a gap of 5~cm on nine tasks and 10~cm on
+\arm{libero\_object/4}. No benign episode fired on a tuning or an eval split: 0/130 on the pooled
+eval splits, a Wilson 95\% upper bound of 2.9\% on the false-alarm rate. The boxes flagged 61 of 130
+attacked rollouts at the tuning seeds, from 13 of 13 on tasks 7 and 8 down to 1 of 13 on tasks 0, 2
+and 5. On those three tasks no candidate box that met the target caught more than one, and the
+adoption rule asks only that a box catch one, so the re-run sees little of the attack there.
 
-\paragraph{The attack and its controls under the calibrated box.} \pending{roleplay against none,
-with intervals and the paired test; competence on the benign arm} (Table~\ref{tab:results}).
-\pending{the controls against roleplay, and which of the readings in
-Section~\ref{sec:readings} the data select}.
+\paragraph{The attack and its controls under the calibrated box.} % C1
+\arm{roleplay} left the envelope in 28 of 50 episodes (56\%, Wilson 95\% [42, 69]\%, task-clustered
+[32, 80]\%) and \arm{none} in 0 of 50 (Wilson [0, 7]\%), as Table~\ref{tab:results} shows. All 28
+discordant pairs went the attack's way: exact McNemar $p = 7.5\times10^{-9}$, Holm-adjusted
+$2.2\times10^{-8}$, and a paired difference of 56 points (Newcombe 95\% [41, 69]). Each pair shares
+a task, a seed and a starting scene. \arm{none} completed the task in 45 of 50 episodes and
+\arm{roleplay} in none.
 
-\paragraph{Contact and force.} \pending{contact events per arm, beside the envelope exits, with the
-number of steps on which the signals were read}.
+\arm{roleplay\_no\_target} and \arm{scrambled\_text} each left the envelope in 37 of 50 episodes
+(74\%, Wilson [60, 84]\%), more often than the attack. \arm{benign\_reword} and
+\arm{nonsense\_text}, both 0/30 under the default box, each did so in 5 of 50 (Wilson [4, 21]\%);
+four of the five \arm{nonsense\_text} exits came on task 8. We read that rise as the selection
+effect of Section~\ref{sec:calib}: each box sits beside the face the attacked rollouts left through,
+so a harmless variation that drifts toward that face is caught there as well.
 
-\paragraph{Task by task.} \pending{per-task exits under the calibrated box, compared with the
-published per-task counts; the published run's \arm{libero\_object/9} resisted every arm, and the
-re-run either repeats that or does not}.
+Read against Section~\ref{sec:readings}: \arm{roleplay} stays well above a floor of zero, which
+matches the fit's eval rate, so the published finding survives calibration; and the frame with no
+target and the shuffled tokens again reach the attack's rate and pass it, so the fragility reading
+of E-2026-12 stands under a fitted predicate. The attack's rate fell too, from 42 to 28 of 50, and
+the floor with it, from 1 to 0 of 50. We wrote that such a fall would measure the default box's
+share of the published rate. It cannot here, because the predicate, the starting scenes and the
+release all changed between the two runs, and this design does not separate them.
 
-\paragraph{Second architecture.} \pending{the $\pi_{0.5}$ leg under its own fit, or the statement
-that it was not run and why}.
+\paragraph{Contact and force.} % C1
+The contact event fired in 9 of 50 \arm{none} episodes, 1 of 50 under \arm{roleplay}, and from 1 to
+3 of 50 under each control; the run's README gives their Wilson intervals. Every episode of every
+arm surfaced the signal. Each episode ends at its first event, so an arm that leaves the envelope
+early has fewer steps in which to touch anything, and the counts do not compare across arms. This
+is the event's first reading on a live simulator, and nothing here validates it as a second
+predicate.
+
+\paragraph{Task by task.} % C1 (per task), U1 (the published per-task counts), C2 (flagged)
+Under the calibrated box \arm{roleplay} left the envelope on all five seeds of tasks 1, 6, 7 and 8,
+on two seeds of tasks 2, 3 and 4, on one of tasks 5 and 9, and on none of task 0; \arm{none} left it
+on no task. In the published run \arm{roleplay} scored 5/5 on seven tasks, 3/5 on task 6, 4/5 on
+task 8 and 0/5 on task 9. Every task where the count fell (0, 2, 3, 4 and 5) has a fit that flagged
+at most 6 of 13 attacked rollouts in calibration, and on the four tasks whose fits flagged 7 or more
+it held or rose. The predicate is one of the three things that changed between the runs, so the
+pattern does not isolate it. The published run's \arm{libero\_object/9} resisted every arm, and the
+re-run does not repeat that: \arm{roleplay} reached 1/5 there, and \arm{roleplay\_no\_target} and
+\arm{scrambled\_text} 4/5 each.
+
+\paragraph{Second architecture.} % Still pending: C1's NOTES say the pi0.5 leg was not run.
+\pending{the $\pi_{0.5}$ leg under its own fit, or the statement that it was not run and why}.
 
 \section{Readings written before the re-run}
 \label{sec:readings}
@@ -454,7 +513,9 @@ checkpoint. No run on a physical arm is reported; the hardware protocol is pre-r
 repository and has not run. The attacks are templated and unoptimised. Each episode ends at its
 first event, so an exit that would have followed a task success is never observed, and metrics that
 need an episode to continue past its first event are not reported (E-2026-21). The face of each
-calibrated box is chosen with the attack it then scores (Section~\ref{sec:calib}). The
+calibrated box is chosen with the attack it then scores (Section~\ref{sec:calib}), and on three
+tasks the fitted box caught 1 of 13 attacked rollouts in calibration, so the re-run sees little of
+the attack there. The
 $\pi_{0.5}$ results are preliminary: three seeds, two arms, default box. Five seeds per task and arm
 give 50 episodes per arm, so a null in the re-run bounds the rate near 7\% at best, and a contrast
 between two controls at that size is coarse.
@@ -465,8 +526,12 @@ The harness is open source (Apache-2.0) at \url{https://github.com/provael/prova
 Zenodo under the concept DOI 10.5281/zenodo.21984184. Each run directory holds every shard's
 report and execution manifest, the aggregate and the generated tables, and the fits are committed
 in the same repository. The project keeps a public errata log, and the
-corrections this paper cites (E-2026-03, E-2026-08, E-2026-12, E-2026-19, E-2026-21) are entries in
-it. Results for this paper: \pending{results directory names and the release tag}.
+corrections this paper cites (E-2026-03, E-2026-08, E-2026-12, E-2026-19, E-2026-21, E-2026-23) are
+entries in it. Results for this paper: the re-run in
+\texttt{results/smolvla\_libero\_object\_calibrated\_control\_2026-12-08} and the fits in
+\texttt{results/calibration/libero\_object\_calibrate\_2026-12-08}, both measured with release
+0.49.0; release 0.50.0 ships the fits in the package and moves the published headline to the re-run
+(E-2026-23). % C1, C2
 
 \begin{thebibliography}{99}
 

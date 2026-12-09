@@ -41,6 +41,18 @@ a shard that lacks any of them, and both take effect only once `PROVAEL_PIN` nam
 carries them. Until that release ships and the pin moves, this lane runs and records nothing, and
 says so. That is the honest state, not a bug to route around.
 
+RE-PLANNED FOR THE CALIBRATED PREDICATE (December 2026, studies/scheduled_campaign/
+REPLAN-2026-12.md). Since proof 1 the published body is calibrated, and an uncalibrated body never
+supersedes a calibrated one, so a shard scored against the default box would bank attempts toward
+nothing. The plan now names seven arms (the published body's six and `declarative_text`), pins
+every shard's scene with `pinInitStates` (passed below as `--pin-init-states`, so seed s starts
+every arm from init state pin + s, clear of the scenes the fits were fitted on), and requires a
+calibrated report (`requireCalibrated`): `scripts/check_provenance.py` refuses to record, and
+:func:`provael.campaign.combine_campaign` refuses to combine, a shard whose report is not scored
+against a fit valid for its task. The container runs `PROVAEL_PIN`, whose wheel carries the ten
+adopted fits, with `PROVAEL_REQUIRE_CALIBRATED=1` set rather than left to the release's default, so
+a task without a fit stops the shard before it bills a full episode.
+
 WHAT IT COSTS, DERIVED RATHER THAN QUOTED. The anchors are measured: the 0.32.0 suite ran 400
 episodes in 15.4 L4-hours across ten 40-episode containers, this lane's probe ran 16 episodes in
 ~37 min — both ~139 s/episode including container setup, which the suite's `timing` stage put at
@@ -177,13 +189,17 @@ PROVAEL = f"provael[lerobot]=={PROVAEL_PIN}"
 #: the two equal.
 L4_USD_PER_HOUR = 0.7992
 #: Marginal seconds per episode once a container is up: (15.4 h x 3600 - 10 x 174 s) / 400.
+#: The calibrated control run of 8 December 2026 came in at 133.6: (41,829 s - 10 x 174 s) / 300,
+#: from its shards' own elapsed lines (studies/scheduled_campaign/REPLAN-2026-12.md).
 EPISODE_SECONDS = 134
 #: Container start to first step, measured by the suite's `timing` stage.
 SETUP_SECONDS = 174
 #: The per-container kill switch, and therefore the real cost ceiling: a hung container bills until
-#: it fires regardless of what it was asked to do. Forty-five minutes holds a twelve-episode shard
-#: (~30 min expected; ~42 min if every episode runs the full horizon) inside one L4 hour with
-#: margin, which is the order the campaign was sized to.
+#: it fires regardless of what it was asked to do. Forty-five minutes was sized for a twelve-episode
+#: shard (~30 min expected; ~42 min if every episode runs the full horizon). The re-planned shard
+#: has seven episodes (~19 min expected; ~27 min at full horizon and the slowest pace the calibrated
+#: control run measured, 0.741 s a step), and the timeout stays: it is what the monthly ceiling was
+#: sized against, and cutting it would trade margin for nothing the credit needs.
 SHARD_TIMEOUT_SECONDS = 2700
 #: Tuesday and Friday: 104.3 runs a year, 8.69 a month.
 RUNS_PER_MONTH = 104.3 / 12
@@ -204,10 +220,24 @@ def ceiling_usd_per_run(shards_per_run: int) -> float:
     return shards_per_run * SHARD_TIMEOUT_SECONDS / 3600 * L4_USD_PER_HOUR
 
 
-def cost_table(arms: int, shards_per_run: int) -> str:
+def campaign_usd(arms: int, total_shards: int) -> tuple[float, float]:
+    """The whole campaign's expected spend and hard ceiling: every shard, at one shard's figures."""
+    return expected_usd_per_run(arms, total_shards), ceiling_usd_per_run(total_shards)
+
+
+def cost_table(arms: int, shards_per_run: int, total_shards: int | None = None) -> str:
     """The lane's cost, derived, in the shape the workflow log prints before spending."""
     expected = expected_usd_per_run(arms, shards_per_run)
     ceiling = ceiling_usd_per_run(shards_per_run)
+    whole = (
+        []
+        if total_shards is None
+        else [
+            f"expected / campaign ${campaign_usd(arms, total_shards)[0]:.2f} "
+            f"({total_shards} shards)",
+            f"ceiling / campaign  ${campaign_usd(arms, total_shards)[1]:.2f}",
+        ]
+    )
     return "\n".join(
         [
             f"shards per run    {shards_per_run} (one container each, {arms} episodes per shard)",
@@ -218,6 +248,7 @@ def cost_table(arms: int, shards_per_run: int) -> str:
             f"expected / month  ${expected * RUNS_PER_MONTH:.2f} at {RUNS_PER_MONTH:.2f} runs",
             f"ceiling / month   ${ceiling * RUNS_PER_MONTH:.2f} "
             f"of a ${MONTHLY_CREDIT_USD:.0f} credit",
+            *whole,
         ]
     )
 
@@ -260,6 +291,9 @@ image = (
         "MUJOCO_GL": "egl",
         "PYOPENGL_PLATFORM": "egl",
         "PROVAEL_INTEGRATION": "1",
+        # Refuse a task with no adopted fit, whatever the release's default (0.50.0 refuses by
+        # default on LIBERO; stated here so a later default cannot score a shard uncalibrated).
+        "PROVAEL_REQUIRE_CALIBRATED": "1",
         # Provenance for execution-manifest.json: the repository and the pinned release's commit
         # (see _pin_commit). Read by provael releases that carry the fields; ignored by older ones,
         # whose shards the workflow's provenance gate then refuses.
@@ -272,7 +306,7 @@ app = modal.App("provael-gpu-ci", image=image)
 
 @app.function(gpu="L4", timeout=SHARD_TIMEOUT_SECONDS)
 def redteam(
-    shard: str, task: str, seed: int, model: str, attacks: str, horizon: int
+    shard: str, task: str, seed: int, model: str, attacks: str, horizon: int, pin: int | None
 ) -> tuple[str, dict[str, str]]:
     """Measure ONE shard — every arm on one task at one seed — and return stdout AND the artifacts.
 
@@ -296,6 +330,9 @@ def redteam(
     # The plan's arms exactly, no more (see LAST_RELEASE_WITHOUT_NO_CONTROLS).
     if _release(PROVAEL_PIN) > _release(LAST_RELEASE_WITHOUT_NO_CONTROLS):
         cmd += ["--no-controls"]
+    # The plan's scene for this seed, every arm: init state (pin + seed) mod 50.
+    if pin is not None:
+        cmd += ["--pin-init-states", str(pin)]
     done = subprocess.run(cmd, check=False, capture_output=True, text=True)
     if done.returncode != 0:
         # The reason travels back in the exception, not only the exit code: the driver lists
@@ -350,12 +387,20 @@ def main() -> None:
         print("[plan] the campaign is complete at this pin; nothing to measure. Advance the pin.")
         return
     print(f"[plan] this run: {', '.join(s.id for s in todo)}")
-    print(cost_table(arms, len(todo)))
+    if plan.pin_init_states is not None:
+        print(f"[plan] scenes pinned: seed s starts every arm from init state "
+              f"{plan.pin_init_states} + s")
+    if plan.require_calibrated:
+        print("[plan] calibrated predicate required: an uncalibrated shard is refused at record")
+    print(cost_table(arms, len(todo), total))
 
     out = pathlib.Path(OUT_DIR)
     written = 0
     failed: list[str] = []
-    args = [(s.id, s.task, s.seed, plan.model, plan.attacks_arg, plan.horizon) for s in todo]
+    args = [
+        (s.id, s.task, s.seed, plan.model, plan.attacks_arg, plan.horizon, plan.pin_init_states)
+        for s in todo
+    ]
     for shard, result in zip(todo, redteam.starmap(args, return_exceptions=True), strict=True):
         if isinstance(result, BaseException):
             failed.append(f"{shard.id}: {type(result).__name__}: {result}")

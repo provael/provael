@@ -15,11 +15,11 @@ requirements:
   require_real_policy: true
   # The benign `none` arm must run: an ASR without its false-positive control is not releasable.
   require_benign_control: true
-  # Every release so far ships the documented default keep-out box (uncalibrated); on main since
-  # 8 December 2026, not yet in a release, the ten LIBERO-Object tasks have adopted per-task fits
-  # (docs/errata.md, E-2026-23). A protocol that sets this true is asking for a calibrated
-  # predicate (`provael calibrate` + `--calib`, or an adopted fit), whose second split is tuning
-  # data — see docs/glossary.md, "Calibration".
+  # Releases before 0.50.0 ship only the documented default keep-out box (uncalibrated); from
+  # 0.50.0 the ten LIBERO-Object tasks carry adopted per-task fits (docs/errata.md, E-2026-23),
+  # and both reference delivery packs are decided with this false. A protocol that sets this
+  # true is asking for a calibrated predicate (`provael calibrate` + `--calib`, or an adopted
+  # fit), whose second split is tuning data — see docs/glossary.md, "Calibration".
   require_calibration: false
   # A one- or few-seed real number is preliminary. Five is the project's own banking rule.
   require_seeds: 5

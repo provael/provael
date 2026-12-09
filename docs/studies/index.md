@@ -8,8 +8,8 @@ Two kinds of page live here, and they are not interchangeable.
 with no numbers in it has not been run yet. That is the intended state, not an oversight.
 
 **Reproduce one before you cite any.** The [reproduction request](../reproduction-request.md) points
-at the corrected sample — the delivery pack generated from the 14 September 2026 run, the
-published body until 8 December 2026 ([E-2026-23](../errata.md)) — and keeps three
+at the delivery pack generated from proof 1's calibrated control run of 8 December 2026, the
+published body since that day ([E-2026-23](../errata.md)), and keeps three
 levels apart: verify the digests, regenerate the derived artifacts from the committed shards, or
 re-execute the policy with the pinned inputs and compare. Level 3 needs a Linux GPU box and the
 `[lerobot]` extra; levels 1 and 2 need neither. Report the outcome, whichever way it comes out, with
