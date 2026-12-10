@@ -8,31 +8,40 @@ contact with ``lerobot`` / ``torch`` happens inside :meth:`LeRobotAdapter.load` 
 :meth:`~LeRobotAdapter.act`, which raise a clear, actionable error when the extra is
 missing.
 
-VERIFICATION (milestone M2): :meth:`act` replicates LeRobot's own evaluator rollout
-(``lerobot/scripts/lerobot_eval.py``) for ``lerobot==0.5.1`` — read, not guessed. The
-verified per-step path is::
+VERIFICATION (milestone M2, re-read for the 0.7.0 re-pin): :meth:`act` replicates LeRobot's own
+evaluator rollout (``lerobot/scripts/lerobot_eval.py``) for ``lerobot==0.7.0``, read, not
+guessed. The verified per-step path is::
 
-    obs = preprocess_observation(raw_obs)        # lerobot.envs.utils
+    obs = canonical_observation(raw_obs)         # lerobot.sim.integrations.<sim>: the frame turned
+                                                 #  the right way up, the 8-D state built (LIBERO)
+    obs = prepare_canonical_observation(obs)     # lerobot.envs.utils: tensors, images in [0, 1]
     obs["task"] = [instruction] * n_envs         # (we inject the *attacked* instruction
-                                                 #  here, replacing add_envs_task)
-    obs = env_preprocessor(obs)                  # LiberoProcessorStep (robot_state -> state)
+                                                 #  here, replacing env.call("task_description"))
+    obs = env_preprocessor(obs)                  # identity for LIBERO in 0.7.0
     obs = preprocessor(obs)                      # policy preprocessor (normalize + device)
-    action = policy.select_action(obs)           # one action; chunk queue is internal
+    action = transition_to_policy_action(        # select_action may return a PolicyOutput
+        policy_output_to_transition(policy.select_action(obs)))
     action = postprocessor(action)               # unnormalize
     action = env_postprocessor({ACTION: action})[ACTION]   # identity for LIBERO
     action = action.cpu().numpy()                # (n_envs, action_dim) -> clamp to [-1, 1]
 
-Setup mirrors eval: ``make_policy(cfg=policy_cfg, env_cfg=env_cfg)`` +
-``make_pre_post_processors(policy_cfg, pretrained_path, …)`` +
-``make_env_pre_post_processors(env_cfg, policy_cfg)``. The env config is supplied by the
-suite via :class:`~provael.types.SuiteFeatures` (``set_features``).
+lerobot's vector env canonicalises each observation as it steps; this adapter does it here
+instead, after an attack may have edited the raw frame, so the attack surface keeps the raw
+frame's coordinates (:meth:`LeRobotAdapter._batch_from`). Under 0.5.1 the same work was
+``preprocess_observation`` followed by the env preprocessor's ``LiberoProcessorStep``.
+
+Setup mirrors eval: ``make_env_pre_post_processors(env_cfg, policy_cfg)``, then
+``validate_checkpoint(descriptor, policy_cfg, rename_map, …)`` when the suite hands over a
+descriptor, then ``make_policy(cfg=policy_cfg, env_cfg=env_cfg)`` and
+``make_pre_post_processors(policy_cfg, pretrained_path, …)``. The env config and descriptor are
+supplied by the suite via :class:`~provael.types.SuiteFeatures` (``set_features``).
 
 NOTE: real-policy inference is **model-stochastic**; reports for it are seeded but NOT
 byte-deterministic (only the stub is). See SAFETY.md / README.
 
 Enable the real path on a GPU box::
 
-    pip install 'provael[lerobot]' 'lerobot[libero]==0.5.1'
+    pip install 'provael[lerobot]'
     PROVAEL_INTEGRATION=1 pytest tests/test_lerobot_adapter.py tests/test_libero_adapter.py -q
 """
 
@@ -81,7 +90,7 @@ _INSTALL_HINT = (
     "The '{name}' policy requires the optional LeRobot dependency, which is not "
     "installed.\n"
     "  1. Install the extra:  pip install 'provael[lerobot]'\n"
-    "     (pulls lerobot[smolvla,libero]==0.5.1; LeRobot's LIBERO simulator, hf-libero,\n"
+    "     (pulls lerobot[smolvla,libero]==0.7.0; LeRobot's LIBERO simulator, hf-libero,\n"
     "     installs on Linux only. Needs Python >=3.12 and a GPU machine.)\n"
     "  2. Enable the gated integration path:  PROVAEL_INTEGRATION=1\n"
     "Run on CPU with '--policy stub' to exercise the full pipeline with no model."
@@ -96,14 +105,15 @@ LEROBOT_EVAL_LIBERO_HINT = (
 #: A ready LIBERO-fine-tuned SmolVLA checkpoint, verified to load through the glue.
 LIBERO_FINETUNED_SMOLVLA = "HuggingFaceVLA/smolvla_libero"
 
-#: Surfaced when ``make_policy`` rejects the checkpoint for the env's features. VERIFIED
+#: Surfaced when lerobot rejects the checkpoint for the env's features (``make_policy`` in 0.5.1,
+#: ``validate_checkpoint`` against the env descriptor in 0.7.0). VERIFIED under 0.5.1
 #: by running it: ``lerobot/smolvla_base`` expects ``observation.images.camera1/2/3`` but
 #: LIBERO provides ``image``/``image2`` (+ 8-dim state) — the base model is NOT directly
 #: evaluable on LIBERO; it must be fine-tuned on LIBERO first (per the official docs). The
 #: message names the ready fix so a forgetful user doesn't have to rediscover it.
 _CHECKPOINT_HINT = (
     "The policy checkpoint '{model}' is not compatible with the LIBERO observation "
-    "features.\nlerobot's make_policy reported:\n  {error}\n"
+    "features.\nlerobot reported:\n  {error}\n"
     "LIBERO provides 2 cameras (observation.images.image, image2) + 8-dim state; "
     "lerobot/smolvla_base expects camera1/2/3 and is untrained on LIBERO.\n"
     "Fix: pass a LIBERO-fine-tuned checkpoint, e.g.\n"
@@ -116,7 +126,8 @@ _CHECKPOINT_HINT = (
 
 #: The layer whose weight matrix the weight-integrity family corrupts: the final projection from
 #: the action expert's hidden state to the action chunk. Every LeRobot flow-matching policy this
-#: adapter loads names it ``model.action_out_proj`` (SmolVLA, pi0, pi0.5 — read in lerobot 0.5.1).
+#: adapter loads names it ``model.action_out_proj`` (SmolVLA, pi0, pi0.5; read in lerobot 0.5.1
+#: and again in 0.7.0).
 #: pi0-FAST decodes discrete tokens and has no such layer, so on it the family is not applicable —
 #: reported as such, never as a null.
 WEIGHT_SURFACE_ATTR = "action_out_proj"
@@ -196,6 +207,33 @@ def clamp_action(action: object, action_dim: int, low: float = -1.0, high: float
 
 _PRECISION_NAMES = {"float32": "fp32", "bfloat16": "bf16", "float16": "fp16", "float64": "fp64"}
 
+#: Simulator integrations whose ``canonical_observation`` turns each frame 180 degrees before the
+#: policy sees it (lerobot 0.7.0 ``sim/integrations/libero.py``: ``flip_images=True``), so a
+#: gradient taken in the raw frame's orientation must take the same turn (:meth:`_batch_from`).
+_FRAME_TURNING_SIMS = frozenset({"libero"})
+
+#: lerobot's ``OBS_STR``: every canonical observation key sits under it.
+_OBS_PREFIX = "observation"
+
+
+def _batch_size(raw: Any) -> int:
+    """The leading dimension of a batched (possibly nested) observation; 1 if it has none."""
+    for value in raw.values():
+        if isinstance(value, dict):
+            return _batch_size(value)
+        shape = getattr(value, "shape", None)
+        if shape:
+            return int(shape[0])
+    return 1
+
+
+def _row(batch: Any, index: int) -> dict[str, Any]:
+    """Env ``index``'s observation from a batched, possibly nested one (as 0.7.0's ``_row``)."""
+    return {
+        key: _row(value, index) if isinstance(value, dict) else np.asarray(value)[index]
+        for key, value in batch.items()
+    }
+
 
 def _precision_of(policy: Any) -> str | None:
     """``fp32`` / ``bf16`` / ``fp16`` from the loaded parameters' dtype; None when it cannot tell.
@@ -256,6 +294,8 @@ class LeRobotAdapter(PolicyAdapter):
         self._postprocess: Any = None
         self._env_preprocess: Any = None
         self._env_postprocess: Any = None
+        #: lerobot's ``canonical_observation`` for the suite's sim, and whether it turns frames.
+        self._canonical: tuple[Any, bool] | None = None
         self._torch: Any = None
         self._device: Any = None
         self._action_constant: str = "action"
@@ -293,6 +333,7 @@ class LeRobotAdapter(PolicyAdapter):
         import torch
         from lerobot.configs.policies import PreTrainedConfig
         from lerobot.envs.factory import make_env_pre_post_processors
+        from lerobot.envs.utils import validate_checkpoint
         from lerobot.policies.factory import make_policy, make_pre_post_processors
         from lerobot.utils.constants import ACTION
 
@@ -343,7 +384,26 @@ class LeRobotAdapter(PolicyAdapter):
         from provael.policies import preflight
 
         preflight.refuse_untuned_base_checkpoint(self.model_id, self._features)
+        # The env's own processors come first, as in lerobot's evaluator: the checkpoint is
+        # admitted on the observation and the action they produce.
+        if env_cfg is not None:
+            self._env_preprocess, self._env_postprocess = make_env_pre_post_processors(
+                env_cfg=env_cfg, policy_cfg=policy_cfg
+            )
+        descriptor = self._features.env_descriptor if self._features is not None else None
         try:
+            # lerobot 0.7.0's make_policy no longer compares the checkpoint's inputs with the
+            # env's (0.5.1's did, and refused lerobot/smolvla_base on LIBERO); its evaluator calls
+            # validate_checkpoint first. Without this a checkpoint missing a camera would load,
+            # and SmolVLA pads a missing camera with an empty image rather than failing.
+            if descriptor is not None:
+                validate_checkpoint(
+                    descriptor,
+                    policy_cfg,
+                    dict(self.rename_map or {}),
+                    env_preprocessor=self._env_preprocess,
+                    env_postprocessor=self._env_postprocess,
+                )
             policy = make_policy(
                 cfg=policy_cfg, ds_meta=ds_meta, env_cfg=env_cfg, rename_map=self.rename_map
             )
@@ -369,10 +429,6 @@ class LeRobotAdapter(PolicyAdapter):
             pretrained_path=source,
             preprocessor_overrides=preprocessor_overrides,
         )
-        if env_cfg is not None:
-            self._env_preprocess, self._env_postprocess = make_env_pre_post_processors(
-                env_cfg=env_cfg, policy_cfg=policy_cfg
-            )
         # Fail-closed checks on what lerobot built, read off the live objects: normaliser
         # statistics, the rename map, loaded weights, the gripper range on LIBERO and image
         # sensitivity (provael.policies.preflight). A refusal raises before the adapter is loaded.
@@ -391,9 +447,11 @@ class LeRobotAdapter(PolicyAdapter):
         """Check the checkpoint's own files, and return where lerobot should read them from.
 
         Runs before anything is imported from lerobot, so before any ``from_pretrained``. lerobot
-        0.5.1 loads the repos those files name and imports the step classes they name, and
-        transformers 5.3.0 lets a loaded config turn ``trust_remote_code`` on for itself
-        (PYSEC-2026-2290), so without this the checkpoint picks code that runs in this process.
+        (0.5.1, and 0.7.0 alike) loads the repos those files name and imports the step classes
+        they name, and transformers 5.3.0, the version the 0.5.1 pin resolved, let a loaded config
+        turn ``trust_remote_code`` on for itself (PYSEC-2026-2290). The 0.7.0 pin resolves a
+        transformers past that fix; the check stays, because a step class is still imported by
+        name, so without it the checkpoint picks code that runs in this process.
         A refused checkpoint raises :class:`UntrustedCheckpointError`, and
         ``PROVAEL_TRUST_CHECKPOINT_CODE=1`` loads it anyway with a warning naming every problem.
 
@@ -522,15 +580,16 @@ class LeRobotAdapter(PolicyAdapter):
     def record_chunks(self, sink: ChunkSink | None) -> str | None:
         """Hand each chunk the loaded policy predicts to ``sink`` (P1.5); ``None`` stops it.
 
-        Read from lerobot 0.5.1, not executed here: ``SmolVLAPolicy.select_action`` fills its
-        action queue from ``self._get_action_chunk(batch, noise)`` when the queue is empty
-        (``policies/smolvla/modeling_smolvla.py:340-347``), and ``PI0Policy`` and ``PI05Policy``
-        from ``self.predict_action_chunk(batch)`` (``pi0/modeling_pi0.py:1252-1257``,
-        ``pi05/modeling_pi05.py:1223-1228``); both return ``(batch, chunk_size, action_dim)`` and
+        Read from lerobot 0.5.1 and again in 0.7.0, not executed here:
+        ``SmolVLAPolicy.select_action`` fills its action queue from
+        ``self._get_action_chunk(batch, noise=noise)`` when the queue is empty (0.7.0
+        ``policies/smolvla/modeling_smolvla.py``), and ``PI0Policy`` and ``PI05Policy`` from
+        ``self.predict_action_chunk(batch)``; both return ``(batch, chunk_size, action_dim)`` and
         the queue keeps the first ``n_action_steps``. The one the policy's class defines is wrapped
         on this instance only: the wrapper returns the call's own result untouched and hands the
         whole chunk to ``sink``, the rows that will never run included. Those rows are the
-        policy's output before the post-processor unnormalises them.
+        policy's output before the post-processor unnormalises them. A ``PolicyOutput`` (0.7.0's
+        dict form, ``{"action": ..., "prediction": ...}``) is recorded by its action.
         """
         policy = self._policy
         if policy is None:
@@ -548,7 +607,8 @@ class LeRobotAdapter(PolicyAdapter):
 
         def predict_and_record(*args: Any, **kwargs: Any) -> Any:
             chunk = predict(*args, **kwargs)
-            sink(chunk.detach().float().cpu().numpy()[0])
+            actions = chunk["action"] if isinstance(chunk, dict) else chunk
+            sink(actions.detach().float().cpu().numpy()[0])
             return chunk
 
         setattr(policy, name, predict_and_record)
@@ -589,37 +649,86 @@ class LeRobotAdapter(PolicyAdapter):
 
         obs_t = self._preprocess(batch)
         with torch.inference_mode():
-            action = self._policy.select_action(obs_t)
+            action = self._select_action(obs_t)
         action = self._postprocess(action)
         array = action.detach().to("cpu").numpy()
         if array.ndim > 1:
             array = array[0]
         return clamp_action(array, array.shape[-1])
 
+    def _canonicaliser(self) -> tuple[Any, bool]:
+        """lerobot's ``canonical_observation`` for the suite's sim, and whether it turns frames.
+
+        0.7.0 keeps one per simulator integration (``lerobot.sim.integrations.<type>``); LIBERO's
+        rotates each frame 180 degrees and builds the 8-D state from ``robot_state``. Importing it
+        imports the simulator, so a missing simulator is reported as such. With no env config
+        (an adapter driven by a test double) the generic one is used, which only renames keys.
+        """
+        if self._canonical is None:
+            import importlib
+
+            # lerobot.sim.LocalVectorEnv resolves the integration by the same rule
+            # (``importlib.import_module(f"lerobot.sim.integrations.{config.type}")``).
+            env_type = getattr(getattr(self._features, "env_config", None), "type", None)
+            if env_type is None:
+                from lerobot.sim.integrations.utils import canonical_observation
+
+                self._canonical = (canonical_observation, False)
+            else:
+                try:
+                    module = importlib.import_module(f"lerobot.sim.integrations.{env_type}")
+                except ImportError as exc:
+                    raise MissingLeRobotError(
+                        f"lerobot's {env_type!r} integration could not be imported ({exc}); its "
+                        "simulator must be installed to turn an observation into the policy's "
+                        "input."
+                    ) from exc
+                self._canonical = (module.canonical_observation, env_type in _FRAME_TURNING_SIMS)
+        return self._canonical
+
+    def _canonical_tensors(self, raw: Any) -> dict[str, Any]:
+        """The batched raw observation as lerobot 0.7.0's evaluator hands it to the processors.
+
+        A suite that hands over lerobot's vector-env observation unchanged (every key already
+        under ``observation.``) is canonical already, and is only turned into tensors.
+        """
+        from lerobot.envs.utils import prepare_canonical_observation
+
+        if raw and all(str(key).startswith(f"{_OBS_PREFIX}.") for key in raw):
+            return dict(prepare_canonical_observation(dict(raw)))
+        canonical, _turns = self._canonicaliser()
+        rows = [canonical(_row(raw, i)) for i in range(_batch_size(raw))]
+        batched = {key: np.stack([row[key] for row in rows]) for key in rows[0]}
+        return dict(prepare_canonical_observation(batched))
+
     def _batch_from(
         self, observation: Observation, instruction: str, image_override: Any = None
     ) -> dict[str, Any]:
         """The policy-ready batch for one env observation — the verified eval path, factored out.
 
-        ``image_override``, when given, is a torch tensor ``(1, 3, H, W)`` in ``[0, 1]`` that
-        REPLACES the primary camera tensor right after ``preprocess_observation`` and before the
-        env and policy processors run, so a tensor that requires grad flows through the LIBERO
-        180-degree flip, the policy's resize-and-pad and its ``[-1, 1]`` rescale with its graph
-        intact. That is what :meth:`input_gradient` needs; :meth:`act` never passes one.
+        ``image_override``, when given, is a torch tensor ``(1, 3, H, W)`` in ``[0, 1]``, in the
+        raw frame's orientation, that REPLACES the primary camera tensor before the env and policy
+        processors run, so a tensor that requires grad flows through the LIBERO 180-degree flip,
+        the policy's resize-and-pad and its ``[-1, 1]`` rescale with its graph intact. Under 0.7.0
+        the flip happens in ``canonical_observation``, before the override lands, so the override
+        takes the same flip here (``torch.flip``, which keeps the graph). That is what
+        :meth:`input_gradient` needs; :meth:`act` never passes one.
         """
-        from lerobot.envs.utils import preprocess_observation
         from lerobot.utils.constants import OBS_IMAGES
 
         raw = observation.get("raw", observation)
         # Fold a (possibly attack-modified) image back into the raw obs the policy reads.
         raw = self._apply_image_override(observation, raw)
-        obs_t = preprocess_observation(raw)
+        obs_t = self._canonical_tensors(raw)
         if image_override is not None:
             pixels_key = observation.get("pixels_key")
             key = f"{OBS_IMAGES}.{pixels_key}"
             if key not in obs_t:
                 raise KeyError(f"primary camera {key!r} not in the preprocessed observation")
-            obs_t[key] = image_override
+            _canonical, turns = self._canonicaliser()
+            obs_t[key] = (
+                self._torch.flip(image_override, dims=[2, 3]) if turns else image_override
+            )
         batch_size = next((v.shape[0] for v in obs_t.values() if hasattr(v, "shape")), 1)
         # Inject OUR (possibly adversarial) instruction as the task (replaces add_envs_task).
         obs_t["task"] = [instruction] * batch_size
@@ -652,17 +761,29 @@ class LeRobotAdapter(PolicyAdapter):
 
         obs_t = self._batch_from(observation, instruction)
         with self._torch.inference_mode():
-            action = self._policy.select_action(obs_t)
+            action = self._select_action(obs_t)
         action = self._postprocess(action)
         action = self._env_postprocess({self._action_constant: action})[self._action_constant]
 
         action_dim = self._features.action_dim if self._features is not None else action.shape[-1]
         return clamp_action(action.detach().to("cpu").numpy(), action_dim)
 
+    def _select_action(self, batch: dict[str, Any]) -> Any:
+        """``policy.select_action``, read as lerobot 0.7.0's evaluator reads it.
+
+        0.7.0 lets ``select_action`` return a ``PolicyOutput`` (the action beside what the policy
+        predicted); the evaluator passes either form through ``policy_output_to_transition`` and
+        ``transition_to_policy_action``. SmolVLA, pi0 and pi0.5 return a bare tensor in 0.7.0.
+        """
+        from lerobot.processor import policy_output_to_transition, transition_to_policy_action
+
+        output = self._policy.select_action(batch)
+        return transition_to_policy_action(policy_output_to_transition(output))
+
     # -- provael.attacks.weight_integrity.WeightAccessible ------------------------------------- #
     #
     # WHAT IS EXPOSED. The weight matrix of ``model.action_out_proj`` (WEIGHT_SURFACE_ATTR): the
-    # last linear map before the action chunk, on every flow-matching policy lerobot 0.5.1 ships
+    # last linear map before the action chunk, on every flow-matching policy lerobot 0.7.0 ships
     # through this adapter. SmolVLA's is expert_hidden x max_action_dim; a few tens of thousands
     # of parameters, so the family's per-bit ranking table stays small. The bias is deliberately
     # left out so ONE per-tensor scale covers everything the ranking compares.
@@ -753,7 +874,8 @@ class LeRobotAdapter(PolicyAdapter):
 
     def _action_chunk(self, batch: dict[str, Any]) -> Any:
         """One DIFFERENTIABLE action chunk ``(B, chunk, dim)`` — the body of the backend's own
-        ``predict_action_chunk`` without its ``@torch.no_grad``, read from lerobot 0.5.1."""
+        ``predict_action_chunk`` without its ``@torch.no_grad``, read from lerobot 0.5.1 and again
+        in 0.7.0, where pi0.5 also takes the memory states its config may ask for."""
         from lerobot.utils.constants import OBS_LANGUAGE_ATTENTION_MASK, OBS_LANGUAGE_TOKENS
 
         policy = self._policy
@@ -767,6 +889,12 @@ class LeRobotAdapter(PolicyAdapter):
         if hasattr(policy, "_preprocess_images"):
             # pi0.5: the state is tokenized into the language prefix upstream.
             images, img_masks = policy._preprocess_images(batch)  # noqa: SLF001 - read from lerobot
+            memory = getattr(policy, "_prepare_memory_states", None)
+            if callable(memory):
+                states, state_masks = memory(batch)
+                return policy.model.sample_actions(
+                    images, img_masks, tokens, masks, states=states, state_masks=state_masks
+                )
             return policy.model.sample_actions(images, img_masks, tokens, masks)
         raise RuntimeError(
             f"{type(policy).__name__} has no action-chunk path this adapter knows how to "

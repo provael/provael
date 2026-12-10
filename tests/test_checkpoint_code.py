@@ -692,6 +692,7 @@ def fake_lerobot(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         "lerobot.utils": {},
         "lerobot.configs.policies": {"PreTrainedConfig": PreTrainedConfig},
         "lerobot.envs.factory": {"make_env_pre_post_processors": lambda **_: (None, None)},
+        "lerobot.envs.utils": {"validate_checkpoint": lambda *_a, **_k: None},
         "lerobot.policies.factory": {
             "make_policy": make_policy, "make_pre_post_processors": make_pre_post_processors,
         },

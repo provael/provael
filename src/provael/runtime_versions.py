@@ -44,12 +44,12 @@ TRACKED_PACKAGES: tuple[str, ...] = (
 LOCKED_LEROBOT_RESOLUTION: dict[str, str] = {
     "gymnasium": "1.3.0",
     "hf-libero": "0.1.4",
-    "lerobot": "0.5.1",
+    "lerobot": "0.7.0",
     "mujoco": "3.8.1",
     "numpy": "2.2.6",
     "robosuite": "1.4.0",
     "torch": "2.10.0",
-    "transformers": "5.3.0",
+    "transformers": "5.22.2",
 }
 
 #: The first mujoco release under which, per a comment on huggingface/lerobot#2354, the stored

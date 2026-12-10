@@ -219,22 +219,26 @@ vulnerabilities in Provael**, and the core install (6 deps, no GPU/ML stack) is 
 
 - **[CVE-2026-25874](https://nvd.nist.gov/vuln/detail/CVE-2026-25874) — LeRobot unauthenticated
   pickle-deserialization RCE (CVSS 9.8), affecting `lerobot` through `0.6.1`** (OSV, record updated
-  11 November 2026; NVD's CPE range still ends at `0.5.1`). The flaw is in
+  8 December 2026; NVD's CPE range still ends at `0.5.1`). The flaw is in
   LeRobot's **async-inference `PolicyServer`**, which `pickle.loads` untrusted payloads over an
-  unauthenticated gRPC endpoint (TCP/50051). Provael's optional `[lerobot]` extra pins
-  `lerobot==0.5.1` (an affected version), **but Provael never starts that PolicyServer or any gRPC
-  endpoint** — it uses LeRobot only for **in-process** policy loading and the LIBERO simulator,
-  behind the `[lerobot]` extra and the `PROVAEL_INTEGRATION=1` gate. So the vulnerable code path is
-  not reachable through Provael, on CPU or GPU. If you **separately** run LeRobot's async inference,
-  require auth/mTLS on the PolicyServer. **No released LeRobot carries a fix as of 19 September
-  2026:** a fix is *proposed* in [LeRobot PR #3048](https://github.com/huggingface/lerobot/pull/3048)
-  (replacing pickle with safetensors + JSON), which closed unmerged on 7 October 2026, and the advisory
+  unauthenticated gRPC endpoint (TCP/50051). Released Provael pins `lerobot==0.5.1` in its
+  optional `[lerobot]` extra, an affected version, **but Provael never starts that PolicyServer or
+  any gRPC endpoint**: it uses LeRobot only for **in-process** policy loading and the LIBERO
+  simulator, behind the `[lerobot]` extra and the `PROVAEL_INTEGRATION=1` gate. So the vulnerable
+  code path is not reachable through Provael, on CPU or GPU. If you **separately** run LeRobot's
+  async inference, require auth/mTLS on the PolicyServer. The advisory
   ([GHSA-f7vj-73pm-m822](https://github.com/advisories/GHSA-f7vj-73pm-m822)) lists no patched
-  version — this note used to say "fixed in PR #3048", which overstated it. **The pin is a bounded,
-  explicit exception, not a forgotten one:** it stays at `0.5.1` until a release that carries the
-  fix has been validated against the supported checkpoint on a GPU (the adapter's per-step rollout
-  was read off this version's evaluator, and 0.6.x moved import paths and raised the torch floor —
-  `pyproject.toml` records why), and it moves by a validated run, never by a version-string edit.
+  version, and the fix *proposed* in [LeRobot PR #3048](https://github.com/huggingface/lerobot/pull/3048)
+  (replacing pickle with safetensors + JSON) closed unmerged on 7 October 2026; this note used to
+  say "fixed in PR #3048", which overstated it. LeRobot 0.7.0, outside the OSV range, ships no
+  async-inference server, and its remote inference decodes without pickle. Its
+  reinforcement-learning learner still unpickles gRPC messages from an actor
+  (`lerobot.rl.learner` through `lerobot.transport.utils`), and Provael imports neither. On `main`
+  the extra pins `lerobot==0.7.0`, not yet in a release. **The pin moves by a validated run, never
+  by a version-string edit:** a CPU load of the supported checkpoint through the adapter passed, and
+  a release ships the new pin only after the `repin` stage of
+  `examples/gpu-ci/modal_libero_suite.py` has run that checkpoint on a GPU (`pyproject.toml`
+  records what changed between the two versions).
   CI's dependency audit of the GPU extras keeps this justification on its reviewed allow-list
   (`.github/pip-audit-extras-allowlist.toml`), with a review date. That audit cannot see the advisory
   itself: as of 7 November 2026 neither PyPI's feed nor OSV maps it to `lerobot`, and GitHub lists it
@@ -243,8 +247,9 @@ vulnerabilities in Provael**, and the core install (6 deps, no GPU/ML stack) is 
 - **PYSEC-2026-2290: transformers 5.3.0 lets a loaded config turn on remote code.**
   `LightGlueConfig` passes a `trust_remote_code` it reads from a repo's `config.json` to a nested
   `AutoConfig.from_pretrained`, so a model repo can run its own code when the caller never asked.
-  transformers 5.5.0 fixes it, but `lerobot==0.5.1` pins `transformers==5.3.0` exactly, so the
-  `[lerobot]` extra keeps 5.3.0 until the lerobot pin moves, by a GPU-validated run. lerobot loads
+  transformers 5.5.0 fixes it. `lerobot==0.5.1` pins `transformers==5.3.0` exactly, so released
+  Provael's `[lerobot]` extra installs 5.3.0; on `main`, the `lerobot==0.7.0` pin and `uv.lock`
+  resolve transformers 5.22.2 for every extra, and the audit no longer reports the advisory. lerobot loads
   whatever repos a checkpoint's own files name, and releases up to 0.47.0 do not check those
   files, so there `provael attack --model <repo>` can reach this bug through any repo it is
   pointed at. From 0.48.0, `LeRobotAdapter.load()` reads the checkpoint's
@@ -254,8 +259,9 @@ vulnerabilities in Provael**, and the core install (6 deps, no GPU/ML stack) is 
   - name a backbone or tokenizer outside three repos read off known-good checkpoints on
     10 November 2026;
   - use a policy type other than `smolvla`, `pi0` or `pi05`, or a processor step this project has
-    not read in lerobot 0.5.1. Other types and steps load models their own config names, and
-    lerobot itself passes `trust_remote_code=True` for `pi0_fast` and `groot`, so
+    not read in the pinned lerobot (0.5.1, and 0.7.0 on `main`). Other types and steps load models
+    their own config names, and lerobot itself passes `trust_remote_code=True` for `pi0_fast` and
+    `groot`, so
     `--policy pi0fast` and `--policy groot` are refused too;
   - name a step class outside lerobot, or a step with no registered name, which lerobot imports
     and calls with the step's config;
@@ -265,7 +271,7 @@ vulnerabilities in Provael**, and the core install (6 deps, no GPU/ML stack) is 
   lerobot is then handed the copy that was checked, so a repo its owner changes during the load
   is not what loads. `provael verify-checkpoint --path` runs the same check on a local checkpoint.
   The check is `checkpoint_code_problems` in `src/provael/integrity.py`, and CI's audit of the GPU
-  extras lists this advisory as not reachable on its strength. Three things remain. The three
+  extras listed this advisory as not reachable on its strength while the lock held 5.3.0. Three things remain. The three
   backbone repos still load as their owners publish them, unpinned, so a change their owners make
   is outside this check. Setting
   `PROVAEL_TRUST_CHECKPOINT_CODE=1` loads a refused checkpoint anyway, and its author's code may
