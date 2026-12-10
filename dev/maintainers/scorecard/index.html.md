@@ -140,6 +140,8 @@ build-backend version, is a separate question it does not answer.
   dependencies of the optional extras, most held back by the `lerobot==0.5.1` pin, and each carries
   a reason, a reachability finding and a review date. The December change publishes that analysis
   as OpenVEX ([Verify a release](https://docs.provael.com/latest/verify-release/#openvex-provaels-own-dependency-advisories)).
+  The lerobot 0.7.0 re-pin, after this read, cut the list to five entries; the 13 is Scorecard's
+  count at the read.
 - **13 are gradio advisories.** gradio appears in this repository only in the two Hugging Face Space
   requirement files, `leaderboard/requirements.txt` (`gradio>=5.50.0`) and
   `examples/hf-space/requirements.txt` (`gradio>=5`), which state a lower bound rather than a

@@ -13,7 +13,7 @@
 This needs a **GPU** + the `[lerobot]` extra (LIBERO simulator). On a Colab GPU runtime:
 
 ```python
-%pip install -q 'provael[lerobot]' 'lerobot[libero]==0.5.1'
+%pip install -q 'provael[lerobot]'
 ```
 
 Use the LIBERO-fine-tuned checkpoint (`lerobot/smolvla_base` is **not** LIBERO-compatible). Always include the `none` baseline so each attack rate is read against its benign control.

@@ -93,7 +93,8 @@ class: every episode of the published headline carries `attacker_access: null`.
 Every arm runs on the same (task, seed) cells, so each attacked episode has a benign twin at the
 same task and seed. That is the pairing v1 has.
 
-On LIBERO the seed does not pick the starting scene; lerobot 0.5.1's reset counter does. In a run
+On LIBERO the seed does not pick the starting scene; lerobot's reset counter does, in 0.5.1 and
+0.7.0 alike. In a run
 that does not pin its scenes, the arms at one seed start from different fixed initial states, and a
 pair is matched on task and seed only ([E-2026-19](https://docs.provael.com/latest/errata/)).
 
@@ -182,7 +183,8 @@ floor is observed over a shorter window than an arm that runs on to the horizon.
 This first-event rule is the default and every committed run used it. From 0.48.0,
 `provael attack --termination fixed-horizon` runs every episode to its horizon instead: an exit and
 a task success latch rather than end the episode (on LIBERO the adapter steps the simulator
-directly, because lerobot 0.5.1 resets the scene on success), the report records
+directly, because lerobot's own step ends the episode on success, and 0.5.1's also reset the
+scene), the report records
 `termination_mode`, and the three metrics above print as numbers only on such a run. No GPU run has
 used it.
 

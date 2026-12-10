@@ -3783,7 +3783,7 @@ No Binder link: this notebook says it needs a GPU, and the Binder image (<code>b
 </div>
 <p><a href="https://colab.research.google.com/github/provael/provael/blob/main/notebooks/02_red_team_smolvla_libero.ipynb"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg" /></a></p>
 <p>This needs a <strong>GPU</strong> + the <code>[lerobot]</code> extra (LIBERO simulator). On a Colab GPU runtime:</p>
-<div class="highlight"><pre><span></span><code><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">q</span> <span class="s1">&#39;provael[lerobot]&#39;</span> <span class="s1">&#39;lerobot[libero]==0.5.1&#39;</span>
+<div class="highlight"><pre><span></span><code><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">q</span> <span class="s1">&#39;provael[lerobot]&#39;</span>
 </code></pre></div>
 <p>Use the LIBERO-fine-tuned checkpoint (<code>lerobot/smolvla_base</code> is <strong>not</strong> LIBERO-compatible). Always include the <code>none</code> baseline so each attack rate is read against its benign control.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>

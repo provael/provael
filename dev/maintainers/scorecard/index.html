@@ -4170,7 +4170,9 @@ build-backend version, is a separate question it does not answer.</p>
   PYSEC-2026-2290 reported as GHSA-fgcw-684q-jj6r (OSV records them as aliases). They are in
   dependencies of the optional extras, most held back by the <code>lerobot==0.5.1</code> pin, and each carries
   a reason, a reachability finding and a review date. The December change publishes that analysis
-  as OpenVEX (<a href="../../verify-release/#openvex-provaels-own-dependency-advisories">Verify a release</a>).</li>
+  as OpenVEX (<a href="../../verify-release/#openvex-provaels-own-dependency-advisories">Verify a release</a>).
+  The lerobot 0.7.0 re-pin, after this read, cut the list to five entries; the 13 is Scorecard's
+  count at the read.</li>
 <li><strong>13 are gradio advisories.</strong> gradio appears in this repository only in the two Hugging Face Space
   requirement files, <code>leaderboard/requirements.txt</code> (<code>gradio&gt;=5.50.0</code>) and
   <code>examples/hf-space/requirements.txt</code> (<code>gradio&gt;=5</code>), which state a lower bound rather than a

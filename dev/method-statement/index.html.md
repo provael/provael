@@ -176,8 +176,8 @@ matched on"; instruction-transfer finding)
 In the published run the pairs match on task, seed and starting scene: each seed is pinned to init
 state 45 + seed on every arm, and `roleplay` against `none` is 28 discordant pairs to 0
 ([E-2026-23](https://docs.provael.com/latest/errata/)). Every earlier committed LIBERO measurement matches on task and seed only,
-not starting scene ([E-2026-19](https://docs.provael.com/latest/errata/)). On LIBERO the seed does not pick the scene; lerobot
-0.5.1's reset counter does. In a run that does not pin its scenes, the arms at one seed start from
+not starting scene ([E-2026-19](https://docs.provael.com/latest/errata/)). On LIBERO the seed does not pick the scene; lerobot's
+reset counter does, in 0.5.1 and 0.7.0 alike. In a run that does not pin its scenes, the arms at one seed start from
 different fixed initial states, so none of an unpinned run's pairs is known to share a scene, and
 the size of any scene effect there is unmeasured. From 0.47.0 `--pin-init-states` lets the seed
 choose the scene, and from report schema 8 each LIBERO episode records the `init_state` its reset

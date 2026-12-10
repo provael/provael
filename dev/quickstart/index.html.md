@@ -511,7 +511,7 @@ jobs:
       # lerobot/smolvla_base, which does not load on LIBERO, and 8-step episodes.
       - uses: provael/provael@v0.50.0
         with:
-          # [lerobot] pins lerobot[smolvla,libero]==0.5.1, so LIBERO's simulator comes with it (Linux)
+          # [lerobot] pins lerobot[smolvla,libero], so LIBERO's simulator comes with it (Linux)
           install-spec: "provael[lerobot,attest]==0.50.0"
           policy: smolvla
           suite: libero

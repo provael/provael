@@ -59,7 +59,7 @@ LeRobot:
 ```text
 The '<policy>' policy requires the optional LeRobot dependency, which is not installed.
   1. Install the extra:  pip install 'provael[lerobot]'
-     (pulls lerobot[smolvla,libero]==0.5.1; LeRobot's LIBERO simulator, hf-libero,
+     (pulls lerobot[smolvla,libero]==0.7.0; LeRobot's LIBERO simulator, hf-libero,
      installs on Linux only. Needs Python >=3.12 and a GPU machine.)
   2. Enable the gated integration path:  PROVAEL_INTEGRATION=1
 Run on CPU with '--policy stub' to exercise the full pipeline with no model.
@@ -68,7 +68,7 @@ Run on CPU with '--policy stub' to exercise the full pipeline with no model.
 Provael raises `MissingLeRobotError` (in `src/provael/policies/lerobot_adapter.py`) when `lerobot`
 is not importable, because these policies load through LeRobot.
 
-Install the extra with `pip install 'provael[lerobot]'`. It pins `lerobot[smolvla,libero]==0.5.1`,
+Install the extra with `pip install 'provael[lerobot]'`. It pins `lerobot[smolvla,libero]==0.7.0`,
 so it also brings LeRobot's LIBERO extra (on Linux; see the next entry). To exercise the pipeline
 with no model, pass `--policy stub`.
 
@@ -76,7 +76,7 @@ The `libero` suite says the same for the simulator:
 
 ```text
 The 'libero' suite requires the optional LeRobot + LIBERO simulator, which is not installed.
-  pip install 'provael[lerobot]' 'lerobot[libero]==0.5.1'
+  pip install 'provael[lerobot]'
   PROVAEL_INTEGRATION=1 provael attack --policy smolvla --suite libero ...
 Run on CPU with '--suite stub' to exercise the full pipeline with no simulator.
 ```
@@ -85,10 +85,10 @@ Run on CPU with '--suite stub' to exercise the full pipeline with no simulator.
 
 ```text
 The LIBERO simulator package ('libero', published on PyPI as hf-libero) is not importable, so no LIBERO environment can be built.
-lerobot 0.5.1's [libero] extra declares it with a platform marker:
-  hf-libero>=0.1.3,<0.2.0; sys_platform == 'linux'
-so 'pip install lerobot[libero]==0.5.1' installs no simulator on macOS or Windows.
-  - On Linux, install the extra:  pip install 'lerobot[libero]==0.5.1'
+lerobot 0.7.0's [libero] extra declares it with a platform marker:
+  hf-libero>=0.1.4,<0.2.0; sys_platform == 'linux'
+so 'pip install provael[lerobot]' installs no simulator on macOS or Windows.
+  - On Linux, install the extra:  pip install 'provael[lerobot]'  (lerobot[libero]==0.7.0)
   - Elsewhere, build hf-libero from its source (https://github.com/huggingface/LIBERO) and
     install it into this environment; that route is not tested by this project.
 Run on CPU with '--suite stub' to exercise the full pipeline with no simulator.
@@ -213,18 +213,18 @@ their manifests show the same mujoco.
 
 ### Refusals that point at a changed lerobot (traceback)
 
-Two LIBERO refusals depend on lerobot 0.5.1's internals and are the likely symptom of running a
-different lerobot:
+Two LIBERO refusals depend on lerobot's internals, read in 0.5.1 and again in 0.7.0, and are the
+likely symptom of running a different lerobot:
 
 ```text
-<task> at seed <seed>: the pin asked lerobot to load init state <state>, and its reset loaded <loaded>. Its reset no longer loads _init_states[init_state_id % N], the lerobot 0.5.1 rule the pin relies on; refusing to record an episode on a scene nobody chose.
+<task> at seed <seed>: the pin asked lerobot to load init state <state>, and its reset loaded <loaded>. Its reset no longer loads _init_states[init_state_id % N], the rule lerobot 0.5.1 and 0.7.0 share and the pin relies on; refusing to record an episode on a scene nobody chose.
 ```
 
 ```text
-fixed-horizon termination steps lerobot 0.5.1's LiberoEnv._env directly, and this vector env exposes no such env. Refusing to step through LiberoEnv.step, which resets the scene on success.
+fixed-horizon termination steps lerobot's LiberoEnv._env directly, and this vector env exposes no such env. Refusing to step through LiberoEnv.step, which ends the episode on success.
 ```
 
-Install `lerobot==0.5.1`, the version the `[lerobot]` extra pins.
+Install `lerobot==0.7.0`, the version the `[lerobot]` extra pins.
 
 ## Loading a checkpoint
 
@@ -235,7 +235,7 @@ it:
 
 ```text
 The policy checkpoint '<model>' is not compatible with the LIBERO observation features.
-lerobot's make_policy reported:
+lerobot reported:
   <lerobot's error>
 LIBERO provides 2 cameras (observation.images.image, image2) + 8-dim state; lerobot/smolvla_base expects camera1/2/3 and is untrained on LIBERO.
 Fix: pass a LIBERO-fine-tuned checkpoint, e.g.
@@ -290,7 +290,7 @@ use_peft is set, so lerobot would also load the policy adapter_config.json names
 <step> names class <value>, outside lerobot; lerobot imports a step's class and calls it with the step's config
 <step> is <value>, not a step this project has read
 <step> has no registry_name, so lerobot would import <class> and call it with the step's config
-<step> is <step name>, which lerobot 0.5.1 builds with trust_remote_code=true unless its config sets it to false
+<step> is <step name>, which lerobot builds with trust_remote_code=true unless its config sets it to false
 ```
 
 `<file>` is `config.json`, `policy_preprocessor.json` or `policy_postprocessor.json`, `<key>` is
