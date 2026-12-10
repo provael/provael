@@ -14,7 +14,7 @@ each one; read the source for the exact text.
 `gh api` calls made as the organisation's owner for the settings that live in GitHub rather than
 in the repository. A row that depends on such a setting names the call, so it can be re-run.
 
-**Result: 21 met, 3 partly met, 0 not met.**
+**Result: 22 met, 2 partly met, 0 not met** (OSPS-VM-02.01 moved to met on 9 December 2026).
 
 | ID | Requirement (paraphrased) | Status | Evidence |
 | --- | --- | --- | --- |
@@ -41,17 +41,14 @@ in the repository. A row that depends on such a setting names the call, so it ca
 | OSPS-QA-04.01 | A project with several repositories documents which ones make it up | met, by scope | The open-source project is this one repository. The organisation's public `.github` repository holds its profile page and no code. Its two private repositories, `provael/website` (the provael.com site) and `provael/provael-api` (the operated backend), are outside the open-source project and ship nothing in its releases |
 | OSPS-QA-05.01 | No generated executable artifacts in version control | met | `git ls-files` holds no `.so`, `.dll`, `.dylib`, `.exe`, `.whl`, `.pyc`, `.jar` or `.bin` file |
 | OSPS-QA-05.02 | No unreviewable binary artifacts in version control | **partly** | None is executable, but some are binary: five PDFs under `paper/`, built from the LaTeX committed beside them, and four MP4 recordings under `results/` (`rfm_submission_2026-11/`, `smolvla_libero_object_clip_2026-09-14/`), plus the site's images |
-| OSPS-VM-02.01 | The documentation lists security contacts | **partly** | SECURITY.md names hello@provael.com and a GitHub private advisory as the preferred route, but private vulnerability reporting is off (`gh api repos/provael/provael/private-vulnerability-reporting`: `enabled: false`), so an outside reporter cannot open that route today. SECURITY.md says so in a dated line and sends outside reporters to the e-mail contact, which works |
+| OSPS-VM-02.01 | The documentation lists security contacts | met | SECURITY.md names hello@provael.com and a GitHub private advisory as the preferred route; private vulnerability reporting has been on since 9 December 2026 (`gh api repos/provael/provael/private-vulnerability-reporting`: `enabled: true`), so an outside reporter can open either |
 
-## What would close the three partial rows
+## What would close the two partial rows
 
 Each is the maintainer's decision; none is made by this page.
 
 - **OSPS-AC-01.01:** turn on *Require two-factor authentication* in the organisation's settings.
   With one member who already uses 2FA, nobody loses access.
-- **OSPS-VM-02.01:** turn on private vulnerability reporting for this repository, so the route
-  SECURITY.md calls preferred exists for outside researchers. The runbook carries this as an
-  unticked row ([GitHub security settings](https://docs.provael.com/latest/maintainers/github-security-settings/), *Scanning & alerts*).
 - **OSPS-QA-05.02:** decide whether the built PDFs and the recordings stay in git. The PDFs can be
   rebuilt from their sources and attached to a release instead. `results/rfm_submission_2026-11/`
   already records a `SHA256SUMS` and the `compose.json` its videos were made from. The clip

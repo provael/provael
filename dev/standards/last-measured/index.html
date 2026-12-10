@@ -4324,6 +4324,14 @@ history. The scheduled campaign stays paused until its lane is re-planned for th
 predicate. It was re-planned on 9 December 2026 (<code>studies/scheduled_campaign/REPLAN-2026-12.md</code>:
 seven arms, scenes pinned, a calibrated report required, and the cost stated), and it stays
 paused until the maintainer restores its schedule.</p>
+<p><strong>Update, 9 December 2026: a campaign publishes only once it is complete.</strong> Under the rule above,
+the re-planned campaign would have become the published measurement at its 45th shard of 80: 315
+attempts against 300, all ten tasks covered, seeds 0 to 3 on every task and seed 4 on half of them.
+A scheduled campaign's shards now supersede nothing until every arm, task and seed its committed
+plan names is on disk (<code>Campaign.supersedes</code>, reading <code>campaign_gaps</code> in <code>provael.campaign</code>). Until
+then they form a body of their own, apart from any other run at their version, and
+<code>watch/publish-freshness.json</code> marks such a challenger <code>inProgress</code>. The calibrated and coverage
+rules apply once the campaign is complete.</p>
 <h3 id="what-changed-instead">What changed instead</h3>
 <p>The <strong>claim</strong> moved, not the threshold. <code>STALE_DAYS</code> is still 7, because seven days genuinely is old
 for a currency claim and the badge reddening at that point is correct. What was wrong was the

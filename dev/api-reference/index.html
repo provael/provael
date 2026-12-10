@@ -7875,6 +7875,12 @@ produced the verdict it renders.</p>
     <div class="doc doc-contents ">
 
         <p>Load a protocol from <code>path</code> (<code>.yml</code>/<code>.yaml</code> via PyYAML, anything else as JSON).</p>
+<p>Raises:
+    FileNotFoundError: if there is no such file.
+    ValueError: for text that is not UTF-8, does not parse, nests too deeply to parse, is
+        not a mapping, or is not a valid protocol (pydantic's <code>ValidationError</code> is one).
+        PyYAML's own errors and a <code>RecursionError</code> used to escape as tracebacks, past the
+        CLI's <code>ValueError</code> handler; the fuzz targets in <code>fuzz/</code> found both.</p>
 
 
     </div>

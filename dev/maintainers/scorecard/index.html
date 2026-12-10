@@ -4074,7 +4074,7 @@ below.</p>
 <tr>
 <td>Fuzzing</td>
 <td>0</td>
-<td>No</td>
+<td>No; fuzz targets were added separately, below</td>
 </tr>
 <tr>
 <td>Vulnerabilities</td>
@@ -4097,9 +4097,10 @@ above, one such release among the last five gives (10 + 4 × 8) / 5 = 8.4, so 8;
 three give 9.2, so 9; four give 9.6, so 9; five give 10. The score stays 8 for 0.49.0 and the
 release after it, and reaches 10 only once five consecutive releases carry the file, if nothing
 else about them changes.</p>
-<p>GitHub's immutable releases would also count as 10 per release. That is a repository setting, an
-admin decision with its own cost (a release cannot be amended after publication), and it is not
-part of this change.</p>
+<p>GitHub's immutable releases would also count as 10 per release. The setting has been on since
+9 December 2026 (<code>gh api repos/provael/provael/immutable-releases</code>: <code>enabled: true</code>), so a release
+cannot be amended after publication; releases from 0.50.1 on count 10 whether or not they carry the
+provenance file.</p>
 <h2 id="pinned-dependencies-8">Pinned-Dependencies: 8</h2>
 <p><strong>Scorecard read:</strong> 42 of 42 GitHub-owned and 24 of 24 third-party actions pinned, 2 of 2 container
 images pinned, and 0 of 6 <code>pip install</code> commands pinned by hash: two each in <code>gpu-arm.yml</code> and
@@ -4138,9 +4139,28 @@ App's generated-file commits push directly), and none is approved by a second pe
 is no second person. It stays at 0 until a second
 qualified maintainer exists, which is also when the review rows above can be switched on.</p>
 <h2 id="fuzzing-0">Fuzzing: 0</h2>
-<p><strong>Scorecard read:</strong> "no fuzzer integrations found". Scorecard looks for OSS-Fuzz, ClusterFuzzLite, Go
-fuzz functions, and property-based testing libraries for Haskell, JavaScript and TypeScript, Erlang,
-C# and F#; Python is not on its list. Fuzzing is a separate item and not part of this change.</p>
+<p><strong>Scorecard read:</strong> "no fuzzer integrations found". That run predates the fuzz targets below.</p>
+<p>Scorecard v5.7.0 does count Python fuzzing. Beside OSS-Fuzz, ClusterFuzzLite, Go fuzz functions and
+the property-based testing libraries of several languages, its Fuzzing check looks for
+<code>import atheris</code> in a <code>.py</code> file when Python is one of the repository's prominent languages
+(<code>checks/raw/fuzzing.go</code>). This page said before that Python was not on its list, which was wrong.</p>
+<p><strong>The targets.</strong> <code>fuzz/targets.py</code> holds six, for parsers that read a file a user hands Provael:
+<code>report.json</code>, a calibration, an acceptance protocol, a recipe, an attestation bundle and a
+trust store. Each swallows only the error type its parser documents, so any other exception is a
+crash. CI's <code>fuzz</code> job runs each under Atheris for five seconds (<code>fuzz/fuzz_parsers.py</code>) on Linux
+x86_64, the only platform Atheris publishes wheels for, which is also why the <code>dev</code> group installs it
+there alone. <code>tests/test_fuzz_targets.py</code> replays the same targets on fixed inputs in the main test
+job on every platform, so a crash the fuzzer finds becomes a regression test. Writing the targets
+found one class of crash: a protocol or recipe file that was not valid YAML, or nested past the
+recursion limit, escaped the CLI as a traceback instead of an <code>Error:</code> line. Both loaders now raise
+<code>ValueError</code> for it. Five seconds a target is a smoke test, not a fuzzing campaign; a longer run is
+<code>uv run python fuzz/fuzz_parsers.py &lt;target&gt; -max_total_time=600</code> on a Linux x86_64 machine.</p>
+<p><strong>Beside it, a reproducible wheel.</strong> Scorecard has no check for this. CI's <code>reproducible-wheel</code> job,
+and <code>make check-reproducible-wheel</code> locally, builds the wheel twice from the commit with
+<code>SOURCE_DATE_EPOCH</code> set to the commit time, the second build in another time zone, and fails unless
+the two sha256 digests match (<code>scripts/check_reproducible_wheel.py</code>). That shows the build is a
+function of the source on one runner with one hatchling. A rebuild elsewhere, with another
+build-backend version, is a separate question it does not answer.</p>
 <h2 id="vulnerabilities-0">Vulnerabilities: 0</h2>
 <p><strong>Scorecard read:</strong> 26 OSV advisories found in the repository's dependency manifests. The score is
 10 minus the count, floored at 0, so anything above nine reads 0.</p>

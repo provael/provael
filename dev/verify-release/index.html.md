@@ -175,12 +175,13 @@ statement, or `under_investigation` with a note saying why it is neither. Today:
 
 - **PYSEC-2026-4174** (transformers) is `affected`. Its reason says `from_pretrained` reaches the
   vulnerable code when `trust_remote_code` is true, which the OpenVLA adapter passes. The allow-list
-  records that as not reachable, on the ground that `trust_remote_code=True` is the user's consent
-  to run the checkpoint's code; OpenVEX has no status for consent, so the VEX says affected and the
-  action statement says what to do: load only an OpenVLA checkpoint whose code you have reviewed,
-  pinned with `OpenVLAAdapter(revision=<commit SHA>)`. With `PROVAEL_REQUIRE_REAL_INTEGRATION=1`
-  Provael refuses an unpinned OpenVLA load. The OpenVLA adapter is declared scaffolding and has
-  never been run here.
+  records it as reachable `"with consent"`: reached only after you let the checkpoint repository
+  run its own code. OpenVEX has no status for consent, so the VEX says affected, and the generator
+  refuses the allow-list and the VEX if they disagree. The action statement says what to do: load
+  only an OpenVLA checkpoint whose code you have reviewed, pinned with
+  `OpenVLAAdapter(revision=<commit SHA>)`. With `PROVAEL_REQUIRE_REAL_INTEGRATION=1` Provael
+  refuses an unpinned OpenVLA load. The OpenVLA adapter is declared scaffolding and has never been
+  run here.
 - **PYSEC-2026-2290** (transformers) is `under_investigation`: the reason describes a check that
   stops the path by default, which is `inline_mitigations_already_exist` in kind, but OpenVEX
   defines that label as a protection the user cannot disable, and

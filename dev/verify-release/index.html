@@ -4134,12 +4134,13 @@ statement, or <code>under_investigation</code> with a note saying why it is neit
 <ul>
 <li><strong>PYSEC-2026-4174</strong> (transformers) is <code>affected</code>. Its reason says <code>from_pretrained</code> reaches the
   vulnerable code when <code>trust_remote_code</code> is true, which the OpenVLA adapter passes. The allow-list
-  records that as not reachable, on the ground that <code>trust_remote_code=True</code> is the user's consent
-  to run the checkpoint's code; OpenVEX has no status for consent, so the VEX says affected and the
-  action statement says what to do: load only an OpenVLA checkpoint whose code you have reviewed,
-  pinned with <code>OpenVLAAdapter(revision=&lt;commit SHA&gt;)</code>. With <code>PROVAEL_REQUIRE_REAL_INTEGRATION=1</code>
-  Provael refuses an unpinned OpenVLA load. The OpenVLA adapter is declared scaffolding and has
-  never been run here.</li>
+  records it as reachable <code>"with consent"</code>: reached only after you let the checkpoint repository
+  run its own code. OpenVEX has no status for consent, so the VEX says affected, and the generator
+  refuses the allow-list and the VEX if they disagree. The action statement says what to do: load
+  only an OpenVLA checkpoint whose code you have reviewed, pinned with
+  <code>OpenVLAAdapter(revision=&lt;commit SHA&gt;)</code>. With <code>PROVAEL_REQUIRE_REAL_INTEGRATION=1</code> Provael
+  refuses an unpinned OpenVLA load. The OpenVLA adapter is declared scaffolding and has never been
+  run here.</li>
 <li><strong>PYSEC-2026-2290</strong> (transformers) is <code>under_investigation</code>: the reason describes a check that
   stops the path by default, which is <code>inline_mitigations_already_exist</code> in kind, but OpenVEX
   defines that label as a protection the user cannot disable, and

@@ -72,9 +72,10 @@ hardware prerequisites no kit ships — a physically operated inline cut on the 
 per-trial servo-bus voltage trace — because the servos' own over-current protection re-arms on the
 next command and a brown-out is indistinguishable from a redirection in the direction that flatters
 the hypothesis ([roadmap](https://docs.provael.com/latest/roadmap/#blocked-on-hardware-sim-to-real-so-arm101)). The
-[roadmap](https://docs.provael.com/latest/roadmap/) now carries the outcome date: **published by 31 December 2026, even if
-null.** The 31 October line above is kept because it was the commitment; this paragraph is what it
-resolves to.
+[roadmap](https://docs.provael.com/latest/roadmap/) then set the outcome date at 31 December 2026, published even if null.
+That date is missed, recorded on 9 December 2026: the arm was not ordered by then. The target is
+now **31 March 2027, published even if null.** The 31 October line above is kept because it was
+the commitment; this paragraph is what it resolves to.
 
 ### 2. Zero results against any flow-matching policy. DRIFT just published several.
 

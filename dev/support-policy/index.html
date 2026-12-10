@@ -4113,7 +4113,7 @@ that it follows <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog 
 project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning 2.0.0</a>. Its
 <code>[Unreleased]</code> section holds what is merged to <code>main</code> and not yet in a release; every other heading
 is a release. From 0.2.0 on, each of those releases has a git tag; 0.1.0 has none.</p>
-<p>Every release so far is a <code>0.y.z</code> version, from 0.1.0 (27 June 2026) to 0.49.0 (7 December 2026).
+<p>Every release so far is a <code>0.y.z</code> version, from 0.1.0 (27 June 2026) to 0.50.0 (8 December 2026).
 Semantic Versioning's clause 4 says a major version zero is for initial development: anything may
 change at any time, and the public API should not be considered stable. No file in the repository
 names a date or a condition for 1.0.</p>
@@ -4128,9 +4128,9 @@ several minors, so read that sentence as the comment's own assessment, not as a 
 frozen, and why"): one minor release every two to four weeks, patch releases only for
 correctness, and changelog entries batched into the minor.</p>
 <p>Since that rule was written, every release has been a minor: 0.44.0 (20 September), 0.45.0
-(28 September), 0.46.0 (21 October), 0.47.0 (7 November), 0.48.0 (12 November) and 0.49.0
-(7 December 2026). Two of the five gaps between them, 8 days and 5 days, were shorter than two
-weeks.</p>
+(28 September), 0.46.0 (21 October), 0.47.0 (7 November), 0.48.0 (12 November), 0.49.0
+(7 December) and 0.50.0 (8 December 2026). Three of the six gaps between them, 8 days, 5 days and
+1 day, were shorter than two weeks.</p>
 <p>Before the rule, a patch number did not mean fixes only. The changelog entries for 0.41.1, 0.41.2
 and 0.42.1, among others, carry <code>Added</code> sections, and 0.39.3 folded in a prepared 0.39.2 that was
 never tagged.</p>
@@ -4198,6 +4198,9 @@ the <code>no-changelog</code> label (<code>scripts/check_changelog_entry.py</cod
   its warning says the alias "was due to go in 0.46.0 and did not. New schedule: removed in
   0.50.0", and its changelog says the same. A general rule for a missed removal is a proposal
   below, not policy.</li>
+<li>Removed in 0.50.0 (8 December 2026), as 0.49.0's warning said: <code>provael certify</code> now exits 2 as
+  an unknown command, and the changelog says so. The internal <code>provael.certify</code> module, which
+  builds the dossier, keeps its name.</li>
 </ul>
 <h3 id="python-names">Python names</h3>
 <p><a href="../migration-v2/">Migration: report schema v2</a> lists the names renamed in 0.25.0. What the record
@@ -4279,7 +4282,7 @@ release is. Fixes land in the latest release, and a reporter is asked to reprodu
 names no version on purpose, so it cannot go stale between releases.</p>
 <p>The same file says the project aims to acknowledge a vulnerability report within 3 business days
 and follows a 90-day coordinated-disclosure window.</p>
-<p>The changelog's release dates rise with the version numbers from 0.1.0 to 0.49.0: no release has
+<p>The changelog's release dates rise with the version numbers from 0.1.0 to 0.50.0: no release has
 fixed an older minor line after a newer minor shipped.</p>
 <p><code>pyproject.toml</code> sets <code>requires-python = "&gt;=3.12"</code> with no upper bound, and its comment explains
 why: a cap is baked into every published wheel. The trove classifiers name Python 3.12 and 3.13,
@@ -4305,7 +4308,7 @@ page is approved with it.</p>
    alias is still registered, the way <code>tests/test_roadmap_honesty.py</code> treats a passed target date.
    The first case is <code>certify</code>, announced for removal at 0.46.0 and still present in 0.49.0, which
    did what this proposal asks: it names 0.50.0 as the new removal release in the warning and the
-   changelog, and says 0.46.0 was missed.</li>
+   changelog, and says 0.46.0 was missed. 0.50.0 then removed it.</li>
 <li>Proposal: Python deprecations warn at runtime. <code>VerifyResult.ok</code> and the <code>transfer_status</code>
    view raise a <code>DeprecationWarning</code> and carry a removal version, as the <code>certify</code> alias already
    warns.</li>

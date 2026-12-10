@@ -4047,8 +4047,18 @@ was just rebuilt or re-stamped. The comment beside each <code>git commit</code> 
 </ul>
 <h2 id="tags-releases">Tags &amp; releases</h2>
 <ul>
-<li>[ ] Protect release tags (<code>v*</code>) from deletion / re-pointing</li>
-<li>[ ] Require signed commits/tags (if adopted)</li>
+<li>[x] Protect release tags (<code>v*</code>) from deletion / re-pointing (verified sattyamjjain 2026-12-09 —
+      ruleset <code>release tags</code> id 29126854 on <code>refs/tags/v*</code>: <code>deletion</code>, <code>non_fast_forward</code>,
+      <code>update</code>; the repository admin role is the one bypass actor)</li>
+<li>[x] Immutable releases (verified sattyamjjain 2026-12-09 — <code>gh api
+      repos/provael/provael/immutable-releases</code> answers <code>enabled: true</code>; <code>release.yml</code> creates the
+      release with every asset at once, so nothing needs to change it after publication)</li>
+<li>[x] Require signed commits on <code>main</code> (verified sattyamjjain 2026-12-09 — <code>required_signatures</code>
+      added to ruleset <code>main</code> 19765152; the bot App, the one bypass actor, pushes its generated-data
+      commits unsigned as before). GitHub signs the squash commit, but it still blocks a pull request
+      whose own commits are unsigned, so every commit on a PR branch must be signed, a contributor's
+      included (found 10 December, when all six open PRs showed BLOCKED). Tags are not required to be
+      signed</li>
 <li>[ ] PyPI environment protection: <code>pypi</code> environment restricted to the release workflow, with
       required reviewers; Trusted Publishing (OIDC) configured, no long-lived PyPI token</li>
 </ul>
@@ -4062,11 +4072,9 @@ was just rebuilt or re-stamped. The comment beside each <code>git commit</code> 
       <code>provael/website</code> and <code>provael/provael-api</code> the same evening — the website opened with 20,
       19 of them in build tooling)</li>
 <li>[x] Dependabot security updates enabled (verified sattyamjjain 2026-09-20)</li>
-<li>[ ] Private vulnerability reporting enabled. SECURITY.md's preferred route is GitHub's advisory
-      form, and outside researchers see its <em>Report a vulnerability</em> button only when this is on.
-      Read as off on 2026-12-06: <code>gh api repos/provael/provael/private-vulnerability-reporting</code>
-      answered <code>{"enabled":false}</code>. Settings, then Code security, then <em>Private vulnerability
-      reporting</em>; tick this row with your handle and date once it is on</li>
+<li>[x] Private vulnerability reporting enabled (verified sattyamjjain 2026-12-09 — <code>gh api
+      repos/provael/provael/private-vulnerability-reporting</code> answers <code>enabled: true</code>; it read as off on
+      2026-12-06). SECURITY.md's preferred route, the advisory form, is open to outside researchers</li>
 <li>[x] CodeQL default setup enabled for this repository (verified sattyamjjain 2026-09-20 —
       <code>code-scanning/default-setup</code> state <code>configured</code>, default suite); Scorecard runs weekly
       (<code>.github/workflows/scorecard.yml</code>) — re-read after the ruleset gains the PR and checks rules</li>

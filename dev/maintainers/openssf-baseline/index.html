@@ -3432,10 +3432,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-would-close-the-three-partial-rows" class="md-nav__link">
+  <a href="#what-would-close-the-two-partial-rows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What would close the three partial rows
+        What would close the two partial rows
       
     </span>
   </a>
@@ -3811,10 +3811,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-would-close-the-three-partial-rows" class="md-nav__link">
+  <a href="#what-would-close-the-two-partial-rows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What would close the three partial rows
+        What would close the two partial rows
       
     </span>
   </a>
@@ -3853,7 +3853,7 @@ each one; read the source for the exact text.</p>
 <p><strong>How the evidence was gathered.</strong> On 6 December 2026, from a checkout of <code>main</code>, with read-only
 <code>gh api</code> calls made as the organisation's owner for the settings that live in GitHub rather than
 in the repository. A row that depends on such a setting names the call, so it can be re-run.</p>
-<p><strong>Result: 21 met, 3 partly met, 0 not met.</strong></p>
+<p><strong>Result: 22 met, 2 partly met, 0 not met</strong> (OSPS-VM-02.01 moved to met on 9 December 2026).</p>
 <table>
 <thead>
 <tr>
@@ -4005,19 +4005,16 @@ in the repository. A row that depends on such a setting names the call, so it ca
 <tr>
 <td>OSPS-VM-02.01</td>
 <td>The documentation lists security contacts</td>
-<td><strong>partly</strong></td>
-<td>SECURITY.md names hello@provael.com and a GitHub private advisory as the preferred route, but private vulnerability reporting is off (<code>gh api repos/provael/provael/private-vulnerability-reporting</code>: <code>enabled: false</code>), so an outside reporter cannot open that route today. SECURITY.md says so in a dated line and sends outside reporters to the e-mail contact, which works</td>
+<td>met</td>
+<td>SECURITY.md names hello@provael.com and a GitHub private advisory as the preferred route; private vulnerability reporting has been on since 9 December 2026 (<code>gh api repos/provael/provael/private-vulnerability-reporting</code>: <code>enabled: true</code>), so an outside reporter can open either</td>
 </tr>
 </tbody>
 </table>
-<h2 id="what-would-close-the-three-partial-rows">What would close the three partial rows</h2>
+<h2 id="what-would-close-the-two-partial-rows">What would close the two partial rows</h2>
 <p>Each is the maintainer's decision; none is made by this page.</p>
 <ul>
 <li><strong>OSPS-AC-01.01:</strong> turn on <em>Require two-factor authentication</em> in the organisation's settings.
   With one member who already uses 2FA, nobody loses access.</li>
-<li><strong>OSPS-VM-02.01:</strong> turn on private vulnerability reporting for this repository, so the route
-  SECURITY.md calls preferred exists for outside researchers. The runbook carries this as an
-  unticked row (<a href="../github-security-settings/">GitHub security settings</a>, <em>Scanning &amp; alerts</em>).</li>
 <li><strong>OSPS-QA-05.02:</strong> decide whether the built PDFs and the recordings stay in git. The PDFs can be
   rebuilt from their sources and attached to a release instead. <code>results/rfm_submission_2026-11/</code>
   already records a <code>SHA256SUMS</code> and the <code>compose.json</code> its videos were made from. The clip
