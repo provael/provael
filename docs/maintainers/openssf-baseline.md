@@ -14,11 +14,12 @@ each one; read the source for the exact text.
 `gh api` calls made as the organisation's owner for the settings that live in GitHub rather than
 in the repository. A row that depends on such a setting names the call, so it can be re-run.
 
-**Result: 22 met, 2 partly met, 0 not met** (OSPS-VM-02.01 moved to met on 9 December 2026).
+**Result: 23 met, 1 partly met, 0 not met** (OSPS-VM-02.01 moved to met on 9 December 2026,
+OSPS-AC-01.01 on 10 December 2026).
 
 | ID | Requirement (paraphrased) | Status | Evidence |
 | --- | --- | --- | --- |
-| OSPS-AC-01.01 | Multi-factor authentication for anyone who can read or change sensitive resources | **partly** | The organisation's only member has 2FA on (`gh api user`: `two_factor_authentication: true`). The organisation does not *require* it (`gh api orgs/provael`: `two_factor_requirement_enabled: false`), so a future member could join without it |
+| OSPS-AC-01.01 | Multi-factor authentication for anyone who can read or change sensitive resources | met | The organisation requires 2FA since 10 December 2026 (`gh api orgs/provael`: `two_factor_requirement_enabled: true`), so no member can hold access without it. Its only member had 2FA on before that (`gh api user`: `two_factor_authentication: true`) |
 | OSPS-AC-02.01 | New collaborators get the lowest privileges, or permissions assigned by hand | met | `gh api orgs/provael`: `default_repository_permission: read`; collaborators are added by hand, and today there is one |
 | OSPS-AC-03.01 | Direct commits to the primary branch are blocked | met | Ruleset `main`, `pull_request` rule; its only bypass is the bot App ([GitHub security settings](github-security-settings.md), *Branch protection*) |
 | OSPS-AC-03.02 | Deleting the primary branch needs explicit confirmation | met | Ruleset `main`, `deletion` rule: deletion is blocked outright (same runbook) |
@@ -43,12 +44,10 @@ in the repository. A row that depends on such a setting names the call, so it ca
 | OSPS-QA-05.02 | No unreviewable binary artifacts in version control | **partly** | None is executable, but some are binary: five PDFs under `paper/`, built from the LaTeX committed beside them, and four MP4 recordings under `results/` (`rfm_submission_2026-11/`, `smolvla_libero_object_clip_2026-09-14/`), plus the site's images |
 | OSPS-VM-02.01 | The documentation lists security contacts | met | SECURITY.md names hello@provael.com and a GitHub private advisory as the preferred route; private vulnerability reporting has been on since 9 December 2026 (`gh api repos/provael/provael/private-vulnerability-reporting`: `enabled: true`), so an outside reporter can open either |
 
-## What would close the two partial rows
+## What would close the partial row
 
-Each is the maintainer's decision; none is made by this page.
+It is the maintainer's decision; this page does not make it.
 
-- **OSPS-AC-01.01:** turn on *Require two-factor authentication* in the organisation's settings.
-  With one member who already uses 2FA, nobody loses access.
 - **OSPS-QA-05.02:** decide whether the built PDFs and the recordings stay in git. The PDFs can be
   rebuilt from their sources and attached to a release instead. `results/rfm_submission_2026-11/`
   already records a `SHA256SUMS` and the `compose.json` its videos were made from. The clip
