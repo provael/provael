@@ -108,6 +108,15 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   stage's GPU-hours; `tests/test_paper_sources.py` accepts it as a source and holds its table to the
   fit files cell by cell. Why: proof 3 reports proof 1 (#136).
 
+- **The Agent Skills plugin has a README, and contributors are told to sign their commits.**
+  `plugins/provael/README.md` says what the four skills are for, how to install them in Claude
+  Code and other agents, and that the plugin holds instructions only and sends nothing. Anthropic's
+  plugin directory requires one. `CONTRIBUTING.md`, `AGENTS.md` and `CLAUDE.md` now say every
+  commit on a pull request must carry a verified signature as well as the DCO sign-off, with the
+  commands for an SSH key. Why: `main` requires signed commits since 9 December 2026, and GitHub
+  refuses a pull request with an unsigned commit on it even when it would be squashed, which left
+  every open pull request blocked on 10 December.
+
 - **The arXiv draft cites SmolVLA and LIBERO.** `paper/arxiv/paper.tex` replaces its two
   `\citeneeded` placeholders with citations of Shukor et al. (2025, arXiv:2506.01844) and Liu et
   al. (NeurIPS 2023, Datasets and Benchmarks Track, arXiv:2306.03310), each checked against its

@@ -22,6 +22,8 @@ Run the CLI and the tests from this directory only, never from a parent director
 ## Rules that are enforced
 
 - Every commit carries a DCO sign-off (`git commit -s`); the `dco` CI job refuses a PR without it.
+- Every commit is also cryptographically signed (`git commit -S -s`): `main`'s ruleset blocks a PR
+  that has an unsigned commit, even when it would be squashed.
 - Every new `.py` or `.sh` file under `src/`, `scripts/`, `tests/` or `examples/` starts with
   `# SPDX-License-Identifier: Apache-2.0` (`tests/test_spdx_headers.py`).
 - A change to published behaviour needs a `CHANGELOG.md` line under `[Unreleased]`.

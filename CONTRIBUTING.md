@@ -120,6 +120,24 @@ exempt). Run `make hooks` once and a local `prepare-commit-msg` hook adds the tr
 `make check-dco` runs the same check on your branch before you push. Who has contributed, and
 under which terms, is recorded in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
+### Sign them cryptographically too
+
+The sign-off above is a statement; `main` also requires a **verified signature** on every commit
+(since 9 December 2026). GitHub checks each commit on your branch before it allows a merge, so one
+unsigned commit blocks the pull request even though it would be squashed. An SSH key you already
+use with GitHub works:
+
+```bash
+git config gpg.format ssh
+git config user.signingkey ~/.ssh/id_ed25519.pub
+git commit -S -s -m "fix: handle empty attack list"
+```
+
+Then add the same public key on GitHub as a **signing** key (Settings, SSH and GPG keys, New SSH
+key, key type *Signing Key*). Already pushed unsigned commits? `git rebase --exec 'git commit
+--amend --no-edit -S' main`, then `git push --force-with-lease`. GitHub's guide:
+<https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits>.
+
 ## Reporting bugs / requesting features
 
 Open a GitHub issue (templates provided). For security vulnerabilities, see
