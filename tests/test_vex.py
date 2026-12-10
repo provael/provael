@@ -254,7 +254,10 @@ def test_a_rewritten_reason_breaks_an_affected_row(monkeypatch: pytest.MonkeyPat
     # transformers 5.3.0, and with it PYSEC-2026-4174, out of the audited export.
     key = ("PYSEC-2099-3", "some-pkg", "1.13.0")
     monkeypatch.setattr(gen, "AFFECTED", {key: gen.Affected("from_pretrained reaches it", "Pin it.")})
-    raw = _entry(id=key[0], package=key[1], version=key[2], reason="Reworded.")
+    # "with consent", as an AFFECTED row must say, so the reason rule is the only one that fires.
+    raw = _entry(
+        id=key[0], package=key[1], version=key[2], reason="Reworded.", reachable="with consent"
+    )
     (problem,) = _only({"advisory": [raw]}, monkeypatch)
     assert "which the reason no longer says" in problem
 
