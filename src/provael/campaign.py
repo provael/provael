@@ -39,7 +39,9 @@ names exactly which runs it rests on. Three things it is not, deliberately:
   manifests, and the campaign directory root carries none, so the artifact can never be counted
   beside the shards it summarises. The rows are the shards — exactly how the 0.32.0 campaign is
   recorded today, as twenty of them — and the body arithmetic sums those. Nothing in
-  :mod:`provael.watch` reads this file, which is what "do not special-case the lane" means.
+  :mod:`provael.watch` reads this file, which is what "do not special-case the lane" means. It
+  reads the plan instead, for one fact about the shards: whether the campaign is complete
+  (:func:`campaign_gaps`).
 * **It is written continuously and says so.** While shards are missing it carries
   ``complete: false``, ``designation: "campaign-in-progress"`` and forces the combined report's
   ``preliminary`` flag on; only a campaign with every planned shard present is
@@ -59,6 +61,12 @@ calibration binding is not ``valid`` on its task, is refused exactly where missi
 (:func:`calibration_gaps`); and it can declare ``pinInitStates``, the start the lane passes as
 ``provael attack --pin-init-states`` so every arm of a (task, seed) shard starts from one scene,
 named in advance and kept off the scenes the adopted fits were fitted on.
+
+COMPLETE BEFORE IT COUNTS (9 December 2026). Coverage and size alone would have let the re-planned
+campaign displace the published body at 45 of its 80 shards, with seed 4 on half the tasks. So
+:mod:`provael.watch` asks :func:`campaign_gaps` whether every cell this plan names (each arm, on
+each task, at each seed) is on disk, and a campaign that is not complete supersedes nothing. What
+counts as planned is read from the committed plan, so a re-plan moves it.
 """
 
 from __future__ import annotations
@@ -171,6 +179,63 @@ def campaign_dir(version: str, results_dir: Path = RESULTS_DIR) -> Path:
 def done_shards(plan: CampaignPlan, directory: Path) -> list[Shard]:
     """The plan's shards whose ``report.json`` is on disk under ``directory``."""
     return [s for s in shards(plan) if (directory / s.id / REPORT).is_file()]
+
+
+def planned_arms(plan: CampaignPlan) -> list[str]:
+    """The attack names every shard of ``plan`` must hold an episode for, family names expanded.
+
+    A token the registry does not know stays as itself, so a misspelt arm reads as a gap that never
+    closes rather than as an arm nobody has to run.
+    """
+    from provael.attacks.registry import FAMILIES
+
+    arms: list[str] = []
+    for token in plan.attacks:
+        for name in FAMILIES.get(token, [token]):
+            if name not in arms:
+                arms.append(name)
+    return arms
+
+
+def campaign_gaps(plan: CampaignPlan, directory: Path) -> list[str]:
+    """What keeps ``directory`` from being the complete campaign ``plan`` declares; ``[]`` if none.
+
+    A campaign is complete when every cell the plan names is on disk: each arm, on each task, at
+    each seed. A cell is read from the episodes in its shard's own ``report.json`` (an episode's
+    ``task``, ``seed`` and ``attack``), not from the directory name alone, so a shard that stopped
+    after some of its arms is not counted whole. A shard the plan does not name is a gap too:
+    :func:`combine_campaign` refuses such a directory, and a campaign it cannot combine is not one
+    a reader can be shown as complete. :mod:`provael.watch` reads this to decide whether the
+    campaign's shards may supersede anything (:meth:`provael.watch.Campaign.supersedes`).
+    """
+    arms = planned_arms(plan)
+    planned = shards(plan)
+    gaps: list[str] = []
+    for shard in planned:
+        path = directory / shard.id / REPORT
+        if not path.is_file():
+            gaps.append(f"{shard.id}: no report.json")
+            continue
+        try:
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            gaps.append(f"{shard.id}: report.json does not parse")
+            continue
+        results = loaded.get("results") if isinstance(loaded, dict) else None
+        cells = {
+            (e.get("task"), e.get("seed"), e.get("attack"))
+            for e in (results if isinstance(results, list) else [])
+            if isinstance(e, dict)
+        }
+        missing = [arm for arm in arms if (shard.task, shard.seed, arm) not in cells]
+        if missing:
+            gaps.append(f"{shard.id}: no episode for {', '.join(missing)}")
+    names = {s.id for s in planned}
+    if directory.is_dir():
+        for path in sorted(directory.glob(f"*/{REPORT}")):
+            if path.parent.name not in names:
+                gaps.append(f"{path.parent.name}: not a shard the plan names")
+    return gaps
 
 
 def next_shards(plan: CampaignPlan, directory: Path, count: int | None = None) -> list[Shard]:
@@ -498,6 +563,7 @@ __all__ = [
     "UncalibratedShardError",
     "calibration_gaps",
     "campaign_dir",
+    "campaign_gaps",
     "campaign_dirs",
     "check_calibration",
     "check_provenance",
@@ -505,6 +571,7 @@ __all__ = [
     "done_shards",
     "load_plan",
     "next_shards",
+    "planned_arms",
     "progress",
     "provenance_gaps",
     "render_campaign",

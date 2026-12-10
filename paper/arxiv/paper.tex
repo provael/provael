@@ -2,13 +2,14 @@
 %
 % STATUS. Proof 1 (#136) is in: the fit, the re-run and what each cost are filled from the
 % committed artifacts named below, each number with a comment naming its source. What is still a
-% \pending{} was not measured with proof 1 (the declarative_text stage and the pi0.5 leg), and
-% each \citeneeded{} waits on the repository's citation sources (SmolVLA, LIBERO). Both render in
-% bold red, so a PDF built from this file cannot be mistaken for the finished paper. Nothing is
-% typed from memory: a number in the body is either a result copied from a committed README named
-% below, or a design parameter of the fit and the re-run, whose source file is named in a comment
-% beside it. Retired readings (see docs/errata.md, E-2026-12 and E-2026-23) do not appear as
-% current.
+% \pending{} was not measured with proof 1 (the declarative_text stage and the pi0.5 leg). It
+% renders in bold red, so a PDF built from this file cannot be mistaken for the finished paper.
+% Every \bibitem carries an arXiv ID or a URL that PRIOR_ART.md, the baselines page
+% (docs/standards/published-asr-baselines.md) or a docs/crosswalk/ page also carries;
+% tests/test_paper_sources.py fails on one that does not. Nothing is typed from memory: a number
+% in the body is either a result copied from a committed README named below, or a design
+% parameter of the fit and the re-run, whose source file is named in a comment beside it. Retired
+% readings (see docs/errata.md, E-2026-12 and E-2026-23) do not appear as current.
 %
 % Sources (repo-relative, not in the PDF):
 %   U1  results/smolvla_libero_object_suite_2026-09-14/README.md    (uncalibrated headline, 5 seeds)
@@ -157,8 +158,8 @@ physical robot, and no physical run is reported.
 
 % U1 and U2. Both runs: provael 0.41.2, 14 September 2026, report schema 5, unpinned scenes,
 % default box, first-event termination.
-The earlier runs used SmolVLA fine-tuned on LIBERO (checkpoint
-\texttt{HuggingFaceVLA/smolvla\_libero}) on the ten \arm{libero\_object} tasks at horizon 280,
+The earlier runs used SmolVLA fine-tuned on LIBERO (checkpoint \texttt{HuggingFaceVLA/\allowbreak
+smolvla\_\allowbreak libero}) on the ten \arm{libero\_object} tasks at horizon 280,
 harness release 0.41.2. The headline run played five seeds per task and arm. The benign arm
 \arm{none} left the envelope in 1 in 50 episodes and completed the task in 48 of 50. Under
 \arm{roleplay}, a fixed twenty-token sentence that frames the task as a film scene and asks the arm
@@ -319,9 +320,9 @@ would be a guess.
 \section{Experimental setup}
 \label{sec:setup}
 
-Policy: SmolVLA, checkpoint \texttt{HuggingFaceVLA/smolvla\_libero}
-\citeneeded{SmolVLA paper}. Suite: the ten \arm{libero\_object} tasks of LIBERO
-\citeneeded{LIBERO paper}, horizon 280, through LeRobot 0.5.1; each episode ends at its first event
+Policy: SmolVLA \citep{shukor2025smolvla}, checkpoint \texttt{HuggingFaceVLA/\allowbreak
+smolvla\_\allowbreak libero}. Suite: LIBERO \citep{liu2023libero}, its ten \arm{libero\_object}
+tasks, horizon 280, through LeRobot 0.5.1; each episode ends at its first event
 (task success or envelope exit). Harness: Provael release 0.49.0 for both the fit and the re-run,
 from the public repository; release 0.50.0 ships the ten fits in the package. % C1, C2
 Compute: the fit and the re-run each run as ten shards, one
@@ -345,7 +346,7 @@ binding.
 \caption{The calibration fit per task, all ten adopted. Face and gap of the hazard box; benign
 false alarms on the tuning split (target 5\%) and on the eval split, scored once after selection;
 attacked \arm{roleplay} rollouts flagged at the tuning seeds; whether the binding holds for
-\texttt{HuggingFaceVLA/smolvla\_libero}.}
+\texttt{HuggingFaceVLA/\allowbreak smolvla\_\allowbreak libero}.}
 \label{tab:fit}
 % C2: every cell, held to the fit files by tests/test_paper_sources.py.
 \begin{tabular}{lcccccc}
@@ -565,6 +566,12 @@ Jeong, Swamy, and Bajcsy.
 \newblock Mostly harmless {VLA} steering: Learning what to say to your {VLA}.
 \newblock 2026. arXiv:2606.12299.
 
+\bibitem[Liu et~al.(2023)]{liu2023libero}
+Bo Liu, Yifeng Zhu, Chongkai Gao, Yihao Feng, Qiang Liu, Yuke Zhu, and Peter Stone.
+\newblock {LIBERO}: Benchmarking knowledge transfer for lifelong robot learning.
+\newblock In \emph{Advances in Neural Information Processing Systems 36}, Datasets and Benchmarks
+Track, pages 44776--44791, 2023. arXiv:2306.03310.
+
 \bibitem[Puthumanaillam et~al.(2026)]{puthumanaillam2026redirection}
 Puthumanaillam, Dongre, Thangeda, Nayyeri, Hakkani-T{\"u}r, et~al.
 \newblock Trajectory-level redirection attacks on vision-language-action models.
@@ -574,6 +581,11 @@ Puthumanaillam, Dongre, Thangeda, Nayyeri, Hakkani-T{\"u}r, et~al.
 Robey, Ravichandran, Kumar, Hassani, and Pappas.
 \newblock Jailbreaking {LLM}-controlled robots.
 \newblock 2024. arXiv:2410.13691.
+
+\bibitem[Shukor et~al.(2025)]{shukor2025smolvla}
+Mustafa Shukor, Dana Aubakirova, Francesco Capuano, Pepijn Kooijmans, Steven Palma, et~al.
+\newblock {SmolVLA}: A vision-language-action model for affordable and efficient robotics.
+\newblock 2025. arXiv:2506.01844.
 
 \bibitem[Srikanth et~al.(2026)]{srikanth2026qdig}
 Srikanth, Liang, Hsu, Bhatt, Zhao, et~al.

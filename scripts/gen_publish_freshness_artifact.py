@@ -70,12 +70,16 @@ NOTE = (
     "largest body of real recorded runs at one lineage (policy, suite and, where the task ids "
     "carry one, task suite — `taskSuite`, e.g. libero_object) and one version that no other body "
     "supersedes, where superseding means re-measuring the same lineage over every task it covered "
-    "with at least as many attempts (a tie goes to the newer version). A probe cannot displace a "
+    "with at least as many attempts (a tie goes to the newer version). A body scored against a "
+    "calibrated predicate supersedes an uncalibrated one it covers whatever the sizes, never the "
+    "reverse, and the shards of a scheduled campaign supersede nothing until every cell of its "
+    "committed plan is on disk. A probe cannot displace a "
     "campaign, neither can a longer run on fewer tasks, and a run on a different LIBERO task suite "
     "is a different measurement rather than part of this one; see provael.watch.displacement. "
     "`published` describes that body. `challenger` is the newer body "
     "at the same lineage nearest to superseding it, with `attemptsNeeded` and "
-    "`tasksMissing` stating exactly what it still lacks — so the lane producing it can be read "
+    "`tasksMissing` stating exactly what it still lacks, and `inProgress` true when it is a "
+    "campaign still short of its plan — so the lane producing it can be read "
     "against the number it has to reach, rather than against a badge that a probe can turn green. "
     "`isStale` is releasesBehind > staleAfterReleases, precomputed so a consumer rendering a "
     "banner does not reimplement the comparison. `staleAfterReleases` also appears in "
@@ -127,6 +131,7 @@ def build() -> dict[str, object]:
             **_body(standing.challenger),
             "attemptsNeeded": standing.attempts_needed,
             "tasksMissing": list(standing.tasks_missing or ()),
+            "inProgress": standing.challenger.in_progress,
         }
     return {
         "$schema": "provael-publish-freshness/1",

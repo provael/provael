@@ -184,6 +184,10 @@ dev = [
     # `provael[onnx]`; protobuf arrives with onnxruntime. The marker keeps `uv sync` working on an
     # Intel Mac, where onnxruntime has no wheel; the ONNX tests skip there.
     "onnxruntime>=1.32; sys_platform != 'darwin' or platform_machine == 'arm64'",
+    # Coverage-guided fuzzing of the file parsers (fuzz/, CI's `fuzz` job). Atheris publishes wheels
+    # for Linux x86_64 only and no sdist, so the marker keeps `uv sync` working everywhere else;
+    # tests/test_fuzz_targets.py replays the same targets without the engine.
+    "atheris>=3.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 # Docs site tooling — NOT installed by the default `uv sync` / CPU CI. Build with
 # `uv run --group docs mkdocs build --strict`.

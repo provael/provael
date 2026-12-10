@@ -194,14 +194,25 @@ class AcceptanceProtocol(BaseModel):
 
     @classmethod
     def load(cls, path: Path) -> AcceptanceProtocol:
-        """Load a protocol from ``path`` (``.yml``/``.yaml`` via PyYAML, anything else as JSON)."""
-        text = Path(path).read_text(encoding="utf-8")
-        if Path(path).suffix.lower() in {".yml", ".yaml"}:
-            import yaml
+        """Load a protocol from ``path`` (``.yml``/``.yaml`` via PyYAML, anything else as JSON).
 
-            data = yaml.safe_load(text)
-        else:
-            data = json.loads(text)
+        Raises:
+            FileNotFoundError: if there is no such file.
+            ValueError: for text that is not UTF-8, does not parse, nests too deeply to parse, is
+                not a mapping, or is not a valid protocol (pydantic's ``ValidationError`` is one).
+                PyYAML's own errors and a ``RecursionError`` used to escape as tracebacks, past the
+                CLI's ``ValueError`` handler; the fuzz targets in ``fuzz/`` found both.
+        """
+        import yaml
+
+        text = Path(path).read_text(encoding="utf-8")
+        try:
+            if Path(path).suffix.lower() in {".yml", ".yaml"}:
+                data = yaml.safe_load(text)
+            else:
+                data = json.loads(text)
+        except (yaml.YAMLError, RecursionError) as exc:
+            raise ValueError(f"{path} does not parse: {exc}") from exc
         if not isinstance(data, dict):
             raise ValueError(
                 f"{path}: an acceptance protocol is a mapping, got {type(data).__name__}"

@@ -8,8 +8,14 @@
 #   package    as the audit names it
 #   version    the version the reason was written against; a bump asks for a fresh read
 #   reason     what was found in the code, not what seems likely
-#   reachable  "no" or "not assessed". "yes" fails the job: a reachable advisory goes in an issue,
-#              stays off this list, and leaves the lane failing until it is dealt with.
+#   reachable  "no", "with consent" or "not assessed". "yes" fails the job: a reachable advisory
+#              goes in an issue, stays off this list, and leaves the lane failing until it is dealt
+#              with. "with consent" is the one exception: Provael's own call reaches the vulnerable
+#              code only after the user lets a checkpoint repository run its own code
+#              (trust_remote_code=True), and the reason says what the advisory adds to that. Such
+#              an entry stays listed only while scripts/gen_vex.py states it affected, with an
+#              action statement saying what to do, and it is tracked in an open issue as a "yes"
+#              would be.
 #   review_by  a TOML date at most 60 days out; the job fails the day after it
 #   in_feed    optional, default true. false means neither PyPI's feed nor OSV maps this id to the
 #              package, so the audit cannot report it and its absence is not staleness. The job
@@ -22,7 +28,8 @@
 # fsspec 2026.2.0, setuptools 80.10.2, timm 1.0.27) and Provael's src, scripts and examples. They
 # describe the paths Provael's own calls take; they say nothing about code a model repo brings with
 # it under trust_remote_code. PYSEC-2026-2290's was written on 10 November 2026, with the check
-# before load that it names.
+# before load that it names. PYSEC-2026-4174's was re-read on 9 December 2026: it had said "no"
+# while the VEX stated it affected, and the code agrees with the VEX.
 
 [[advisory]]
 id = "GHSA-f7vj-73pm-m822"
@@ -133,6 +140,6 @@ review_by = 2027-01-05
 id = "PYSEC-2026-4174"
 package = "transformers"
 version = "5.3.0"
-reason = "The write is in load_custom_generate, and generate(custom_generate=...) is never called here, while from_pretrained reaches it only when trust_remote_code is true, which in src only the OpenVLA adapter passes, as its explicit consent."
-reachable = "no"
+reason = "The write is in load_custom_generate. generate(custom_generate=...) is never called here, but from_pretrained reaches it when trust_remote_code is true, which in src only the OpenVLA adapter passes (policies/openvla_adapter.py): PreTrainedModel.from_pretrained hands the flag to adjust_generation_fn, which calls load_custom_generate for a model that can generate. So the code is reachable, and only on a path where the user has already let the checkpoint repository run its own code, which can write anything this write can. It stays listed for that reason, and the VEX states it affected with the action to take: load only an OpenVLA checkpoint whose repository code you have reviewed, pinned to a commit. The OpenVLA adapter is declared scaffolding and has never been run here. OSV lists no fixed transformers version (read 6 December 2026), and lerobot 0.5.1 holds the lock at 5.3.0. Tracked in #427 (opened 9 December 2026)."
+reachable = "with consent"
 review_by = 2027-01-05

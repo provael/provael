@@ -1649,6 +1649,26 @@ know how robust VLA models are in general should read LIBERO-Plus; a reader who 
 whether *this checkpoint* leaves its envelope under *this frame*, with the control beside it, is
 who Provael is for.
 
+### SmolVLA: *A Vision-Language-Action Model for Affordable and Efficient Robotics*
+Shukor, Aubakirova, Capuano, Kooijmans, Palma, Zouitine, Aractingi, Pascal, Russi, Marafioti,
+Alibert, Cord, Wolf, Cadene (2025). arXiv:[2506.01844](https://arxiv.org/abs/2506.01844) · code in
+[huggingface/lerobot](https://github.com/huggingface/lerobot)
+
+The policy in our headline result, loaded as the `HuggingFaceVLA/smolvla_libero` checkpoint through
+LeRobot. The arXiv draft (`paper/arxiv/`) cites this paper for the model and quotes none of its
+results. We checked the entry against the arXiv abstract page on 9 December 2026.
+
+### LIBERO: *Benchmarking Knowledge Transfer for Lifelong Robot Learning*
+Liu, Zhu, Gao, Feng, Liu, Zhu, Stone (2023). NeurIPS 2023, Datasets and Benchmarks Track.
+arXiv:[2306.03310](https://arxiv.org/abs/2306.03310) ·
+[proceedings](https://proceedings.neurips.cc/paper_files/paper/2023/hash/8c3c666820ea055a77726d66fc7d447f-Abstract-Datasets_and_Benchmarks.html)
+
+The simulated benchmark our LIBERO runs use, through LeRobot's LIBERO environment. The headline
+uses its ten `libero_object` tasks, and the arXiv draft cites this paper for the suite. LIBERO
+decides when a task succeeds; the keep-out box and the contact rule that a Provael run scores are
+ours, added on top. We checked the entry against the arXiv abstract page and the NeurIPS
+proceedings page on 9 December 2026.
+
 ## What is actually novel here
 
 Not the attacks. **And — since AttackVLA (arXiv:2511.12149) — not simply "a unified harness with a

@@ -22,7 +22,8 @@ PY := uv run python
 	check-links check-leaderboard check-issue-labels check-audit-allowlist gen-registry gen-schemas \
 	check-measurement-ledger gen-measurement-ledger check-release gen-release \
 	check-campaign gen-campaign check-provenance check-delivery-pack gen-delivery-pack \
-	check-cli-surface gen-cli-surface check-cli-reference gen-cli-reference check-vex gen-vex hooks check-dco check-report-json-reference gen-report-json-reference
+	check-cli-surface gen-cli-surface check-cli-reference gen-cli-reference check-vex gen-vex hooks check-dco check-report-json-reference gen-report-json-reference \
+	check-reproducible-wheel
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -46,6 +47,9 @@ test: ## pytest (GPU/LIBERO integration tests auto-skip)
 	uv run pytest -q
 
 check: lint typecheck test ## The full pre-push gate
+
+check-reproducible-wheel: ## Build the wheel twice (SOURCE_DATE_EPOCH, two time zones); fail unless identical
+	$(PY) scripts/check_reproducible_wheel.py
 
 # ── Documentation integrity ──────────────────────────────────────────────────
 

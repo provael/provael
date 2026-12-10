@@ -245,6 +245,14 @@ def test_an_unknown_reachable_value_fails() -> None:
     assert "reachable must be one of" in problems[0]
 
 
+def test_an_entry_reachable_with_consent_is_listed() -> None:
+    """Listed, and stated affected by scripts/gen_vex.py (tests/test_vex.py holds that side)."""
+    problems = caa.check(
+        report_text(NEW_ADVISORY), passing_list(entry(reachable="with consent")), TODAY
+    )
+    assert problems == []
+
+
 def test_the_same_entry_twice_fails() -> None:
     problems = caa.check(report_text(NEW_ADVISORY), passing_list(entry(), entry()), TODAY)
     assert len(problems) == 1

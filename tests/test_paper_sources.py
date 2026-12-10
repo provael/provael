@@ -27,6 +27,12 @@ packaged calibrations README (``src/provael/suites/calibrations/README.md``), wh
 written and is therefore held here to the fit files it describes, cell by cell, before the paper
 may lean on it.
 
+THE arXiv DRAFT'S BIBLIOGRAPHY. A reference goes into the repository's citation sources
+(``PRIOR_ART.md``, ``docs/standards/published-asr-baselines.md``, a ``docs/crosswalk/`` page) before
+the draft may cite it, checked there against its arXiv page. Each ``\\bibitem`` must carry an arXiv
+ID or a URL that one of those files also carries, and each ``\\cite`` key must have a ``\\bibitem``:
+an undefined key still compiles, and prints as ``[?]``.
+
 WHAT THIS CANNOT CATCH. A number that is not a fraction (a percentage, an interval bound, a count
 without its denominator) is not checked, and a fraction a README carries with another meaning
 passes. It proves where the string came from, not that the sentence around it reads it correctly.
@@ -41,8 +47,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 PAPER = ROOT / "paper" / "spais" / "paper.tex"
+ARXIV = ROOT / "paper" / "arxiv" / "paper.tex"
 #: Every draft this file holds, SPAIS first.
-PAPERS = [PAPER, ROOT / "paper" / "arxiv" / "paper.tex"]
+PAPERS = [PAPER, ARXIV]
 
 #: A fraction ends where no digit or slash follows. A full stop only ends a sentence when no digit
 #: follows it, so "27 of 30." is the fraction 27/30 and "0.5" is not a fraction ending in "0".
@@ -60,6 +67,14 @@ _SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z\\])|\n\s*\n")
 #: A results README, or the packaged calibrations README (held to its fit files below).
 _SOURCE_PATH = re.compile(r"(?:results/\S*|src/provael/suites/calibrations/)README\.md")
 CALIBRATIONS = ROOT / "src" / "provael" / "suites" / "calibrations"
+
+#: ``\bibitem[label]{key} body``, the body running to the next item or the list's end.
+_BIBITEM = re.compile(
+    r"\\bibitem(?:\[[^\]]*\])?\{([^}]+)\}(.*?)(?=\\bibitem|\\end\{thebibliography\})", re.S
+)
+#: What a reader can resolve a reference by: an arXiv ID, or a URL.
+_REFERENCE_ID = re.compile(r"arXiv:\s?(\d{4}\.\d{4,5})|\\url\{([^}]+)\}")
+_CITE = re.compile(r"\\cite[pt]?\*?(?:\[[^\]]*\])*\{([^}]+)\}")
 
 
 def _expand(path: str) -> list[str]:
@@ -247,3 +262,60 @@ def test_the_calibrations_readme_table_is_the_packaged_fits() -> None:
     assert rows["pooled"] == [
         "", "", f"{pooled[0]}/{pooled[1]}", f"{pooled[2]}/{pooled[3]}", f"{pooled[4]}/{pooled[5]}", "",
     ]
+
+
+def _citation_sources(root: Path) -> list[Path]:
+    """The files a reference must already be in before the arXiv draft may cite it."""
+    return [
+        root / "PRIOR_ART.md",
+        root / "docs" / "standards" / "published-asr-baselines.md",
+        *sorted((root / "docs" / "crosswalk").glob("*.md")),
+    ]
+
+
+def _unsourced_references(tex: str, root: Path) -> tuple[list[str], int]:
+    """Every ``\\bibitem`` no citation source carries, and every ``\\cite`` key with no
+    ``\\bibitem``, as ``"<key>: <why>"``, and how many references were seen in total."""
+    corpus = "\n".join(
+        p.read_text(encoding="utf-8") for p in _citation_sources(root) if p.is_file()
+    )
+    body = "\n".join(re.split(r"(?<!\\)%", line, maxsplit=1)[0] for line in tex.splitlines())
+    items = _BIBITEM.findall(body)
+    offenders: list[str] = []
+    for key, entry in items:
+        handles = [a or u for a, u in _REFERENCE_ID.findall(entry)]
+        if not handles:
+            offenders.append(f"{key}: no arXiv ID or URL")
+        elif not any(h in corpus for h in handles):
+            offenders.append(f"{key}: {handles[0]} is in no citation source")
+    defined = {key for key, _ in items}
+    cited = {k.strip() for group in _CITE.findall(body) for k in group.split(",")}
+    offenders.extend(f"{key}: cited, but no \\bibitem" for key in sorted(cited - defined))
+    return offenders, len(items)
+
+
+def test_every_arxiv_reference_is_in_a_citation_source() -> None:
+    offenders, seen = _unsourced_references(ARXIV.read_text(encoding="utf-8"), ROOT)
+    assert seen, "no \\bibitem matched in the arXiv draft; the pattern must have stopped matching"
+    assert not offenders, (
+        "a reference in paper/arxiv/paper.tex is not in PRIOR_ART.md, "
+        "docs/standards/published-asr-baselines.md or a docs/crosswalk/ page, or a \\cite key has "
+        "no \\bibitem. Add the work to the register first, checked against its arXiv page:\n  "
+        + "\n  ".join(offenders)
+    )
+
+
+def test_a_reference_the_register_lacks_fails(tmp_path: Path) -> None:
+    """The guard goes red on the two shapes it exists for: unregistered, and undefined."""
+    (tmp_path / "PRIOR_ART.md").write_text("arXiv:[2506.01844](x)\n", encoding="utf-8")
+    bib = (
+        "\\cite{a}\n\\begin{thebibliography}{9}\n"
+        "\\bibitem[A(2025)]{a}\nA.\n\\newblock 2025. arXiv:2506.01844.\n"
+        "\\bibitem[B(2023)]{b}\nB.\n\\newblock 2023. arXiv:2306.03310.\n"
+        "\\end{thebibliography}\n"
+    )
+    offenders, seen = _unsourced_references(bib, tmp_path)
+    assert seen == 2
+    assert offenders == ["b: 2306.03310 is in no citation source"]
+    undefined, _ = _unsourced_references("\\citep{a, c}\n" + bib, tmp_path)
+    assert "c: cited, but no \\bibitem" in undefined

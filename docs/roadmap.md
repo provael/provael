@@ -33,8 +33,12 @@ publicly miss.
    proof: on 8 December 2026 the maintainer moved it to the second architecture below, because the
    round's GPU budget covered the calibrate and control stages only. The scheduled GPU campaign
    stays **paused** (`.github/workflows/gpu-scheduled.yml`; `watch/campaign.json` says
-   `cadence.paused: true`) until its lane is re-planned for the calibrated predicate.
-2. **One real-arm run — published by 31 December 2026, even if null.** The protocol is
+   `cadence.paused: true`). Its lane was re-planned for the calibrated predicate on 9 December 2026
+   (`studies/scheduled_campaign/REPLAN-2026-12.md`): 80 shards over eight weeks, about $19.75
+   expected and $47.95 at the ceiling. It starts only when the maintainer restores its schedule.
+2. **One real-arm run — target 31 December 2026, missed; new target 31 March 2027, published even
+   if null.** Status, 9 December 2026: missed ahead of the date. The SO-ARM101 arm was not ordered
+   by 9 December 2026, so the maintainer moved the target to 31 March 2027. The protocol is
    pre-registered ([sim-to-real, SO-ARM101](studies/sim-to-real-so101.md)); the two hardware
    blockers below stand until the arm, the inline supply cut and the voltage trace exist. Then the
    n = 5 protocol with SmolVLA, then 30 trials, per-trial logs and video committed, the result

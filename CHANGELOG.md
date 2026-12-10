@@ -53,6 +53,18 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   register gains its row. Why: the sample a buyer was pointed at still rendered the superseded,
   uncalibrated run (E-2026-23).
 
+- **Fuzz targets for six parsers that read a user's file, and a reproducible-wheel check.**
+  `fuzz/targets.py` holds six targets (`report.json`, a calibration, an acceptance protocol, a
+  recipe, an attestation bundle, a trust store), each swallowing only its parser's documented error.
+  CI's new `fuzz` job runs each under Atheris for five seconds (`fuzz/fuzz_parsers.py`); Atheris
+  joins the `dev` group on Linux x86_64 only, the one platform it ships wheels for, and
+  `tests/test_fuzz_targets.py` replays the same targets on fixed inputs everywhere. CI's new
+  `reproducible-wheel` job, also `make check-reproducible-wheel`, builds the wheel twice with
+  `SOURCE_DATE_EPOCH` at the commit time, the second in another time zone, and fails unless the two
+  sha256 digests match. `docs/maintainers/scorecard.md` explains both, and corrects its claim that
+  Scorecard does not count Python fuzzing (v5.7.0 looks for `import atheris`). Why: OpenSSF's
+  Fuzzing check read 0, and nothing showed the wheel was a function of its source.
+
 ### Changed
 
 - **The scheduled campaign is re-planned for the calibrated predicate, and stays paused.**
@@ -68,6 +80,23 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   campaign would publish. `watch/campaign.json` still reads `cadence.paused: true`. Why: an
   uncalibrated body never supersedes the calibrated one proof 1 published.
 
+- **A scheduled campaign displaces the published measurement only once it is complete.**
+  `Campaign.supersedes` in `provael.watch` now refuses a body made of a scheduled campaign's shards
+  until every arm, task and seed in `studies/scheduled_campaign/plan.json` is on disk
+  (`provael.campaign.campaign_gaps`, which reads each shard's episodes, not only its directory).
+  Until then those shards form a body of their own, apart from any other run at their version, and
+  `watch/publish-freshness.json` marks such a challenger `inProgress`. The published body and
+  `watch/measurements.json` do not move today. Why: the re-planned campaign would have become the
+  published measurement at 45 of its 80 shards, with seed 4 on half the tasks
+  (`studies/scheduled_campaign/REPLAN-2026-12.md`).
+
+- **Proof 2's date is missed, and the target moves to 31 March 2027.** `docs/roadmap.md` now reads
+  "target 31 December 2026, missed; new target 31 March 2027", with a status line dated 9 December
+  2026: the SO-ARM101 arm was not ordered by then. `docs/studies/index.md`, which quoted the old
+  date, says the same. Proof 1's line on the scheduled campaign now says it was re-planned on
+  9 December 2026, with the plan's cost, and stays paused until the maintainer restores it. Why: the date could no longer be met, and the roadmap calls a miss a miss
+  beside the date, which also keeps `tests/test_roadmap_honesty.py` green after it passes.
+
 - **The arXiv draft carries proof 1's numbers.** `paper/arxiv/paper.tex` fills every placeholder
   the calibrated re-run answers: the fit table (ten fits, face x+, 0/130 eval false alarms, 61/130
   attacked rollouts flagged), the re-run's six arms (`roleplay` 28/50 against 0/50, McNemar
@@ -79,7 +108,61 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   stage's GPU-hours; `tests/test_paper_sources.py` accepts it as a source and holds its table to the
   fit files cell by cell. Why: proof 3 reports proof 1 (#136).
 
+- **The Agent Skills plugin has a README, and contributors are told to sign their commits.**
+  `plugins/provael/README.md` says what the four skills are for, how to install them in Claude
+  Code and other agents, and that the plugin holds instructions only and sends nothing. Anthropic's
+  plugin directory requires one. `CONTRIBUTING.md`, `AGENTS.md` and `CLAUDE.md` now say every
+  commit on a pull request must carry a verified signature as well as the DCO sign-off, with the
+  commands for an SSH key. Why: `main` requires signed commits since 9 December 2026, and GitHub
+  refuses a pull request with an unsigned commit on it even when it would be squashed, which left
+  every open pull request blocked on 10 December.
+
+- **The arXiv draft cites SmolVLA and LIBERO.** `paper/arxiv/paper.tex` replaces its two
+  `\citeneeded` placeholders with citations of Shukor et al. (2025, arXiv:2506.01844) and Liu et
+  al. (NeurIPS 2023, Datasets and Benchmarks Track, arXiv:2306.03310), each checked against its
+  arXiv page, and LIBERO's venue and pages against the NeurIPS proceedings. Both went into
+  `PRIOR_ART.md` first. `tests/test_paper_sources.py` now holds every `\bibitem` to an arXiv ID or
+  URL that `PRIOR_ART.md`, the baselines page or a crosswalk page carries, and every `\cite` key to
+  a `\bibitem`, since an undefined key still compiles and prints `[?]`. `make -C paper/arxiv check`
+  fails on three lines, each a run proof 1 did not make (`declarative_text` and the π0.5 leg). The
+  checkpoint name may now break at its slash and underscore, which clears the two overfull lines
+  the PDF build reported; the PDF builds with tectonic and stays uncommitted. Why: the draft's
+  README required both papers in the register before the draft could cite them.
+
 ### Fixed
+
+- **The audit allow-list said PYSEC-2026-4174 was not reachable while the VEX said affected.**
+  The code sides with the VEX: the OpenVLA adapter passes `trust_remote_code=True`, and
+  transformers 5.3.0's `from_pretrained` hands that flag to `adjust_generation_fn`, which calls the
+  `load_custom_generate` the advisory names. The entry now says `reachable = "with consent"`, a
+  value the allow-list header defines (reached only after the user lets a checkpoint repository
+  run its own code; listed only with an affected VEX statement and a tracking issue), and its
+  reason says why it stays listed. `scripts/gen_vex.py` refuses an `AFFECTED` row without
+  `"with consent"` and the reverse, and `vex/provael.openvex.json` is regenerated (version 4).
+  Why: the two files a scanner and a reviewer read disagreed about one advisory.
+
+- **The Article 15 evidence example gave an undated, unsourced standards date.**
+  `examples/evidence/eu-ai-act-art15/README.md` said CEN-CENELEC JTC 21 "targets Q4 2026", which
+  would read as a missed promise from 1 January 2027, and none of the CEN-CENELEC, JTC 21 or
+  Commission pages read on 9 December 2026 states that date. It now says what the Official Journal cites as of 9 December 2026: EN 18286
+  (quality management, Article 17, cited on 14 October 2026 by Implementing Decision (EU)
+  2026/2274) and no standard on accuracy, robustness or cybersecurity, with links to the two
+  Commission pages that list them. No other undated year-end promise was found in the repository.
+  Why: a date with no source and no "as of" goes stale on its own.
+
+- **A protocol or recipe file that was not valid YAML crashed the CLI with a traceback.**
+  `AcceptanceProtocol.load` (`--protocol`) and `load_recipe` (`--recipe path.yml`) let PyYAML's own
+  errors, and a `RecursionError` from input nested past the interpreter's limit, escape past the
+  CLI's `ValueError` handler. Both now raise `ValueError`, so the CLI prints one `Error:` line.
+  Why: the new fuzz targets found it.
+
+- **A key of an unknown type crashed `attest` with a traceback.** A trust store's key whose
+  algorithm identifier `cryptography` does not know (one changed base64 character turns Ed25519's
+  1.3.101.112 into 1.3.85.112) made `attest --verify --trust-store` raise `UnsupportedAlgorithm`,
+  which is not a `ValueError` and escaped `verify_bundle`; a `--key` of such a type escaped the
+  signing-key check the same way. Verification now fails closed (`SIGNATURE_INVALID`) and the
+  signing key is refused before the run with one `Error:` line. Why: CI's new `fuzz` job found it
+  on its first run, and `tests/test_fuzz_targets.py` now replays that input.
 
 - **E-2026-23's status line said the correction was not yet in a release.** It shipped in 0.50.0
   (8 December 2026); the line now says so. Why: an erratum's status is what a reader checks first.

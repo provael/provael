@@ -111,6 +111,12 @@ class MeasurementRecord(BaseModel):
     #: false and for one written before the field could be read here. A calibrated body supersedes
     #: an uncalibrated one it covers (:meth:`Campaign.supersedes`).
     calibrated: bool = False
+    #: Set only on a shard of a scheduled campaign (``results/gpu-scheduled/campaign-<version>/``):
+    #: whether every cell the committed plan names, each arm on each task at each seed, is on disk
+    #: (:func:`provael.campaign.campaign_gaps`). ``None`` for every other run. A fact about the
+    #: committed tree rather than about the run, and one that changes as shards land, so it is
+    #: computed when records are read and the append-only watch log never carries it.
+    campaign_complete: bool | None = Field(default=None, exclude=True)
 
 
 def _now() -> datetime:
@@ -198,7 +204,29 @@ def is_recording(manifest: dict[str, object]) -> bool:
     )
 
 
-def measurements_from_results(results_dir: Path = RESULTS_DIR) -> list[MeasurementRecord]:
+def _campaign_completeness(results_dir: Path, plan_path: Path | None) -> dict[Path, bool]:
+    """Each scheduled-campaign directory under ``results_dir``, and whether its plan is complete.
+
+    The plan is the committed one (``studies/scheduled_campaign/plan.json``) unless ``plan_path``
+    names another. With no readable plan nothing can be shown complete, so every campaign reads as
+    incomplete: the direction in which a missing file keeps the published measurement where it is.
+    Imported here rather than at the top because :mod:`provael.campaign` imports this module.
+    """
+    from provael.campaign import PLAN_PATH, campaign_dirs, campaign_gaps, load_plan
+
+    directories = campaign_dirs(results_dir)
+    if not directories:
+        return {}
+    try:
+        plan = load_plan(plan_path or PLAN_PATH)
+    except (OSError, ValueError):
+        return dict.fromkeys(directories, False)
+    return {directory: not campaign_gaps(plan, directory) for directory in directories}
+
+
+def measurements_from_results(
+    results_dir: Path = RESULTS_DIR, *, plan_path: Path | None = None
+) -> list[MeasurementRecord]:
     """Measurements read from committed execution manifests.
 
     The execution manifest is the ONLY artifact that can answer this. ``report.json`` deliberately
@@ -207,11 +235,13 @@ def measurements_from_results(results_dir: Path = RESULTS_DIR) -> list[Measureme
     never source this badge. The manifest exists precisely to hold runtime provenance.
 
     Each record carries ``recorded``, so a caller cannot accidentally treat a reconstructed date as
-    a measured instant.
+    a measured instant, and a shard of a scheduled campaign carries ``campaign_complete``, read
+    against the committed plan (``plan_path`` overrides it, for tests).
     """
     out: list[MeasurementRecord] = []
     if not results_dir.is_dir():
         return out
+    completeness = _campaign_completeness(results_dir, plan_path)
     for path in sorted(results_dir.rglob(EXECUTION_MANIFEST)):
         try:
             m = json.loads(path.read_text(encoding="utf-8"))
@@ -251,6 +281,7 @@ def measurements_from_results(results_dir: Path = RESULTS_DIR) -> list[Measureme
                 commit=m.get("commit") if isinstance(m.get("commit"), str) else None,
                 tasks=tasks,
                 calibrated=calibrated,
+                campaign_complete=completeness.get(path.parent.parent),
             )
         )
     return out
@@ -325,6 +356,23 @@ def task_suite_of(tasks: Sequence[str] | None) -> str | None:
     return prefixes.pop()
 
 
+#: What a body of measurement is keyed by: policy, suite, task suite, tool version, predicate, and
+#: whether its runs are shards of a scheduled campaign still short of its plan.
+type BodyKey = tuple[str, str, str | None, str, bool, bool]
+
+
+def body_key(record: MeasurementRecord) -> BodyKey:
+    """The body :func:`campaigns` puts ``record`` in (:attr:`Campaign.key` names the same tuple)."""
+    return (
+        record.policy,
+        record.suite,
+        task_suite_of(record.tasks),
+        record.tool_version,
+        record.calibrated,
+        record.campaign_complete is False,
+    )
+
+
 class Campaign(BaseModel):
     """One body of measurement: every real recorded run at one lineage and tool version.
 
@@ -365,11 +413,28 @@ class Campaign(BaseModel):
     #: Whether the body's runs were scored against a calibrated predicate. Part of the grouping
     #: key, so a calibrated run and an uncalibrated one at one version are two bodies, never one.
     calibrated: bool = False
+    #: True when the body's runs are shards of a scheduled campaign whose committed plan is not yet
+    #: complete on disk (:attr:`MeasurementRecord.campaign_complete`). Part of the grouping key, so
+    #: a campaign's shards stay a body of their own until the last planned cell lands, and only then
+    #: join whatever else was measured at their version. Such a body supersedes nothing.
+    in_progress: bool = False
 
     @property
     def lineage(self) -> tuple[str, str, str | None]:
         """What a body is a measurement *of*: policy, suite, task suite."""
         return (self.policy, self.suite, self.task_suite)
+
+    @property
+    def key(self) -> BodyKey:
+        """The grouping key every record of this body has (:func:`body_key`)."""
+        return (
+            self.policy,
+            self.suite,
+            self.task_suite,
+            self.tool_version,
+            self.calibrated,
+            self.in_progress,
+        )
 
     def covers(self, other: Campaign) -> bool:
         """Whether this body re-measures what ``other`` measured.
@@ -404,7 +469,16 @@ class Campaign(BaseModel):
         re-run of the same tasks answers the question the box only approximated, and more attempts
         under the old box do not make it the better answer. Coverage still applies: a calibrated run
         on fewer tasks displaces nothing.
+
+        A CAMPAIGN SUPERSEDES ONLY WHEN IT IS COMPLETE (9 December 2026). A body made of a scheduled
+        campaign's shards supersedes nothing until every cell its committed plan names is on disk
+        (:attr:`in_progress`). Coverage and size alone would have published the re-planned campaign
+        at 45 of its 80 shards, with seeds 0 to 3 on every task and seed 4 on half of them
+        (``studies/scheduled_campaign/REPLAN-2026-12.md``): a rate over an uneven grid that the plan
+        never declared. The rules above still apply once it is complete.
         """
+        if self.in_progress:
+            return False
         if not self.covers(other):
             return False
         if self.calibrated != other.calibrated:
@@ -429,7 +503,9 @@ class Displacement(BaseModel):
     published: Campaign
     #: The newer body at the published measurement's lineage that is nearest to superseding it —
     #: covering bodies first, then the largest, then the newest. ``None`` when nothing newer at
-    #: that lineage has been measured.
+    #: that lineage has been measured. When it is a campaign short of its plan
+    #: (:attr:`Campaign.in_progress`), it displaces nothing until the plan is complete, whatever the
+    #: two deficits below say.
     challenger: Campaign | None
     #: Attempts the challenger still needs before its size alone would displace the published
     #: body (a tie displaces, because the challenger is newer). ``None`` without a challenger.
@@ -445,13 +521,12 @@ def campaigns(records: Sequence[MeasurementRecord]) -> list[Campaign]:
     Fixture runs and reconstructed timestamps are excluded here, once, so no caller can build a
     body out of a stub run or date one from a typed midnight.
     """
-    groups: dict[tuple[str, str, str | None, str, bool], list[MeasurementRecord]] = {}
+    groups: dict[BodyKey, list[MeasurementRecord]] = {}
     for r in records:
         if counts_as_measurement(r) and r.recorded:
-            key = (r.policy, r.suite, task_suite_of(r.tasks), r.tool_version, r.calibrated)
-            groups.setdefault(key, []).append(r)
+            groups.setdefault(body_key(r), []).append(r)
     bodies: list[Campaign] = []
-    for (policy, suite, task_suite, version, calibrated), runs in groups.items():
+    for (policy, suite, task_suite, version, calibrated, in_progress), runs in groups.items():
         known = [r.tasks for r in runs if r.tasks is not None]
         tasks = tuple(sorted({t for ts in known for t in ts})) if known else None
         bodies.append(
@@ -466,10 +541,18 @@ def campaigns(records: Sequence[MeasurementRecord]) -> list[Campaign]:
                 tasks=tasks,
                 measured_at=max(r.measured_at for r in runs),
                 calibrated=calibrated,
+                in_progress=in_progress,
             )
         )
     bodies.sort(
-        key=lambda b: (_semver(b.tool_version), b.policy, b.suite, b.task_suite or "", b.calibrated)
+        key=lambda b: (
+            _semver(b.tool_version),
+            b.policy,
+            b.suite,
+            b.task_suite or "",
+            b.calibrated,
+            b.in_progress,
+        )
     )
     return bodies
 
@@ -484,8 +567,9 @@ def displacement(
     THE RULE. Among real recorded bodies (:func:`campaigns`), the published measurement is the
     largest body that no other body supersedes (:meth:`Campaign.supersedes`): to supersede is to
     re-measure the same lineage (policy, suite, task suite) over every task the body covered,
-    with at least as many attempts. Where more than one body is unsuperseded — two measurements
-    of different things — the broadest wins, then the largest, then the newest.
+    with at least as many attempts, and a scheduled campaign's shards count only once its plan is
+    complete. Where more than one body is unsuperseded — two measurements of different things — a
+    complete body wins, then a calibrated one, then the broadest, the largest and the newest.
 
     WHAT CHANGED, AND IN WHICH DIRECTION. The rule used to sum attempts per exact version and take
     the largest bucket. That was right about probes and wrong in two ways that only show up once a
@@ -507,11 +591,19 @@ def displacement(
     if not bodies:
         return None
     standing = [b for b in bodies if not any(o is not b and o.supersedes(b) for o in bodies)]
-    # Calibrated first, for the reason Campaign.supersedes gives: once a calibrated body stands, an
+    # A complete body first: a campaign short of its plan supersedes nothing, and it is not shown in
+    # place of one that is complete merely because nothing supersedes it either. Then calibrated
+    # first, for the reason Campaign.supersedes gives: once a calibrated body stands, an
     # uncalibrated one of another lineage is not the measurement a reader should be shown first.
     published = max(
         standing,
-        key=lambda b: (b.calibrated, len(b.tasks or ()), b.attempts, _semver(b.tool_version)),
+        key=lambda b: (
+            not b.in_progress,
+            b.calibrated,
+            len(b.tasks or ()),
+            b.attempts,
+            _semver(b.tool_version),
+        ),
     )
     newer = [
         b
@@ -563,19 +655,11 @@ def published_measurement(
     if standing is None:
         return None
     body = standing.published
-    # The full lineage, not (policy, suite, version): the LIBERO-10 shards that finished on the
+    # The body's whole key, not (policy, suite, version): the LIBERO-10 shards that finished on the
     # morning of 18 September 2026 were newer than the Object body's newest run and shared its
     # policy, suite and version, and would have been returned as the record representing a body
-    # they are not part of.
-    return max(
-        (
-            r
-            for r in real
-            if (r.policy, r.suite, task_suite_of(r.tasks), r.tool_version)
-            == (body.policy, body.suite, body.task_suite, body.tool_version)
-        ),
-        key=lambda r: r.measured_at,
-    )
+    # they are not part of. A campaign's shards still short of the plan are not part of it either.
+    return max((r for r in real if body_key(r) == body.key), key=lambda r: r.measured_at)
 
 
 def releases_behind(measured_with: str, current: str) -> int | None:
