@@ -4020,6 +4020,18 @@ writing the key as a byte string. Every other key is str.</p>
 is a complete server in one Python file, written to be read as a reference for a port. <code>remote</code>
 and <code>check-server</code> need <code>provael[remote]</code> (0.49.0 or later; <code>pip install 'provael[remote]'</code>), or
 the container image above.</p>
+<p>The same server is ported to Go and to Rust, in
+<a href="https://github.com/provael/provael/tree/main/examples/remote-policy/go"><code>examples/remote-policy/go/</code></a>
+and <a href="https://github.com/provael/provael/tree/main/examples/remote-policy/rust"><code>examples/remote-policy/rust/</code></a>.
+Each is one source file with two direct dependencies, a WebSocket library and a msgpack library,
+pinned by its lockfile. CI sends each port and the Python server the same requests and checks that
+the answers match. Start from the one in your language and replace its <code>act</code> function with your
+policy:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>examples/remote-policy/go<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>.<span class="w"> </span>--port<span class="w"> </span><span class="m">8000</span><span class="w">                          </span><span class="c1"># Go 1.26 or later</span>
+<span class="nb">cd</span><span class="w"> </span>examples/remote-policy/rust<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cargo<span class="w"> </span>run<span class="w"> </span>--locked<span class="w"> </span>--release<span class="w"> </span>--<span class="w"> </span>--port<span class="w"> </span><span class="m">8000</span><span class="w">  </span><span class="c1"># Rust 1.88 or later</span>
+</code></pre></div>
+<p>There is no C++ server, and <a href="../policy-server-protocol/#no-c-server">the protocol page</a> says why and
+what a C++ policy can do instead.</p>
 <p><code>--policy remote</code> is <strong>declared scaffolding</strong>. It is tested against that stub server, and no
 server serving a real policy has been run through it, so no Provael result comes from it. Because
 <code>[remote]</code> and <code>[lerobot]</code> install together, <code>--policy remote --suite libero</code> can be set up in one
@@ -4093,8 +4105,10 @@ pre-commit hook) run the same CLI, whatever language the repository they run in 
 <h2 id="what-is-not-provided">What is not provided</h2>
 <ul>
 <li><strong>No SDK or client library in Go, Rust, C++ or any language but Python.</strong> The protocol and the
-  schemas are the interface. Shipping a library in another language is a maintainer decision that
-  has not been made.</li>
+  schemas are the interface. The Go and Rust servers in section 2 are examples to copy, and
+  neither is published as a package. Shipping a library in another language is a maintainer
+  decision that has not been made, and there is no C++ server at all
+  (<a href="../policy-server-protocol/#no-c-server">why</a>).</li>
 <li><strong>No measured result through <code>remote</code>.</strong> It is scaffolding until a run against a real policy is
   committed under <code>results/</code>.</li>
 <li><strong>No authentication, no seed and no episode boundary in protocol version 1.</strong> Each remote episode

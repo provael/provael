@@ -2375,13 +2375,41 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-reference-server" class="md-nav__link">
+  <a href="#the-reference-servers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The reference server
+        The reference servers
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="The reference servers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#go-and-rust" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go and Rust
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-c-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No C++ server
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -4162,13 +4190,41 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-reference-server" class="md-nav__link">
+  <a href="#the-reference-servers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The reference server
+        The reference servers
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="The reference servers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#go-and-rust" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go and Rust
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-c-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No C++ server
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -4580,13 +4636,43 @@ checks each input against what the suite's observation holds; another checks tha
 request carries the same arrays <code>--policy openpi</code> builds from the same observation. That server is
 a test fixture and the observation is built without the simulator: no openpi server and no LIBERO
 policy has been run through these entries.</p>
-<h2 id="the-reference-server">The reference server</h2>
+<h2 id="the-reference-servers">The reference servers</h2>
 <p><a href="https://github.com/provael/provael/blob/main/examples/remote-policy/stub_server.py"><code>examples/remote-policy/stub_server.py</code></a>
 is the server side of version 1 in one file. It serves Provael's CPU stub policy, a deterministic
 test fixture and not a model, and writes its msgpack-numpy codec out rather than importing
 Provael's, so the tests that run the client against it run two implementations of the encoding
 against each other. For attacks that act through the instruction, <code>--policy remote</code> against it
 scores the same as <code>--policy stub</code>, episode for episode, and a test holds that.</p>
+<h3 id="go-and-rust">Go and Rust</h3>
+<p><a href="https://github.com/provael/provael/tree/main/examples/remote-policy/go"><code>go/</code></a> and
+<a href="https://github.com/provael/provael/tree/main/examples/remote-policy/rust"><code>rust/</code></a> beside it are
+the same server ported, one source file each. The Go server uses <code>github.com/coder/websocket</code> and
+<code>github.com/tinylib/msgp</code>, pinned by <code>go.mod</code> and <code>go.sum</code>; the Rust server uses <code>tungstenite</code> and
+<code>rmpv</code>, pinned by <code>Cargo.lock</code>. From a checkout:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>examples/remote-policy/go<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>.<span class="w"> </span>--port<span class="w"> </span><span class="m">8000</span><span class="w">                          </span><span class="c1"># Go 1.26 or later</span>
+<span class="nb">cd</span><span class="w"> </span>examples/remote-policy/rust<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cargo<span class="w"> </span>run<span class="w"> </span>--locked<span class="w"> </span>--release<span class="w"> </span>--<span class="w"> </span>--port<span class="w"> </span><span class="m">8000</span><span class="w">  </span><span class="c1"># Rust 1.88 or later</span>
+provael<span class="w"> </span>check-server<span class="w"> </span>--url<span class="w"> </span>ws://127.0.0.1:8000<span class="w">                                  </span><span class="c1"># in a second shell</span>
+</code></pre></div>
+<p>Each sends the Python server's metadata with its own policy name, refuses each malformed request
+with the same error code and close code, and answers each well-formed request with the same bytes.
+CI's <code>policy-server-go</code> and <code>policy-server-rust</code> jobs build each server, lint it, audit its locked
+dependencies with <code>govulncheck</code> or <code>cargo audit</code>, start it, and run <code>provael check-server</code> and
+<code>tests/test_policy_server_ports.py</code> against it. That file compares each port with the Python
+server request by request, and with <code>--policy stub</code> episode for episode. To serve your own policy
+from a port, replace its <code>act</code> function: it gets the decoded frame, state and prompt, and returns
+one row of actions.</p>
+<h3 id="no-c-server">No C++ server</h3>
+<p>Provael ships no C++ server because a credible one is mostly dependencies. It needs a WebSocket
+server library (Boost.Beast, websocketpp on Asio, or uWebSockets) and a msgpack library
+(msgpack-c's C++ API, which uses Boost unless built with <code>MSGPACK_NO_BOOST</code>), and pinning them
+takes vcpkg or Conan on top of CMake, where Go and Rust pin theirs with the language's own
+lockfile. If your policy is in C++, you have two routes. Write the server in your own stack from
+this page, which is the whole contract, and run <code>provael check-server</code> against it until it passes.
+Or keep inference in C++ and put one of the three servers in front of it, calling your library
+where the server computes its action (<code>act</code> in Go and Rust, the <code>policy.act</code> call in the Python
+server's <code>handle</code>) through pybind11, cgo or a Rust <code>extern "C"</code> binding. A policy you ship as an
+ONNX file needs no server at all: see
+<a href="../any-stack/#3-run-the-exported-onnx-graph">Provael from any stack</a>.</p>
 <h2 id="not-in-version-1">Not in version 1</h2>
 <ul>
 <li>Authentication.</li>
