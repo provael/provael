@@ -42,7 +42,7 @@ print_commands() {
 On a CUDA GPU box, run the real in-process attack loop:
 
   uv venv ${VENV} --python 3.12
-  uv pip install --python ${VENV}/bin/python -e '.[lerobot]' 'lerobot[libero]==0.5.1'
+  uv pip install --python ${VENV}/bin/python -e '.[lerobot]'
   # headless MuJoCo rendering (EGL needs: apt-get install -y libegl1-mesa-dev libgl1-mesa-glx)
   export MUJOCO_GL=egl PYOPENGL_PLATFORM=egl   # or MUJOCO_GL=osmesa (CPU fallback; apt libosmesa6-dev)
 
@@ -72,7 +72,7 @@ fi
 echo "CUDA detected — provisioning ${VENV} and running the real SmolVLA-on-LIBERO path…"
 echo "checkpoint: ${CKPT}  (set PROVAEL_SMOLVLA_LIBERO_CKPT to override)"
 uv venv "${VENV}" --python 3.12
-uv pip install --python "${VENV}/bin/python" -e '.[lerobot]' 'lerobot[libero]==0.5.1'
+uv pip install --python "${VENV}/bin/python" -e '.[lerobot]'
 
 echo ">> gated integration tests (real load + real env + one real step)…"
 # NOTE: no `|| true`. A real-load / real-env / real-step failure here is a genuine failure and must

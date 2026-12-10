@@ -39,6 +39,24 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Added
 
+- **Example policy servers in Go and Rust, checked in CI.** `examples/remote-policy/go/` and
+  `examples/remote-policy/rust/` port `stub_server.py`, one source file each: Go on
+  `coder/websocket` and `tinylib/msgp`, pinned by `go.mod` and `go.sum`, and Rust on `tungstenite`
+  and `rmpv`, pinned by `Cargo.lock`. Each sends the Python server's metadata under its own policy
+  name, refuses each malformed request with the same error code and close 1011, and answers each
+  well-formed request with the same bytes. Two `ci.yml` jobs, `policy-server-go` and
+  `policy-server-rust`, build each server, lint it (`go vet`, `cargo clippy -- -D warnings` on Rust
+  1.98.0), audit its locked dependencies (`govulncheck` 1.10.0 on the newest Go 1.26 patch,
+  `cargo audit` 0.23.0), start it, and run `provael check-server` and the new
+  `tests/test_policy_server_ports.py` against it. That file compares each port with the Python
+  server request by request and with `--policy stub` episode for episode, and its one test that
+  needs no server fails if either job is dropped. There is no C++ server: a credible one needs a
+  WebSocket server library such as Boost.Beast, msgpack-c with Boost, and vcpkg or Conan to pin
+  them, and `docs/policy-server-protocol.md` now says so and what a C++ policy can do instead. That
+  page, `docs/any-stack.md`, the example's README, the examples gallery and the README give the run
+  commands. Why: a team whose policy is not in Python had the spec and one Python server to read;
+  it now has a server in Go or Rust to start from, and CI holds both to the Python one.
+
 - **A second reference delivery pack, from the calibrated run.**
   `examples/delivery-pack/smolvla-libero-object-calibrated-2026-12-08/` renders proof 1's control
   run, the published body, and under the example protocol its decision is FAIL: `roleplay` 28/50
@@ -66,6 +84,34 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   Fuzzing check read 0, and nothing showed the wheel was a function of its source.
 
 ### Changed
+
+- **The `[lerobot]` and `[hardware]` extras pin lerobot 0.7.0, on main and not yet in a release.**
+  lerobot 0.7.0 (5 November 2026) moved LIBERO into `lerobot.sim.integrations` and checks a
+  checkpoint against the env with `validate_checkpoint`. The LIBERO suite builds its env through
+  `make_env_config("libero", ...)` and steps lerobot's `LiberoEnv` through a one-env wrapper, so
+  the raw observation, and every attack's coordinates in it, keep 0.5.1's shape; it pins the
+  camera at 256 px (`LIBERO_CAMERA_PX`), where 0.7.0 would render 360. The adapter canonicalises
+  the observation with the integration's own helpers after any attack has touched it, runs
+  `validate_checkpoint` against the suite's env descriptor before it loads weights, and reads the
+  action back through lerobot's transition helpers. `provael.integrity` was re-read against
+  0.7.0: `relative_actions_processor` replaces `delta_actions_processor` on the step allow-list,
+  and `text_tokenizer_name` joins the repo keys a checkpoint is checked for. `[hardware]` asks for
+  lerobot's `hardware` extra beside `feetech`, which pulls `rustypot` where 0.5.1 pulled
+  `feetech-servo-sdk`. Meta-World reads 0.7.0's `is_success` key. `uv.lock` moves lerobot,
+  transformers (5.3.0 to 5.22.2, for every extra), datasets (4.8.5 to 5.2.0), accelerate,
+  huggingface-hub and what they pull, and drops diffusers; torch stays at 2.10.0. The extras
+  audit allow-list falls from 14 entries to 5 and the OpenVEX document from 14 statements to 5,
+  all `not_affected`. Fixed versions for three of the five (fsspec 2026.6.0, setuptools 84.1.0,
+  torch 2.13.0) now fit lerobot 0.7.0's bounds; moving to them is a lock change of its own. Three
+  things differ for a new run: the recorded control rate is 20 Hz, 0.7.0's LIBERO rate; an
+  unpinned run walks another scene sequence, because a success no longer costs a second reset;
+  and the success predicate's text, so its digest, names 0.7.0's `info['is_success']`. Install
+  lines drop the `lerobot[libero]==0.5.1` they repeated beside `provael[lerobot]`. A `repin` stage
+  in `examples/gpu-ci/modal_libero_suite.py`, offered by `gpu-arm.yml`, installs the checkout on
+  the locked stack and runs `none` and `roleplay` on three tasks at the calibrated run's scenes:
+  about $0.65, and $1.60 at the hard ceiling. Why: the 0.5.1 pin held transformers at 5.3.0 under
+  three advisories and kept the suite on an old lerobot. The pin reaches a release only after
+  that stage reproduces the calibrated run on those scenes.
 
 - **The scheduled campaign is re-planned for the calibrated predicate, and stays paused.**
   `studies/scheduled_campaign/plan.json` now names the published body's six arms plus

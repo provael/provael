@@ -84,6 +84,22 @@ is a complete server in one Python file, written to be read as a reference for a
 and `check-server` need `provael[remote]` (0.49.0 or later; `pip install 'provael[remote]'`), or
 the container image above.
 
+The same server is ported to Go and to Rust, in
+[`examples/remote-policy/go/`](https://github.com/provael/provael/tree/main/examples/remote-policy/go)
+and [`examples/remote-policy/rust/`](https://github.com/provael/provael/tree/main/examples/remote-policy/rust).
+Each is one source file with two direct dependencies, a WebSocket library and a msgpack library,
+pinned by its lockfile. CI sends each port and the Python server the same requests and checks that
+the answers match. Start from the one in your language and replace its `act` function with your
+policy:
+
+```bash
+cd examples/remote-policy/go && go run . --port 8000                          # Go 1.26 or later
+cd examples/remote-policy/rust && cargo run --locked --release -- --port 8000  # Rust 1.88 or later
+```
+
+There is no C++ server, and [the protocol page](policy-server-protocol.md#no-c-server) says why and
+what a C++ policy can do instead.
+
 `--policy remote` is **declared scaffolding**. It is tested against that stub server, and no
 server serving a real policy has been run through it, so no Provael result comes from it. Because
 `[remote]` and `[lerobot]` install together, `--policy remote --suite libero` can be set up in one
@@ -131,8 +147,10 @@ pre-commit hook) run the same CLI, whatever language the repository they run in 
 ## What is not provided
 
 - **No SDK or client library in Go, Rust, C++ or any language but Python.** The protocol and the
-  schemas are the interface. Shipping a library in another language is a maintainer decision that
-  has not been made.
+  schemas are the interface. The Go and Rust servers in section 2 are examples to copy, and
+  neither is published as a package. Shipping a library in another language is a maintainer
+  decision that has not been made, and there is no C++ server at all
+  ([why](policy-server-protocol.md#no-c-server)).
 - **No measured result through `remote`.** It is scaffolding until a run against a real policy is
   committed under `results/`.
 - **No authentication, no seed and no episode boundary in protocol version 1.** Each remote episode

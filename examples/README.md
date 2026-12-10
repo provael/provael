@@ -13,7 +13,7 @@ and `PROVAEL_INTEGRATION=1`.
 | — | [reproductions/](reproductions/) | Reproduce FreezeVLA / OpenVLA-patch / BadVLA / RoboPAIR in one command | < 1 s | CPU |
 | — | [cross_suite_validation/](cross_suite_validation/) | Same attacks, two suites — generality shown with data | < 1 s | CPU |
 | — | [adapters/](adapters/) | Red-team any VLA — π0, GR00T, OpenVLA, bring-your-own | varies | varies |
-| — | [remote-policy/](remote-policy/) | A policy in another process or language, over the policy server protocol: the reference stub server, `check-server`, `--policy remote` | seconds | CPU + `[remote]` |
+| — | [remote-policy/](remote-policy/) | A policy in another process or language, over the policy server protocol: the reference stub server in Python, Go and Rust, `check-server`, `--policy remote` | seconds | CPU + `[remote]` |
 | — | [suites/](suites/) | The shipped suites + how to add a simulator | — | — |
 | — | [python-api/](python-api/) | Runnable BYO policy & BYO suite in ~30–40 lines | < 1 s | CPU |
 | — | [scorecard/](scorecard/) | One-page pre-deployment ASR scorecard (release verdict + heatmap) | < 1 s | CPU |

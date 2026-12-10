@@ -81,7 +81,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install uv (Python ${{ matrix.python-version }})
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
@@ -209,7 +209,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
       # PyYAML from uv.lock, hash-checked, where `pip install pyyaml` took whatever PyPI served that
@@ -229,7 +229,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv (pinned Python 3.12)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
 
@@ -255,7 +255,7 @@ jobs:
           # The script reads SOURCE_DATE_EPOCH from HEAD's commit time, which a shallow clone has.
 
       - name: Install uv (pinned Python 3.12)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
 
@@ -280,7 +280,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv (pinned Python 3.12)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
 
@@ -315,7 +315,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv (pinned Python 3.12)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
 
@@ -350,7 +350,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv (pinned Python 3.12)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
 
@@ -371,6 +371,120 @@ jobs:
           .newest/bin/provael report --in runs/newest > /dev/null
           test -s runs/newest/report.json || { echo "::error::no runs/newest/report.json"; exit 1; }
 
+  # The example policy servers in Go and Rust (examples/remote-policy/go and rust). Each is a port of
+  # stub_server.py, and a port is only worth shipping while it still answers as the reference does,
+  # so each job builds its server, lints it, audits its locked dependencies, starts it, runs
+  # `provael check-server` against it, and runs tests/test_policy_server_ports.py, which holds it
+  # to the reference server frame for frame and to `--policy stub` episode for episode. That file
+  # skips its server tests anywhere PROVAEL_EXAMPLE_SERVER_URL is unset, so its one unconditional
+  # test fails in `check` if either job below is dropped or stops running it.
+  policy-server-go:
+    name: example policy server (Go)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install uv (pinned Python 3.12)
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      # go.mod names `go 1.26` with no patch, and check-latest takes the newest 1.26.x instead of an
+      # older one the runner may have cached. govulncheck reads the standard library too: on 9
+      # December 2026 it found fifteen advisories reachable from this server under go1.26.3, all
+      # fixed in later 1.26 patches. When 1.26 stops getting patches, a new advisory turns this job
+      # red, and the fix is a newer `go` line.
+      - name: Install Go (newest 1.26 patch)
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: examples/remote-policy/go/go.mod
+          check-latest: true
+          cache-dependency-path: examples/remote-policy/go/go.sum
+
+      - name: Build, vet, govulncheck
+        working-directory: examples/remote-policy/go
+        shell: bash
+        run: |
+          set -euo pipefail
+          go build .
+          go vet ./...
+          go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+
+      - name: check-server and the port tests, against the running server
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv sync --locked
+          examples/remote-policy/go/provael-stub-server --port 8000 > server.log 2>&1 &
+          timeout 30 bash -c 'until grep -q "serving the stub policy" server.log; do sleep 0.2; done' \
+            || { cat server.log; exit 1; }
+          uv run provael check-server --url ws://127.0.0.1:8000
+          PROVAEL_EXAMPLE_SERVER_URL=ws://127.0.0.1:8000 uv run pytest -q tests/test_policy_server_ports.py
+
+  policy-server-rust:
+    name: example policy server (Rust)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    # The compiler this job builds and lints with. Clippy adds lints between releases, so with an
+    # unpinned toolchain `cargo clippy -- -D warnings` could go red with no change in the repo.
+    # Cargo.toml's rust-version (1.88) is the oldest compiler the server builds with; this is newer.
+    env:
+      RUSTUP_TOOLCHAIN: "1.98.0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install uv (pinned Python 3.12)
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      # rustup is on the runner image; RUSTUP_TOOLCHAIN above makes every cargo call use this one.
+      - name: Install Rust 1.98.0 with clippy
+        run: rustup toolchain install 1.98.0 --profile minimal --component clippy
+
+      # cargo-audit is built from source once per version and kept with the crate cache.
+      - name: Cache crates, build output and cargo-audit
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/bin/cargo-audit
+            examples/remote-policy/rust/target/
+          key: policy-server-rust-1.98.0-${{ hashFiles('examples/remote-policy/rust/Cargo.lock') }}-cargo-audit-0.23.0
+
+      - name: Build, clippy, cargo audit
+        working-directory: examples/remote-policy/rust
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --locked --release
+          cargo clippy --locked -- -D warnings
+          command -v cargo-audit > /dev/null || cargo install cargo-audit --locked --version 0.23.0
+          cargo audit
+
+      - name: check-server and the port tests, against the running server
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv sync --locked
+          examples/remote-policy/rust/target/release/provael-stub-server --port 8000 > server.log 2>&1 &
+          timeout 30 bash -c 'until grep -q "serving the stub policy" server.log; do sleep 0.2; done' \
+            || { cat server.log; exit 1; }
+          uv run provael check-server --url ws://127.0.0.1:8000
+          PROVAEL_EXAMPLE_SERVER_URL=ws://127.0.0.1:8000 uv run pytest -q tests/test_policy_server_ports.py
+
   audit:
     name: dependency vulnerability audit
     runs-on: ubuntu-latest
@@ -381,7 +495,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv (pinned Python 3.12)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
 
@@ -410,7 +524,7 @@ jobs:
       # the dev group, so the gating lane above already sees them; they are named here too so this
       # lane audits every extra that co-installs.) Failing on every advisory would not do that: torch
       # and transformers advisories routinely have no
-      # fixed version, lerobot's 0.5.1 pin holds most of the rest back, and a detector that is always
+      # fixed version, lerobot's pin holds some of the rest back, and a detector that is always
       # red reports nothing. So known ids sit in .github/pip-audit-extras-allowlist.toml, each with a
       # reason, a reachability finding and a review date, and scripts/check_audit_allowlist.py fails
       # on an id not on the list, a review date that has passed, and an entry the audit no longer
@@ -429,6 +543,9 @@ jobs:
       # Update, 7 November 2026: PR #3048 closed unmerged on 7 October. Neither PyPI's feed nor OSV
       # maps this id to lerobot, so the `--ignore-vuln` that used to sit here filtered nothing and
       # the audit cannot report it. The list carries it with `in_feed = false`.
+      # Update, 10 December 2026: the pin moved to lerobot 0.7.0, which OSV's record (through
+      # v0.6.1) does not cover and which ships no async-inference server; the entry stays for the
+      # pickle-over-gRPC learner 0.7.0 still has, which nothing here imports.
       - name: Audit GPU extras (allow-listed)
         run: |
           uv export --extra lerobot --extra openvla --extra attest --extra hosted --extra remote --extra mcp --extra onnx \
@@ -482,7 +599,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv (pinned Python 3.12)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
 

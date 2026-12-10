@@ -53,7 +53,7 @@ uv run pytest -q                 # tests (GPU/LIBERO tests auto-skip without the
 The optional, GPU-gated integration tests:
 
 ```bash
-pip install 'provael[lerobot]' 'lerobot[libero]==0.5.1'
+pip install 'provael[lerobot]'
 PROVAEL_INTEGRATION=1 pytest tests/test_lerobot_adapter.py tests/test_libero_adapter.py -q
 ```
 

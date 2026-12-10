@@ -216,7 +216,8 @@ it is **evidence, not certification**.
   crosswalk, attestation, findings and studies, the [roadmap](docs/roadmap.md).
 - **A policy that is not in Python:** [docs/any-stack.md](docs/any-stack.md) — the container image,
   the [policy server protocol](docs/policy-server-protocol.md) (`--policy remote` and
-  `provael check-server`; new in 0.49.0, and `remote` is scaffolding) and the JSON
+  `provael check-server`; new in 0.49.0, and `remote` is scaffolding), example servers for it in
+  Python, Go and Rust under [examples/remote-policy/](examples/remote-policy/), and the JSON
   outputs with their schemas.
 - **A policy you ship as an ONNX file:** [docs/deployed-artifact.md](docs/deployed-artifact.md) —
   `--policy onnx` runs the exported `.onnx` graph on the CPU with a sidecar mapping observations

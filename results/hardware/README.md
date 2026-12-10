@@ -214,15 +214,16 @@ its provenance properly, and the dry-run below asserts the shape.
 ## Installing the hardware path
 
 ```bash
-pip install 'provael[hardware]'        # lerobot[smolvla,libero,feetech]==0.5.1
+pip install 'provael[hardware]'        # lerobot[smolvla,libero,feetech,hardware]==0.7.0
 ```
 
-`[hardware]` is `[lerobot]` plus LeRobot's own `feetech` extra — the STS3215 servo-bus driver
-(`feetech-servo-sdk`) that the SO-101 uses. It is a **separate** extra rather than folded into
+`[hardware]` is `[lerobot]` plus two of LeRobot's own extras: `feetech`, the STS3215 servo-bus
+driver the SO-101 uses (`rustypot` in lerobot 0.7.0, `feetech-servo-sdk` in 0.5.1), and `hardware`,
+the packages `lerobot-record` checks for before it starts. It is a **separate** extra rather than folded into
 `[lerobot]`, because someone installing provael to red-team a policy in simulation should not end up
 with a package that can address a motor bus. The sim path never pulls it.
 
-It resolves today, against the same pinned `lerobot==0.5.1` as the policy, and that is the whole
+It resolves today, against the same pinned `lerobot==0.7.0` as the policy, and that is the whole
 point of wiring it before the arm exists: the alternative is resolving a second environment under
 time pressure with a robot on the bench. Installing it adds **no** robot-control code to provael —
 provael scores, it does not actuate; the teleop and record steps are LeRobot's own tooling.
