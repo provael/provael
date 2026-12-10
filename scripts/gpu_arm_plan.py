@@ -87,8 +87,8 @@ L4_USD_PER_HOUR = 0.7992
 BOARD_SOURCE = Path("leaderboard") / "results" / "source.json"
 
 #: How lerobot picks a LIBERO episode's starting scene, read from ``lerobot/envs/libero.py`` in the
-#: 0.5.1 wheel, the version the ``[lerobot]`` extra pins (as it did at 0.41.2, the headline run's
-#: release), rather than assumed:
+#: 0.5.1 wheel, the version the GPU image's release pins (as 0.41.2, the headline run's release,
+#: did), rather than assumed:
 #:
 #: * ``self.init_state_id = self.episode_index`` (line 151), and ``_make_env_fns`` gives the one
 #:   sub-env of an ``n_envs=1`` vector ``episode_index=0`` (lines 386-387). The LIBERO adapter
@@ -104,8 +104,13 @@ BOARD_SOURCE = Path("leaderboard") / "results" / "source.json"
 #:   an episode that ends in task success uses up a second state before the next reset.
 #: * The seed reaches ``self._env.seed(seed)`` (line 298) and nothing that picks the state.
 #:
-#: ``tests/test_gpu_arm_seed_overlap.py`` fails if the pin moves or the adapter starts choosing the
-#: state per episode, because either would make this the wrong rule.
+#: Re-read in the 0.7.0 wheel on 10 December 2026, the version main's ``[lerobot]`` extra pins
+#: (``lerobot/sim/integrations/libero.py``): the counter starts and moves the same way (lines
+#: 209-211 and 375-382), but ``step`` no longer resets on success, so there the walk above is an
+#: upper bound. The ``repin`` stage, the one stage whose image installs 0.7.0, pins its scenes.
+#:
+#: ``tests/test_gpu_arm_seed_overlap.py`` fails if the GPU image's lerobot moves or the adapter
+#: starts choosing the state per episode, because either would make this the wrong rule.
 LEROBOT_RULE_VERSION = "0.5.1"
 
 #: The init state a fresh LIBERO env's first reset loads, by the rule above.

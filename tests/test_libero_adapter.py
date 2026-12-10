@@ -11,7 +11,7 @@ Two halves:
 * The **integration test** is GATED: skipped unless ``PROVAEL_INTEGRATION=1`` AND
   ``lerobot`` is importable. Enable it on a provisioned box with::
 
-      pip install 'provael[lerobot]' 'lerobot[libero]==0.5.1'
+      pip install 'provael[lerobot]'
       PROVAEL_INTEGRATION=1 pytest tests/test_libero_adapter.py -q
 """
 

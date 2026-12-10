@@ -27,7 +27,7 @@ one.
 | dependency | role in the run | pinned as | licence / permission | status |
 | --- | --- | --- | --- | --- |
 | `provael` | the tool | the release the engagement pins | Apache-2.0 (`LICENSE`); the Top 10 document carries its own licence (`docs/top10.md`) | checked (this repository) |
-| `lerobot[smolvla,libero]` | policy loader and the LIBERO simulator glue | `==0.5.1` (`pyproject.toml`) | Apache-2.0 | stated by project — re-verify at 0.5.1 |
+| `lerobot[smolvla,libero]` | policy loader and the LIBERO simulator glue | `==0.5.1` in releases to 0.50.0, `==0.7.0` on `main` (`pyproject.toml`) | Apache-2.0 (0.7.0's metadata says the same) | stated by project; re-verify at the version the engagement's release pins |
 | `hf-libero` (LIBERO) | the simulator and its task assets | pulled by `lerobot[libero]` (Linux only) | MIT (LIBERO code); assets carry the benchmark's own terms; the datasets' licence is in conflict ([below](#the-libero-datasets-carry-two-licences)) | stated by project for the code — re-verify the asset terms at the installed version; **unverified** for the datasets |
 | MuJoCo | physics engine under LIBERO | pulled by the simulator | Apache-2.0 | stated by project |
 | `torch`, `transformers` | inference stack for SmolVLA | pulled by `lerobot[smolvla]` | BSD-3-Clause (torch), Apache-2.0 (transformers) | stated by project |

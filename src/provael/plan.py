@@ -343,7 +343,7 @@ def _requirements(config: RunConfig, flags: PlanFlags) -> tuple[Requirement, ...
     if config.suite == "libero":
         found.append(
             Requirement(
-                "lerobot[libero]==0.5.1",
+                "lerobot[libero]==0.7.0",
                 "the LIBERO simulator (hf-libero, which that extra installs on Linux only)",
                 importlib.util.find_spec("libero") is not None,
             )

@@ -386,7 +386,7 @@ def test_fixed_horizon_refuses_an_env_it_cannot_step_without_its_reset(
     adapter = _libero(monkeypatch, env, FIXED_HORIZON)
     adapter.reset(TASK, seed=0)
     del env._env
-    with pytest.raises(RuntimeError, match="resets the scene on success"):
+    with pytest.raises(RuntimeError, match="ends the episode on success"):
         adapter.step(np.zeros(7, dtype=np.float32))
 
 

@@ -21,7 +21,7 @@ Or the explicit commands (≈ what the script runs):
 
 ```bash
 uv venv .venv-real --python 3.12
-uv pip install --python .venv-real/bin/python -e '.[lerobot]' 'lerobot[libero]==0.5.1'
+uv pip install --python .venv-real/bin/python -e '.[lerobot]'
 export MUJOCO_GL=egl PYOPENGL_PLATFORM=egl     # or MUJOCO_GL=osmesa (CPU-render fallback)
 
 .venv-real/bin/provael attack \

@@ -68,6 +68,9 @@ class SuiteFeatures:
     image_key: str | None = None  # top-level obs key carrying the primary camera image
     task_suite: str | None = None
     env_config: Any = None  # opaque LeRobot env config (None outside the gated path)
+    #: The env descriptor lerobot (0.7+) checks a checkpoint's inputs against before the policy is
+    #: made (``lerobot.envs.utils.validate_checkpoint``); ``None`` where the suite has none.
+    env_descriptor: Any = None
 
 
 class Decision(BaseModel):
