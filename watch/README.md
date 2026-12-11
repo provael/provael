@@ -49,6 +49,15 @@ the sizes, and never the reverse. And the shards of a scheduled campaign superse
 every arm, task and seed in `studies/scheduled_campaign/plan.json` is on disk; until then they are
 a body of their own, and `challenger.inProgress` says so.
 
+One rule sits between lineages rather than inside one: the headline is one policy's measurement.
+`provael.watch.HEADLINE_POLICY` names that policy, SmolVLA, by the maintainer's decision of
+11 December 2026 (Amendment 2 of `docs/studies/pi0-openpi-transfer.md`), and the published body is
+one of its bodies whenever it has a complete one, however another policy's body ranks. A second
+architecture measured under the same design is a transfer result about the headline, published
+beside it: without the rule a calibrated π0.5 body on the same ten tasks, larger and at a newer
+release, would have taken the headline's place, and run order would have picked the public number.
+While that policy has no complete body the pick between lineages is what it was before.
+
 Bodies are one version each on purpose. `provael.combine` refuses to pool shards whose tool version
 differs, because a rate over two builds describes a run that never happened, so a body pooled across
 releases would be a number no evidence manifest can be built over and no site can re-pin. What

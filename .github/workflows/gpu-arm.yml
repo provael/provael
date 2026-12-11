@@ -51,7 +51,7 @@ on:
           - repin           # ~$0.65 [~$1.60] lerobot 0.7.0 on the checkout: 3 tasks x {none, roleplay} x 3 seeds, the calibrated run's scenes
           - pi05-timing     # ~$0.05-0.08 [~$0.40] pi0.5's first L4 episode; needs the huggingface-secret Modal secret
           - pi05-calibrate  # ~$8.04-24.80 [~$35.96] pi0.5's own fits, into studies/cross_arch_transfer/pi05_calibrations/ via adopt --stage
-          - pi05-control    # ~$5.29-14.20 [~$19.98] control's six arms on pi0.5 under its own fits; the plan refuses it until they are adopted
+          - pi05-control    # ~$6.93-18.81 [~$27.97] Amendment 2's eight arms on pi0.5 under its own fits; the plan refuses it until they are adopted and the amendment is deposited
         default: timing
       confirm_spend:
         description: 'Type the stage name again to confirm the spend'
@@ -159,7 +159,8 @@ jobs:
         # out a seed the published headline run scored, or start a task's fit on the scene that
         # run's first episode on the task started from (#136). For any stage it refuses one
         # scored against a calibration set that does not pass the adoption rule on every task it
-        # runs, and one whose kept run would change which policy the published measurement names.
+        # runs, one whose kept run would change which policy the published measurement names, and
+        # one that runs a pre-registered leg before its registration's deposit is recorded.
         # `pipefail` turns a refusal into a failed step, and the arm below never starts.
         #
         # `shell: bash` + `pipefail` are load-bearing here, not hygiene: the pipe into `tee` would

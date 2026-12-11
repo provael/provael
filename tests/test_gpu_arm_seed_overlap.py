@@ -498,14 +498,18 @@ def test_pi05_timing_passes_the_plan_step(capsys: pytest.CaptureFixture[str]) ->
 def test_pi05_control_is_held_against_pi05s_fit_not_smolvlas(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Its scenes against `pi05-calibrate`'s window; refused today, on its set and on publication."""
+    """Its scenes against `pi05-calibrate`'s window; refused today, on its set and its deposit.
+
+    Not on publication: a body on another policy never displaces the headline's (11 December 2026).
+    """
     assert plan_module.main(["pi05-control"]) == 1
     out = capsys.readouterr().out
-    assert "**hard ceiling** | **~$19.98** (10 x 2.50 h x $0.7992/L4-hour)" in out
+    assert "**hard ceiling** | **~$27.97** (10 x 3.50 h x $0.7992/L4-hour)" in out
     assert "`pi05-calibrate` pins every rollout of libero_object/0-9" in out
     assert "No shared scene: on each of libero_object/0-9" in out
     assert "scored against the pi05 calibrations" in out
-    assert "would become the published measurement" in out
+    assert "#### Pre-registration" in out and "no public deposit recorded" in out
+    assert "#### Published measurement" not in out
 
 
 def test_a_pinned_stage_on_pi05s_fit_scenes_is_refused_by_name() -> None:
@@ -528,9 +532,14 @@ def test_a_stage_is_checked_by_its_kind_not_its_name() -> None:
 
 # WHICH BODY IS PUBLISHED. The keep step commits a run and regenerates the watch artifacts with
 # nothing in between, so the plan step refuses a run that would change which policy they name.
+# Since 11 December 2026 the rule itself keeps a second policy beside the headline, never in its
+# place (`provael.watch.HEADLINE_POLICY`), so `pi05-control` passes this check; the refusal stays
+# for a run the rule would still let move the lineage.
 
 
-@pytest.mark.parametrize("stage", ["timing", "suite", "control", "declarative", "pi05-timing"])
+@pytest.mark.parametrize(
+    "stage", ["timing", "suite", "control", "declarative", "pi05-timing", "pi05-control"]
+)
 def test_a_run_that_leaves_the_published_lineage_alone_says_nothing(stage: str) -> None:
     assert plan_module.published_check(stage, plan_module.stages()[stage]) == (True, "")
 
@@ -540,13 +549,36 @@ def test_a_calibration_publishes_nothing() -> None:
         assert plan_module.published_check(stage, plan_module.stages()[stage]) == (True, "")
 
 
-def test_a_run_that_would_publish_another_policy_is_refused() -> None:
-    """pi05-control ties SmolVLA's calibrated body on every rank but the release, and is newer."""
+def test_pi05_control_outranks_smolvla_on_size_and_release_and_still_is_not_published() -> None:
+    """Calibrated, ten tasks, 400 attempts at 0.50.0 against 300 at 0.49.0: the rule holds it."""
+    from provael.watch import displacement, measurements_from_results
+
+    records = plan_module._planned_records("pi05-control", plan_module.stages()["pi05-control"])
+    assert {(r.policy, r.calibrated, r.attempts) for r in records} == {("pi05", True, 40)}
+    kept = displacement(measurements_from_results(REPO / "results") + records)
+    assert kept is not None
+    assert kept.published.lineage == ("smolvla", "libero", "libero_object")
+
+
+def test_without_a_headline_body_a_run_of_another_policy_is_still_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The guard behind the rule: with no body on the headline policy, the old pick decides."""
+    monkeypatch.setattr("provael.watch.HEADLINE_POLICY", "openvla")
     ok, text = plan_module.published_check("pi05-control", plan_module.stages()["pi05-control"])
     assert not ok
-    assert "pi05 x libero x libero_object at provael 0.50.0 (10 tasks, 300 attempts, calibrated)" in text
+    assert "pi05 x libero x libero_object at provael 0.50.0 (10 tasks, 400 attempts, calibrated)" in text
     assert "in place of smolvla x libero x libero_object at provael 0.49.0" in text
     assert "Nothing has been billed." in text
+
+
+def test_a_headline_policy_run_on_another_task_suite_is_still_refused() -> None:
+    """The same policy, another lineage: the rule would publish it, so it is a decision first."""
+    tasks = ",".join(f"libero_10/{i}" for i in range(10))
+    cfg = {**plan_module.stages()["control"], "tasks": tasks}
+    ok, text = plan_module.published_check("control", cfg)
+    assert not ok
+    assert "smolvla x libero x libero_10 at provael 0.50.0 (10 tasks, 300 attempts" in text
 
 
 def test_a_smaller_run_of_another_policy_is_not_refused() -> None:

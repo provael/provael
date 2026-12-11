@@ -69,7 +69,14 @@ What a stage runs is its ``kind``, which fit a pinned stage is held against is i
 calibrate stage (the example's ``CALIB_SETS``), and :func:`calib_check` reviews that set's fits for
 the policy and checkpoint the stage runs, every task of it covered. :func:`published_check` adds
 the one refusal no seed or scene can show: a run that, kept as planned, would change which body
-the published surfaces name.
+the published surfaces name. Since the same day's decision that a body on another policy never
+displaces the headline policy's (``provael.watch.HEADLINE_POLICY``), it stays silent for
+``pi05-control``; it still guards any run the rule would let change the published lineage.
+
+AND A REGISTRATION BEFORE ITS RUN (11 December 2026). ``pi05-control`` runs the leg Amendment 2 of
+``docs/studies/pi0-openpi-transfer.md`` pre-registers, and a pre-registration deposited after its
+arms ran registers nothing. :func:`registration_check` refuses a stage :data:`REGISTRATIONS` names
+until the DOI of that text's public deposit is recorded there, the one place it is kept.
 """
 
 from __future__ import annotations
@@ -81,7 +88,7 @@ import os
 import sys
 import types
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = ROOT / "examples" / "gpu-ci" / "modal_libero_suite.py"
@@ -144,6 +151,36 @@ LAST_RELEASE_WITHOUT_PIN = "0.46.0"
 #: past release, so this never needs updating; a pinned `calibrate` stage is refused while
 #: ``PROVAEL_PIN`` is at or below it.
 LAST_RELEASE_WITHOUT_CALIBRATE_PIN = "0.48.0"
+
+
+class Registration(NamedTuple):
+    """The text that pre-registers what a stage runs, and the DOI of its public deposit.
+
+    ``doi`` is ``None`` until the text is deposited (a Zenodo DOI such as ``10.5281/zenodo.N``), and
+    the plan step refuses the stage while it is: the deposit is what dates the design before the
+    arms, and one made after they ran dates nothing. ``page`` is repo-relative and ``heading`` is
+    the start of the section's heading; ``tests/test_gpu_arm_registration.py`` holds that section
+    to ``doi``, so the page cannot say "deposited" while this says ``None``, or the reverse. A
+    named tuple rather than a dataclass: the tests load this script without registering it as a
+    module, and a dataclass looks its module up while it is built.
+    """
+
+    page: str
+    heading: str
+    doi: str | None
+
+
+#: Every stage that runs a pre-registered leg, and its registration. The ONE place a deposit's DOI
+#: is recorded for the plan step; the study page names the same DOI, and a test holds the two alike.
+REGISTRATIONS: dict[str, Registration] = {
+    # Amendment 2, recorded 11 December 2026 before any arm of the leg ran: eight arms, π0.5's own
+    # fits, pinned scenes, the paired criterion. Not yet deposited on Zenodo.
+    "pi05-control": Registration(
+        page="docs/studies/pi0-openpi-transfer.md",
+        heading="## Amendment 2 — 11 December 2026",
+        doi=None,
+    ),
+}
 
 
 class _Inert:
@@ -802,6 +839,12 @@ def published_check(stage: str, cfg: dict[str, str], root: Path = ROOT) -> tuple
     to. A run of another lineage that would win is refused: which policy the published surfaces
     name is a decision, recorded before a dispatch, not a side effect of a keep step. Silent when
     nothing changes, and for a calibration, which writes no report.
+
+    The decision for a second policy is recorded in the rule (11 December 2026): a body on another
+    policy never displaces the headline policy's (``provael.watch.HEADLINE_POLICY``), so this is
+    silent for ``pi05-control``. It refuses again only where the rule would let the lineage move:
+    another task suite of the headline policy, or another policy while the headline's has no
+    complete body.
     """
     if stage_kind(stage, cfg) == "calibrate":
         return True, ""
@@ -834,6 +877,35 @@ def published_check(stage: str, cfg: dict[str, str], root: Path = ROOT) -> tuple
     )
 
 
+def registration_check(stage: str) -> tuple[bool, str]:
+    """A stage that runs a pre-registered leg may run only once its registration is deposited.
+
+    :data:`REGISTRATIONS` names the stage, the text that registers it and the DOI of that text's
+    public deposit. While the DOI is ``None`` the stage is refused: the deposit is the dated public
+    record that the design came before the arms, and nothing recorded after a run can stand in for
+    it. Silent for a stage no registration names.
+    """
+    registration = REGISTRATIONS.get(stage)
+    if registration is None:
+        return True, ""
+    section = registration.heading.removeprefix("## ").split(" — ")[0]
+    lines = ["#### Pre-registration", ""]
+    if registration.doi is not None:
+        lines.append(
+            f"This stage runs the leg that {section} of `{registration.page}` registers, "
+            f"deposited as [{registration.doi}](https://doi.org/{registration.doi})."
+        )
+        return True, "\n".join(lines)
+    lines.append(
+        f"**Refused:** this stage runs the leg that {section} of `{registration.page}` registers, "
+        "and that text has no public deposit recorded (`REGISTRATIONS` in "
+        "`scripts/gpu_arm_plan.py`). A registration deposited after its arms ran registers "
+        "nothing: deposit the merged text on Zenodo, then record its DOI there and on the page "
+        "before dispatching. Nothing has been billed."
+    )
+    return False, "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Print a GPU arm's plan and cost ceiling.")
     parser.add_argument("stage", help="stage name, as defined in the example's STAGES")
@@ -848,7 +920,10 @@ def main(argv: list[str] | None = None) -> int:
     published_ok, published = published_check(stage, stages()[stage])
     if published:
         print(f"\n{published}")
-    return 0 if ok and calib_ok and published_ok else 1
+    registered_ok, registered = registration_check(stage)
+    if registered:
+        print(f"\n{registered}")
+    return 0 if ok and calib_ok and published_ok and registered_ok else 1
 
 
 if __name__ == "__main__":
