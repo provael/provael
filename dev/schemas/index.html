@@ -16,7 +16,7 @@
         <link rel="prev" href="../report-json/">
       
       
-        <link rel="next" href="../policy-server-protocol/">
+        <link rel="next" href="../lerobot-dataset/">
       
       
         
@@ -2252,6 +2252,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../lerobot-dataset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export a run as a LeRobotDataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../policy-server-protocol/" class="md-nav__link">
         
   
@@ -2562,10 +2589,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_34" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_35" >
         
           
-          <label class="md-nav__link" for="__nav_34" id="__nav_34_label" tabindex="">
+          <label class="md-nav__link" for="__nav_35" id="__nav_35_label" tabindex="">
             
   
   
@@ -2583,8 +2610,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_34_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_34">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_35_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_35">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2845,10 +2872,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_35" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
         
           
-          <label class="md-nav__link" for="__nav_35" id="__nav_35_label" tabindex="">
+          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
             
   
   
@@ -2866,8 +2893,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_35_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_35">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_36">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3128,10 +3155,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
         
           
-          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
+          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
             
   
   
@@ -3149,8 +3176,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_36">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_37">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3243,10 +3270,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
         
           
-          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
+          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
             
   
   
@@ -3264,8 +3291,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_37">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_38">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4142,7 +4169,10 @@ the <code>jsonschema</code> package:</p>
 <li><strong>Other outputs</strong>: the crosswalk exports (<code>crosswalk.*.json</code>), study summaries
   (<code>summary.json</code>), <code>offline-observation.json</code>, the transfer-test JSON (<code>transfer-test --out</code>),
   calibration artifacts, the Hugging Face <code>.eval_results/*.yaml</code> entries
-  (<code>provael export --format hf-eval</code>, Hugging Face's format), the JSON lines logs
+  (<code>provael export --format hf-eval</code>, Hugging Face's format), the LeRobotDataset directory
+  <code>provael export --format lerobot-dataset</code> writes (LeRobot's v3.0 format, with Provael's
+  <code>meta/provael.json</code> and <code>meta/provael_manifest.json</code> described on
+  <a href="../lerobot-dataset/">its page</a>), the JSON lines logs
   (<code>defense-log.jsonl</code>, trial ledgers, and the <code>trials.jsonl</code> and run-level <code>watch.jsonl</code> that
   <code>provael watch</code> keeps in its <code>--dir</code>), <code>chunks.npz</code>, the episode videos, and the Markdown and
   HTML renders (<code>report.md</code>, <code>report.*.md</code>, the page <code>report --format html</code> writes,

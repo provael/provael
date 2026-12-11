@@ -2682,6 +2682,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../lerobot-dataset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export a run as a LeRobotDataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../policy-server-protocol/" class="md-nav__link">
         
   
@@ -2992,10 +3019,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_34" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_35" >
         
           
-          <label class="md-nav__link" for="__nav_34" id="__nav_34_label" tabindex="">
+          <label class="md-nav__link" for="__nav_35" id="__nav_35_label" tabindex="">
             
   
   
@@ -3013,8 +3040,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_34_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_34">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_35_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_35">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3275,10 +3302,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_35" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
         
           
-          <label class="md-nav__link" for="__nav_35" id="__nav_35_label" tabindex="">
+          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
             
   
   
@@ -3296,8 +3323,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_35_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_35">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_36">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3558,10 +3585,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
         
           
-          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
+          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
             
   
   
@@ -3579,8 +3606,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_36">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_37">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3673,10 +3700,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
         
           
-          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
+          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
             
   
   
@@ -3694,8 +3721,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_37">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_38">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5507,8 +5534,8 @@
 </tbody>
 </table>
 <h2 id="provael-export"><code>provael export</code></h2>
-<p>Export a run into an external database's format: an AVID record, or Hugging Face Community Evals entries (<code>.eval_results/*.yaml</code>, one per measured arm).</p>
-<p>Submitting the file — to AVID, or as a pull request on the model's Hub repo — is an external action; this only produces it. Nothing here emits a <code>verifyToken</code>: that badge is reserved for HF Jobs runs with inspect-ai, which provael is not.</p>
+<p>Export a run into an external format: an AVID record, Hugging Face Community Evals entries (<code>.eval_results/*.yaml</code>, one per measured arm), or a LeRobotDataset v3.0 of the run's episodes.</p>
+<p>Submitting the file — to AVID, or as a pull request on the model's Hub repo — is an external action; this only produces it. Nothing here emits a <code>verifyToken</code>: that badge is reserved for HF Jobs runs with inspect-ai, which provael is not. A LeRobotDataset holds red-team rollouts, labelled by arm and role, never demonstrations, and only what the run recorded per step: no video (docs/lerobot-dataset.md).</p>
 <table>
 <thead>
 <tr>
@@ -5523,19 +5550,19 @@
 <td><code>--in</code></td>
 <td></td>
 <td>yes</td>
-<td>Directory containing report.json.</td>
+<td>Directory containing report.json (lerobot-dataset also takes a sharded run's directory of per-task reports).</td>
 </tr>
 <tr>
 <td><code>--format</code></td>
 <td><code>avid</code></td>
 <td>no</td>
-<td>'avid' (evidence-graph record) or 'hf-eval' (Hugging Face .eval_results YAML). One of: <code>avid</code>, <code>hf-eval</code>.</td>
+<td>'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML) or 'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the [dataset] extra). One of: <code>avid</code>, <code>hf-eval</code>, <code>lerobot-dataset</code>.</td>
 </tr>
 <tr>
 <td><code>--out</code></td>
 <td></td>
 <td>no</td>
-<td>Write here instead of stdout.</td>
+<td>Write here instead of stdout (lerobot-dataset: required, a new or empty directory).</td>
 </tr>
 <tr>
 <td><code>--dataset</code></td>
@@ -5548,6 +5575,12 @@
 <td></td>
 <td>no</td>
 <td>hf-eval only: URL of the committed results directory the entries point at.</td>
+</tr>
+<tr>
+<td><code>--fps</code></td>
+<td></td>
+<td>no</td>
+<td>lerobot-dataset only: frames per second, for a report that records no control rate (deployed_policy.control_rate_hz). Refused when it contradicts a recorded one. Range: <code>x&gt;=1</code>.</td>
 </tr>
 <tr>
 <td><code>--json</code></td>

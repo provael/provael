@@ -132,7 +132,10 @@ Draft202012Validator(schema).validate(json.load(open("report.json", encoding="ut
 - **Other outputs**: the crosswalk exports (`crosswalk.*.json`), study summaries
   (`summary.json`), `offline-observation.json`, the transfer-test JSON (`transfer-test --out`),
   calibration artifacts, the Hugging Face `.eval_results/*.yaml` entries
-  (`provael export --format hf-eval`, Hugging Face's format), the JSON lines logs
+  (`provael export --format hf-eval`, Hugging Face's format), the LeRobotDataset directory
+  `provael export --format lerobot-dataset` writes (LeRobot's v3.0 format, with Provael's
+  `meta/provael.json` and `meta/provael_manifest.json` described on
+  [its page](https://docs.provael.com/latest/lerobot-dataset/)), the JSON lines logs
   (`defense-log.jsonl`, trial ledgers, and the `trials.jsonl` and run-level `watch.jsonl` that
   `provael watch` keeps in its `--dir`), `chunks.npz`, the episode videos, and the Markdown and
   HTML renders (`report.md`, `report.*.md`, the page `report --format html` writes,
