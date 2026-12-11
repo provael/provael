@@ -273,39 +273,47 @@ def skipped_record(checkpoint: str, reason: str) -> CheckpointIntegrity:
 # --------------------------------------------------------------------------------------------- #
 #
 # The checks above ask whether these are the weights we pinned. This one asks whether the
-# checkpoint chooses code that runs when it loads, and with lerobot 0.5.1 and 0.7.0 it can. Loading
-# reads three JSON files first, and lerobot then:
+# checkpoint chooses code that runs when it loads, and with lerobot 0.5.1, 0.7.0 and 0.7.1 it can.
+# Loading reads three JSON files first, and lerobot then:
 #
 # * builds the policy class config.json's `type` names. Several classes load a model their own
-#   config names, and pi0_fast, sac, reward_classifier, groot and wall_x pass trust_remote_code=True
-#   to that load in lerobot's own code;
+#   config names, and in 0.5.1 and 0.7.0 pi0_fast, sac, reward_classifier, groot and wall_x pass
+#   trust_remote_code=True to that load in lerobot's own code (0.7.1's policies and processors
+#   hold no literal true: those loads take the caller's consent);
 # * loads SmolVLA's backbone from `vlm_model_name`, and every tokenizer step's `tokenizer_name`,
 #   with from_pretrained;
 # * finds each processor step by its registered name, or, with no name, imports the step's `class`
-#   path and calls whatever it finds with the step's config;
-# * builds `action_tokenizer_processor` with trust_remote_code defaulting to true, and
-#   `reward_classifier_processor` by loading the classifier repo its config names;
+#   path and calls whatever it finds with the step's config (0.7.1 imports a path outside lerobot
+#   only with the caller's consent);
+# * builds `action_tokenizer_processor` with trust_remote_code defaulting to true (false in
+#   0.7.1), and `reward_classifier_processor` by loading the classifier repo its config names;
 # * with `use_peft`, loads a second policy that adapter_config.json names.
+#
+# lerobot 0.7.1 (#5384) added a second lock of its own: its config, policy and processor loads take
+# a trust_remote_code argument that defaults to false and that no saved file can turn on, and it
+# refuses a step class outside lerobot, or a step whose config asks for remote code, without it.
+# The adapter passes that argument as true only for a checkpoint this check refused and the
+# operator loaded anyway (PROVAEL_TRUST_CHECKPOINT_CODE=1), so the two locks are independent: this
+# one decides from the files, before lerobot is imported, and lerobot's decides as it loads.
 #
 # transformers 5.3.0, which lerobot 0.5.1 pinned exactly, added PYSEC-2026-2290: LightGlueConfig
 # hands a trust_remote_code read from a loaded config.json to a nested AutoConfig.from_pretrained,
 # so a repo loaded with from_pretrained can turn remote code on for itself. 5.5.0 fixes it, and the
-# lerobot 0.7.0 pin resolves past it (transformers>=5.22), but a step is still found by the name a
-# checkpoint gives it. So the check below is an allow-list, read from the JSON alone before
-# anything is imported, and it runs the same whatever lerobot or transformers is installed. What it
-# allows was read in lerobot 0.5.1 and re-read in 0.7.0, the pinned version, on 9 December 2026:
-# re-read it when the pin moves. What it refuses
-# loads only when the operator sets PROVAEL_TRUST_CHECKPOINT_CODE=1, and may then run its
-# author's code.
+# lerobot 0.7.0 and 0.7.1 pins resolve past it (transformers>=5.22), but a step is still found by
+# the name a checkpoint gives it. So the check below is an allow-list, read from the JSON alone
+# before anything is imported, and it runs the same whatever lerobot or transformers is installed.
+# What it allows was read in lerobot 0.5.1, re-read in 0.7.0 on 9 December 2026 and in 0.7.1, the
+# version main pins, on 11 December 2026: re-read it when the pin moves. What it refuses loads only
+# when the operator sets PROVAEL_TRUST_CHECKPOINT_CODE=1, and may then run its author's code.
 
 #: Set to ``1`` to load a checkpoint :func:`checkpoint_code_problems` objects to, accepting that its
 #: author's code may run. Read from the environment so that neither ``RunConfig`` nor
 #: ``report.json`` changes; the execution manifest records it (``execution.ENV_ALLOWLIST``).
 TRUST_CHECKPOINT_CODE_ENV = "PROVAEL_TRUST_CHECKPOINT_CODE"
 
-#: The files lerobot (0.5.1 and 0.7.0 alike) reads from a checkpoint before it builds anything (its
-#: ``CONFIG_NAME`` and ``POLICY_PREPROCESSOR_DEFAULT_NAME`` / ``POLICY_POSTPROCESSOR_DEFAULT_NAME``
-#: plus ``.json``).
+#: The files lerobot (0.5.1, 0.7.0 and 0.7.1 alike) reads from a checkpoint before it builds
+#: anything (its ``CONFIG_NAME`` and ``POLICY_PREPROCESSOR_DEFAULT_NAME`` /
+#: ``POLICY_POSTPROCESSOR_DEFAULT_NAME`` plus ``.json``).
 CHECKPOINT_CONFIG = "config.json"
 CHECKPOINT_PREPROCESSOR = "policy_preprocessor.json"
 CHECKPOINT_POSTPROCESSOR = "policy_postprocessor.json"
@@ -330,17 +338,20 @@ KNOWN_BACKBONE_REPOS: frozenset[str] = frozenset(
     }
 )
 
-#: The lerobot policy types this adapter loads. Read in lerobot 0.5.1 on 10 November 2026 and in
-#: 0.7.0 on 9 December 2026: their policy classes load no repo that config.json names except
-#: SmolVLA's vlm_model_name, checked against :data:`KNOWN_BACKBONE_REPOS`, and none of the three
-#: rebuilds its processors from the config on load (0.7.0 lets a type do that through a
-#: ``make_<type>_pre_post_processors_from_pretrained`` hook; these three define none). Every other
-#: type is refused, pi0_fast included.
+#: The lerobot policy types this adapter loads. Read in lerobot 0.5.1 on 10 November 2026, in
+#: 0.7.0 on 9 December 2026 and in 0.7.1 on 11 December 2026: their policy classes load no repo
+#: that config.json names except SmolVLA's vlm_model_name, checked against
+#: :data:`KNOWN_BACKBONE_REPOS` (0.7.1 also reads a ``repo@revision`` form there), and none of the
+#: three rebuilds its processors from the config on load (0.7.0 lets a type do that through a
+#: ``make_<type>_pre_post_processors_from_pretrained`` hook; these three define none, in 0.7.1
+#: too). Every other type is refused, pi0_fast included.
 KNOWN_POLICY_TYPES: frozenset[str] = frozenset({"smolvla", "pi0", "pi05"})
 
 #: Processor steps a checkpoint may use, by registered name, each read in lerobot 0.5.1 on
-#: 10 November 2026 and in 0.7.0 on 9 December 2026. None loads anything beyond the tokenizer its
-#: config names, checked against :data:`KNOWN_BACKBONE_REPOS`, and safetensors statistics.
+#: 10 November 2026, in 0.7.0 on 9 December 2026 and in 0.7.1 on 11 December 2026 (0.7.1 keeps
+#: every name below and only adds steps, none of them listed here). None loads anything beyond the
+#: tokenizer its config names, checked against :data:`KNOWN_BACKBONE_REPOS`, and safetensors
+#: statistics.
 KNOWN_PROCESSOR_STEPS: frozenset[str] = frozenset(
     {
         # Every step the three checkpoints behind KNOWN_BACKBONE_REPOS use.
@@ -363,8 +374,10 @@ KNOWN_PROCESSOR_STEPS: frozenset[str] = frozenset(
     }
 )
 
-#: lerobot (0.5.1 and 0.7.0) builds this step with ``trust_remote_code=True`` unless its config says
-#: ``false``.
+#: lerobot 0.5.1 and 0.7.0 build this step with ``trust_remote_code=True`` unless its config says
+#: ``false``. 0.7.1 defaults it to false, no longer saves it, and refuses a saved ``true`` without
+#: the caller's consent; the rule still asks for an explicit ``false``, because this check runs the
+#: same whatever lerobot is installed, and an older one still takes a missing value as true.
 ACTION_TOKENIZER_STEP = "action_tokenizer_processor"
 
 #: Keys whose value lerobot hands to ``from_pretrained``, in config.json and in a step. 0.7.0's pi0
@@ -559,7 +572,7 @@ def _step_problems(name: str, label: str, step: dict[str, object]) -> list[Check
         if trust is not False:
             problems.append(_problem(
                 name, "action-tokenizer",
-                f"{label} is {ACTION_TOKENIZER_STEP}, which lerobot builds with "
+                f"{label} is {ACTION_TOKENIZER_STEP}, which lerobot before 0.7.1 builds with "
                 "trust_remote_code=true unless its config sets it to false",
             ))
     return problems
@@ -595,7 +608,7 @@ def checkpoint_code_report(
 
 
 def read_checkpoint_files(checkpoint: str) -> CheckpointFiles:
-    """Read :data:`CHECKPOINT_CODE_FILES` from where lerobot would read them (0.5.1 and 0.7.0).
+    """Read :data:`CHECKPOINT_CODE_FILES` from where lerobot would read them (0.5.1 to 0.7.1).
 
     A local directory when ``checkpoint`` names one, as ``PreTrainedConfig.from_pretrained``
     decides. Otherwise the Hub repo of that id, through the ``hf_hub_download`` lerobot itself

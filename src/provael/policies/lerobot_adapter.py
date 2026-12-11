@@ -8,9 +8,10 @@ contact with ``lerobot`` / ``torch`` happens inside :meth:`LeRobotAdapter.load` 
 :meth:`~LeRobotAdapter.act`, which raise a clear, actionable error when the extra is
 missing.
 
-VERIFICATION (milestone M2, re-read for the 0.7.0 re-pin): :meth:`act` replicates LeRobot's own
-evaluator rollout (``lerobot/scripts/lerobot_eval.py``) for ``lerobot==0.7.0``, read, not
-guessed. The verified per-step path is::
+VERIFICATION (milestone M2, re-read for the 0.7.0 re-pin, and for 0.7.1 on 11 December 2026):
+:meth:`act` replicates LeRobot's own evaluator rollout (``lerobot/scripts/lerobot_eval.py``) for
+``lerobot==0.7.0``, read, not guessed; 0.7.1's evaluator takes the same per-step path (its rollout
+changed only where it records a dataset). The verified per-step path is::
 
     obs = canonical_observation(raw_obs)         # lerobot.sim.integrations.<sim>: the frame turned
                                                  #  the right way up, the 8-D state built (LIBERO)
@@ -90,7 +91,7 @@ _INSTALL_HINT = (
     "The '{name}' policy requires the optional LeRobot dependency, which is not "
     "installed.\n"
     "  1. Install the extra:  pip install 'provael[lerobot]'\n"
-    "     (pulls lerobot[smolvla,libero]==0.7.0; LeRobot's LIBERO simulator, hf-libero,\n"
+    "     (pulls lerobot[smolvla,libero]==0.7.1; LeRobot's LIBERO simulator, hf-libero,\n"
     "     installs on Linux only. Needs Python >=3.12 and a GPU machine.)\n"
     "  2. Enable the gated integration path:  PROVAEL_INTEGRATION=1\n"
     "Run on CPU with '--policy stub' to exercise the full pipeline with no model."
@@ -328,7 +329,10 @@ class LeRobotAdapter(PolicyAdapter):
         if not self.lerobot_available():
             raise MissingLeRobotError(_INSTALL_HINT.format(name=self.name))
         # Where lerobot reads config.json and the processor files from: exactly what was checked.
-        source = self._checked_checkpoint_source()
+        # `consent` is lerobot's trust_remote_code, handed over below: True only for a checkpoint
+        # the check refused and the operator loaded anyway, so on every other checkpoint lerobot
+        # refuses, on its own, a step class or tokenizer code the allow-list did not foresee.
+        source, consent = self._checked_checkpoint_source()
 
         import torch
         from lerobot.configs.policies import PreTrainedConfig
@@ -351,8 +355,9 @@ class LeRobotAdapter(PolicyAdapter):
         # rename_map). make_policy requires an env (or dataset) and validates that the
         # checkpoint's visual/state features match the env's. config.json is parsed from `source`,
         # the copy that was checked; the weights still load by the id given (safetensors, which
-        # carry no code).
-        policy_cfg = PreTrainedConfig.from_pretrained(source)
+        # carry no code). lerobot 0.7.1 overwrites whatever trust_remote_code config.json holds
+        # with this argument; make_policy builds the policy with the config that carries it.
+        policy_cfg = PreTrainedConfig.from_pretrained(source, trust_remote_code=consent)
         policy_cfg.pretrained_path = self.model_id
         policy_cfg.device = str(device)
 
@@ -424,10 +429,13 @@ class LeRobotAdapter(PolicyAdapter):
             preprocessor_overrides["rename_observations_processor"] = {
                 "rename_map": self.rename_map
             }
+        # Passed again rather than left to policy_cfg, so the pipeline's consent is this call's,
+        # whatever a config object says by then.
         self._preprocess, self._postprocess = make_pre_post_processors(
             policy_cfg=policy_cfg,
             pretrained_path=source,
             preprocessor_overrides=preprocessor_overrides,
+            trust_remote_code=consent,
         )
         # Fail-closed checks on what lerobot built, read off the live objects: normaliser
         # statistics, the rename map, loaded weights, the gripper range on LIBERO and image
@@ -443,30 +451,40 @@ class LeRobotAdapter(PolicyAdapter):
         self._loaded = True
         self.resolved_identity = self._resolve_identity(policy, policy_cfg)
 
-    def _checked_checkpoint_source(self) -> str:
-        """Check the checkpoint's own files, and return where lerobot should read them from.
+    def _checked_checkpoint_source(self) -> tuple[str, bool]:
+        """Check the checkpoint's own files; return where lerobot should read them from, and
+        whether lerobot may run the code they choose.
 
         Runs before anything is imported from lerobot, so before any ``from_pretrained``. lerobot
-        (0.5.1, and 0.7.0 alike) loads the repos those files name and imports the step classes
-        they name, and transformers 5.3.0, the version the 0.5.1 pin resolved, let a loaded config
-        turn ``trust_remote_code`` on for itself (PYSEC-2026-2290). The 0.7.0 pin resolves a
-        transformers past that fix; the check stays, because a step class is still imported by
-        name, so without it the checkpoint picks code that runs in this process.
-        A refused checkpoint raises :class:`UntrustedCheckpointError`, and
+        (0.5.1, 0.7.0 and 0.7.1 alike) loads the repos those files name and imports the step
+        classes they name, and transformers 5.3.0, the version the 0.5.1 pin resolved, let a loaded
+        config turn ``trust_remote_code`` on for itself (PYSEC-2026-2290). The 0.7.x pins resolve a
+        transformers past that fix; the check stays, because a step class is still found by the
+        name a checkpoint gives it, so without it the checkpoint picks code that runs in this
+        process. A refused checkpoint raises :class:`UntrustedCheckpointError`, and
         ``PROVAEL_TRUST_CHECKPOINT_CODE=1`` loads it anyway with a warning naming every problem.
 
-        The answer is ``model_id`` for a local directory, read in place. For a Hub repo it is the
-        cache snapshot of the commit the check read, with the processors' statistics fetched into
-        it: given the repo id, lerobot would fetch the files again, by then perhaps changed by
+        The second value is that opt-in, and nothing else: True only when the check refused the
+        checkpoint and the operator set the variable. lerobot 0.7.1 takes it as its
+        ``trust_remote_code`` (read 11 December 2026: a step ``class`` outside ``lerobot.``, a step
+        config asking for remote code, and the action tokenizer's custom code are refused without
+        it), so a checkpoint that passed the check loads with an explicit False, and lerobot then
+        refuses on its own anything the allow-list let through. Read from the environment once,
+        here, so the warning and the consent cannot disagree.
+
+        The first value is ``model_id`` for a local directory, read in place. For a Hub repo it is
+        the cache snapshot of the commit the check read, with the processors' statistics fetched
+        into it: given the repo id, lerobot would fetch the files again, by then perhaps changed by
         their owner, and load something nobody checked.
         """
         files = read_checkpoint_files(self.model_id)
         problems = files.problems()
-        if problems and not trust_checkpoint_code():
+        consent = bool(problems) and trust_checkpoint_code()
+        if problems and not consent:
             raise UntrustedCheckpointError(
                 checkpoint_code_report(self.model_id, problems, refused=True)
             )
-        if problems:
+        if consent:
             warnings.warn(
                 checkpoint_code_report(self.model_id, problems, refused=False),
                 UntrustedCheckpointCodeWarning,
@@ -477,9 +495,9 @@ class LeRobotAdapter(PolicyAdapter):
                 f"{self.model_id!r} has no {CHECKPOINT_CONFIG}, so lerobot has no policy to load."
             )
         if files.revision is None:
-            return self.model_id
+            return self.model_id, consent
         fetch_processor_state_files(self.model_id, files)
-        return str(files.directory)
+        return str(files.directory), consent
 
     def _resolve_identity(self, policy: Any, policy_cfg: Any) -> DeployedPolicy:
         """What executed, read off the live objects rather than the request (issue #227).

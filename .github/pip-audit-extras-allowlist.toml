@@ -33,7 +33,10 @@
 # resolves transformers 5.3.0 for any extra: an [openvla] install without [lerobot] takes the 5.22.2
 # that lerobot 0.7.0 needs. On 11 December 2026 the lock moved fsspec to 2026.6.0 and setuptools to
 # 84.1.0, the fixed versions, and nothing else; the audit stopped reporting PYSEC-2026-4217 and
-# GHSA-xmj3-9gf7-h52w, and their entries were removed.
+# GHSA-xmj3-9gf7-h52w, and their entries were removed. Later that day the [lerobot] and [hardware]
+# pin moved to lerobot 0.7.1 (hf-libero 0.1.5, which no longer pulls robomimic, h5py or the
+# tensorboard stack); the three remaining reasons were re-read against 0.7.1's source at tag v0.7.1
+# (059f344f), and the audit over that lock reported the same two torch ids and nothing else.
 #
 # osv-scanner.toml, at the repository root beside uv.lock, ignores the same ids until the same
 # review_by dates, so that OpenSSF Scorecard's Vulnerabilities check, which runs osv-scanner, reads
@@ -43,8 +46,8 @@
 [[advisory]]
 id = "GHSA-f7vj-73pm-m822"
 package = "lerobot"
-version = "0.7.0"
-reason = "LeRobot PolicyServer pickle RCE. Unreachable through Provael: the [lerobot] extra is used in-process for policy loading and the LIBERO simulator; no gRPC/PolicyServer is ever started. Re-read for the 0.7.0 pin on 10 December 2026: 0.7.0 ships no async-inference PolicyServer (its remote inference, lerobot.remote_inference, decodes without pickle), and OSV's CVE-2026-25874 record (modified 8 December 2026) lists versions through v0.6.1 only. The same class remains in 0.7.0's reinforcement-learning learner, which unpickles gRPC messages from an actor (lerobot.rl.learner through lerobot.transport.utils); nothing in src, scripts or examples imports either."
+version = "0.7.1"
+reason = "LeRobot PolicyServer pickle RCE. Unreachable through Provael: the [lerobot] extra is used in-process for policy loading and the LIBERO simulator; no gRPC/PolicyServer is ever started. Re-read for the 0.7.0 pin on 10 December 2026 and for the 0.7.1 pin on 11 December 2026 (tag v0.7.1, 059f344f): 0.7.1, like 0.7.0, ships no async-inference PolicyServer (its remote inference, lerobot.remote_inference, decodes without pickle), and OSV's CVE-2026-25874 record (modified 8 December 2026, read 11 December) lists versions through v0.6.1 only. The same class remains in 0.7.1's reinforcement-learning learner, which unpickles gRPC messages from an actor (lerobot.rl.learner through lerobot.transport.utils, its one pickle.load); nothing in src, scripts or examples imports either."
 reachable = "no"
 review_by = 2027-01-05
 in_feed = false
@@ -53,7 +56,7 @@ in_feed = false
 id = "PYSEC-2026-139"
 package = "torch"
 version = "2.10.0"
-reason = "The advisory names the pt2 loading handler, and src, scripts, examples, lerobot 0.7.0, transformers 5.22.2 and timm 1.0.27 never call torch.export.load or open a .pt2 file (transformers 5.22.2 names torch.export.load once, in a docstring)."
+reason = "The advisory names the pt2 loading handler, and src, scripts, examples, lerobot 0.7.1 (as 0.7.0), transformers 5.22.2 and timm 1.0.27 never call torch.export.load or open a .pt2 file (transformers 5.22.2 names torch.export.load once, in a docstring)."
 reachable = "no"
 review_by = 2027-01-05
 
@@ -61,6 +64,6 @@ review_by = 2027-01-05
 id = "PYSEC-2025-194"
 package = "torch"
 version = "2.10.0"
-reason = "The corruption is in torch.jit.script, which src, scripts, examples and lerobot 0.7.0 never call, and transformers 5.22.2 and timm 1.0.27 use it only on their own fixed source, never on input from a checkpoint. torch 2.13.0 fixes it and lerobot 0.7.0 allows torch below 2.16, but the lock keeps the 2.10.0 it held under 0.5.1: a different torch is a different measured stack, so it moves only with a GPU run on it."
+reason = "The corruption is in torch.jit.script, which src, scripts, examples and lerobot 0.7.1 (as 0.7.0) never call, and transformers 5.22.2 and timm 1.0.27 use it only on their own fixed source, never on input from a checkpoint. torch 2.13.0 fixes it and lerobot 0.7.1 allows torch below 2.16, but the lock keeps the 2.10.0 it held under 0.5.1: a different torch is a different measured stack, so it moves only with a GPU run on it."
 reachable = "no"
 review_by = 2027-01-05

@@ -43,8 +43,8 @@ TRACKED_PACKAGES: tuple[str, ...] = (
 #: A copy, kept equal to the lock by ``tests/test_runtime_versions.py``.
 LOCKED_LEROBOT_RESOLUTION: dict[str, str] = {
     "gymnasium": "1.3.0",
-    "hf-libero": "0.1.4",
-    "lerobot": "0.7.0",
+    "hf-libero": "0.1.5",
+    "lerobot": "0.7.1",
     "mujoco": "3.8.1",
     "numpy": "2.2.6",
     "robosuite": "1.4.0",

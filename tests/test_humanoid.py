@@ -150,7 +150,7 @@ def test_groot_load_is_gated_off_by_default() -> None:
 #: Everything a GR00T load needs that `provael[lerobot]` alone does not give it.
 _GROOT_NEEDS = (
     "provael[lerobot]",
-    "lerobot[groot]==0.7.0",
+    "lerobot[groot]==0.7.1",
     "PROVAEL_INTEGRATION=1",
     "PROVAEL_REQUIRE_REAL_INTEGRATION=1",
     "PROVAEL_TRUST_CHECKPOINT_CODE=1",
