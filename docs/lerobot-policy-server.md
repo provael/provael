@@ -13,10 +13,11 @@ neither LeRobot nor torch.
 
 !!! warning "Status: scaffolding, on main and not yet in a release"
     `lerobot-server` is **registered scaffolding**. It is implemented and tested end to end against
-    an in-memory server written to LeRobot's wire format (`tests/test_lerobot_server.py`), and **it
-    has never been run against a `lerobot-policy-server` serving a real policy**, so no Provael
-    result comes from it. `provael list-policies` says so. It needs the `[lerobot-server]` extra,
-    which is on main and not yet in a release (`uv sync --extra lerobot-server` from a checkout).
+    a fake server written to LeRobot's wire format (`tests/test_lerobot_server.py`), both in memory
+    and behind a real Zenoh session on loopback, and **it has never been run against a
+    `lerobot-policy-server` serving a real policy**, so no Provael result comes from it. `provael
+    list-policies` says so. It needs the `[lerobot-server]` extra, which is on main and not yet in
+    a release (`uv sync --extra lerobot-server` from a checkout).
 
 ## What it was written from
 
@@ -37,8 +38,15 @@ of it: the client is a transcription of LeRobot's own source at tag **v0.7.1** (
 | `pyproject.toml` (the `remote` extra) | the `eclipse-zenoh` and `msgpack` ranges `[lerobot-server]` uses |
 
 Provael's own `lerobot` pin plays no part: this client imports nothing from LeRobot, and the
-server can run any LeRobot version that speaks protocol `v1` of this layout. Only 0.7.1's source
-was read.
+server can run any LeRobot version that speaks protocol `v1` of this layout. 0.7.1's source was
+read, and compared with 0.7.0's (`git diff v0.7.0 v0.7.1`, commit
+`410c095eacc0011d998a73383eb94abed2715af0`): the envelope, codec and reply handling under
+`transport/protocol/`, `remote_inference/server.py`, `inference/factory.py`, `chunk_contract.py`
+and `feature_spec.py` are identical in both; the client, protocol, codec and contracts modules
+differ only in their imports, `transport/zenoh.py` only in a type annotation, and the `remote`
+extra's `eclipse-zenoh` and `msgpack` ranges not at all. The other change in the files read is a
+server-side `model.trust_remote_code` option. 0.7.0 and 0.7.1 are the only 0.7 tags, and they
+speak the same wire format.
 
 ## Start the server
 
@@ -93,9 +101,12 @@ provael attack --policy lerobot-server --suite <suite> --attacks visual --out ru
 - **Vectors** are sent in the declared dtype and must have the declared length.
 - **The instruction** is the observation's `task`. Each time an attack changes it mid-episode the
   `task_version` moves on, as LeRobot's client numbers task changes.
-- **Actions.** The session runs in `chunk` mode with LeRobot's default `append` merge. The server
-  returns its execution slice, `execution_steps` rows of the action; the client executes the rows
-  in order, one per step, and asks again when they are spent. It does not refill ahead of time, so
+- **Actions.** The session runs in `chunk` mode. Its `open` names no `chunk_settings`, so the
+  server merges by `append`, its default for a client that names none. LeRobot's own client asks
+  for `aligned` in chunk mode (its `chunk_merge` defaults to `auto`, which means `aligned` there),
+  which this client does not build. The server returns its execution slice, `execution_steps`
+  rows of the action; the client executes the rows in order, one per step, and asks again when
+  they are spent. It does not refill ahead of time, so
   an observation or instruction an attack changes mid-slice reaches the policy at the next request,
   as it would on the robot. Each slice goes to `--record-chunks` as the server returned it.
 - **Episodes.** `reset` sends LeRobot's `reset` control at the next generation, so no policy state
@@ -119,8 +130,9 @@ The run stops at load, or at the first step, with a message and no report, when:
 - the server refuses the session, for instance because another client holds it: LeRobot admits one
   client per deployment, and keeps a vanished client's session for its `idle_timeout_s` (10 s by
   default) before admitting another;
-- a reply is malformed, carries another request's identity, or does not arrive in time. Nothing is
-  retried.
+- the server instance withdraws its presence token, as it does when its process ends;
+- a reply is malformed, breaks one of the codec limits under [Security](#security), carries another
+  request's identity, or does not arrive in time. Nothing is retried.
 
 ## What the report records
 
@@ -138,13 +150,21 @@ runs.
 
 ## Security
 
-The client decodes MessagePack and nothing else: no pickle, no extension types, LeRobot's size,
-depth and length limits, and a reply that carries another request's identity is refused. It sends
-the server the declared features of each step, the instruction and nothing else, and it opens no
-listening socket. The Zenoh connection itself is as secure as its configuration: without a config
-file it is plain TCP, unauthenticated, which is LeRobot's default too. Point
-`PROVAEL_LEROBOT_ZENOH_CONFIG` at a config with TLS and access control before the server is
-reachable from anything but loopback.
+The client decodes MessagePack and nothing else: no pickle and no extension types. It holds every
+message, sent or received, to LeRobot's codec limits (`CodecLimits` at v0.7.1): 32 MiB per
+message, 64 MiB of decoded tensors and frames per message, 32 MiB per tensor, 4096 × 4096 pixels
+per frame, rank 8 and 16384 per tensor dimension, 16 KiB per string, 4096 items per array or map,
+32768 nodes and 16 levels of nesting. Nodes are counted, and nesting checked, as MessagePack
+parses, so an oversized message is refused before its tree is built, the reply to another request
+included; LeRobot checks nesting only after parsing, so on that one point this client refuses
+earlier, never differently. A tensor's or frame's declared size is checked before any storage is
+allocated for it. A query gathers at most 16 replies and 32 MiB of them, each reply's size read
+before its bytes are copied, and more fails the query rather than being dropped. A reply that
+carries another request's identity is refused. The client sends the server the declared features
+of each step, the instruction and nothing else, and it opens no listening socket. The Zenoh
+connection itself is as secure as its configuration: without a config file it is plain TCP,
+unauthenticated, which is LeRobot's default too. Point `PROVAEL_LEROBOT_ZENOH_CONFIG` at a config
+with TLS and access control before the server is reachable from anything but loopback.
 
 ## What is not built
 
@@ -152,6 +172,12 @@ reachable from anything but loopback.
   `results/`.
 - **No RTC mode, no JPEG frames, no language requests** (`language_request`), and no asynchronous
   refill or blending of overlapping chunks.
-- **No reconnection.** A lost server ends the run.
+- **No reconnection.** A lost server ends the run. The client watches the server instance's
+  presence token, as LeRobot's client does: once the server withdraws it, the next step stops the
+  run and no `close` is sent. While a step waits for its chunk, only the chunk deadline ends the
+  wait, as in LeRobot's client.
+- **No `aligned` merge.** The session runs the server's `append` merge, not the `aligned` one
+  LeRobot's own client asks for; the client sends the action cursor `aligned` reads, as LeRobot's
+  does, and the server ignores it in an `append` session.
 - **No seed**, as above.
 - **Not in the container image.** The `[lerobot-server]` extra is not installed there.

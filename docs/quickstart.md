@@ -75,9 +75,9 @@ simulator, Meta-World. Read the status before pointing a run at either: `provael
 policy through it. Meta-World is **scaffolding** — the adapter is implemented and unit-tested, but
 its simulator wiring has never been introspected against an installed package, no benchmark has
 been run through it, and the CLI cannot complete a run on it (its `notes` say why); `groot`,
-`openvla`, `openpi`, `remote` and `onnx` (the last two new in 0.49.0) are
-**scaffolding** too. Only `libero` × `smolvla` (and π0.5's preliminary
-leg) is `measured`.
+`openvla`, `openpi`, `remote` and `onnx` (the last two new in 0.49.0), and `lerobot-server` (on
+`main`, not yet in a release), are **scaffolding** too. Only `libero` × `smolvla` (and π0.5's
+preliminary leg) is `measured`.
 
 Add `--video-dir clips/` to write one MP4 per episode — the frames the policy actually saw, after
 the attack and any defense, red-bordered from the first step the predicate fired. Recording never

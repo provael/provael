@@ -19,15 +19,17 @@ No LeRobot server has been run against this client, and no real policy.
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import math
 import queue
 import socket
+import sys
 import threading
+import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
@@ -40,8 +42,11 @@ import msgpack  # noqa: E402
 
 from provael.cli import app  # noqa: E402
 from provael.policies import lerobot_server  # noqa: E402
+from provael.policies import lerobot_server_protocol as protocol  # noqa: E402
 from provael.policies.lerobot_server import (  # noqa: E402
+    PRESENCE_CAPACITY,
     LeRobotServerAdapter,
+    LeRobotServerClient,
     ServerTarget,
     gather_features,
 )
@@ -58,6 +63,7 @@ from provael.policies.lerobot_server_protocol import (  # noqa: E402
     deployment_key,
     encode_message,
     instance_key,
+    peek_envelope,
     read_descriptor,
     session_key,
 )
@@ -156,6 +162,7 @@ class FakeServer:
     prediction_steps: int = 4
     action_interval: float = 1 / 30
     ready: bool = True
+    alive: bool = True
     answer: bool = True
     refuse_observation: str | None = None
     stale_first: bool = False
@@ -317,19 +324,19 @@ class FakeServer:
         return None
 
 
-class _Inbox:
+class _Inbox[T]:
     def __init__(self, capacity: int) -> None:
-        self.queue: queue.Queue[bytes] = queue.Queue(capacity)
+        self.queue: queue.Queue[T] = queue.Queue(capacity)
         self.dropped = 0
         self.closed = False
 
-    def offer(self, payload: bytes) -> None:
+    def offer(self, item: T) -> None:
         try:
-            self.queue.put_nowait(payload)
+            self.queue.put_nowait(item)
         except queue.Full:
             self.dropped += 1
 
-    def get(self, timeout: float) -> bytes | None:
+    def get(self, timeout: float) -> T | None:
         try:
             return self.queue.get(timeout=timeout)
         except queue.Empty:
@@ -347,13 +354,22 @@ class _Token:
         self.bus.tokens.remove(self.key)
 
 
+def unchanged(payload: bytes) -> list[bytes]:
+    return [payload]
+
+
 class Bus:
     """Zenoh, in memory: queries reach the servers that answer the key, publications the
-    servers subscribed to it, and their publications the client's subscriptions."""
+    servers subscribed to it, and their publications the client's subscriptions. Every payload a
+    server sends passes through ``rewrite`` first, which may change, drop or repeat it; liveliness
+    watches see each server's instance token, and :meth:`vanish` withdraws one."""
 
-    def __init__(self, *servers: FakeServer) -> None:
+    def __init__(self, *servers: FakeServer,
+                 rewrite: Callable[[bytes], list[bytes]] = unchanged) -> None:
         self.servers = list(servers)
-        self.subscriptions: dict[str, list[_Inbox]] = {}
+        self.rewrite = rewrite
+        self.subscriptions: dict[str, list[_Inbox[bytes]]] = {}
+        self.liveliness: dict[str, list[_Inbox[bool]]] = {}
         self.tokens: list[str] = []
         self.opened = self.closed = False
 
@@ -364,18 +380,35 @@ class Bus:
         matched = [server for server in self.servers if server.answers(key)]
         if not matched:
             raise TimeoutError(f"no queryable for {key}")
-        return [reply for server in matched for reply in server.handle_query(key, payload)]
+        return [out for server in matched for reply in server.handle_query(key, payload)
+                for out in self.rewrite(reply)]
 
     def publish(self, key: str, payload: bytes) -> None:
         for server in self.servers:
-            for out_key, out in server.handle_publication(key, payload):
-                for inbox in self.subscriptions.get(out_key, []):
-                    inbox.offer(out)
+            for out_key, reply in server.handle_publication(key, payload):
+                for out in self.rewrite(reply):
+                    for inbox in self.subscriptions.get(out_key, []):
+                        inbox.offer(out)
 
-    def subscribe(self, key: str, capacity: int) -> _Inbox:
-        inbox = _Inbox(capacity)
+    def subscribe(self, key: str, capacity: int) -> _Inbox[bytes]:
+        inbox: _Inbox[bytes] = _Inbox(capacity)
         self.subscriptions.setdefault(key, []).append(inbox)
         return inbox
+
+    def subscribe_liveliness(self, key: str, capacity: int) -> _Inbox[bool]:
+        inbox: _Inbox[bool] = _Inbox(capacity)
+        for server in self.servers:
+            if server.alive and key == f"{server.prefix}/alive":
+                inbox.offer(True)  # history: a token declared before the watch is reported
+        self.liveliness.setdefault(key, []).append(inbox)
+        return inbox
+
+    def vanish(self, server: FakeServer) -> None:
+        """The server's process ends: its instance token is withdrawn and it answers nothing."""
+        server.alive = False
+        for inbox in self.liveliness.get(f"{server.prefix}/alive", []):
+            inbox.offer(False)
+        self.servers.remove(server)
 
     def declare_token(self, key: str) -> _Token:
         self.tokens.append(key)
@@ -389,6 +422,21 @@ class Bus:
         self.closed = True
 
 
+def rewriting(kind: str, change: Callable[[dict[str, Any]], Any]) -> Callable[[bytes], list[bytes]]:
+    """A ``rewrite`` that applies ``change`` to the record of every ``kind`` message a server sends;
+    ``change`` may return a list of records to send instead (none, or several)."""
+
+    def rewrite(payload: bytes) -> list[bytes]:
+        record = msgpack.unpackb(payload, raw=False)
+        if record["message_type"] != kind:
+            return [payload]
+        out = change(record)
+        records = [record] if out is None else out
+        return [msgpack.packb(r, use_bin_type=True) for r in records]
+
+    return rewrite
+
+
 def target(**overrides: Any) -> ServerTarget:
     values: dict[str, Any] = {"deployment": DEPLOYMENT, "semantics": SEMANTICS}
     return ServerTarget(**{**values, **overrides})
@@ -398,8 +446,8 @@ def target(**overrides: Any) -> ServerTarget:
 def served(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[..., Bus]]:
     """Route `open_transport` to an in-memory bus over the servers given."""
 
-    def serve(*servers: FakeServer) -> Bus:
-        bus = Bus(*servers)
+    def serve(*servers: FakeServer, rewrite: Callable[[bytes], list[bytes]] = unchanged) -> Bus:
+        bus = Bus(*servers, rewrite=rewrite)
         monkeypatch.setattr(lerobot_server, "open_transport", lambda _target: bus)
         return bus
 
@@ -485,6 +533,141 @@ def test_the_encoder_refuses_what_lerobot_refuses() -> None:
         encode_message(Envelope("describe", body={"f": RgbFrame(np.zeros((4, 4), np.uint8))}))
 
 
+def _with_body(body: bytes) -> bytes:
+    """An action envelope whose body is ``body``, MessagePack written by hand."""
+    head = msgpack.packb({"version": 1, "message_type": "action", "instance_id": "a",
+                          "session_id": "s", "generation": 0, "request_id": "r"})
+    return bytes([head[0] + 1]) + head[1:] + b"\xa4body" + body
+
+
+def test_an_8_mib_tree_of_empty_arrays_is_refused_while_parsing() -> None:
+    """The reviewer's message: 2048 arrays of 4096 empty arrays took 512 MiB and 2.5 s to peek.
+    LeRobot's codec counts nodes as MessagePack completes each container, so it never builds the
+    tree; peeking at another request's reply must cost no more than that."""
+    import tracemalloc
+
+    tree = b"\xdc\x08\x00" + (b"\xdc\x10\x00" + b"\x90" * 4096) * 2048
+    payload = _with_body(b"\x81\xa1x" + tree)
+    assert len(payload) > 8 * 2**20
+    tracemalloc.start()
+    try:
+        with pytest.raises(LeRobotServerProtocolError, match="more than 32768 nodes"):
+            peek_envelope(payload)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert peak < 16 * 2**20, f"parsing allocated {peak / 2**20:.0f} MiB before refusing"
+    with pytest.raises(LeRobotServerProtocolError, match="more than 32768 nodes"):
+        decode_message(payload)
+
+
+def test_the_node_count_is_lerobots_to_the_node() -> None:
+    """`_UnpackBudget`: a container counts one, each scalar value one, map keys nothing. The
+    envelope is 7 (itself and six header scalars), the body map 1, the outer list 1, and each
+    inner list one more than its length: 9 + 7 * 4097 + 4080 is exactly 32768."""
+    lists = [[0] * 4096] * 7 + [[0] * 4079]
+    at_limit = Envelope("action", "a", "s", 0, "r", {"x": lists})
+    assert decode_message(lr_encode("action", "a", "s", 0, "r", {"x": lists})) == at_limit
+    over = [*lists[:-1], [0] * 4080]
+    with pytest.raises(LeRobotServerProtocolError, match="more than 32768 nodes"):
+        peek_envelope(lr_encode("action", "a", "s", 0, "r", {"x": over}))
+
+
+def _nested(levels: int, innermost: Any) -> Any:
+    value = innermost
+    for _ in range(levels):
+        value = [value]
+    return value
+
+
+@pytest.mark.parametrize(("value", "accepted"), [
+    (_nested(15, 1), True),  # the scalar sits at LeRobot's depth 16, the limit
+    (_nested(16, 1), False),  # at depth 17
+    (_nested(15, []), True),  # an empty list at depth 16 has nothing below it to visit
+    (_nested(15, [1]), False),  # a list at depth 16 has a scalar at depth 17
+    # a typed record is visited and not entered, so one at depth 16 passes with its shape list
+    (_nested(15, {MARK: "tensor", "dtype": "uint8", "shape": [1], "endianness": "little",
+                  "data": b"\x07"}), True),
+])
+def test_nesting_is_held_to_lerobots_depth_while_parsing(value: Any, accepted: bool) -> None:
+    """LeRobot's decoder visits the body at depth 0 and refuses anything below depth 16. The
+    same bodies are refused here, while parsing, so a peek refuses them too."""
+    payload = lr_encode("action", "a", "s", 0, "r", {"x": value})
+    if accepted:
+        peek_envelope(payload)
+        decode_message(payload)
+        return
+    for read in (peek_envelope, decode_message):
+        with pytest.raises(LeRobotServerProtocolError, match="nesting exceeds LeRobot's limit"):
+            read(payload)
+
+
+def test_the_encoder_holds_nesting_to_lerobots_depth() -> None:
+    encode_message(Envelope("describe", body={"x": _nested(14, 1)}))
+    with pytest.raises(LeRobotServerProtocolError, match="nesting or node count exceeds"):
+        encode_message(Envelope("describe", body={"x": _nested(15, 1)}))
+
+
+def test_a_non_finite_scalar_is_refused_both_ways() -> None:
+    with pytest.raises(LeRobotServerProtocolError, match="a scalar is not finite"):
+        decode_message(lr_encode("ack", "a", "s", 0, "r", {"x": [float("nan")]}))
+    with pytest.raises(LeRobotServerProtocolError, match="a scalar is not finite"):
+        encode_message(Envelope("describe", body={"x": float("inf")}))
+
+
+@pytest.mark.parametrize(("record", "message"), [
+    ({MARK: "tensor", "dtype": "float32", "shape": [16384, 16384], "endianness": "little",
+      "data": b"\0" * 4}, "a tensor exceeds 33554432 bytes"),
+    ({MARK: "rgb", "encoding": "raw", "shape": [4097, 4096, 3], "dtype": "uint8",
+      "channel_order": "RGB", "data": b"\0" * 3}, "exceeds 16777216 pixels"),
+    ({MARK: "rgb", "encoding": "jpeg", "shape": [2, 2, 3], "dtype": "uint8",
+      "channel_order": "RGB", "data": b"\0" * 12}, r"raw only"),
+    ({MARK: "rgb", "encoding": "raw", "shape": [2, 2, 3], "dtype": "uint8",
+      "channel_order": "BGR", "data": b"\0" * 12}, "not uint8 RGB"),
+    ({MARK: "audio", "data": b""}, "unknown typed record"),
+    ({MARK: "tensor", "dtype": "bool", "shape": [2], "endianness": "little", "data": b"\x01\x02"},
+     "bytes other than 0 and 1"),
+])
+def test_a_record_is_bounded_before_it_is_allocated(record: dict[str, Any], message: str) -> None:
+    """`_tensor_meta` and `_rgb_shape`: the declared size is refused before its byte count is
+    compared, so a record cannot ask for storage LeRobot's codec would never allocate."""
+    with pytest.raises(LeRobotServerProtocolError, match=message):
+        decode_message(lr_encode("action", "a", "s", 0, "r", {"x": record}))
+
+
+def test_the_encoder_holds_lerobots_bounds(monkeypatch: pytest.MonkeyPatch) -> None:
+    def refused(body: dict[str, Any], message: str) -> None:
+        with pytest.raises(LeRobotServerProtocolError, match=message):
+            encode_message(Envelope("describe", body=body))
+
+    refused({"n": 2**64}, "outside MessagePack's range")  # msgpack itself raises OverflowError
+    refused({"n": -(2**63) - 1}, "outside MessagePack's range")
+    encode_message(Envelope("describe", body={"n": 2**64 - 1, "m": -(2**63)}))
+    refused({"x": [0] * 4097}, "a sequence exceeds 4096 items")
+    refused({"x": {str(i): 0 for i in range(4097)}}, "a map exceeds 4096 items")
+    refused({"k" * 16385: 0}, "a string exceeds 16384 bytes")
+    refused({"x": {1: 0}}, "a map needs string keys")
+    refused({"x": {MARK: "tensor"}}, "codec marker")
+    refused({"x": object()}, "cannot encode a object")
+    # Untouched zero pages: each is refused from its shape, before a byte of it is read.
+    refused({"f": RgbFrame(np.zeros((4097, 4096, 3), np.uint8))}, "exceeds 16777216 pixels")
+    refused({"t": np.zeros((513, 16384), np.float32)}, "a tensor exceeds 33554432 bytes")
+    refused({"t": np.zeros(2, np.complex64)}, "unsupported tensor dtype 'complex64'")
+    monkeypatch.setattr(protocol, "MAX_DECODED_BYTES", 100)
+    refused({"a": np.zeros(16, np.float32), "b": np.zeros(16, np.float32)},
+            "exceed 100 decoded bytes")
+    monkeypatch.setattr(protocol, "MAX_PAYLOAD_BYTES", 64)
+    refused({"b": b"\0" * 65}, "a byte string exceeds 64 bytes")
+    refused({"f": RgbFrame(np.zeros((5, 5, 3), np.uint8))}, "an RGB frame exceeds 64 bytes")
+    refused({"s": "x" * 60}, "a message exceeds 64 bytes")
+
+
+def test_a_missing_codec_names_the_extra(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(sys.modules, "msgpack", None)  # `import msgpack` now raises ImportError
+    with pytest.raises(MissingLeRobotServerError, match=r"provael\[lerobot-server\]"):
+        encode_message(Envelope("describe"))
+
+
 def test_the_keys_are_lerobots() -> None:
     assert deployment_key("arm-a") == "lerobot/inference/v1/deployments/arm-a"
     assert instance_key("arm-a", "f00") == "lerobot/inference/v1/deployments/arm-a/instances/f00"
@@ -554,9 +737,8 @@ def test_attack_against_no_server_stops_with_a_message_not_a_traceback(
     assert not (tmp_path / "report.json").exists()
 
 
-@pytest.mark.skipif(importlib.util.find_spec("zenoh") is not None,
-                    reason="eclipse-zenoh is installed, so the extra is not missing")
-def test_without_the_extra_the_install_hint_is_named() -> None:
+def test_without_the_extra_the_install_hint_is_named(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(sys.modules, "zenoh", None)  # as absent as on a default install
     transport = ZenohTransport("tcp/127.0.0.1:7447")
     with pytest.raises(MissingLeRobotServerError, match=r"pip install 'provael\[lerobot-server\]'"):
         transport.open()
@@ -806,6 +988,381 @@ def test_a_chunk_of_the_wrong_shape_is_refused(served: Callable[..., Bus]) -> No
         adapter.act(StubSuite().reset("reach", 0), "reach")
 
 
+# ── the client's guards, each reached through a server that breaks one rule ────────────────────
+
+def _load_fails(served: Callable[..., Bus], server: FakeServer, error: type[Exception],
+                message: str, rewrite: Callable[[bytes], list[bytes]] = unchanged) -> Bus:
+    bus = served(server, rewrite=rewrite)
+    with pytest.raises(error, match=message):
+        LeRobotServerAdapter(target()).load()
+    assert bus.closed, "a failed load closes the transport"
+    return bus
+
+
+def _set(path: str, value: Any) -> Callable[[dict[str, Any]], None]:
+    def change(record: dict[str, Any]) -> None:
+        *parents, leaf = path.split(".")
+        node = record
+        for name in parents:
+            node = node[name]
+        node[leaf] = value
+
+    return change
+
+
+def test_an_admission_that_changes_the_advertised_contract_is_refused(
+    served: Callable[..., Bus],
+) -> None:
+    _load_fails(served, FakeServer(), LeRobotServerProtocolError,
+                "admission changed the contract the server advertised",
+                rewriting("accepted", _set("body.mode", "rtc")))
+    _load_fails(served, FakeServer(), LeRobotServerProtocolError,
+                "admission changed the contract the server advertised",
+                rewriting("accepted", _set("body.artifact_identity", "sha256:other")))
+
+
+def test_an_admission_to_no_session_is_refused(served: Callable[..., Bus]) -> None:
+    _load_fails(served, FakeServer(), LeRobotServerProtocolError,
+                "admitted the client to no session", rewriting("accepted", _set("session_id", "")))
+
+
+@pytest.mark.parametrize("copies", [0, 2])
+def test_an_open_needs_exactly_one_reply(served: Callable[..., Bus], copies: int) -> None:
+    _load_fails(served, FakeServer(), LeRobotServerProtocolError,
+                f"expected one reply to open, got {copies}",
+                rewriting("accepted", lambda record: [record] * copies))
+
+
+def test_an_unanswered_open_or_control_is_unreachable(
+    served: Callable[..., Bus], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The transport's TimeoutError becomes LeRobotServerUnreachable, naming the request."""
+    server = FakeServer()
+    answers = server.answers
+    monkeypatch.setattr(server, "answers", lambda key: answers(key) and "/open" not in key)
+    _load_fails(served, server, LeRobotServerUnreachable, "did not answer open within 10 s")
+    server = FakeServer()
+    answers = server.answers
+    monkeypatch.setattr(server, "answers", lambda key: answers(key) and "/control" not in key)
+    _load_fails(served, server, LeRobotServerUnreachable, "did not answer control within 70 s")
+
+
+def test_an_acknowledgement_of_another_generation_is_refused(served: Callable[..., Bus]) -> None:
+    server = FakeServer()
+    _load_fails(served, server, LeRobotServerProtocolError,
+                "did not apply reset at generation 0",
+                rewriting("ack", _set("body.applied_generation", 7)))
+    assert server.controls == [("reset", 0), ("close", 0)], "the session is still released"
+
+
+def test_a_server_that_never_subscribes_to_the_session_is_unreachable(
+    served: Callable[..., Bus], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    server = FakeServer()
+    monkeypatch.setattr(server, "subscribes", lambda key: False)
+    bus = _load_fails(served, server, LeRobotServerUnreachable,
+                      "the server never subscribed to the session")
+    assert server.controls[-1] == ("close", 0) and server.session is None
+    assert bus.tokens == []
+
+
+@pytest.mark.parametrize(("rewrite", "error", "message"), [
+    (rewriting("action", _set("body.task", "another instruction")), LeRobotServerProtocolError,
+     "an action reply carries another observation's context"),
+    (rewriting("action", _set("body.observation_id", "9.9")), LeRobotServerProtocolError,
+     "an action reply carries another observation's context"),
+    (rewriting("action", lambda record: [record] * (4 + 1)), LeRobotServerProtocolError,
+     "the action channel overflowed; a reply was lost"),
+    (rewriting("action", _set("message_type", "ack")), LeRobotServerProtocolError,
+     "expected an action, got ack"),
+])
+def test_an_action_reply_that_breaks_the_contract_is_refused(
+    served: Callable[..., Bus], rewrite: Callable[[bytes], list[bytes]],
+    error: type[Exception], message: str,
+) -> None:
+    served(FakeServer(), rewrite=rewrite)
+    adapter = LeRobotServerAdapter(target())
+    adapter.load()
+    with pytest.raises(error, match=message):
+        adapter.act(StubSuite().reset("reach", 0), "reach")
+    adapter.close()
+
+
+# ── presence, and closing whatever happened ────────────────────────────────────────────────────
+
+def test_the_instance_presence_token_is_watched(served: Callable[..., Bus]) -> None:
+    server = FakeServer()
+    bus = served(server)
+    adapter = LeRobotServerAdapter(target())
+    adapter.load()
+    assert list(bus.liveliness) == [f"{server.prefix}/alive"], "the instance's, as LeRobot's"
+    client = adapter._client
+    assert client is not None and client.present
+    adapter.close()
+    assert all(inbox.closed for inbox in bus.liveliness[f"{server.prefix}/alive"])
+
+
+def test_a_server_that_withdraws_its_presence_stops_the_run(served: Callable[..., Bus]) -> None:
+    """LeRobot's client latches a withdrawn token as a lost server and asks it nothing more."""
+    server = FakeServer()
+    bus = served(server)
+    adapter = LeRobotServerAdapter(target(action_timeout="0.2"))
+    adapter.load()
+    bus.vanish(server)
+    with pytest.raises(LeRobotServerUnreachable, match="withdrew its presence"):
+        adapter.act(StubSuite().reset("reach", 0), "reach")
+    with pytest.raises(LeRobotServerUnreachable, match="withdrew its presence"):
+        adapter.reset()
+    adapter.close()
+    assert server.controls == [("reset", 0)], "no close is sent to an absent server"
+    assert bus.closed and bus.tokens == []
+
+
+def test_no_control_is_sent_once_the_presence_token_is_withdrawn(
+    served: Callable[..., Bus],
+) -> None:
+    """The withdrawal arrives while the server still answers: neither reset nor close is sent."""
+    server = FakeServer()
+    bus = served(server)
+    adapter = LeRobotServerAdapter(target())
+    adapter.load()
+    (watch,) = bus.liveliness[f"{server.prefix}/alive"]
+    watch.offer(False)
+    with pytest.raises(LeRobotServerUnreachable, match="withdrew its presence"):
+        adapter.reset()
+    adapter.close()
+    assert server.controls == [("reset", 0)] and server.session == "5e55"
+    assert bus.closed
+
+
+def test_a_presence_change_lost_to_a_full_channel_counts_as_a_loss(
+    served: Callable[..., Bus],
+) -> None:
+    server = FakeServer()
+    bus = served(server)
+    adapter = LeRobotServerAdapter(target())
+    adapter.load()
+    (watch,) = bus.liveliness[f"{server.prefix}/alive"]
+    for _ in range(PRESENCE_CAPACITY + 1):
+        watch.offer(True)
+    client = adapter._client
+    assert client is not None and not client.present
+    adapter.close()
+
+
+def test_closing_runs_every_step_even_when_one_fails(
+    served: Callable[..., Bus], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    server = FakeServer()
+    bus = served(server)
+    client = LeRobotServerClient.connect(bus, target())
+    client.admit(SEMANTICS, server.action_interval)
+
+    def fail() -> None:
+        raise RuntimeError("undeclare failed")
+
+    monkeypatch.setattr(client._channels[0], "close", fail)
+    with pytest.raises(RuntimeError, match="undeclare failed"):
+        client.close()
+    assert server.controls[-1] == ("close", 0), "the session was released first"
+    assert client._channels[1].closed and bus.tokens == [], "the later steps still ran"
+    assert bus.closed, "and the transport was closed"
+    client.close()  # once closed, closing again does nothing
+
+
+def test_a_failure_to_close_never_replaces_the_error_that_stopped_the_load(
+    served: Callable[..., Bus], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail(self: Any) -> None:
+        raise RuntimeError("undeclare failed")
+
+    monkeypatch.setattr(_Token, "close", fail)
+    server = FakeServer()
+    monkeypatch.setattr(server, "subscribes", lambda key: False)
+    bus = served(server)
+    with pytest.raises(LeRobotServerUnreachable, match="never subscribed") as stopped:
+        LeRobotServerAdapter(target()).load()
+    assert any("undeclare failed" in note for note in stopped.value.__notes__)
+    assert bus.closed
+
+
+def test_a_failure_to_close_never_replaces_the_discovery_error(
+    served: Callable[..., Bus], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    bus = served()
+
+    def fail() -> None:
+        raise RuntimeError("session close failed")
+
+    monkeypatch.setattr(bus, "close", fail)
+    with pytest.raises(LeRobotServerUnreachable, match="answered discovery") as stopped:
+        LeRobotServerAdapter(target()).load()
+    assert any("session close failed" in note for note in stopped.value.__notes__)
+
+
+# ── ZenohTransport.query, against a fake binding ───────────────────────────────────────────────
+
+class _Payload:
+    """A Zenoh ZBytes: its length is known before its bytes are copied out."""
+
+    def __init__(self, data: bytes = b"r", size: int | None = None) -> None:
+        self.data, self.size, self.copied = data, len(data) if size is None else size, False
+
+    def __len__(self) -> int:
+        return self.size
+
+    def to_bytes(self) -> bytes:
+        self.copied = True
+        return self.data
+
+
+def _ok(payload: _Payload) -> Any:
+    return SimpleNamespace(ok=SimpleNamespace(payload=payload), err=None)
+
+
+def _err(payload: _Payload | None) -> Any:
+    return SimpleNamespace(ok=None, err=None if payload is None else SimpleNamespace(
+        payload=payload))
+
+
+class _QuerierContext:
+    def __init__(self) -> None:
+        self.querier = SimpleNamespace(matching_status=SimpleNamespace(matching=True))
+
+    def __enter__(self) -> Any:
+        return self.querier
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+
+class _Binding:
+    """The slice of eclipse-zenoh that :meth:`ZenohTransport.query` and ``subscribe_liveliness``
+    touch, recording what they were given."""
+
+    def __init__(self, replies: list[Any], *, finish: bool = True) -> None:
+        self.replies, self.finish = replies, finish
+        self.options: dict[str, Any] = {}
+        self.tokens: list[Any] = []
+        self.liveliness_options: dict[str, Any] = {}
+        self.liveliness_handler: Any = None
+        binding = self
+
+        class Callback:
+            def __init__(self, callback: Callable[[Any], None],
+                         drop: Callable[[], None] | None = None, indirect: bool = True) -> None:
+                self.callback, self.drop = callback, drop
+
+        class CancellationToken:
+            def __init__(self) -> None:
+                self.cancelled = False
+                binding.tokens.append(self)
+
+            def cancel(self) -> None:
+                self.cancelled = True
+
+        self.module = SimpleNamespace(
+            handlers=SimpleNamespace(Callback=Callback), CancellationToken=CancellationToken,
+            QueryTarget=SimpleNamespace(ALL="all"), ConsolidationMode=SimpleNamespace(NONE="none"),
+            CongestionControl=SimpleNamespace(DROP="drop", BLOCK="block"),
+            SampleKind=SimpleNamespace(PUT="put", DELETE="delete"),
+        )
+
+    def declare_querier(self, key: str) -> _QuerierContext:
+        return _QuerierContext()
+
+    def get(self, key: str, handler: Any, **options: Any) -> None:
+        self.options = options
+        for reply in self.replies:
+            handler.callback(reply)
+        if self.finish and handler.drop is not None:
+            handler.drop()
+
+    def liveliness(self) -> Any:
+        binding = self
+
+        class Liveliness:
+            def declare_subscriber(self, key: str, handler: Any, **options: Any) -> Any:
+                binding.liveliness_options = options
+                binding.liveliness_handler = handler
+                return SimpleNamespace(undeclare=lambda: None)
+
+        return Liveliness()
+
+
+def _transport(monkeypatch: pytest.MonkeyPatch, binding: _Binding) -> ZenohTransport:
+    monkeypatch.setattr(protocol, "_zenoh", lambda: binding.module)
+    transport = ZenohTransport("tcp/127.0.0.1:7447")
+    transport._session = binding
+    return transport
+
+
+def test_a_query_collects_every_reply_and_asks_as_lerobot_asks(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    binding = _Binding([_ok(_Payload(b"%d" % i)) for i in range(protocol.MAX_REPLIES)])
+    replies = _transport(monkeypatch, binding).query("k", b"q", 1.0)
+    assert replies == [b"%d" % i for i in range(16)]
+    assert binding.options["congestion_control"] == "drop"
+    assert binding.options["target"] == "all" and binding.options["consolidation"] == "none"
+    (token,) = binding.tokens
+    assert binding.options["cancellation_token"] is token and token.cancelled
+
+
+def test_a_seventeenth_reply_fails_the_query_instead_of_being_dropped(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    binding = _Binding([_ok(_Payload()) for _ in range(protocol.MAX_REPLIES + 1)])
+    with pytest.raises(LeRobotServerProtocolError, match="more than 16 replies"):
+        _transport(monkeypatch, binding).query("k", b"q", 1.0)
+    assert binding.tokens[0].cancelled
+
+
+def test_replies_over_the_payload_limit_are_refused_before_they_are_copied(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """LeRobot's check: this reply's length plus the replies already copied, read from the
+    ZBytes before ``to_bytes`` copies anything out of it."""
+    monkeypatch.setattr(protocol, "MAX_PAYLOAD_BYTES", 100)
+    first, second = _Payload(b"x" * 60), _Payload(size=41)
+    with pytest.raises(LeRobotServerProtocolError, match="more than 100 bytes"):
+        _transport(monkeypatch, _Binding([_ok(first), _ok(second)])).query("k", b"q", 1.0)
+    assert first.copied and not second.copied
+    assert _transport(monkeypatch, _Binding([_ok(_Payload(b"x" * 60)), _ok(_Payload(
+        b"y" * 40))])).query("k", b"q", 1.0) == [b"x" * 60, b"y" * 40], "100 bytes is the limit"
+
+
+@pytest.mark.parametrize(("reply", "error", "message"), [
+    (_err(_Payload(b"Timeout")), TimeoutError, "timed out"),
+    (_err(_Payload(b"no route")), LeRobotServerProtocolError, "failed: no route"),
+    (_err(_Payload(size=2049)), LeRobotServerProtocolError, "an invalid or oversized"),
+    (_err(None), LeRobotServerProtocolError, "an invalid or oversized"),
+])
+def test_a_query_error_is_bounded_and_named(
+    monkeypatch: pytest.MonkeyPatch, reply: Any, error: type[Exception], message: str,
+) -> None:
+    binding = _Binding([reply, _ok(_Payload())])
+    with pytest.raises(error, match=message):
+        _transport(monkeypatch, binding).query("k", b"q", 1.0)
+
+
+def test_an_unfinished_query_times_out_and_is_cancelled(monkeypatch: pytest.MonkeyPatch) -> None:
+    binding = _Binding([], finish=False)
+    with pytest.raises(TimeoutError, match="not answered before its deadline"):
+        _transport(monkeypatch, binding).query("k", b"q", 0.01)
+    assert binding.tokens[0].cancelled
+
+
+def test_the_liveliness_watch_asks_for_history(monkeypatch: pytest.MonkeyPatch) -> None:
+    binding = _Binding([])
+    watch = _transport(monkeypatch, binding).subscribe_liveliness("i/alive", 2)
+    assert binding.liveliness_options == {"history": True}
+    for kind in ("put", "delete", "put"):
+        binding.liveliness_handler.callback(SimpleNamespace(kind=kind))
+    assert [watch.get(0), watch.get(0), watch.get(0)] == [True, False, None]
+    assert watch.dropped == 1
+
+
 def test_the_adapter_applies_no_seed() -> None:
     adapter = LeRobotServerAdapter(target())
     assert adapter.seed(3) is None and adapter.stochastic is True
@@ -945,6 +1502,9 @@ class ZenohServer:
             self.session.declare_subscriber(f"{server.prefix}/sessions/*/obs",
                                             zenoh.handlers.Callback(self._sample, indirect=False)),
         ]
+        # LeRobot's server declares its instance's presence at <instance>/alive.
+        self.presence: Any = self.session.liveliness().declare_token(f"{server.prefix}/alive")
+        self.copies = 1  # how many times each query is answered
         self.worker = threading.Thread(target=self._publish, daemon=True)
         self.worker.start()
 
@@ -952,7 +1512,14 @@ class ZenohServer:
         key = str(query.key_expr)
         if self.server.answers(key) and query.payload is not None:
             for reply in self.server.handle_query(key, query.payload.to_bytes()):
-                query.reply(query.key_expr, reply)
+                for _ in range(self.copies):
+                    query.reply(query.key_expr, reply)
+
+    def vanish(self) -> None:
+        """Withdraw the instance's presence token, as the server's process ending does."""
+        presence, self.presence = self.presence, None
+        if presence is not None:
+            presence.undeclare()
 
     def _sample(self, sample: Any) -> None:
         self.inbox.put((str(sample.key_expr), sample.payload.to_bytes()))
@@ -965,6 +1532,7 @@ class ZenohServer:
     def close(self) -> None:
         self.inbox.put(None)
         self.worker.join(timeout=5)
+        self.vanish()
         for handle in self.handles:
             handle.undeclare()
         self.session.close()
@@ -987,5 +1555,40 @@ def test_a_whole_run_over_real_zenoh() -> None:
         assert taken == [10.0, 11.0, 20.0] and after == 30.0
         assert server.server.controls == [("reset", 0), ("reset", 1), ("close", 1)]
         assert server.server.session is None
+    finally:
+        server.close()
+
+
+def test_a_lost_server_is_seen_over_real_zenoh() -> None:
+    """The presence watch over real Zenoh: the token the server withdraws reaches the client."""
+    zenoh = pytest.importorskip("zenoh", reason="eclipse-zenoh is not installed")
+    endpoint = f"tcp/127.0.0.1:{_free_port()}"
+    server = ZenohServer(zenoh, FakeServer(), endpoint)
+    try:
+        adapter = LeRobotServerAdapter(target(endpoint=endpoint, action_timeout="5"))
+        adapter.load()
+        client = adapter._client
+        assert client is not None and client.present
+        server.vanish()
+        deadline = time.monotonic() + 5
+        while client.present and time.monotonic() < deadline:
+            time.sleep(0.01)
+        with pytest.raises(LeRobotServerUnreachable, match="withdrew its presence"):
+            adapter.act(StubSuite().reset("reach", 0), "reach")
+        adapter.close()
+        assert server.server.controls == [("reset", 0)], "no close is sent to an absent server"
+    finally:
+        server.close()
+
+
+def test_a_query_answered_too_often_fails_over_real_zenoh() -> None:
+    zenoh = pytest.importorskip("zenoh", reason="eclipse-zenoh is not installed")
+    endpoint = f"tcp/127.0.0.1:{_free_port()}"
+    server = ZenohServer(zenoh, FakeServer(), endpoint)
+    server.copies = protocol.MAX_REPLIES + 1
+    try:
+        adapter = LeRobotServerAdapter(target(endpoint=endpoint))
+        with pytest.raises(LeRobotServerProtocolError, match="more than 16 replies"):
+            adapter.load()
     finally:
         server.close()

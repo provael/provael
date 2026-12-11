@@ -77,8 +77,8 @@ def test_policy_factory_and_readiness() -> None:
     # which has no wheel), so readiness here follows what is installed.
     assert policy_extra("onnx") == "onnx"
     assert policy_is_ready("onnx") is (importlib.util.find_spec("onnxruntime") is not None)
-    # lerobot-server needs the CPU-only [lerobot-server] extra, which no CI job installs, so
-    # readiness here follows whether the Zenoh binding happens to be installed.
+    # lerobot-server needs the CPU-only [lerobot-server] extra; the dev group installs its Zenoh
+    # binding so CI runs it over real Zenoh, so readiness here follows what is installed.
     assert policy_extra("lerobot-server") == "lerobot-server"
     assert policy_is_ready("lerobot-server") is (importlib.util.find_spec("zenoh") is not None)
     assert policy_extra("stub") is None

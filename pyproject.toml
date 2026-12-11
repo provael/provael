@@ -154,7 +154,7 @@ onnx = ["onnxruntime>=1.32", "protobuf>=4.25.8"]
 # are LeRobot's own `remote` extra (pyproject.toml at v0.7.1), so the client gets the Zenoh range
 # LeRobot's server is built against. No lerobot, no torch: the wire format is Provael's
 # transcription, so the extra installs beside [lerobot] and beside [openpi]. Never pulled by the
-# default install or by CI's test jobs.
+# default install; the dev group pulls the binding so CI's test jobs run the client over real Zenoh.
 lerobot-server = ["eclipse-zenoh>=1.9.0,<1.11.0", "msgpack>=1.1.0,<2.0.0"]
 # Cryptographic signing/verification for `provael attest`. Kept OUT of the default install so the
 # free core stays 6 light deps; `attest` prints a clear install hint when it is missing. The dev
@@ -210,6 +210,10 @@ dev = [
     # committed run and reads the Parquet back, instead of skipping. End users get it via
     # `provael[dataset]`.
     "pyarrow>=24.0",
+    # The same arrangement for the `lerobot-server` extra: CI runs `--policy lerobot-server` against
+    # the fake LeRobot server behind a real Zenoh session on loopback, instead of skipping.
+    # End users get it via `provael[lerobot-server]`; its msgpack is the one above.
+    "eclipse-zenoh>=1.9.0,<1.11.0",
     # Coverage-guided fuzzing of the file parsers (fuzz/, CI's `fuzz` job). Atheris publishes wheels
     # for Linux x86_64 only and no sdist, so the marker keeps `uv sync` working everywhere else;
     # tests/test_fuzz_targets.py replays the same targets without the engine.
@@ -355,8 +359,8 @@ module = [
     # The [onnx] extra, imported lazily by provael.policies.onnx_adapter. Neither onnxruntime nor
     # protobuf ships type information (protobuf's stubs are the separate types-protobuf).
     "onnxruntime.*", "google.protobuf.*",
-    # The [lerobot-server] extra, imported lazily by provael.policies.lerobot_server_protocol. It
-    # is never installed in CI, so mypy must not fail on it there.
+    # The [lerobot-server] extra, imported lazily by provael.policies.lerobot_server_protocol. The
+    # dev group installs it; the override keeps mypy passing in an environment without it.
     "zenoh",
     # Episode video (provael.video) writes MP4 through imageio's ffmpeg plugin, lazily; both ship
     # with the [lerobot] extra and neither with the CPU core.

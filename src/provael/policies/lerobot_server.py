@@ -6,8 +6,10 @@ LeRobot 0.7 serves a checkpoint from its own process with ``lerobot-policy-serve
 (``src/lerobot/scripts/lerobot_policy_server.py``, ``src/lerobot/remote_inference/server.py``) and
 drives a robot from it with ``lerobot-rollout --inference.type=remote``. This adapter takes the
 robot's place: it discovers the deployment, opens the server's one exclusive session in ``chunk``
-mode with ``append`` merging, sends each observation the server declares, and executes the action
-chunk it gets back. The wire format and the call sequence are read from LeRobot's source at tag
+mode with no ``chunk_settings`` (so the session's merge is ``append``, the server's default for a
+client that names none; LeRobot's own client asks for ``aligned`` in chunk mode, its
+``chunk_merge: auto``), sends each observation the server declares, and executes the action chunk
+it gets back. The wire format and the call sequence are read from LeRobot's source at tag
 ``v0.7.1`` (:mod:`provael.policies.lerobot_server_protocol` names the files); no LeRobot code is
 imported or run, and Provael's own ``lerobot`` pin is not involved.
 
@@ -43,15 +45,16 @@ is refused, and so is a vector of another length. Frames travel raw (lossless), 
 image attack reaches the server pixel for pixel.
 
 CHUNKS. The server returns its execution slice (``execution_steps`` rows of the action). The
-adapter executes the rows in order, one per step, and asks again when they are spent, as LeRobot's
-``append`` merge does without its asynchronous refill. An instruction or observation an attack
-changes mid-slice therefore reaches the policy at the next request, as it would on the robot.
-Each slice goes to the chunk sink as the server returned it.
+adapter executes the rows in order, one per step, and asks again when they are spent: the
+``append`` merge the session runs, without LeRobot's asynchronous refill. An instruction or
+observation an attack changes mid-slice therefore reaches the policy at the next request, as it
+would on the robot. Each slice goes to the chunk sink as the server returned it.
 
 TRANSPORT. One session per run. :meth:`LeRobotServerAdapter.reset` sends LeRobot's ``reset``
-control at the next generation, so no policy state crosses an episode; a timeout, an error reply or
-a lost subscription stops the run with
-:class:`~provael.policies.lerobot_server_protocol.LeRobotServerError`, and nothing is retried.
+control at the next generation, so no policy state crosses an episode. The client watches the
+server instance's presence token as LeRobot's client does, and a withdrawn token, a timeout, an
+error reply or a lost subscription stops the run with
+:class:`~provael.policies.lerobot_server_protocol.LeRobotServerError`; nothing is retried.
 """
 
 from __future__ import annotations
@@ -61,7 +64,7 @@ import os
 import time
 import uuid
 import weakref
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from contextlib import suppress
 from dataclasses import dataclass
 from typing import Any
@@ -83,6 +86,7 @@ from provael.policies.lerobot_server_protocol import (
     LeRobotServerProtocolError,
     LeRobotServerRefusal,
     LeRobotServerUnreachable,
+    Liveliness,
     RgbFrame,
     Subscription,
     Token,
@@ -124,8 +128,10 @@ ZENOH_CONFIG_ENV = "PROVAEL_LEROBOT_ZENOH_CONFIG"
 IDENTITY_KEYS = ("artifact_identity", "observation_id", "capture_time", "task", "task_version")
 #: Vector dtypes this client sends; LeRobot's schema also allows bool and integer features.
 VECTOR_DTYPES = ("float32", "float64")
-#: The only mode this client runs, and the only merge it asks for (LeRobot's defaults otherwise).
+#: The only mode this client runs. Its ``open`` names no merge, so the server applies ``append``.
 MODE = "chunk"
+#: LeRobot's ``subscribe_liveliness`` default capacity; an overflow counts as a lost presence.
+PRESENCE_CAPACITY = 8
 
 
 @dataclass(frozen=True)
@@ -188,6 +194,15 @@ def _limit(limits: Mapping[str, Any], name: str) -> float:
     return float(value) if isinstance(value, int | float) and not isinstance(value, bool) else 0.0
 
 
+def _close_beneath(close: Callable[[], None], error: BaseException) -> None:
+    """Run ``close`` while ``error`` propagates. A failure to close is added to ``error`` as a
+    note and never replaces it: the error that stopped the run is the one to report."""
+    try:
+        close()
+    except Exception as exc:
+        error.add_note(f"closing the LeRobot policy server connection also failed: {exc!r}")
+
+
 class LeRobotServerClient:
     """One connection to one server boot: discovery, admission, controls and inference.
 
@@ -196,7 +211,7 @@ class LeRobotServerClient:
     """
 
     def __init__(self, transport: Transport, target: ServerTarget, descriptor: Descriptor,
-                 *, timeout: float = ACTION_TIMEOUT) -> None:
+                 *, timeout: float = ACTION_TIMEOUT, presence: Liveliness | None = None) -> None:
         self.transport, self.target, self.descriptor = transport, target, descriptor
         self.timeout = timeout
         self.session_id = ""
@@ -206,6 +221,8 @@ class LeRobotServerClient:
         self._actions: Subscription | None = None
         self._channels: list[Subscription] = []
         self._token: Token | None = None
+        self._presence = presence
+        self._present = True
         self._closed = False
 
     @property
@@ -215,14 +232,42 @@ class LeRobotServerClient:
     @classmethod
     def connect(cls, transport: Transport, target: ServerTarget, *,
                 timeout: float = ACTION_TIMEOUT) -> LeRobotServerClient:
-        """Open the transport and discover exactly one ready instance of the deployment."""
+        """Open the transport, discover exactly one ready instance of the deployment, and watch
+        that instance's presence token, as LeRobot's client does from discovery on."""
         try:
             transport.open()
             descriptor = cls._discover(transport, target)
-        except BaseException:
-            transport.close()
+            presence = transport.subscribe_liveliness(
+                instance_key(target.deployment or "", descriptor.instance_id) + "/alive",
+                PRESENCE_CAPACITY,
+            )
+        except BaseException as exc:
+            _close_beneath(transport.close, exc)
             raise
-        return cls(transport, target, descriptor, timeout=timeout)
+        return cls(transport, target, descriptor, timeout=timeout, presence=presence)
+
+    @property
+    def present(self) -> bool:
+        """Whether the server instance is still present (LeRobot's ``RemoteClient.present``).
+
+        A withdrawn presence token, or a presence channel that overflowed, is a loss, and a loss
+        is never undone: a session cannot recover from it.
+        """
+        presence = self._presence
+        if presence is not None:
+            while (alive := presence.get(0)) is not None:
+                if not alive:
+                    self._present = False
+            if presence.dropped:
+                self._present = False
+        return self._present
+
+    def _require_presence(self) -> None:
+        if not self.present:
+            raise LeRobotServerUnreachable(
+                f"the LeRobot policy server's instance {self.descriptor.instance_id!r} withdrew "
+                "its presence, so its session cannot recover; the run stops"
+            )
 
     @staticmethod
     def _discover(transport: Transport, target: ServerTarget) -> Descriptor:
@@ -347,6 +392,7 @@ class LeRobotServerClient:
 
     def control(self, operation: str, generation: int) -> None:
         """Send one control (``reset``, ``close``) and wait until the server applied it."""
+        self._require_presence()
         request = Envelope("control", self.descriptor.instance_id, self.session_id, generation,
                            _request_id(), {"operation": operation})
         limits = self.descriptor.limits
@@ -377,10 +423,14 @@ class LeRobotServerClient:
             "delay": 0,
             "model_continuation": None,
             "canonical_continuation": None,
+            # LeRobot's client sends the action cursor on every observation; its server reads it
+            # only in an aligned session (server.py, _validate_data), so this append session
+            # carries it as LeRobot's client would and the server ignores it.
             "cursor": cursor,
         }
         request = Envelope("observation", self.descriptor.instance_id, self.session_id,
                            self.generation, _request_id(), body)
+        self._require_presence()
         self.transport.publish(self._key + "/obs", encode_message(request))
         reply = self._await(request)
         if any(reply.body.get(key) != body[key] for key in IDENTITY_KEYS):
@@ -423,21 +473,38 @@ class LeRobotServerClient:
             )
         return actions
 
+    def _release(self) -> None:
+        if self.session_id:
+            # A close the server never acknowledges changes nothing: it releases an absent
+            # client's session itself once its grace (idle_timeout_s) has passed. An instance
+            # that withdrew its presence is not asked at all (``control`` refuses before it sends),
+            # as LeRobot's client does not ask.
+            with suppress(LeRobotServerError):
+                self.control("close", self.generation)
+
     def close(self) -> None:
-        """Release the session (``close`` control), withdraw presence, close the transport."""
+        """Release the session (``close`` control), withdraw presence, close the transport.
+
+        Every step runs even when one before it fails, so the transport is always closed; the
+        first failure is raised once all of them have run.
+        """
         if self._closed:
             return
         self._closed = True
-        try:
-            if self.session_id:
-                # A close the server never acknowledges changes nothing: it releases an absent
-                # client's session itself once its grace (idle_timeout_s) has passed.
-                with suppress(LeRobotServerError):
-                    self.control("close", self.generation)
-        finally:
-            for closeable in (*self._channels, *([self._token] if self._token else [])):
-                closeable.close()
-            self.transport.close()
+        steps: list[Callable[[], None]] = [self._release]
+        steps += [channel.close for channel in self._channels]
+        if self._token is not None:
+            steps.append(self._token.close)
+        if self._presence is not None:
+            steps.append(self._presence.close)
+        failures: list[Exception] = []
+        for step in (*steps, self.transport.close):
+            try:
+                step()
+            except Exception as exc:  # each step is independent of the ones before it
+                failures.append(exc)
+        if failures:
+            raise failures[0]
 
 
 # ── the contract and the observation ───────────────────────────────────────────────────────────
@@ -597,8 +664,8 @@ class LeRobotServerAdapter(PolicyAdapter):
             interval = check_contract(client.descriptor, semantics,
                                       action_dim=self._suite_action_dim, fps=self._suite_fps)
             client.admit(semantics, interval)
-        except BaseException:
-            client.close()
+        except BaseException as exc:
+            _close_beneath(client.close, exc)
             raise
         self.close()
         self._client, self.descriptor = client, client.descriptor

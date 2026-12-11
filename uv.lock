@@ -3191,6 +3191,7 @@ remote = [
 dev = [
     { name = "atheris", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "cryptography" },
+    { name = "eclipse-zenoh" },
     { name = "jsonschema" },
     { name = "mcp" },
     { name = "msgpack" },
@@ -3248,6 +3249,7 @@ provides-extras = ["attest", "dataset", "hardware", "hosted", "lerobot", "lerobo
 dev = [
     { name = "atheris", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'", specifier = ">=3.1" },
     { name = "cryptography", specifier = ">=50" },
+    { name = "eclipse-zenoh", specifier = ">=1.9.0,<1.11.0" },
     { name = "jsonschema", specifier = ">=4.20" },
     { name = "mcp", specifier = ">=2.3" },
     { name = "msgpack", specifier = ">=1.0.5" },

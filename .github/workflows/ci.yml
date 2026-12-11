@@ -520,9 +520,9 @@ jobs:
 
       # The GPU extras are not what `pip install provael` resolves, but [lerobot], [openvla],
       # [attest], [hosted], [remote], [mcp], [onnx], [dataset] and [lerobot-server] load in-process,
-      # so a new advisory in them has to stop a merge. ([lerobot-server]'s eclipse-zenoh is in this
-      # lane only: no test job installs it.) ([remote]'s two packages, [mcp]'s SDK, [onnx]'s onnxruntime and
-      # [dataset]'s pyarrow are also in the dev group, so the gating lane above already sees them;
+      # so a new advisory in them has to stop a merge. ([remote]'s two packages, [mcp]'s SDK, [onnx]'s
+      # onnxruntime, [dataset]'s pyarrow and [lerobot-server]'s eclipse-zenoh are also in the dev
+      # group, so the gating lane above already sees them;
       # they are named here too so this lane audits every extra that co-installs.) Failing on every advisory would not do that: torch
       # and transformers advisories routinely have no
       # fixed version, lerobot's pin holds some of the rest back, and a detector that is always
