@@ -73,6 +73,25 @@ def test_sdk_version_is_a_real_pin_not_a_range() -> None:
     )
 
 
+def test_the_gradio_floors_are_the_sdk_version() -> None:
+    """A scanner reads `gradio>=X` as gradio X, so the floor is what it audits.
+
+    On 11 December 2026 OpenSSF Scorecard counted 13 gradio advisories against this repository,
+    from `gradio>=5` and `gradio>=5.50.0` in the two Space requirement files, while the Space ran
+    6.23.1, for which OSV lists none. Both floors now name the SDK the card pins, so a bump of
+    `sdk_version` has to move them too, and the comments that say so stay true.
+    """
+    sdk = str(_front_matter()["sdk_version"])
+    repo = CARD.parent.parent
+    demo = repo / "examples" / "hf-space" / "requirements.txt"
+    for path in (CARD.parent / "requirements.txt", demo):
+        floors = re.findall(r"^gradio>=(\S+)$", path.read_text(encoding="utf-8"), re.MULTILINE)
+        assert floors == [sdk], (
+            f"{path.relative_to(repo)} should require gradio>={sdk}, the card's sdk_version; "
+            f"found {floors}"
+        )
+
+
 def test_the_card_does_not_claim_figures_the_signed_json_lacks() -> None:
     """Whatever fraction the card quotes must be what `leaderboard.json` actually holds.
 

@@ -1,6 +1,6 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://openvex.dev/docs/provael/provael-0.50.0-b82d237a8cd71a2f",
+  "@id": "https://openvex.dev/docs/provael/provael-0.50.0-e3cb0f77cb700650",
   "author": "Provael (https://github.com/provael/provael)",
   "statements": [
     {
@@ -24,50 +24,6 @@
           "CVE-2026-25874"
         ],
         "name": "GHSA-f7vj-73pm-m822"
-      }
-    },
-    {
-      "impact_statement": "The template sink is in ReferenceFileSystem, which nothing here opens: src never imports fsspec, datasets 5.2.0 never names it, and lerobot 0.7.0's fsspec.open (datasets/video_utils.py) takes a path under the dataset's local pathlib root; its other fsspec call, the hf filesystem in scripts/lerobot_build_mp4_sidecar.py, is a script Provael never runs. A fixed fsspec (2026.6.0) fits datasets 5.2.0's cap (<=2026.9.0) since the 0.7.0 re-pin; moving to it is a lock change of its own.",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "products": [
-        {
-          "@id": "pkg:pypi/provael@0.50.0",
-          "subcomponents": [
-            {
-              "@id": "pkg:pypi/fsspec@2026.2.0"
-            }
-          ]
-        }
-      ],
-      "status": "not_affected",
-      "status_notes": "The justification is read from these words of the reason: \"ReferenceFileSystem, which nothing here opens\". From the reviewed allow-list (.github/pip-audit-extras-allowlist.toml): reachable = \"no\"; the entry is due for re-review by 2027-01-05, and this statement holds only as far as that review does. The allow-list header limits every reason: \"They describe the paths Provael's own calls take; they say nothing about code a model repo brings with it under trust_remote_code.\" The OpenVLA adapter loads with trust_remote_code=True (src/provael/policies/openvla_adapter.py), so code a checkpoint repository brings with it on that path is outside this statement.",
-      "vulnerability": {
-        "@id": "https://osv.dev/vulnerability/PYSEC-2026-4217",
-        "aliases": [
-          "CVE-2026-104851",
-          "GHSA-27vj-qcqg-25rc"
-        ],
-        "name": "PYSEC-2026-4217"
-      }
-    },
-    {
-      "impact_statement": "The write is in Wheel.install_as_egg on Windows, which src, scripts, examples and lerobot 0.7.0 never call, and every real-policy lane runs on Linux. The 0.7.0 re-pin moved setuptools from 80.10.2 to 83.0.0, which the advisory still covers; the fixed 84.1.0 fits lerobot 0.7.0's cap (<85), and moving to it is a lock change of its own.",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "products": [
-        {
-          "@id": "pkg:pypi/provael@0.50.0",
-          "subcomponents": [
-            {
-              "@id": "pkg:pypi/setuptools@83.0.0"
-            }
-          ]
-        }
-      ],
-      "status": "not_affected",
-      "status_notes": "The justification is read from these words of the reason: \"which src, scripts, examples and lerobot 0.7.0 never call\". From the reviewed allow-list (.github/pip-audit-extras-allowlist.toml): reachable = \"no\"; the entry is due for re-review by 2027-01-05, and this statement holds only as far as that review does. The allow-list header limits every reason: \"They describe the paths Provael's own calls take; they say nothing about code a model repo brings with it under trust_remote_code.\" The OpenVLA adapter loads with trust_remote_code=True (src/provael/policies/openvla_adapter.py), so code a checkpoint repository brings with it on that path is outside this statement.",
-      "vulnerability": {
-        "@id": "https://osv.dev/vulnerability/GHSA-xmj3-9gf7-h52w",
-        "name": "GHSA-xmj3-9gf7-h52w"
       }
     },
     {
@@ -118,7 +74,7 @@
       }
     }
   ],
-  "timestamp": "2026-12-09T18:35:24Z",
+  "timestamp": "2026-12-11T04:37:28Z",
   "tooling": "scripts/gen_vex.py, from .github/pip-audit-extras-allowlist.toml",
-  "version": 4
+  "version": 5
 }

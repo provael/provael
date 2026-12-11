@@ -1,3 +1,6 @@
 # Hugging Face Space deps for the Provael interactive demo. CPU only.
-gradio>=5
+# gradio's floor is the leaderboard Space's (leaderboard/requirements.txt), because a scanner
+# reads a lower bound as the version installed: osv-scanner, which OpenSSF Scorecard runs, read
+# >=5 as 5, which OSV lists 13 advisories for.
+gradio>=6.23.1
 provael

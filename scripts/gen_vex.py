@@ -129,10 +129,6 @@ class Aliases:
 MAPPING: dict[tuple[str, str, str], Basis] = {
     ("GHSA-f7vj-73pm-m822", "lerobot", "0.7.0"): Basis(
         NOT_IN_PATH, "no gRPC/PolicyServer is ever started"),
-    ("PYSEC-2026-4217", "fsspec", "2026.2.0"): Basis(
-        NOT_IN_PATH, "ReferenceFileSystem, which nothing here opens"),
-    ("GHSA-xmj3-9gf7-h52w", "setuptools", "83.0.0"): Basis(
-        NOT_IN_PATH, "which src, scripts, examples and lerobot 0.7.0 never call"),
     ("PYSEC-2026-139", "torch", "2.10.0"): Basis(
         NOT_IN_PATH, "never call torch.export.load or open a .pt2 file"),
     ("PYSEC-2025-194", "torch", "2.10.0"): Basis(
@@ -152,14 +148,12 @@ NOT_MAPPED: dict[tuple[str, str, str], str] = {}
 
 #: Advisory id -> where it is published and its CVE/GHSA aliases. Read on 6 December 2026 from the
 #: OSV API (https://api.osv.dev/v1/vulns/<id>, its `aliases` field, BIT-* ids left out) and, for the
-#: two ids OSV lists without a CVE or does not hold, from GitHub's advisory database
+#: id OSV does not hold (GHSA-f7vj-73pm-m822), from GitHub's advisory database
 #: (`gh api /advisories/<id>`, its `cve_id`). Re-read these when an entry is added.
 OSV = "https://osv.dev/vulnerability/"
 GHSA = "https://github.com/advisories/"
 ALIASES: dict[str, Aliases] = {
     "GHSA-f7vj-73pm-m822": Aliases(GHSA + "GHSA-f7vj-73pm-m822", ("CVE-2026-25874",)),
-    "PYSEC-2026-4217": Aliases(OSV + "PYSEC-2026-4217", ("CVE-2026-104851", "GHSA-27vj-qcqg-25rc")),
-    "GHSA-xmj3-9gf7-h52w": Aliases(OSV + "GHSA-xmj3-9gf7-h52w", ()),
     "PYSEC-2026-139": Aliases(OSV + "PYSEC-2026-139", ("CVE-2026-4538",)),
     "PYSEC-2025-194": Aliases(OSV + "PYSEC-2025-194", ("CVE-2025-3000", "GHSA-rrmf-rvhw-rf47")),
 }

@@ -1,0 +1,29 @@
+# osv-scanner's configuration for uv.lock, the manifest beside it. OpenSSF Scorecard's
+# Vulnerabilities check runs osv-scanner over the repository, and an advisory ignored here is not
+# counted. osv-scanner reads this file only for manifests in this directory, never in a child one.
+#
+# Every entry mirrors one entry of .github/pip-audit-extras-allowlist.toml, the reviewed allow-list
+# CI's extras audit reads, which holds the full reason, the reachability finding and the version it
+# was written against. Only an entry reviewed as reachable = "no" is mirrored; one marked "with
+# consent" or "not assessed" stays counted. Each ignore expires on that entry's review_by. osv-scanner reads the date as
+# the start of that day, so an ignore lapses a day before the allow-list's own check fails, and an
+# overdue review shows up in Scorecard again. tests/test_osv_scanner_config.py holds the two files
+# to the same ids and dates: change one, change the other.
+#
+# GHSA-f7vj-73pm-m822 is here because the allow-list holds it, not because Scorecard counts it: OSV
+# does not map it to lerobot (in_feed = false on the allow-list), so osv-scanner never reports it.
+
+[[IgnoredVulns]]
+id = "GHSA-f7vj-73pm-m822"
+effectiveUntil = 2027-01-05
+reason = "lerobot 0.7.0, PolicyServer pickle RCE. Not reachable: Provael never starts a gRPC PolicyServer and 0.7.0 ships none; nothing in src, scripts or examples imports the RL learner that still unpickles gRPC messages. Full reason: .github/pip-audit-extras-allowlist.toml"
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-139"
+effectiveUntil = 2027-01-05
+reason = "torch 2.10.0, pt2 loading handler. Not reachable: src, scripts, examples, lerobot 0.7.0, transformers 5.22.2 and timm 1.0.27 never call torch.export.load or open a .pt2 file. Full reason: .github/pip-audit-extras-allowlist.toml"
+
+[[IgnoredVulns]]
+id = "PYSEC-2025-194"
+effectiveUntil = 2027-01-05
+reason = "torch 2.10.0, torch.jit.script corruption. Not reachable from a checkpoint: src, scripts, examples and lerobot 0.7.0 never call it, and transformers 5.22.2 and timm 1.0.27 use it only on their own fixed source. torch 2.13.0 fixes it; the lock keeps 2.10.0 because a different torch is a different measured stack. Full reason: .github/pip-audit-extras-allowlist.toml"
