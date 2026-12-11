@@ -79,5 +79,7 @@ episode ends at its first event ([E-2026-21](../../docs/errata.md)). The export 
 them.
 
 The script refuses a run it would describe wrongly: another suite, a calibrated predicate, or a
-step log that disagrees with the episode's own exit verdict. It is a script and not a new `--format`
-value, because the [20 September 2026 freeze](../../CONTRIBUTING.md) admits no new output formats.
+step log that disagrees with the episode's own exit verdict. It was written as a script and not a new
+`--format` value while the [20 September 2026 freeze](../../CONTRIBUTING.md) admitted no new output
+formats; formats like this one, which need no GPU or hardware time, are unfrozen since 11 December
+2026.
