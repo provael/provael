@@ -121,9 +121,13 @@ Draft202012Validator(schema).validate(json.load(open("report.json", encoding="ut
 
 - **Third-party formats**, which have schemas of their own: SARIF 2.1.0 (`report.sarif`,
   `report.regression.sarif`), OSCAL (`report.oscal.json`, `dossier.oscal.json`), CycloneDX
-  (`report.mlbom.json`), AVID (`report.avid.json`) and JUnit XML (`report --format junit`, the
-  release gate's checks as test cases; [Test reports and an HTML page](https://docs.provael.com/latest/ci-reports/)), which is
-  XML and is not JSON Schema's to describe.
+  (`report.mlbom.json`), AVID (`report.avid.json`), Every Eval Ever (`export --format
+  every-eval-ever`), the in-toto Test Result Statement (`report --format in-toto-test-result`),
+  SPDX 3.0.1 (`report --format spdx-ai`; the three are on
+  [Evaluation formats](https://docs.provael.com/latest/eval-formats/), with the outside schemas their tests validate against)
+  and JUnit XML (`report --format junit`, the release gate's checks as test cases;
+  [Test reports and an HTML page](https://docs.provael.com/latest/ci-reports/)), which is XML and is not JSON Schema's to
+  describe.
 - **The `watch/` files** (`registry.json`, `release.json`, `measurements.json`, `freshness.json`,
   `publish-freshness.json`, `coverage.json`, and `watch/campaign.json`, which is the campaign
   *progress* format `provael-campaign-progress/1`, not a campaign view: `validate` reports it

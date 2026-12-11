@@ -2368,6 +2368,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../eval-formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluation formats (Every Eval Ever, in-toto, SPDX-AI)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../policy-server-protocol/" class="md-nav__link">
         
   
@@ -2732,10 +2759,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_40" >
         
           
-          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
+          <label class="md-nav__link" for="__nav_40" id="__nav_40_label" tabindex="">
             
   
   
@@ -2753,8 +2780,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_39">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_40_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_40">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3015,10 +3042,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_40" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_41" >
         
           
-          <label class="md-nav__link" for="__nav_40" id="__nav_40_label" tabindex="">
+          <label class="md-nav__link" for="__nav_41" id="__nav_41_label" tabindex="">
             
   
   
@@ -3036,8 +3063,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_40_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_40">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_41_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_41">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3298,10 +3325,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_41" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_42" >
         
           
-          <label class="md-nav__link" for="__nav_41" id="__nav_41_label" tabindex="">
+          <label class="md-nav__link" for="__nav_42" id="__nav_42_label" tabindex="">
             
   
   
@@ -3319,8 +3346,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_41_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_41">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_42_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_42">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3413,10 +3440,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_42" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_43" >
         
           
-          <label class="md-nav__link" for="__nav_42" id="__nav_42_label" tabindex="">
+          <label class="md-nav__link" for="__nav_43" id="__nav_43_label" tabindex="">
             
   
   
@@ -3434,8 +3461,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_42_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_42">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_43_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_43">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4226,16 +4253,16 @@ without it is the artifact.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>report --format sarif</code>, <code>compliance</code>, <code>oscal</code> or <code>mlbom</code>, without <code>--out</code></td>
-<td>The SARIF 2.1.0, compliance evidence, OSCAL or CycloneDX ML-BOM document</td>
+<td><code>report --format sarif</code>, <code>compliance</code>, <code>oscal</code>, <code>mlbom</code>, <code>in-toto-test-result</code> or <code>spdx-ai</code>, without <code>--out</code></td>
+<td>The SARIF 2.1.0, compliance evidence, OSCAL, CycloneDX ML-BOM, in-toto Statement (its DSSE envelope with <code>--key</code>) or SPDX 3.0.1 document</td>
 </tr>
 <tr>
 <td><code>crosswalk</code> (<code>--format json</code>, the default) without <code>--out</code></td>
 <td>The crosswalk</td>
 </tr>
 <tr>
-<td><code>export</code> (<code>--format avid</code>, the default) without <code>--out</code></td>
-<td>The AVID record</td>
+<td><code>export --format avid</code> (the default) or <code>every-eval-ever</code>, without <code>--out</code></td>
+<td>The AVID record or the Every Eval Ever record</td>
 </tr>
 <tr>
 <td><code>coverage</code></td>
@@ -4523,10 +4550,13 @@ the per-episode clips <code>attack --video-dir</code> writes into the directory 
   <code>requirements</code>, <code>network</code>, <code>outputs</code>, <code>other_writes</code>, the model and GPU) and its counts
   (<code>seeds</code>, <code>records_per_task</code>, <code>step_bound_per_task</code>; <code>records_total</code> and <code>step_bound_total</code> are
   <code>null</code> when the suite's own task list applies). Nothing runs, as without <code>--json</code>.</li>
-<li><strong><code>report</code></strong>: the <code>--format sarif</code> row stands for <code>compliance</code>, <code>oscal</code> and <code>mlbom</code> too, and the
-  <code>--format scorecard</code> row for <code>test-report</code>, <code>junit</code> and <code>html</code>; the <code>--out</code> row covers every
-  format. <code>--format junit</code> exits 0 whichever way the gate's checks go: its failures are in the
+<li><strong><code>report</code></strong>: the <code>--format sarif</code> row stands for <code>compliance</code>, <code>oscal</code>, <code>mlbom</code>,
+  <code>in-toto-test-result</code> and <code>spdx-ai</code> too, and the <code>--format scorecard</code> row for <code>test-report</code>,
+  <code>junit</code> and <code>html</code>; the <code>--out</code> row covers every format. <code>--format junit</code> and
+  <code>in-toto-test-result</code> exit 0 whichever way the gate's checks go: their failures are in the
   file, and <code>gate</code> with the same options is the one that exits 1.</li>
+<li><strong><code>export</code></strong>: the bare <code>export</code> row stands for <code>--format every-eval-ever</code> too (the record, as
+  is), and the <code>--out</code> row covers every format.</li>
 <li><strong><code>list-policies</code>, <code>list-suites</code></strong>: a row's <code>ready_here</code> says whether its dependency imports on
   this machine and <code>status</code> whether a committed run has ever driven it. They are different
   questions, as the tables' footnotes say.</li>

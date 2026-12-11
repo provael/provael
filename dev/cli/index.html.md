@@ -163,18 +163,20 @@ Print a run's summary, or emit it as SARIF, compliance, OSCAL, JUnit XML, HTML a
 | Option | Default | Required | Description |
 | --- | --- | --- | --- |
 | `--in` |  | yes | Directory containing report.json. |
-| `--format` | `table` | no | Output: 'table', 'sarif', 'compliance', 'scorecard', 'oscal', 'mlbom', 'test-report' (ISO/IEC 17025 clause-7.8-shaped Markdown; not accredited), 'junit' (the `provael gate` checks as JUnit XML, read with the gate's options) or 'html' (report.md as one self-contained page, the release verdict first). One of: `table`, `sarif`, `compliance`, `scorecard`, `oscal`, `mlbom`, `test-report`, `junit`, `html`. |
-| `--threshold` | `0.5` | no | Threshold on the pooled adversarial ASR. --format scorecard compares against it (descriptive); --format junit gates on it, as `provael gate --threshold` does. Range: `0.0<=x<=1.0`. |
+| `--format` | `table` | no | Output: 'table', 'sarif', 'compliance', 'scorecard', 'oscal', 'mlbom', 'test-report' (ISO/IEC 17025 clause-7.8-shaped Markdown; not accredited), 'junit' (the `provael gate` checks as JUnit XML, read with the gate's options), 'html' (report.md as one self-contained page, the release verdict first), 'in-toto-test-result' (the gate's verdict as an in-toto Test Result Statement, read with the gate's options) or 'spdx-ai' (the evaluated policy as an SPDX 3.0.1 AIPackage; needs the run's execution manifest). One of: `table`, `sarif`, `compliance`, `scorecard`, `oscal`, `mlbom`, `test-report`, `junit`, `html`, `in-toto-test-result`, `spdx-ai`. |
+| `--threshold` | `0.5` | no | Threshold on the pooled adversarial ASR. --format scorecard compares against it (descriptive); --format junit and in-toto-test-result gate on it, as `provael gate --threshold` does. Range: `0.0<=x<=1.0`. |
 | `--out` |  | no | With --format sarif/compliance, write here instead of stdout. For compliance, a '.md' suffix writes the human-readable report, else JSON. With --baseline, writes the diff (a '.md' suffix writes Markdown, else JSON). |
-| `--baseline` |  | no | A known-good report.json to diff against (per-checkpoint regression gate). Exits non-zero if the candidate regressed. With --format junit it is the gate's baseline instead: a regression fails the JUnit regression check, and the command exits 0. |
+| `--baseline` |  | no | A known-good report.json to diff against (per-checkpoint regression gate). Exits non-zero if the candidate regressed. With --format junit or in-toto-test-result it is the gate's baseline instead: a regression fails the regression check in the file, and the command exits 0. |
 | `--regression-tolerance` | `0.05` | no | ASR rise allowed before a regression can trip (with --baseline). Range: `0.0<=x<=1.0`. |
 | `--sarif-out` |  | no | With --baseline, write a regression SARIF here. |
 | `--attest-out` |  | no | With --baseline, write a signed regression attestation here — a tamper-evident, offline-verifiable envelope binding the diff + SARIF + summary under one Ed25519 signature (the artifact a safety case references). |
-| `--key` |  | no | Ed25519 private-key PEM to sign the regression attestation with. Falls back to the PROVAEL_SIGNING_KEY env (PEM contents); omit both for an ephemeral key. |
+| `--key` |  | no | Ed25519 private-key PEM to sign the regression attestation with. Falls back to the PROVAEL_SIGNING_KEY env (PEM contents); omit both for an ephemeral key. With --format in-toto-test-result, wraps the Statement in a DSSE envelope signed with this file's key (no env fallback, no ephemeral key; without --key the Statement is unsigned). |
 | `--no-sign` | off | no | With --attest-out, emit a digest-only bundle (no signature). |
-| `--protocol` |  | no | Acceptance protocol (YAML/JSON) to decide the run against. Without it the run's own report.decision.json is used when present, else the run is rendered as not assessed. With --baseline, the protocol's critical attacks are gated on their own slices. With --format junit, as `provael gate --protocol`: it names the critical attacks for --baseline, and the decision is the run's own report.decision.json. |
-| `--fail-on-regression` / `--no-fail-on-regression` | on | no | --format junit only, as `provael gate`: whether a regression against --baseline fails the regression check or is reported as skipped. |
-| `--release-mode` | off | no | --format junit only, as `provael gate --release-mode`: an 'incomplete' decision, or a run with no protocol, fails the release-decision check instead of being skipped. |
+| `--protocol` |  | no | Acceptance protocol (YAML/JSON) to decide the run against. Without it the run's own report.decision.json is used when present, else the run is rendered as not assessed. With --baseline, the protocol's critical attacks are gated on their own slices. With --format junit or in-toto-test-result, as `provael gate --protocol`: it names the critical attacks for --baseline, and the decision is the run's own report.decision.json. |
+| `--fail-on-regression` / `--no-fail-on-regression` | on | no | --format junit or in-toto-test-result only, as `provael gate`: whether a regression against --baseline fails the regression check or is reported as skipped (JUnit) or warned (in-toto). |
+| `--release-mode` | off | no | --format junit or in-toto-test-result only, as `provael gate --release-mode`: an 'incomplete' decision, or a run with no protocol, fails the release-decision check instead of being skipped. |
+| `--supplier` |  | no | --format spdx-ai only: who supplied the checkpoint, written as the package's suppliedBy (an SPDX Agent). The run does not record it. |
+| `--release-time` |  | no | --format spdx-ai only: when the checkpoint was released, an ISO-8601 time with a UTC offset, written as the package's releaseTime. The run does not record it. |
 | `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael gate`
@@ -208,18 +210,22 @@ Every family carries its honest ``transfer-status``: ``real-transfer`` for a rea
 
 ## `provael export`
 
-Export a run into an external format: an AVID record, Hugging Face Community Evals entries (`.eval_results/*.yaml`, one per measured arm), a LeRobotDataset v3.0 of the run's episodes, or one MCAP file of the run's steps, or an Inspect AI `.eval` log of its episodes.
+Export a run into an external format: an AVID record, Hugging Face Community Evals entries (`.eval_results/*.yaml`, one per measured arm), a LeRobotDataset v3.0 of the run's episodes, one MCAP file of the run's steps, an Inspect AI `.eval` log of its episodes, or an Every Eval Ever record (docs/eval-formats.md).
 
-Submitting the file — to AVID, or as a pull request on the model's Hub repo — is an external action; this only produces it. Nothing here emits a `verifyToken`: that badge is reserved for HF Jobs runs with inspect-ai, and no export is one. A LeRobotDataset holds red-team rollouts, labelled by arm and role, never demonstrations, and only what the run recorded per step: no video (docs/lerobot-dataset.md). An MCAP file holds the same episodes as JSON messages on one topic per arm, with no image and no state vector (docs/mcap.md). An Inspect log describes the Provael run, one sample per episode; `inspect eval` did not produce it (docs/inspect.md).
+Submitting the file — to AVID, as a pull request on the model's Hub repo, or to Every Eval Ever's datastore — is an external action; this only produces it. Nothing here emits a `verifyToken`: that badge is reserved for HF Jobs runs with inspect-ai, and no export is one. A LeRobotDataset holds red-team rollouts, labelled by arm and role, never demonstrations, and only what the run recorded per step: no video (docs/lerobot-dataset.md). An MCAP file holds the same episodes as JSON messages on one topic per arm, with no image and no state vector (docs/mcap.md). An Inspect log describes the Provael run, one sample per episode; `inspect eval` did not produce it (docs/inspect.md).
 
 | Option | Default | Required | Description |
 | --- | --- | --- | --- |
 | `--in` |  | yes | Directory containing report.json (lerobot-dataset, mcap and inspect-eval also take a sharded run's directory of per-task reports). |
-| `--format` | `avid` | no | 'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML), 'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the [dataset] extra), 'mcap' (one MCAP file of the run's steps; needs the [mcap] extra) or 'inspect-eval' (an Inspect AI .eval log; needs the [inspect] extra). One of: `avid`, `hf-eval`, `lerobot-dataset`, `mcap`, `inspect-eval`. |
+| `--format` | `avid` | no | 'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML), 'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the [dataset] extra), 'mcap' (one MCAP file of the run's steps; needs the [mcap] extra), 'inspect-eval' (an Inspect AI .eval log; needs the [inspect] extra) or 'every-eval-ever' (an Every Eval Ever 0.3.0 aggregate record; needs the run's execution manifest). One of: `avid`, `hf-eval`, `lerobot-dataset`, `mcap`, `inspect-eval`, `every-eval-ever`. |
 | `--out` |  | no | Write here instead of stdout (lerobot-dataset: required, a new or empty directory; mcap: required, a new file; inspect-eval: required, a .eval file). |
 | `--dataset` |  | no | hf-eval only: the Hub dataset id registered as the benchmark (required). |
 | `--source-url` |  | no | hf-eval only: URL of the committed results directory the entries point at. |
 | `--fps` |  | no | lerobot-dataset and mcap only: steps per second, for a report that records no control rate (deployed_policy.control_rate_hz). Refused when it contradicts a recorded one. Range: `x>=1`. |
+| `--organization` |  | no | every-eval-ever only (required): the organization publishing the record, its source_metadata.source_organization_name. |
+| `--evaluator-relationship` |  | no | every-eval-ever only (required): who ran the evaluation, relative to the model's developer. One of: `first_party`, `third_party`, `collaborative`, `other`. |
+| `--model-id` |  | no | every-eval-ever only: the id to file the record under (model_info.id), for a checkpoint the run did not resolve on the Hub. Refused for one it resolved. |
+| `--model-availability` |  | no | every-eval-ever only: whether the exact weights can be downloaded. The run cannot tell, so without this the record says unknown. One of: `open_weights`, `closed_weights`, `unknown`. |
 | `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael compose-video`

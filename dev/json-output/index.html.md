@@ -80,9 +80,9 @@ without it is the artifact.
 
 | Command | Prints |
 | --- | --- |
-| `report --format sarif`, `compliance`, `oscal` or `mlbom`, without `--out` | The SARIF 2.1.0, compliance evidence, OSCAL or CycloneDX ML-BOM document |
+| `report --format sarif`, `compliance`, `oscal`, `mlbom`, `in-toto-test-result` or `spdx-ai`, without `--out` | The SARIF 2.1.0, compliance evidence, OSCAL, CycloneDX ML-BOM, in-toto Statement (its DSSE envelope with `--key`) or SPDX 3.0.1 document |
 | `crosswalk` (`--format json`, the default) without `--out` | The crosswalk |
-| `export` (`--format avid`, the default) without `--out` | The AVID record |
+| `export --format avid` (the default) or `every-eval-ever`, without `--out` | The AVID record or the Every Eval Ever record |
 | `coverage` | Its own object, the one `provael coverage --json` has always printed (provael.com's build reads it) |
 | `workspace-bounds` | Its own list of per-task bounds, as `workspace-bounds --json` has always printed it |
 
@@ -157,10 +157,13 @@ Notes on some of them:
   `requirements`, `network`, `outputs`, `other_writes`, the model and GPU) and its counts
   (`seeds`, `records_per_task`, `step_bound_per_task`; `records_total` and `step_bound_total` are
   `null` when the suite's own task list applies). Nothing runs, as without `--json`.
-- **`report`**: the `--format sarif` row stands for `compliance`, `oscal` and `mlbom` too, and the
-  `--format scorecard` row for `test-report`, `junit` and `html`; the `--out` row covers every
-  format. `--format junit` exits 0 whichever way the gate's checks go: its failures are in the
+- **`report`**: the `--format sarif` row stands for `compliance`, `oscal`, `mlbom`,
+  `in-toto-test-result` and `spdx-ai` too, and the `--format scorecard` row for `test-report`,
+  `junit` and `html`; the `--out` row covers every format. `--format junit` and
+  `in-toto-test-result` exit 0 whichever way the gate's checks go: their failures are in the
   file, and `gate` with the same options is the one that exits 1.
+- **`export`**: the bare `export` row stands for `--format every-eval-ever` too (the record, as
+  is), and the `--out` row covers every format.
 - **`list-policies`, `list-suites`**: a row's `ready_here` says whether its dependency imports on
   this machine and `status` whether a committed run has ever driven it. They are different
   questions, as the tables' footnotes say.
