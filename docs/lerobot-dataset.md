@@ -18,7 +18,8 @@ description: "provael export --format lerobot-dataset: a finished red-team run w
 
     One check went past pyarrow, by hand and without LeRobot. On 11 December 2026 the same file's
     `datasets`/`pandas` test was run on one machine against an export of a stub run, with `datasets`
-    5.2.0 and `pandas` 2.3.3 (the versions lerobot 0.7.0 resolves to in this repository's lock). The
+    5.2.0 and `pandas` 2.3.3 (the versions lerobot 0.7.0, and 0.7.1 after it, resolve to in this
+    repository's lock). The
     test repeats the calls `LeRobotDataset` makes for a local root: `datasets.Dataset.from_parquet`
     for the data and episode files, `pandas.read_parquet` for the tasks, and a task looked up by
     row. It passed. CI does not run it, because neither package is in the dev group.

@@ -33,7 +33,7 @@ updates:
     # huggingface-hub 2.x does not resolve for the leaderboard Space, which runs gradio 6.23.1
     # (sdk_version in leaderboard/README.md) and so requires >=1.16.0,<2.0. #311 raised the Space's
     # floor to >=2.0.0, which the Space could not have installed. The GPU path no longer holds it
-    # back: lerobot 0.7.0, pinned in [lerobot] and [hardware], requires >=1.31.0,<3.0.0. Lift this
+    # back: lerobot 0.7.1, pinned in [lerobot] and [hardware], requires >=1.31.0,<3.0.0. Lift this
     # once the Space moves (gradio 6.29.0 already accepts 2.x).
     ignore:
       - dependency-name: "huggingface-hub"
@@ -43,11 +43,12 @@ updates:
   # package manager, and a job reads only the entry whose package-ecosystem matches it: the jobs on
   # 17, 18 and 21 October 2026 printed "ignore-conditions":[] with the rules above in place. Limit
   # 0 turns version updates off for this entry, so it shapes security updates only and the pip
-  # entry keeps the version updates it opens. Every rule below is an update the lerobot 0.7.0 pin
+  # entry keeps the version updates it opens. Every rule below is an update the lerobot 0.7.1 pin
   # ([lerobot] and [hardware] in pyproject.toml) cannot install. Under the 0.5.1 pin each such rule
   # was a security job that failed on main with dependency_file_not_resolvable; the 0.7.0 re-pin
   # lifted the datasets and diffusers rules (5.x is allowed, and diffusers is no longer locked) and
-  # moved the others to 0.7.0's own bounds, read in its package metadata. Move them with the pin.
+  # moved the others to 0.7.0's own bounds, read in its package metadata. 0.7.1's metadata keeps
+  # every bound below (read 11 December 2026). Move them with the pin.
   - package-ecosystem: "uv"
     directory: "/"
     schedule:
@@ -55,18 +56,18 @@ updates:
     open-pull-requests-limit: 0
     labels: ["dependencies", "python"]
     ignore:
-      # lerobot 0.7.0 requires datasets>=4.8.0,<6.0.0 (its dataset extra, through [libero]).
+      # lerobot 0.7.1 requires datasets>=4.8.0,<6.0.0 (its dataset extra, through [libero]).
       - dependency-name: "datasets"
         versions: [">=6"]
       # datasets 5.2.0, the locked version, caps fsspec at <=2026.9.0.
       - dependency-name: "fsspec"
         versions: [">2026.9.0"]
-      # lerobot 0.7.0 requires torch>=2.7,<2.16.0.
+      # lerobot 0.7.1 requires torch>=2.7,<2.16.0.
       - dependency-name: "torch"
         versions: [">=2.16"]
-      # lerobot 0.7.0 requires transformers>=5.22.0,<5.23.0 (its transformers-dep extra).
+      # lerobot 0.7.1 requires transformers>=5.22.0,<5.23.0 (its transformers-dep extra).
       - dependency-name: "transformers"
         versions: [">=5.23"]
-      # lerobot 0.7.0 requires setuptools>=71.0.0,<85.0.0.
+      # lerobot 0.7.1 requires setuptools>=71.0.0,<85.0.0.
       - dependency-name: "setuptools"
         versions: [">=85"]

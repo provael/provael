@@ -206,6 +206,45 @@ def test_reset_without_lerobot_raises_clear_error() -> None:
     assert "--suite stub" in message
 
 
+# --- camera keys under lerobot 0.7.0 and 0.7.1 (11 Dec 2026) -------------------------------
+#
+# 0.7.0's make_env copied the descriptor's feature names into the env config's `features`; 0.7.1's
+# leaves the config alone, so the suite reads them off the descriptor when the config has none.
+
+
+class _Feature:
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+
+class _Descriptor:
+    features = (_Feature("pixels.image"), _Feature("pixels.image2"), _Feature("robot_state"))
+
+
+class _Config:
+    def __init__(self, features: dict[str, object]) -> None:
+        self.features = features
+        self.fps = 20
+
+
+def _features_with(monkeypatch: pytest.MonkeyPatch, cfg: _Config) -> tuple[str, ...]:
+    adapter = LiberoSuiteAdapter(task_suite="libero_object")
+    monkeypatch.setattr(adapter, "_ensure_env_cfg", lambda: cfg)
+    monkeypatch.setattr(adapter, "_describe", lambda _cfg: _Descriptor())
+    return adapter.features().camera_keys
+
+
+def test_camera_keys_come_from_the_descriptor_when_the_config_has_none(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert _features_with(monkeypatch, _Config({})) == ("pixels.image", "pixels.image2")
+
+
+def test_camera_keys_a_config_carries_are_kept_as_before(monkeypatch: pytest.MonkeyPatch) -> None:
+    cfg = _Config({"observation.images.front": object(), "observation.state": object()})
+    assert _features_with(monkeypatch, cfg) == ("observation.images.front",)
+
+
 # --------------------------------------------------------------------------- #
 # gated integration (real LIBERO sim)
 # --------------------------------------------------------------------------- #

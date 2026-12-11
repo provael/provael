@@ -114,15 +114,17 @@ BOARD_SOURCE = Path("leaderboard") / "results" / "source.json"
 #:   picks the state and the walk below no longer applies to it.
 #: * ``reset`` loads ``self._init_states[self.init_state_id % len(self._init_states)]`` and then
 #:   adds ``n_envs`` (lines 149 and 300-302): one state per reset, of the 50 each libero_object
-#:   task's init file holds in the locked hf-libero 0.1.4.
+#:   task's init file holds in hf-libero 0.1.4 (0.1.5, which main's lock holds since 11 December
+#:   2026, ships the same init files byte for byte).
 #: * ``step`` calls ``self.reset()`` itself when an episode terminates (lines 331 and 341-348), so
 #:   an episode that ends in task success uses up a second state before the next reset.
 #: * The seed reaches ``self._env.seed(seed)`` (line 298) and nothing that picks the state.
 #:
-#: Re-read in the 0.7.0 wheel on 10 December 2026, the version main's ``[lerobot]`` extra pins
-#: (``lerobot/sim/integrations/libero.py``): the counter starts and moves the same way (lines
-#: 209-211 and 375-382), but ``step`` no longer resets on success, so there the walk above is an
-#: upper bound. The ``repin`` stage, the one stage whose image installs 0.7.0, pins its scenes.
+#: Re-read in the 0.7.0 wheel on 10 December 2026 (``lerobot/sim/integrations/libero.py``): the
+#: counter starts and moves the same way (lines 209-211 and 375-382), but ``step`` no longer resets
+#: on success, so there the walk above is an upper bound. Re-read at tag v0.7.1, the version main's
+#: ``[lerobot]`` extra pins since 11 December 2026: the same lines, unchanged. The ``repin`` stage,
+#: the one stage whose image installs main's pin, pins its scenes.
 #:
 #: ``tests/test_gpu_arm_seed_overlap.py`` fails if the GPU image's lerobot moves or the adapter
 #: starts choosing the state per episode, because either would make this the wrong rule.
@@ -131,8 +133,8 @@ LEROBOT_RULE_VERSION = "0.5.1"
 #: The init state a fresh LIBERO env's first reset loads, by the rule above.
 FIRST_INIT_STATE = 0
 
-#: How many fixed initial states each libero_object task has: every init file in the locked
-#: hf-libero 0.1.4 (``libero/libero/init_files/libero_object/*.pruned_init``) holds a (50, 110)
+#: How many fixed initial states each libero_object task has: every init file in hf-libero 0.1.4
+#: and 0.1.5 (``libero/libero/init_files/libero_object/*.pruned_init``) holds a (50, 110)
 #: array. The counter is taken modulo this, so a fit window past 49 wraps to the start.
 INIT_STATES = 50
 

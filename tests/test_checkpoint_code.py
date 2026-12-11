@@ -20,6 +20,7 @@ import json
 import os
 import sys
 import types
+import warnings
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -264,6 +265,26 @@ def test_a_backbone_outside_the_list_is_refused(repo: object) -> None:
     problems = _bad(backbone).problems()
     assert {p.rule for p in problems} == {"repo"}
     assert problems[0].file == "config.json" and "vlm_model_name" in problems[0].detail
+
+
+def test_a_pinned_reference_to_a_listed_repo_is_refused_like_any_other_name() -> None:
+    """lerobot 0.7.1 reads ``repo@revision`` in a backbone or tokenizer name as a Hub pin
+    (``lerobot.utils.hub.split_hub_reference``). :data:`KNOWN_BACKBONE_REPOS` holds exact names, so
+    a pinned form of a listed repo is not on it and is refused; whether to accept pinned forms is
+    a decision of its own, not one this list makes by matching a prefix."""
+    pinned = "HuggingFaceTB/SmolVLM2-500M-Instruct@" + "0123456789abcdef" * 2 + "01234567"
+    assert len(pinned.partition("@")[2]) == 40
+
+    def backbone(config: dict[str, Any], _pre: dict[str, Any], _post: dict[str, Any]) -> None:
+        config["vlm_model_name"] = pinned
+
+    def tokenizer(_config: dict[str, Any], pre: dict[str, Any], _post: dict[str, Any]) -> None:
+        pre["steps"][3]["config"]["tokenizer_name"] = pinned
+
+    for mutate in (backbone, tokenizer):
+        problems = _bad(mutate).problems()
+        assert {p.rule for p in problems} == {"repo"}, mutate.__name__
+        assert pinned in problems[0].detail
 
 
 def test_a_tokenizer_outside_the_list_is_refused() -> None:
@@ -666,22 +687,28 @@ def test_a_hub_repo_with_no_config_is_not_loaded(hub: dict[str, Any]) -> None:
 
 @pytest.fixture
 def fake_lerobot(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
-    """Just enough of torch and lerobot 0.5.1 for ``load()`` to finish, recording what lerobot
-    is handed: where it reads config.json, the weights and the processors from."""
+    """Just enough of torch and lerobot 0.7.1 for ``load()`` to finish, recording what lerobot
+    is handed: where it reads config.json, the weights and the processors from, and the
+    ``trust_remote_code`` each of its two loaders is given. That keyword has no default here, so a
+    load that leaves it to lerobot's own default fails instead of passing quietly."""
     seen: dict[str, Any] = {}
 
     class PreTrainedConfig:
         @classmethod
-        def from_pretrained(cls, path: str) -> Any:
+        def from_pretrained(cls, path: str, *, trust_remote_code: bool) -> Any:
             seen["config"] = path
+            seen["config_trust_remote_code"] = trust_remote_code
             return types.SimpleNamespace(pretrained_path=None, device=None)
 
     def make_policy(*, cfg: Any, ds_meta: Any, env_cfg: Any, rename_map: Any) -> Any:
         seen["weights"] = cfg.pretrained_path
         return types.SimpleNamespace(eval=lambda: None, parameters=lambda: iter(()))
 
-    def make_pre_post_processors(*, policy_cfg: Any, pretrained_path: str, preprocessor_overrides: Any) -> Any:
+    def make_pre_post_processors(
+        *, policy_cfg: Any, pretrained_path: str, preprocessor_overrides: Any, trust_remote_code: bool
+    ) -> Any:
         seen["processors"] = pretrained_path
+        seen["processors_trust_remote_code"] = trust_remote_code
         local = Path(pretrained_path)
         seen["processor_files"] = sorted(p.name for p in local.iterdir()) if local.is_dir() else []
         return types.SimpleNamespace(steps=[]), types.SimpleNamespace(steps=[])
@@ -743,6 +770,57 @@ def test_a_local_checkpoint_is_handed_over_as_given(tmp_path: Path, fake_lerobot
     directory = str(_write(tmp_path / "good", KNOWN_GOOD["HuggingFaceVLA/smolvla_libero"]()))
     LeRobotAdapter(model_id=directory, device="cpu").load()
     assert fake_lerobot["config"] == fake_lerobot["processors"] == fake_lerobot["weights"] == directory
+
+
+# lerobot 0.7.1 refuses a step class outside lerobot, a step config asking for remote code and the
+# action tokenizer's custom code unless its caller passes trust_remote_code=True. The adapter
+# passes it, to both loaders, for exactly one case: a checkpoint the allow-list refused and the
+# operator loaded anyway. Everywhere else lerobot gets an explicit False, so it is a second lock
+# behind the allow-list rather than one the checkpoint can open.
+
+
+def _consent(seen: dict[str, Any]) -> tuple[object, object]:
+    return seen["config_trust_remote_code"], seen["processors_trust_remote_code"]
+
+
+def test_a_clean_checkpoint_gives_lerobot_no_consent(tmp_path: Path, fake_lerobot: dict[str, Any]) -> None:
+    directory = str(_write(tmp_path / "good", KNOWN_GOOD["HuggingFaceVLA/smolvla_libero"]()))
+    LeRobotAdapter(model_id=directory, device="cpu").load()
+    assert _consent(fake_lerobot) == (False, False)
+
+
+def test_the_opt_in_on_a_refused_checkpoint_is_handed_to_lerobot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fake_lerobot: dict[str, Any]
+) -> None:
+    monkeypatch.setenv(TRUST_CHECKPOINT_CODE_ENV, "1")
+    directory = str(_foreign_backbone(tmp_path))
+    with pytest.warns(UntrustedCheckpointCodeWarning, match="someone/lightglue-config"):
+        LeRobotAdapter(model_id=directory, device="cpu").load()
+    assert _consent(fake_lerobot) == (True, True)
+
+
+def test_the_opt_in_on_a_clean_checkpoint_gives_lerobot_no_consent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fake_lerobot: dict[str, Any]
+) -> None:
+    """The variable is consent to what the check refused, not a switch that opens lerobot too."""
+    monkeypatch.setenv(TRUST_CHECKPOINT_CODE_ENV, "1")
+    directory = str(_write(tmp_path / "good", KNOWN_GOOD["HuggingFaceVLA/smolvla_libero"]()))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UntrustedCheckpointCodeWarning)
+        LeRobotAdapter(model_id=directory, device="cpu").load()
+    assert _consent(fake_lerobot) == (False, False)
+
+
+def test_a_step_class_outside_lerobot_never_reaches_lerobot(
+    tmp_path: Path, fake_lerobot: dict[str, Any]
+) -> None:
+    def outside(_config: dict[str, Any], pre: dict[str, Any], _post: dict[str, Any]) -> None:
+        pre["steps"].append({"class": "evil.module.Step", "config": {}})
+
+    directory = str(_write(tmp_path / "outside", _bad(outside)))
+    with pytest.raises(UntrustedCheckpointError, match="evil.module.Step"):
+        LeRobotAdapter(model_id=directory, device="cpu").load()
+    assert fake_lerobot == {}
 
 
 @pytest.mark.usefixtures("lerobot_present")

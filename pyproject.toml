@@ -107,18 +107,26 @@ provael = "provael.inspect_eval.task"
 # LIBERO env moved to lerobot.sim.integrations, its config's 360-pixel camera now reaches the
 # simulator (the suite pins 256, what every committed run saw), make_policy no longer checks a
 # checkpoint against the env (validate_checkpoint does), and torch from PyPI is CUDA 13 (driver
-# >= 580.65). A bump re-reads those call signatures, the policy types and processor steps
+# >= 580.65). 0.7.1 (10 Dec 2026) replaced 0.7.0 on 11 Dec 2026 for its caller consent (#5384):
+# PreTrainedConfig.from_pretrained and make_pre_post_processors take a trust_remote_code that no
+# saved file can turn on, and the adapter passes it as true only for a checkpoint provael.integrity
+# refused and the operator loaded under PROVAEL_TRUST_CHECKPOINT_CODE=1. Its make_env no longer
+# fills the env config's features (the LIBERO suite reads them off the descriptor), and its
+# [libero] extra needs hf-libero>=0.1.5, whose package files are 0.1.4's byte for byte. The lock
+# holds hf-libero at 0.1.5: 0.1.6 caps mujoco below 3.4.0, which would move the simulator off the
+# 3.8.1 the calibrated control run recorded. A bump re-reads those call signatures, the policy
+# types and processor steps
 # provael.integrity lets a checkpoint use, and re-runs the PROVAEL_INTEGRATION=1 lane on a GPU box
 # before any result is published on the new stack; it is not a version-string edit. Pin only
 # against a published release.
 [project.optional-dependencies]
 # smolvla -> the policy (transformers); libero -> the simulator (Part 2 above). Both ride this one
 # GPU extra so a single `pip install 'provael[lerobot]'` gives the full real SmolVLA x LIBERO path.
-lerobot = ["lerobot[smolvla,libero]==0.7.0", "imageio[ffmpeg]>=2.34.0,<3.0.0"]
+lerobot = ["lerobot[smolvla,libero]==0.7.1", "imageio[ffmpeg]>=2.34.0,<3.0.0"]
 # SO-ARM101 (SO-101) hardware, for the pre-registered sim-to-real study. DELIBERATELY SEPARATE from
 # [lerobot] rather than folded into it: `feetech` is the STS3215 servo-bus driver, and the sim path
 # must never pull motor drivers it has no use for — someone installing provael to red-team a policy
-# in simulation should not end up with a package that can address a motor bus. lerobot 0.7.0 drives
+# in simulation should not end up with a package that can address a motor bus. lerobot 0.7.x drives
 # that bus through rustypot (0.5.1 used feetech-servo-sdk) and moved what its record and teleop
 # tools need (deepdiff, pynput, pyserial) out of its core into its own `hardware` extra, so both
 # are requested: without `hardware`, lerobot-record stops at its deepdiff check.
@@ -128,7 +136,7 @@ lerobot = ["lerobot[smolvla,libero]==0.7.0", "imageio[ffmpeg]>=2.34.0,<3.0.0"]
 # gives the operator LeRobot's own SO-101 teleop/record tooling on the same interpreter and the same
 # pinned version as the policy — instead of a second environment resolved under time pressure with a
 # robot on the bench. See results/hardware/README.md and SAFETY.md.
-hardware = ["lerobot[smolvla,libero,feetech,hardware]==0.7.0", "imageio[ffmpeg]>=2.34.0,<3.0.0"]
+hardware = ["lerobot[smolvla,libero,feetech,hardware]==0.7.1", "imageio[ffmpeg]>=2.34.0,<3.0.0"]
 # OpenVLA / OpenVLA-OFT via Hugging Face transformers (the non-LeRobot, model-agnostic path).
 # GPU-only; pulled in explicitly by the user, never by the default install or CPU CI.
 openvla = ["transformers>=4.40", "torch", "timm", "accelerate", "pillow>=13.0"]
@@ -183,8 +191,8 @@ mcp = ["mcp>=2.3"]
 # `provael export --format lerobot-dataset` (docs/lerobot-dataset.md): a run written as a
 # LeRobotDataset v3.0, whose tables are Parquet. pyarrow (Apache-2.0) writes them, imported lazily;
 # the free core stays 6 light deps. The floor is the version the export was tested on (and the one
-# lerobot 0.7.0 resolves to in this lock), not a known minimum: the output's bytes are pinned per
-# pyarrow version, which meta/provael_manifest.json records.
+# lerobot 0.7.0 and 0.7.1 resolve to in this lock), not a known minimum: the output's bytes are
+# pinned per pyarrow version, which meta/provael_manifest.json records.
 dataset = ["pyarrow>=24.0"]
 # `provael export --format mcap` (docs/mcap.md): a run's steps written as one MCAP file, the
 # container rosbag2 records to by default and Foxglove opens. Foxglove's mcap library (MIT) writes

@@ -548,6 +548,8 @@ jobs:
       # Update, 10 December 2026: the pin moved to lerobot 0.7.0, which OSV's record (through
       # v0.6.1) does not cover and which ships no async-inference server; the entry stays for the
       # pickle-over-gRPC learner 0.7.0 still has, which nothing here imports.
+      # Update, 11 December 2026: the pin moved to lerobot 0.7.1, re-read at tag v0.7.1: the same
+      # holds (no async-inference server, the learner's one pickle.load), and the entry names 0.7.1.
       - name: Audit GPU extras (allow-listed)
         run: |
           uv export --extra lerobot --extra openvla --extra attest --extra hosted --extra remote --extra mcp --extra onnx --extra dataset --extra lerobot-server --extra mcap \
