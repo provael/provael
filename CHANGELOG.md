@@ -76,8 +76,9 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   criteria and the evidence state are `<properties>`. No timestamp, duration or host name; a
   character XML cannot hold is written as a visible escape. `html` is `to_markdown`'s text rendered
   as one page, led by the release verdict as a word: no script, no external request, an inline
-  stylesheet, one `<h1>`, captioned tables with scoped headers, a print stylesheet, readable at 320
-  px; a link only where `report.md` writes one, a Top-10 id to its own entry, matched on target and
+  stylesheet, one `<h1>`, captioned tables with scoped headers, text contrast of 4.5:1 or more
+  (computed by a test), a print stylesheet, a wide table scrolling in its own region; no WCAG audit
+  runs in CI. A link only where `report.md` writes one, a Top-10 id to its own entry, matched on target and
   text together (a prefix check let `../` in an instruction link off the repository).
   `tests/test_report_html.py` holds the page's words to `report.md`'s, in order, on every committed
   run. Both are byte-deterministic, travel in the `--json` envelope as `content`, and are documented

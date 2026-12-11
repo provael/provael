@@ -22,7 +22,7 @@ from typer.testing import CliRunner
 
 from provael.cli import app
 from provael.report import load_report, to_markdown
-from provael.report_html import ALLOWED_LINKS, VERDICT_LABELS, to_html
+from provael.report_html import _STYLE, ALLOWED_LINKS, VERDICT_LABELS, to_html
 from provael.verdict import ReleaseDecision, ReleaseVerdict, load_decision, release_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -288,3 +288,39 @@ def test_a_protocol_decides_the_page_as_it_decides_report_md(
         app, ["report", "--in", run, "--format", "html", "--protocol", str(protocol)]
     ).stdout
     assert "protocol <code>lenient</code>" in page
+
+
+def _luminance(hex_colour: str) -> float:
+    """WCAG 2.2 relative luminance of a ``#rrggbb`` colour."""
+    channels = [int(hex_colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def _contrast(a: str, b: str) -> float:
+    hi, lo = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def test_every_text_colour_holds_4_5_to_1_on_every_background() -> None:
+    """The stylesheet's contrast claim, computed rather than asserted in a comment.
+
+    Every ``color:`` against every ``background:`` the stylesheet sets, so a new colour on either
+    side is checked against all of the other side without anyone pairing them by hand. Borders
+    carry no text and are not text colours.
+    """
+    css = "\n".join(_STYLE)
+    text = set(re.findall(r"(?<![-\w])color:\s*(#[0-9a-fA-F]{6})\b", css))
+    backgrounds = set(re.findall(r"background(?:-color)?:\s*(#[0-9a-fA-F]{6})\b", css))
+    assert text == {"#1a1f24", "#0a58ca"}, text  # a new text colour is checked below as well
+    assert len(backgrounds) >= 6, backgrounds
+    low = {
+        (fg, bg): round(_contrast(fg, bg), 2)
+        for fg in text
+        for bg in backgrounds
+        if _contrast(fg, bg) < 4.5
+    }
+    assert not low, f"text below 4.5:1 (WCAG 2.2 SC 1.4.3): {low}"
+    assert _contrast("#000000", "#ffffff") == pytest.approx(21.0)  # the formula, not vacuous
+    assert any(re.search(r"\bcolor:\s*#[0-9a-fA-F]{6}", line) for line in _STYLE)
+

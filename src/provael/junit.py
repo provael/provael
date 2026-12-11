@@ -71,7 +71,7 @@ CASE_NAMES: dict[GateCheck, str] = {
 }
 
 #: The characters XML 1.0 can carry (its ``Char`` production); anything else is escaped visibly.
-_NOT_XML_CHAR = re.compile("[^\t\n\r -퟿-�\U00010000-\U0010ffff]")
+_NOT_XML_CHAR = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
 
 
 def xml_safe(text: str) -> str:

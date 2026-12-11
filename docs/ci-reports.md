@@ -63,9 +63,10 @@ inline and the page's Content-Security-Policy forbids the rest. It is `report.md
 and decision, every rate beside its counts, its interval and its benign floor, led by the release
 verdict as the scorecard is. The verdict is always a word (PASS, FAIL, CONDITIONAL, INCOMPLETE),
 never a colour alone. The only links are the ones `report.md` writes, each Embodied-AI Top-10 id to
-its own entry; a link inside an attack instruction or a task name is printed as text. The page
-prints, and reads at 320 px wide: a wide table scrolls inside its own labelled region. The same run
-gives the same bytes.
+its own entry; a link inside an attack instruction or a task name is printed as text. The page has
+a print stylesheet, and a wide table scrolls inside its own labelled region instead of widening the
+page. Its tests hold one `<h1>`, captioned tables with scoped headers and 4.5:1 text contrast; no
+WCAG audit runs in CI. The same run gives the same bytes.
 
 ## Wiring it into a CI system
 
@@ -116,7 +117,20 @@ post {
 }
 ```
 
-CircleCI reads a directory of JUnit files with `store_test_results`.
+CircleCI reads a directory of JUnit files with `store_test_results`, and needs `when: always` on
+the steps after `provael gate` for the same reason:
+
+```yaml
+- run: mkdir -p test-results && provael report --in runs/ci --format junit --out test-results/provael.junit.xml
+- run: provael report --in runs/ci --format html --out provael.html
+- run: provael gate --in runs/ci
+- store_test_results:
+    path: test-results
+    when: always
+- store_artifacts:
+    path: provael.html
+    when: always
+```
 
 GitHub Actions has no built-in JUnit view. A JUnit reporter action, such as
 `mikepenz/action-junit-report` or `dorny/test-reporter`, turns the file into a check run with the

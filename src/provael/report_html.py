@@ -25,10 +25,12 @@ browser resolves it off the repository. Anything else is printed as the text it 
 
 SELF-CONTAINED. No script, no external request (no CDN, web font or remote image), inline CSS
 only, and a Content-Security-Policy that forbids all three in case anything slipped through. The
-links into the Top-10 document are plain links. The page is accessible to WCAG 2.2 AA:
-one ``<h1>``, no skipped heading level, every table captioned with header cells scoped, status as
-text and never by colour alone, text contrast of at least 4.5:1, readable at 320 px with a wide
-table scrolling inside a labelled, focusable region, and a print stylesheet.
+links into the Top-10 document are plain links. The page is built to these accessibility
+techniques, each held by ``tests/test_report_html.py``: one ``<h1>``, no skipped heading level,
+every table captioned with header cells scoped, status as text and never by colour alone, every
+text colour at 4.5:1 or more on every background the stylesheet sets (computed there), a wide table
+scrolling inside a labelled, focusable region instead of widening the page, and a print
+stylesheet. No WCAG audit runs in CI, so none of this is a conformance claim.
 
 DETERMINISM. The same report and decision give the same bytes: no time, no host, no version of the
 renderer, nothing that is not a function of the two.
@@ -64,8 +66,9 @@ VERDICT_LABELS: dict[str, str] = {
     "incomplete": "INCOMPLETE",
 }
 
-#: Inline stylesheet. Every text colour holds at least 4.5:1 against the background it sits on
-#: (body text #1a1f24 is 15:1 or more on every background here, links #0a58ca 5.8:1 or more); the
+#: Inline stylesheet. Every text colour holds at least 4.5:1 against every background it sets
+#: (body text #1a1f24 is 15:1 or more, links #0a58ca 5.8:1 or more; tests/test_report_html.py
+#: computes them); the
 #: coloured verdict borders carry no text, and the verdict is always a word as well.
 _STYLE: tuple[str, ...] = (
     ":root { color-scheme: light; }",
