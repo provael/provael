@@ -1843,6 +1843,18 @@ wheels = [
 ]
 
 [[package]]
+name = "in-toto-attestation"
+version = "0.9.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "protobuf" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/13/01/4b5076f113d5bdb833920c2a846223842e2d3b252196853dbb04cd9acee2/in_toto_attestation-0.9.3.tar.gz", hash = "sha256:cc0cf97417d94953b9fee6e9d415a11c59b4d47cee4f13746ffe935b28e3e8c4", size = 6294, upload-time = "2023-12-13T18:26:09.752Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f7/36/5ff121bd3116f19473965bba8c7f26cee9ade921389317e304c4e216c0f1/in_toto_attestation-0.9.3-py3-none-any.whl", hash = "sha256:1f44d3f3bded1ed551e260c5e9f834ee05de03f1d2f360bada5a172c11d748ff", size = 13617, upload-time = "2023-12-13T18:26:07.71Z" },
+]
+
+[[package]]
 name = "iniconfig"
 version = "2.3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -4192,6 +4204,7 @@ dev = [
     { name = "atheris", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "cryptography" },
     { name = "eclipse-zenoh" },
+    { name = "in-toto-attestation" },
     { name = "inspect-ai" },
     { name = "jsonschema" },
     { name = "mcap" },
@@ -4203,6 +4216,7 @@ dev = [
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
+    { name = "spdx-python-model" },
     { name = "types-pyyaml" },
     { name = "websockets" },
 ]
@@ -4254,6 +4268,7 @@ dev = [
     { name = "atheris", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'", specifier = ">=3.1" },
     { name = "cryptography", specifier = ">=50" },
     { name = "eclipse-zenoh", specifier = ">=1.9.0,<1.11.0" },
+    { name = "in-toto-attestation", specifier = ">=0.9.3,<0.10" },
     { name = "inspect-ai", specifier = ">=0.3.297,<0.4" },
     { name = "jsonschema", specifier = ">=4.20" },
     { name = "mcap", specifier = ">=1.7.0,<2.0.0" },
@@ -4265,6 +4280,7 @@ dev = [
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
+    { name = "spdx-python-model", specifier = ">=0.0.6,<0.1" },
     { name = "types-pyyaml" },
     { name = "websockets", specifier = ">=15.0" },
 ]
@@ -5360,6 +5376,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/7d/5e/19b7c5d20bc2f226c44f33a9d9aab9740efed7555b96e656231fd564e514/soupsieve-4.0.tar.gz", hash = "sha256:ccd6470b256394ac44b08b86fd94b30a17d335a5335c8a3d15565f7b03d3c8cf", size = 151929, upload-time = "2026-11-03T14:28:55.388Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/4f/18/d24df2f733ee0655c58717d51add4118a70e64692d0e47d403b9aac4cf98/soupsieve-4.0-py3-none-any.whl", hash = "sha256:5e7494bfce90e06676cfb4c5c2cf22243e98e5cf24646bb1ecdda46d318550a0", size = 50158, upload-time = "2026-11-03T14:28:53.988Z" },
+]
+
+[[package]]
+name = "spdx-python-model"
+version = "0.0.6"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/58/f3/c56b238b37de47f490d3e543ac64d648c460c4e83c41fbf90bc14d676c29/spdx_python_model-0.0.6.tar.gz", hash = "sha256:f1938eb08d08218278122849bba123b8993a0171e9b4f5ea6af7aeb71f3204d7", size = 91713, upload-time = "2026-06-23T16:02:10.067Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/5b/1c/c3b3e131f97f21b55438161758f3d6b922889ae33746cf6059569f3265d2/spdx_python_model-0.0.6-py3-none-any.whl", hash = "sha256:dd793ce0176e53af05f9c0d8624196f38da45bc263ccee5ee532b1812b3113e2", size = 78235, upload-time = "2026-06-23T16:02:08.679Z" },
 ]
 
 [[package]]

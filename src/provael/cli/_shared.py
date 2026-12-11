@@ -101,11 +101,14 @@ class OutputFormat(StrEnum):
 
 
 class ReportFormat(StrEnum):
-    """``report --format``: every :class:`OutputFormat`, and two views only ``report`` renders.
+    """``report --format``: every :class:`OutputFormat`, and four documents only ``report`` writes.
 
-    ``junit`` (the release gate's checks as JUnit XML) and ``html`` (``report.md`` as one page)
-    are views of a finished run, so ``attack --format`` does not offer them rather than accept a
-    format it would not write. ``tests/test_junit.py`` holds this list to :class:`OutputFormat`'s.
+    ``junit`` (the release gate's checks as JUnit XML), ``html`` (``report.md`` as one page),
+    ``in-toto-test-result`` (the gate's verdict as an in-toto Statement) and ``spdx-ai`` (the
+    evaluated policy as an SPDX 3.0.1 AIPackage) are read from a finished run (the last two need
+    its bytes or its execution manifest), so ``attack --format`` does not offer them rather than
+    accept a format it would not write. ``tests/test_junit.py`` holds this list to
+    :class:`OutputFormat`'s.
     """
 
     table = "table"
@@ -117,6 +120,8 @@ class ReportFormat(StrEnum):
     test_report = "test-report"
     junit = "junit"
     html = "html"
+    intoto_test_result = "in-toto-test-result"
+    spdx_ai = "spdx-ai"
 
 
 class ExportFormat(StrEnum):
@@ -127,6 +132,7 @@ class ExportFormat(StrEnum):
     lerobot_dataset = "lerobot-dataset"
     mcap = "mcap"
     inspect_eval = "inspect-eval"
+    every_eval_ever = "every-eval-ever"
 
 
 class CrosswalkTarget(StrEnum):

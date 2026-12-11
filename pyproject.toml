@@ -242,6 +242,13 @@ dev = [
     # stub and reads the log back with inspect_ai's own reader, and round-trips the `.eval` export,
     # instead of skipping. End users get it via `provael[inspect]`.
     "inspect-ai>=0.3.297,<0.4",
+    # Test-only readers for two outside formats, so CI reads Provael's output with each format's
+    # own library instead of only a schema: the in-toto project's Python bindings parse and
+    # validate every in-toto Test Result Statement (`report --format in-toto-test-result`), and
+    # the SPDX project's generated bindings read and re-write every SPDX 3.0.1 document (`report
+    # --format spdx-ai`). Neither is an extra: emitting either format needs no dependency.
+    "in-toto-attestation>=0.9.3,<0.10",
+    "spdx-python-model>=0.0.6,<0.1",
     # Coverage-guided fuzzing of the file parsers (fuzz/, CI's `fuzz` job). Atheris publishes wheels
     # for Linux x86_64 only and no sdist, so the marker keeps `uv sync` working everywhere else;
     # tests/test_fuzz_targets.py replays the same targets without the engine.

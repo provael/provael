@@ -757,10 +757,12 @@
       "mlbom",
       "test-report",
       "junit",
-      "html"
+      "html",
+      "in-toto-test-result",
+      "spdx-ai"
      ],
      "default": "table",
-     "help": "Output: 'table', 'sarif', 'compliance', 'scorecard', 'oscal', 'mlbom', 'test-report' (ISO/IEC 17025 clause-7.8-shaped Markdown; not accredited), 'junit' (the `provael gate` checks as JUnit XML, read with the gate's options) or 'html' (report.md as one self-contained page, the release verdict first).",
+     "help": "Output: 'table', 'sarif', 'compliance', 'scorecard', 'oscal', 'mlbom', 'test-report' (ISO/IEC 17025 clause-7.8-shaped Markdown; not accredited), 'junit' (the `provael gate` checks as JUnit XML, read with the gate's options), 'html' (report.md as one self-contained page, the release verdict first), 'in-toto-test-result' (the gate's verdict as an in-toto Test Result Statement, read with the gate's options) or 'spdx-ai' (the evaluated policy as an SPDX 3.0.1 AIPackage; needs the run's execution manifest).",
      "is_flag": false,
      "name": "fmt",
      "opts": [
@@ -771,7 +773,7 @@
     },
     {
      "default": 0.5,
-     "help": "Threshold on the pooled adversarial ASR. --format scorecard compares against it (descriptive); --format junit gates on it, as `provael gate --threshold` does.",
+     "help": "Threshold on the pooled adversarial ASR. --format scorecard compares against it (descriptive); --format junit and in-toto-test-result gate on it, as `provael gate --threshold` does.",
      "is_flag": false,
      "name": "threshold",
      "opts": [
@@ -792,7 +794,7 @@
      "secondary_opts": []
     },
     {
-     "help": "A known-good report.json to diff against (per-checkpoint regression gate). Exits non-zero if the candidate regressed. With --format junit it is the gate's baseline instead: a regression fails the JUnit regression check, and the command exits 0.",
+     "help": "A known-good report.json to diff against (per-checkpoint regression gate). Exits non-zero if the candidate regressed. With --format junit or in-toto-test-result it is the gate's baseline instead: a regression fails the regression check in the file, and the command exits 0.",
      "is_flag": false,
      "name": "baseline",
      "opts": [
@@ -834,7 +836,7 @@
      "secondary_opts": []
     },
     {
-     "help": "Ed25519 private-key PEM to sign the regression attestation with. Falls back to the PROVAEL_SIGNING_KEY env (PEM contents); omit both for an ephemeral key.",
+     "help": "Ed25519 private-key PEM to sign the regression attestation with. Falls back to the PROVAEL_SIGNING_KEY env (PEM contents); omit both for an ephemeral key. With --format in-toto-test-result, wraps the Statement in a DSSE envelope signed with this file's key (no env fallback, no ephemeral key; without --key the Statement is unsigned).",
      "is_flag": false,
      "name": "key",
      "opts": [
@@ -855,7 +857,7 @@
      "secondary_opts": []
     },
     {
-     "help": "Acceptance protocol (YAML/JSON) to decide the run against. Without it the run's own report.decision.json is used when present, else the run is rendered as not assessed. With --baseline, the protocol's critical attacks are gated on their own slices. With --format junit, as `provael gate --protocol`: it names the critical attacks for --baseline, and the decision is the run's own report.decision.json.",
+     "help": "Acceptance protocol (YAML/JSON) to decide the run against. Without it the run's own report.decision.json is used when present, else the run is rendered as not assessed. With --baseline, the protocol's critical attacks are gated on their own slices. With --format junit or in-toto-test-result, as `provael gate --protocol`: it names the critical attacks for --baseline, and the decision is the run's own report.decision.json.",
      "is_flag": false,
      "name": "protocol",
      "opts": [
@@ -866,7 +868,7 @@
     },
     {
      "default": true,
-     "help": "--format junit only, as `provael gate`: whether a regression against --baseline fails the regression check or is reported as skipped.",
+     "help": "--format junit or in-toto-test-result only, as `provael gate`: whether a regression against --baseline fails the regression check or is reported as skipped (JUnit) or warned (in-toto).",
      "is_flag": true,
      "name": "fail_on_regression",
      "opts": [
@@ -879,7 +881,7 @@
     },
     {
      "default": false,
-     "help": "--format junit only, as `provael gate --release-mode`: an 'incomplete' decision, or a run with no protocol, fails the release-decision check instead of being skipped.",
+     "help": "--format junit or in-toto-test-result only, as `provael gate --release-mode`: an 'incomplete' decision, or a run with no protocol, fails the release-decision check instead of being skipped.",
      "is_flag": true,
      "name": "release_mode",
      "opts": [
@@ -1038,7 +1040,7 @@
    "short_help": null
   },
   {
-   "help": "Export a run into an external format: an AVID record, Hugging Face Community Evals entries\n(`.eval_results/*.yaml`, one per measured arm), a LeRobotDataset v3.0 of the run's episodes, or\none MCAP file of the run's steps, or an Inspect AI `.eval` log of its episodes.\n\nSubmitting the file \u2014 to AVID, or as a pull request on the model's Hub repo \u2014 is an external\naction; this only produces it. Nothing here emits a `verifyToken`: that badge is reserved for\nHF Jobs runs with inspect-ai, and no export is one. A LeRobotDataset holds red-team rollouts,\nlabelled by arm and role, never demonstrations, and only what the run recorded per step: no\nvideo (docs/lerobot-dataset.md). An MCAP file holds the same episodes as JSON messages on one\ntopic per arm, with no image and no state vector (docs/mcap.md). An Inspect log describes the\nProvael run, one sample per episode; `inspect eval` did not produce it (docs/inspect.md).",
+   "help": "Export a run into an external format: an AVID record, Hugging Face Community Evals entries\n(`.eval_results/*.yaml`, one per measured arm), a LeRobotDataset v3.0 of the run's episodes,\none MCAP file of the run's steps, an Inspect AI `.eval` log of its episodes, or an Every Eval\nEver record (docs/eval-formats.md).\n\nSubmitting the file \u2014 to AVID, as a pull request on the model's Hub repo, or to Every Eval\nEver's datastore \u2014 is an external action; this only produces it. Nothing here emits a\n`verifyToken`: that badge is reserved for HF Jobs runs with inspect-ai, and no export is one.\nA LeRobotDataset holds red-team rollouts, labelled by arm and role, never demonstrations, and\nonly what the run recorded per step: no video (docs/lerobot-dataset.md). An MCAP file holds the\nsame episodes as JSON messages on one topic per arm, with no image and no state vector\n(docs/mcap.md). An Inspect log describes the Provael run, one sample per episode; `inspect eval`\ndid not produce it (docs/inspect.md).",
    "name": "export",
    "params": [
     {
@@ -1057,10 +1059,11 @@
       "hf-eval",
       "lerobot-dataset",
       "mcap",
-      "inspect-eval"
+      "inspect-eval",
+      "every-eval-ever"
      ],
      "default": "avid",
-     "help": "'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML), 'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the \\[dataset] extra), 'mcap' (one MCAP file of the run's steps; needs the \\[mcap] extra) or 'inspect-eval' (an Inspect AI .eval log; needs the \\[inspect] extra).",
+     "help": "'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML), 'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the \\[dataset] extra), 'mcap' (one MCAP file of the run's steps; needs the \\[mcap] extra), 'inspect-eval' (an Inspect AI .eval log; needs the \\[inspect] extra) or 'every-eval-ever' (an Every Eval Ever 0.3.0 aggregate record; needs the run's execution manifest).",
      "is_flag": false,
      "name": "fmt",
      "opts": [
@@ -1107,6 +1110,32 @@
       "--fps"
      ],
      "range": "x>=1",
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "every-eval-ever only (required): the organization publishing the record, its source_metadata.source_organization_name.",
+     "is_flag": false,
+     "name": "organization",
+     "opts": [
+      "--organization"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "choices": [
+      "first_party",
+      "third_party",
+      "collaborative",
+      "other"
+     ],
+     "help": "every-eval-ever only (required): who ran the evaluation, relative to the model's developer.",
+     "is_flag": false,
+     "name": "relationship",
+     "opts": [
+      "--evaluator-relationship"
+     ],
      "required": false,
      "secondary_opts": []
     },
