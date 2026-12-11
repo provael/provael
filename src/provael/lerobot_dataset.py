@@ -22,7 +22,8 @@ task. Nothing else per step is recorded, so nothing else is written:
   by one step onto a first row that would have to be invented.
 * **No padded readings.** A step on which the suite read nothing (a LIBERO step with no
   end-effector position) has a decision but no trajectory row, and the report does not say which
-  step it was, so such an episode is listed in ``excluded`` rather than filled with NaN.
+  step it was, so such an episode is listed in ``excluded`` rather than filled with NaN. So is an
+  episode that read nothing on any step, in a run whose other episodes have readings.
 
 NOT DEMONSTRATIONS. Every episode carries its arm, family, role (adversarial, benign control or
 harmless-variation control), seed, init state and predicate outcome as ``provael/*`` columns of
@@ -242,45 +243,88 @@ def _check_episode(name: str, r: AttackResult) -> None:
         )
 
 
-def _excluded(label: str, r: AttackResult) -> dict[str, Any] | None:
-    """Why an episode cannot be exported, or None when it can."""
+#: Why an episode has no step log to export.
+NOT_STEPPED = (
+    "not applicable to this suite: no step ran",
+    "no step ran (the episode ended before its first step)",
+    "the report kept no per-step log for this episode",
+)
+
+
+def _no_reading(missing: int, steps: int) -> str:
+    said = (
+        f"the suite took no trajectory reading on {missing} of its {steps} steps "
+        "(the pose was lost)"
+    )
+    if missing == steps:
+        return f"{said}, while the run's other episodes have readings"
+    return (
+        f"{said}, and the report does not say which, so its readings cannot be matched to their "
+        "steps"
+    )
+
+
+def _excluded(label: str, r: AttackResult, readings: bool) -> dict[str, Any] | None:
+    """Why an episode cannot be exported, or None when it can.
+
+    ``readings``: the dataset has a ``next.trajectory`` column, because another episode of the run
+    has a reading on every step.
+    """
     if not r.applicable:
-        reason = "not applicable to this suite: no step ran"
+        reason = NOT_STEPPED[0]
     elif r.steps == 0:
-        reason = "no step ran (the episode ended before its first step)"
+        reason = NOT_STEPPED[1]
     elif not r.decisions:
-        reason = "the report kept no per-step log for this episode"
-    elif r.trajectory is not None and r.trajectory.shape[0] < len(r.decisions):
+        reason = NOT_STEPPED[2]
+    elif r.trajectory is None:
+        if not readings:
+            return None
+        # One run is one suite, tool and schema (require_one_experiment), so an episode with no
+        # trajectory where others have one read nothing on any step: the runner keeps a
+        # trajectory only when the suite read at least one row.
+        reason = _no_reading(len(r.decisions), len(r.decisions))
+    elif r.trajectory.shape[0] < len(r.decisions):
         # The runner appends a decision every step but a trajectory row only when the suite read
         # one (a LIBERO step with no end-effector position has none), and records no step number
         # per row. Which frames lack a reading is unknown, so no row can be placed on its frame.
-        reason = (
-            f"the suite took no trajectory reading on {len(r.decisions) - r.trajectory.shape[0]} "
-            f"of its {len(r.decisions)} steps (the pose was lost), and the report does not say "
-            "which, so its readings cannot be matched to their steps"
-        )
+        reason = _no_reading(len(r.decisions) - r.trajectory.shape[0], len(r.decisions))
     else:
         return None
     return {"report": label, "task": r.task, "arm": r.attack, "seed": r.seed, "reason": reason}
+
+
+def _has_readings(sources: list[Source]) -> bool:
+    """Whether some episode of the run has a trajectory reading on every step it logged."""
+    return any(
+        r.decisions and r.trajectory is not None and r.trajectory.shape[0] == len(r.decisions)
+        for s in sources
+        for r in s.artifact.report.results
+    )
 
 
 def collect_episodes(sources: list[Source]) -> tuple[list[Episode], list[dict[str, Any]]]:
     """Every exportable episode in source order, and every other one with the reason it is not."""
     episodes: list[Episode] = []
     excluded: list[dict[str, Any]] = []
+    readings = _has_readings(sources)
     for source in sources:
         report = source.artifact.report
         for r in report.results:
-            skip = _excluded(source.label, r)
+            skip = _excluded(source.label, r, readings)
             if skip is not None:
                 excluded.append(skip)
                 continue
             _check_episode(f"{source.label}: ({r.task}, seed {r.seed}, {r.attack})", r)
             episodes.append(Episode(source.label, report, r))
-    if not episodes:
+    if not episodes and all(e["reason"] in NOT_STEPPED for e in excluded):
         raise DatasetExportError(
             "no episode in this run has a per-step log, so there is nothing to export; reports "
             "written before the step log (decisions) was recorded cannot become a dataset"
+        )
+    if not episodes:
+        raise DatasetExportError(
+            f"no episode in this run can be exported; all {len(excluded)} are excluded, the "
+            f"first because {excluded[0]['reason']}"
         )
     return episodes, excluded
 
@@ -294,11 +338,13 @@ def _layout(episodes: list[Episode]) -> tuple[int, tuple[str, ...] | None]:
         e.result.trajectory.channel_names() if e.result.trajectory is not None else None
         for e in episodes
     }
+    # An episode with no reading where others have one was excluded by collect_episodes, so what
+    # is left to disagree is the channels of episodes that do have readings.
     if len(names) != 1:
         shown = sorted("none recorded" if n is None else ", ".join(n) for n in names)
         raise DatasetExportError(
-            f"episodes record different trajectory channels ({shown}); a dataset column has one "
-            "shape, and filling the gap would invent a reading the run did not take"
+            f"episodes record different trajectory channels ({shown}); one dataset column "
+            "cannot hold both without relabelling a reading"
         )
     return widths.pop(), names.pop()
 

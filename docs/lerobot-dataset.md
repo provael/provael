@@ -97,8 +97,11 @@ An episode with no step log is not exported: one the suite does not apply to, on
 its first step, and every episode of a report written before the step log was recorded. Nor is an
 episode on which the suite lost the pose: a LIBERO step with no end-effector position gets a
 decision but no trajectory row, and the report does not say which step that was, so the readings
-cannot be matched to their frames without inventing the gap. `meta/provael.json` lists each
-excluded episode with its reason. A run in which no episode has a step log is refused.
+cannot be matched to their frames without inventing the gap. An episode that lost the pose on
+every step has no trajectory at all; where the run's other episodes have one, it is excluded too,
+rather than refusing the run. `meta/provael.json` lists each excluded episode with its reason. A
+run in which no episode can be exported is refused, and so is one whose episodes record different
+trajectory channels.
 
 A NaN in `next.trajectory` is a channel missing from a reading the suite did take: on LIBERO, the
 orientation or the gripper opening beside a position it read. It never stands for a whole step.

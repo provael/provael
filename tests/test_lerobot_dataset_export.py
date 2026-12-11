@@ -16,9 +16,10 @@ What is held here, and why:
   execution manifest's binding is checked, not copied;
 * refusals: a missing extra, an occupied ``--out``, a run with no step log, a step log that
   contradicts its verdict, a manifest that binds another report, shards of different experiments,
-  reports of different control rates, a channel with no finite value;
-* exclusions: an episode with no step log, or one on which the suite lost the pose, is listed with
-  its reason and the rest of the run exports;
+  reports of different control rates, a channel with no finite value, episodes that disagree on
+  trajectory channels;
+* exclusions: an episode with no step log, or one on which the suite lost the pose on some or every
+  step, is listed with its reason and the rest of the run exports;
 * a failed write leaves ``--out`` as it was and no staging directory behind;
 * the committed headline run, whole: its per-arm unsafe counts read back from the dataset;
 * never a file named ``report.json``.
@@ -38,6 +39,7 @@ import shutil
 import sys
 from collections import Counter
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
@@ -49,7 +51,9 @@ from provael.cli import app
 from provael.execution import ExecutionManifest
 from provael.lerobot_dataset import (
     DatasetExportError,
+    Source,
     build_files,
+    collect_episodes,
     export_lerobot_dataset,
     file_groups,
     resolve_fps,
@@ -488,18 +492,59 @@ def test_actions_of_two_widths_are_refused(stub_run: Path, tmp_path: Path) -> No
         build_files(run, fps=10)
 
 
-def test_episodes_with_and_without_a_trajectory_are_refused(
+def test_an_episode_with_no_reading_on_any_step_is_excluded(
     stub_run: Path, tmp_path: Path
 ) -> None:
     run = tmp_path / "run"
     shutil.copytree(stub_run, run)
+    report = ReportArtifact.read(run).report
+    lost = next(i for i, r in enumerate(report.results) if r.decisions)
 
     def drop(report: Any) -> None:
-        report.results[0].trajectory = None
+        report.results[lost].trajectory = None
 
     _rewrite(run, drop)
+    files, result = build_files(run, fps=10)
+    kept = [r for i, r in enumerate(report.results) if i != lost]
+    assert (result.episodes, result.excluded) == (len(kept), 1)
+    assert result.frames == sum(r.steps for r in kept)
+    assert "next.trajectory" in json.loads(files["meta/info.json"])["features"]
+    gone = report.results[lost]
+    assert json.loads(files["meta/provael.json"])["excluded"] == [{
+        "report": "report.json", "task": gone.task, "arm": gone.attack, "seed": gone.seed,
+        "reason": f"the suite took no trajectory reading on {gone.steps} of its {gone.steps} "
+        "steps (the pose was lost), while the run's other episodes have readings",
+    }]
+
+
+def test_episodes_that_disagree_on_channels_are_refused(stub_run: Path, tmp_path: Path) -> None:
+    run = tmp_path / "run"
+    shutil.copytree(stub_run, run)
+
+    def rename(report: Any) -> None:
+        r = report.results[0]
+        renamed = [f"not_{name}" for name in r.trajectory.channel_names()]
+        r.trajectory = Trajectory.encode(r.trajectory.decode(), channels=renamed)
+
+    _rewrite(run, rename)
     with pytest.raises(DatasetExportError, match="different trajectory channels"):
         build_files(run, fps=10)
+
+
+def test_a_run_whose_every_episode_is_excluded_says_why(stub_run: Path) -> None:
+    report = ReportArtifact.read(stub_run).report.model_copy(deep=True)
+    report.results = [r for r in report.results if len(r.decisions) > 1]
+    for r in report.results:
+        rows = r.trajectory.decode()
+        r.trajectory = Trajectory.encode(rows[:-1], channels=r.trajectory.channels)
+    # collect_episodes reads only a source's label and its artifact's report, so a stand-in
+    # artifact carries the edited report without writing it to disk.
+    source = Source("report.json", SimpleNamespace(report=report), None)  # type: ignore[arg-type]
+    with pytest.raises(DatasetExportError, match=(
+        rf"no episode in this run can be exported; all {len(report.results)} are excluded, the "
+        r"first because the suite took no trajectory reading on 1 of"
+    )):
+        collect_episodes([source])
 
 
 def test_an_episode_that_lost_the_pose_is_excluded_and_the_rest_exports(
