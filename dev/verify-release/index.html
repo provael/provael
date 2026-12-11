@@ -4159,9 +4159,13 @@ statement lists the advisory's CVE and GHSA aliases, looked up in OSV and GitHub
 whose review dates have passed.</p>
 <p><strong>What it says.</strong> A statement is <code>not_affected</code> with a justification, <code>affected</code> with an action
 statement, or <code>under_investigation</code> with a note saying why it is neither. The repository's copy on
-<code>main</code> holds five statements, all <code>not_affected</code>: the lerobot 0.7.0 re-pin took transformers 5.3.0
+<code>main</code> holds three statements, all <code>not_affected</code>: the lerobot 0.7.0 re-pin took transformers 5.3.0
 and setuptools 80.10.2 out of <code>uv.lock</code>, and the three statements that were not <code>not_affected</code> went
-with them. The 0.50.0 release's document still carries those three:</p>
+with them; on 11 December 2026 <code>uv.lock</code> moved fsspec to 2026.6.0 and setuptools to 84.1.0, which
+fix PYSEC-2026-4217 and GHSA-xmj3-9gf7-h52w, and those two statements went too. The same ids, with
+the same review dates, are in the repository's <code>osv-scanner.toml</code>, which OpenSSF Scorecard reads
+(<a href="../maintainers/scorecard/#vulnerabilities-0">Scorecard</a>). The 0.50.0 release's document still
+carries the three that were not <code>not_affected</code>:</p>
 <ul>
 <li><strong>PYSEC-2026-4174</strong> (transformers) is <code>affected</code>. Its reason says <code>from_pretrained</code> reaches the
   vulnerable code when <code>trust_remote_code</code> is true, which the OpenVLA adapter passes. The allow-list
