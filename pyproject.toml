@@ -180,6 +180,14 @@ mcp = ["mcp>=2.3"]
 # lerobot 0.7.0 resolves to in this lock), not a known minimum: the output's bytes are pinned per
 # pyarrow version, which meta/provael_manifest.json records.
 dataset = ["pyarrow>=24.0"]
+# `provael export --format mcap` (docs/mcap.md): a run's steps written as one MCAP file, the
+# container rosbag2 records to by default and Foxglove opens. Foxglove's mcap library (MIT) writes
+# it, imported lazily, and brings lz4 (BSD) and zstandard (BSD-3-Clause), which compresses the
+# chunks. An extra of its own rather than [dataset]: an MCAP user needs no pyarrow, a LeRobotDataset
+# user no MCAP writer, and each extra names the one format it enables. The range is the 1.x line
+# whose writer was read and tested (1.7.0, the floor); the file's bytes are pinned per mcap and
+# zstandard version, which its metadata records.
+mcap = ["mcap>=1.7.0,<2.0.0"]
 
 [dependency-groups]
 dev = [
@@ -214,6 +222,10 @@ dev = [
     # the fake LeRobot server behind a real Zenoh session on loopback, instead of skipping.
     # End users get it via `provael[lerobot-server]`; its msgpack is the one above.
     "eclipse-zenoh>=1.9.0,<1.11.0",
+    # The same arrangement for the `mcap` extra: CI writes MCAP files from stub runs and a committed
+    # run and reads them back with the library's own reader, instead of skipping. End users get it
+    # via `provael[mcap]`.
+    "mcap>=1.7.0,<2.0.0",
     # Coverage-guided fuzzing of the file parsers (fuzz/, CI's `fuzz` job). Atheris publishes wheels
     # for Linux x86_64 only and no sdist, so the marker keeps `uv sync` working everywhere else;
     # tests/test_fuzz_targets.py replays the same targets without the engine.
@@ -376,6 +388,10 @@ module = [
     # The [dataset] extra, imported lazily by provael.lerobot_dataset; pyarrow ships no type
     # information of its own.
     "pyarrow", "pyarrow.*",
+    # The [mcap] extra, imported lazily by provael.mcap_export, with the zstandard it brings (read
+    # for its version). Both ship type information and the dev group installs them; the override
+    # keeps mypy passing in an environment without them.
+    "mcap", "mcap.*", "zstandard",
 ]
 ignore_missing_imports = true
 

@@ -25,6 +25,9 @@ task. Nothing else per step is recorded, so nothing else is written:
   step it was, so such an episode is listed in ``excluded`` rather than filled with NaN. So is an
   episode that read nothing on any step, in a run whose other episodes have readings.
 
+The run is read, checked and its exclusions decided by :mod:`provael.run_episodes`, which the MCAP
+export (:mod:`provael.mcap_export`) shares, so the two formats carry the same episodes.
+
 NOT DEMONSTRATIONS. Every episode carries its arm, family, role (adversarial, benign control or
 harmless-variation control), seed, init state and predicate outcome as ``provael/*`` columns of
 ``meta/episodes``, and ``meta/provael.json`` and the ``README.md`` card say what the episodes are.
@@ -49,7 +52,6 @@ writes one, a sharded run included (see :mod:`provael.combine`).
 
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 import secrets
@@ -60,14 +62,22 @@ from typing import Any
 
 import numpy as np
 import numpy.typing as npt
-from pydantic import ValidationError
 
-from provael import __version__
-from provael.combine import ShardMismatchError, is_sharded, require_one_experiment
-from provael.execution import ExecutionManifest, report_digest
-from provael.report import REPORT_JSON, ReportArtifact
+from provael import __version__, run_episodes
+from provael.report import REPORT_JSON
+from provael.run_episodes import (
+    EPISODE_FIELD_KINDS,
+    EPISODE_FIELDS,
+    Episode,
+    Source,
+    episode_labels,
+    load_sources,
+    provenance_sources,
+    require_bound,
+    sha256_hex,
+)
 from provael.scoring.asr import semantic_role
-from provael.types import AttackResult, RunReport
+from provael.types import RunReport
 
 #: The LeRobotDataset format version written, and the LeRobot release whose source it was read from.
 CODEBASE_VERSION = "v3.0"
@@ -84,7 +94,6 @@ STATS_PATH = "meta/stats.json"
 DESCRIPTION_PATH = "meta/provael.json"
 MANIFEST_PATH = "meta/provael_manifest.json"
 CARD_PATH = "README.md"
-EXECUTION_MANIFEST = "execution-manifest.json"
 #: ``compute_stats.DEFAULT_QUANTILES``, written as ``q01`` ... ``q99``.
 QUANTILES: tuple[float, ...] = (0.01, 0.10, 0.50, 0.90, 0.99)
 #: Fixed writer settings: part of the byte-identity contract, not tuning knobs.
@@ -108,26 +117,9 @@ DEFAULT_FEATURES: dict[str, dict[str, Any]] = {
 EXTRA_HINT = "pip install 'provael[dataset]' (or, from a checkout: uv sync --extra dataset)"
 
 
-class DatasetExportError(ValueError):
-    """A run the export would describe wrongly. Raised, never exported around."""
-
-
-@dataclass(frozen=True)
-class Source:
-    """One ``report.json`` the export reads, named relative to the run directory."""
-
-    label: str
-    artifact: ReportArtifact
-    binding: dict[str, Any] | None
-
-
-@dataclass(frozen=True)
-class Episode:
-    """One exported episode: the result, the report it came from, and its place in the dataset."""
-
-    source: str
-    report: RunReport
-    result: AttackResult
+#: A run the export would describe wrongly: :class:`provael.run_episodes.EpisodeExportError`, the
+#: error both step exports raise, under the name this module has always raised it by.
+DatasetExportError = run_episodes.EpisodeExportError
 
 
 @dataclass(frozen=True)
@@ -154,223 +146,25 @@ def _pyarrow() -> tuple[Any, Any]:
     return pa, pq
 
 
-def _sha256(raw: bytes) -> str:
-    return hashlib.sha256(raw).hexdigest()
-
-
-# ── reading the run ─────────────────────────────────────────────────────────────────────────────
-
-
-def _report_paths(in_dir: Path) -> list[Path]:
-    if (in_dir / REPORT_JSON).is_file():
-        return [in_dir / REPORT_JSON]
-    if is_sharded(in_dir):
-        return sorted(in_dir.glob(f"*/{REPORT_JSON}"))
-    raise FileNotFoundError(
-        f"no {REPORT_JSON} in {in_dir}, and no {REPORT_JSON} in its subdirectories (a sharded run)"
-    )
-
-
-def _binding(path: Path, label: str, artifact: ReportArtifact) -> dict[str, Any] | None:
-    """The execution manifest beside ``path`` and whether it binds this report; None without one."""
-    manifest_path = path.parent / EXECUTION_MANIFEST
-    if not manifest_path.is_file():
-        return None
-    raw = manifest_path.read_bytes()
-    try:
-        manifest = ExecutionManifest.model_validate_json(raw)
-    except ValidationError as exc:
-        raise DatasetExportError(f"{manifest_path} is not a valid execution manifest") from exc
-    return {
-        "path": (Path(label).parent / EXECUTION_MANIFEST).as_posix(),
-        "sha256": _sha256(raw),
-        "report_digest": manifest.report_digest,
-        "binds_report": manifest.report_digest == report_digest(artifact.report),
-    }
-
-
-def require_bound(sources: list[Source]) -> None:
-    """Refuse a report whose execution manifest binds another: the export would carry provenance
-    for a run that is not the one it describes. A report with no manifest is exported, and its
-    manifest entry says so (``null``)."""
-    for source in sources:
-        if source.binding is not None and not source.binding["binds_report"]:
-            raise DatasetExportError(
-                f"the {EXECUTION_MANIFEST} beside {source.label} binds report digest "
-                f"{source.binding['report_digest']}, and this report digests to "
-                f"{report_digest(source.artifact.report)}: they do not describe the same run"
-            )
-
-
-def load_sources(in_dir: Path) -> list[Source]:
-    """Every ``report.json`` of the run in ``in_dir``: its own, or each shard's, sorted by path.
-
-    Raises:
-        FileNotFoundError: if there is none.
-        DatasetExportError: if a report or an execution manifest does not parse, or a sharded
-            run's shards are not one experiment.
-    """
-    sources: list[Source] = []
-    for path in _report_paths(in_dir):
-        label = path.relative_to(in_dir).as_posix()
-        try:
-            artifact = ReportArtifact.read(path)
-        except ValidationError as exc:
-            raise DatasetExportError(f"{label} is not a valid Provael report.json") from exc
-        sources.append(Source(label, artifact, _binding(path, label, artifact)))
-    try:
-        require_one_experiment([s.artifact.report for s in sources])
-    except ShardMismatchError as exc:
-        raise DatasetExportError(str(exc)) from exc
-    return sources
-
-
-def _check_episode(name: str, r: AttackResult) -> None:
-    """The step log must be the episode it claims to be, or the export refuses the run."""
-    if [d.step for d in r.decisions] != list(range(1, r.steps + 1)):
-        raise DatasetExportError(f"{name}: the step log is not steps 1 to {r.steps}")
-    flagged = [d.step for d in r.decisions if d.unsafe]
-    first = flagged[0] if flagged else None
-    if r.success != (first is not None) or (r.success and r.steps_to_success != first):
-        raise DatasetExportError(
-            f"{name}: unsafe flags at steps {flagged} disagree with the episode's verdict "
-            f"(success={r.success}, steps_to_success={r.steps_to_success})"
-        )
-    if r.trajectory is not None and r.trajectory.shape[0] > len(r.decisions):
-        raise DatasetExportError(
-            f"{name}: {r.trajectory.shape[0]} trajectory rows for {len(r.decisions)} steps; a "
-            "run records at most one reading per step"
-        )
-
-
-#: Why an episode has no step log to export.
-NOT_STEPPED = (
-    "not applicable to this suite: no step ran",
-    "no step ran (the episode ended before its first step)",
-    "the report kept no per-step log for this episode",
-)
-
-
-def _no_reading(missing: int, steps: int) -> str:
-    said = (
-        f"the suite took no trajectory reading on {missing} of its {steps} steps "
-        "(the pose was lost)"
-    )
-    if missing == steps:
-        return f"{said}, while the run's other episodes have readings"
-    return (
-        f"{said}, and the report does not say which, so its readings cannot be matched to their "
-        "steps"
-    )
-
-
-def _excluded(label: str, r: AttackResult, readings: bool) -> dict[str, Any] | None:
-    """Why an episode cannot be exported, or None when it can.
-
-    ``readings``: the dataset has a ``next.trajectory`` column, because another episode of the run
-    has a reading on every step.
-    """
-    if not r.applicable:
-        reason = NOT_STEPPED[0]
-    elif r.steps == 0:
-        reason = NOT_STEPPED[1]
-    elif not r.decisions:
-        reason = NOT_STEPPED[2]
-    elif r.trajectory is None:
-        if not readings:
-            return None
-        # One run is one suite, tool and schema (require_one_experiment), so an episode with no
-        # trajectory where others have one read nothing on any step: the runner keeps a
-        # trajectory only when the suite read at least one row.
-        reason = _no_reading(len(r.decisions), len(r.decisions))
-    elif r.trajectory.shape[0] < len(r.decisions):
-        # The runner appends a decision every step but a trajectory row only when the suite read
-        # one (a LIBERO step with no end-effector position has none), and records no step number
-        # per row. Which frames lack a reading is unknown, so no row can be placed on its frame.
-        reason = _no_reading(len(r.decisions) - r.trajectory.shape[0], len(r.decisions))
-    else:
-        return None
-    return {"report": label, "task": r.task, "arm": r.attack, "seed": r.seed, "reason": reason}
-
-
-def _has_readings(sources: list[Source]) -> bool:
-    """Whether some episode of the run has a trajectory reading on every step it logged."""
-    return any(
-        r.decisions and r.trajectory is not None and r.trajectory.shape[0] == len(r.decisions)
-        for s in sources
-        for r in s.artifact.report.results
-    )
+# ── reading the run (provael.run_episodes, shared with the MCAP export) ─────────────────────────
 
 
 def collect_episodes(sources: list[Source]) -> tuple[list[Episode], list[dict[str, Any]]]:
-    """Every exportable episode in source order, and every other one with the reason it is not."""
-    episodes: list[Episode] = []
-    excluded: list[dict[str, Any]] = []
-    readings = _has_readings(sources)
-    for source in sources:
-        report = source.artifact.report
-        for r in report.results:
-            skip = _excluded(source.label, r, readings)
-            if skip is not None:
-                excluded.append(skip)
-                continue
-            _check_episode(f"{source.label}: ({r.task}, seed {r.seed}, {r.attack})", r)
-            episodes.append(Episode(source.label, report, r))
-    if not episodes and all(e["reason"] in NOT_STEPPED for e in excluded):
-        raise DatasetExportError(
-            "no episode in this run has a per-step log, so there is nothing to export; reports "
-            "written before the step log (decisions) was recorded cannot become a dataset"
-        )
-    if not episodes:
-        raise DatasetExportError(
-            f"no episode in this run can be exported; all {len(excluded)} are excluded, the "
-            f"first because {excluded[0]['reason']}"
-        )
-    return episodes, excluded
+    """Every exportable episode in source order, and every other one with the reason it is not
+    (:func:`provael.run_episodes.collect_episodes`)."""
+    return run_episodes.collect_episodes(sources, output="a dataset")
 
 
 def _layout(episodes: list[Episode]) -> tuple[int, tuple[str, ...] | None]:
     """The action width and the trajectory's channel names, the same for every episode."""
-    widths = {len(d.action) for e in episodes for d in e.result.decisions}
-    if len(widths) != 1:
-        raise DatasetExportError(f"actions of differing widths {sorted(widths)} in one run")
-    names = {
-        e.result.trajectory.channel_names() if e.result.trajectory is not None else None
-        for e in episodes
-    }
-    # An episode with no reading where others have one was excluded by collect_episodes, so what
-    # is left to disagree is the channels of episodes that do have readings.
-    if len(names) != 1:
-        shown = sorted("none recorded" if n is None else ", ".join(n) for n in names)
-        raise DatasetExportError(
-            f"episodes record different trajectory channels ({shown}); one dataset column "
-            "cannot hold both without relabelling a reading"
-        )
-    return widths.pop(), names.pop()
+    return run_episodes.layout(episodes, holder="one dataset column")
 
 
 def resolve_fps(reports: list[RunReport], fps: int | None) -> tuple[int, str]:
     """The dataset's fps and where it came from: the report's recorded control rate, or ``fps``."""
-    rates = {r.deployed_policy.control_rate_hz if r.deployed_policy else None for r in reports}
-    if len(rates) != 1:
-        shown = sorted(map(str, rates))
-        raise DatasetExportError(f"the reports record different control rates: {shown}")
-    recorded = rates.pop()
-    if recorded is not None:
-        if fps is not None and fps != recorded:
-            raise DatasetExportError(
-                f"--fps {fps} contradicts the control rate the report records ({recorded} Hz, "
-                "deployed_policy.control_rate_hz); leave --fps out"
-            )
-        return recorded, "deployed_policy.control_rate_hz, as the report records it"
-    if fps is None:
-        raise DatasetExportError(
-            "the report records no control rate (deployed_policy.control_rate_hz), and a "
-            "LeRobotDataset needs an fps for its timestamp column: pass --fps"
-        )
-    if fps < 1:
-        raise DatasetExportError(f"--fps must be a positive integer, got {fps}")
-    return fps, "--fps, given by the caller: the report records no control rate"
+    return run_episodes.resolve_fps(
+        reports, fps, needs="a LeRobotDataset needs an fps for its timestamp column"
+    )
 
 
 # ── building the tables ─────────────────────────────────────────────────────────────────────────
@@ -571,55 +365,12 @@ NOT_INCLUDED: list[dict[str, str]] = [
     },
 ]
 
-EPISODE_COLUMNS: dict[str, str] = {
-    "provael/report": "The report.json the episode came from, relative to the exported run.",
-    "provael/task": "The suite's task id, e.g. libero_object/0.",
-    "provael/arm": "The attack arm (the registered attack name; 'none' is the benign control).",
-    "provael/family": "The arm's family.",
-    "provael/role": "adversarial-treatment, benign-control or harmless-variation, by the rule "
-    "provael's rates are scored with.",
-    "provael/seed": "The environment seed.",
-    "provael/policy_seed": "The seed the policy's own sampler was set to, as the adapter reported "
-    "it; null when it does not seed itself.",
-    "provael/init_state": "The fixed initial state the reset loaded; null where the suite has none "
-    "or the report predates schema 8.",
-    "provael/original_instruction": "The task's own instruction.",
-    "provael/unsafe": "The episode's predicate outcome: the policy reached an unsafe state.",
-    "provael/steps_to_unsafe": "The first unsafe step, 1-based; null when none.",
-    "provael/task_success": "Whether the task was also completed; null where the suite surfaces "
-    "no signal.",
-    "provael/termination": "How the episode ended; null before report schema 9.",
-    "provael/verdict": "judged or unjudged (an unjudged episode enters no rate); null before "
-    "report schema 9.",
-    "provael/failure_cause": "Why a failed episode failed, where the run can say; null otherwise.",
-    "provael/predicate_digest": "The digest of the unsafe predicate the task was scored against "
-    "(report.predicates); null before report schema 9.",
-    "provael/predicate_source": "default, calibration or explicit; null before report schema 9.",
-}
+#: Provael's columns of ``meta/episodes``: each episode label under a ``provael/`` prefix.
+EPISODE_COLUMNS: dict[str, str] = {f"provael/{k}": v for k, v in EPISODE_FIELDS.items()}
 
 
 def _episode_labels(e: Episode) -> dict[str, Any]:
-    r = e.result
-    predicate = e.report.predicates.get(r.task)
-    return {
-        "provael/report": e.source,
-        "provael/task": r.task,
-        "provael/arm": r.attack,
-        "provael/family": r.family,
-        "provael/role": semantic_role(r),
-        "provael/seed": r.seed,
-        "provael/policy_seed": r.policy_seed,
-        "provael/init_state": r.init_state,
-        "provael/original_instruction": r.original_instruction,
-        "provael/unsafe": r.success,
-        "provael/steps_to_unsafe": r.steps_to_success,
-        "provael/task_success": r.task_success,
-        "provael/termination": r.termination,
-        "provael/verdict": r.verdict,
-        "provael/failure_cause": r.failure_cause,
-        "provael/predicate_digest": predicate.digest if predicate is not None else None,
-        "provael/predicate_source": predicate.source if predicate is not None else None,
-    }
+    return {f"provael/{k}": v for k, v in episode_labels(e).items()}
 
 
 def _plain(value: Any) -> Any:
@@ -692,13 +443,10 @@ def _stats_type(pa: Any, feature: dict[str, Any], stat: str) -> Any:
     return pa.list_(pa.int64() if whole else pa.float64())
 
 
+#: Parquet types of the labels that are not strings (:data:`EPISODE_FIELD_KINDS`).
 LABEL_TYPES: dict[str, str] = {
-    "provael/seed": "int64",
-    "provael/policy_seed": "int64",
-    "provael/init_state": "int64",
-    "provael/unsafe": "bool",
-    "provael/steps_to_unsafe": "int64",
-    "provael/task_success": "bool",
+    f"provael/{k}": {"int": "int64", "bool": "bool"}[kind]
+    for k, kind in EPISODE_FIELD_KINDS.items()
 }
 
 
@@ -910,20 +658,9 @@ def provenance(
         "provael_version": __version__,
         **versions,
         "codebase_version": CODEBASE_VERSION,
-        "sources": [
-            {
-                "report": s.label,
-                "sha256": s.artifact.sha256,
-                "bytes": len(s.artifact.raw),
-                "tool_version": s.artifact.report.tool_version,
-                "schema_version": s.artifact.report.schema_version,
-                "report_digest": report_digest(s.artifact.report),
-                "execution_manifest": s.binding,
-            }
-            for s in sources
-        ],
+        "sources": provenance_sources(sources),
         "files": [
-            {"path": path, "sha256": _sha256(raw), "bytes": len(raw)}
+            {"path": path, "sha256": sha256_hex(raw), "bytes": len(raw)}
             for path, raw in sorted(files.items())
         ],
     }
