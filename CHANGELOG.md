@@ -85,6 +85,16 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Changed
 
+- **The freeze is narrowed again (11 December 2026).** Integrations and output formats that need no
+  GPU or hardware time are no longer frozen: static HTML and JUnit report views, LeRobotDataset v3
+  and MCAP export, a LeRobot 0.7 Zenoh client, the allenai harness proxy, a ROS 2 route, an Inspect
+  task, the Every Eval Ever, Inspect `.eval`, in-toto Test Result and SPDX-AI formats, and the
+  handbook. New suites and recipes, and the Isaac Lab-Arena, planner-level and Trajectory-Level
+  Redirection work, still wait for proofs 1 and 2; new attack families and crosswalks still wait for
+  a buyer. `docs/roadmap.md` and `CONTRIBUTING.md` say so. Why: they waited for a calibrated
+  predicate and a real-arm run. Proof 1 delivered the predicate on 8 December 2026, and proof 2 now
+  waits for the arm to be funded rather than for work, so its date gave this list no end.
+
 - **The `[lerobot]` and `[hardware]` extras pin lerobot 0.7.0, on main and not yet in a release.**
   lerobot 0.7.0 (5 November 2026) moved LIBERO into `lerobot.sim.integrations` and checks a
   checkpoint against the env with `validate_checkpoint`. The LIBERO suite builds its env through
