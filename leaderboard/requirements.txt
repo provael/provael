@@ -1,6 +1,9 @@
 # Hugging Face Space (Gradio) dependencies for the Provael ASR leaderboard.
 # Viewing renders committed results/*.json — no GPU, no model, no provael install needed.
 # Submission opens a PR to the requests dataset via huggingface_hub (needs HF_TOKEN on the Space).
-# gradio is also provided by the Space SDK (sdk_version in README.md).
-gradio>=5.50.0
+# gradio is also provided by the Space SDK (sdk_version in README.md), and the floor below is that
+# version: a scanner reads a lower bound as the version installed (osv-scanner, which OpenSSF
+# Scorecard runs, reads >=5.50.0 as 5.50.0; OSV lists seven advisories for it and none for 6.23.1).
+# tests/test_space_card.py holds the floor to sdk_version.
+gradio>=6.23.1
 huggingface_hub>=0.36.2
