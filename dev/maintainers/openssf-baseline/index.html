@@ -3432,10 +3432,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-would-close-the-two-partial-rows" class="md-nav__link">
+  <a href="#what-would-close-the-partial-row" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What would close the two partial rows
+        What would close the partial row
       
     </span>
   </a>
@@ -3811,10 +3811,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-would-close-the-two-partial-rows" class="md-nav__link">
+  <a href="#what-would-close-the-partial-row" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What would close the two partial rows
+        What would close the partial row
       
     </span>
   </a>
@@ -3853,7 +3853,8 @@ each one; read the source for the exact text.</p>
 <p><strong>How the evidence was gathered.</strong> On 6 December 2026, from a checkout of <code>main</code>, with read-only
 <code>gh api</code> calls made as the organisation's owner for the settings that live in GitHub rather than
 in the repository. A row that depends on such a setting names the call, so it can be re-run.</p>
-<p><strong>Result: 22 met, 2 partly met, 0 not met</strong> (OSPS-VM-02.01 moved to met on 9 December 2026).</p>
+<p><strong>Result: 23 met, 1 partly met, 0 not met</strong> (OSPS-VM-02.01 moved to met on 9 December 2026,
+OSPS-AC-01.01 on 10 December 2026).</p>
 <table>
 <thead>
 <tr>
@@ -3867,8 +3868,8 @@ in the repository. A row that depends on such a setting names the call, so it ca
 <tr>
 <td>OSPS-AC-01.01</td>
 <td>Multi-factor authentication for anyone who can read or change sensitive resources</td>
-<td><strong>partly</strong></td>
-<td>The organisation's only member has 2FA on (<code>gh api user</code>: <code>two_factor_authentication: true</code>). The organisation does not <em>require</em> it (<code>gh api orgs/provael</code>: <code>two_factor_requirement_enabled: false</code>), so a future member could join without it</td>
+<td>met</td>
+<td>The organisation requires 2FA since 10 December 2026 (<code>gh api orgs/provael</code>: <code>two_factor_requirement_enabled: true</code>), so no member can hold access without it. Its only member had 2FA on before that (<code>gh api user</code>: <code>two_factor_authentication: true</code>)</td>
 </tr>
 <tr>
 <td>OSPS-AC-02.01</td>
@@ -4010,11 +4011,9 @@ in the repository. A row that depends on such a setting names the call, so it ca
 </tr>
 </tbody>
 </table>
-<h2 id="what-would-close-the-two-partial-rows">What would close the two partial rows</h2>
-<p>Each is the maintainer's decision; none is made by this page.</p>
+<h2 id="what-would-close-the-partial-row">What would close the partial row</h2>
+<p>It is the maintainer's decision; this page does not make it.</p>
 <ul>
-<li><strong>OSPS-AC-01.01:</strong> turn on <em>Require two-factor authentication</em> in the organisation's settings.
-  With one member who already uses 2FA, nobody loses access.</li>
 <li><strong>OSPS-QA-05.02:</strong> decide whether the built PDFs and the recordings stay in git. The PDFs can be
   rebuilt from their sources and attached to a release instead. <code>results/rfm_submission_2026-11/</code>
   already records a <code>SHA256SUMS</code> and the <code>compose.json</code> its videos were made from. The clip
