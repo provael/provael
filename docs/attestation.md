@@ -201,6 +201,8 @@ adapter cannot resolve a part it records `null`, never a guess; the scaffolding 
 records nothing because it cannot see what its server runs. `onnx` (also new in 0.49.0)
 records the `.onnx` file's sha256 as `weights_digest` (`null` when its
 weights sit in external-data files) and its sidecar's digest as `preprocessor_digest`.
+`lerobot-server` (on main, not yet in a release) records nothing, for `remote`'s reason: the
+artifact identity its server reports is the server's own word.
 
 ### A bound predicate is signed over as a different thing (schema 7)
 

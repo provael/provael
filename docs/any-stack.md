@@ -67,6 +67,11 @@ inputs and its action chunk, then answers each observation request (frames, stat
 with an action chunk. Everything is msgpack, and arrays use openpi's msgpack-numpy map, so the
 server needs a msgpack library and a WebSocket library and nothing from Provael.
 
+If your checkpoint is already served by LeRobot 0.7's own `lerobot-policy-server`, there is
+nothing to write: `--policy lerobot-server` speaks LeRobot's remote-inference protocol over Zenoh
+(on main, not yet in a release, and declared scaffolding, never run against a real policy;
+[LeRobot's policy server](lerobot-policy-server.md)).
+
 The detail most likely to trip a port: the four keys of an array map (`__ndarray__`, `data`,
 `dtype`, `shape`) are msgpack **bin** values, not str. In most msgpack libraries that means
 writing the key as a byte string. Every other key is str.
@@ -157,6 +162,8 @@ pre-commit hook) run the same CLI, whatever language the repository they run in 
   is one draw, recorded as `policy_seed: null`.
 - **No measured result through `onnx`**, which is scaffolding for the same reason, and no ONNX
   Runtime in the container image.
+- **No measured result through `lerobot-server`** either, and no Zenoh binding in the container
+  image.
 - **No client for a ZeroMQ inference server**, of the kind vla.cpp-style C++ runtimes expose. A
   policy served from another process speaks the policy server protocol (section 2), or is exported
   and run as an ONNX graph (section 3).

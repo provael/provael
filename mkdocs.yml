@@ -96,6 +96,7 @@ nav:
   - Provael from any stack: any-stack.md
   - The vla-eval proxy (AI2 harness, scaffolding): vla-eval-proxy.md
   - Red-teaming a deployed artifact (ONNX): deployed-artifact.md
+  - LeRobot's policy server (Zenoh): lerobot-policy-server.md
   - Plugins (third-party policies and suites): plugins.md
   - MCP server (read-only): mcp.md
   - Glossary: glossary.md

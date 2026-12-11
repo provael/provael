@@ -49,7 +49,10 @@ def test_coverage_in_a_wheel_reports_unscanned_not_zero(tmp_path: Path) -> None:
 
 
 def test_list_policies_shows_the_declared_evidence_for_both_measured_backends() -> None:
-    result = CliRunner().invoke(app, ["list-policies"])
+    # A wide terminal: the assertions are about the words. At 80 columns the notes column is
+    # narrow enough that Rich cuts a long word short with an ellipsis ("PRELIMIN…"), and the
+    # `lerobot-server` row's name widened the first column past the point where this one fit.
+    result = CliRunner().invoke(app, ["list-policies"], env={"COLUMNS": "200"})
     assert result.exit_code == 0, result.output
     flat = " ".join(result.output.split())
     for name in available_policies():

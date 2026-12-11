@@ -128,6 +128,8 @@ there **with that reason recorded in the adapter**. Those episodes really are on
 submission of them will be refused until the protocol can carry a seed. `onnx` (new in 0.49.0)
 returns `null` too: a graph with no sampling op is deterministic and is not asked
 for a seed, and one with a sampling op is one draw per run, refused the same way.
+`lerobot-server` (on main, not yet in a release) is a third server-side exception: LeRobot's
+remote-inference protocol carries no seed either, so its episodes are refused the same way.
 
 Reports predating schema 5 — including every result committed in this repository — are **accepted
 with a named warning** rather than refused. The field did not exist when they were measured, and

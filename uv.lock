@@ -875,6 +875,22 @@ wheels = [
 ]
 
 [[package]]
+name = "eclipse-zenoh"
+version = "1.10.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c4/6d/1a71883d4d515a4c30a702ec14dc86150ed5dfb1315b7a2ecfb740f053cb/eclipse_zenoh-1.10.2.tar.gz", hash = "sha256:a338f4d1a0a736cbae4e1f5becdd2e81a6a2e5934ffa8a4b1436cf0fbac7fb2e", size = 170193, upload-time = "2026-10-28T12:32:40.289Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/33/83/c5b27e3ad43841c7f2236e89ca42cd618731da649f7f3f9d743769295f3b/eclipse_zenoh-1.10.2-cp39-abi3-linux_armv6l.whl", hash = "sha256:21f1fe4016f2b508193d3a50b00621d084ac351db0e390211eae87a77a0dec6a", size = 10908371, upload-time = "2026-10-28T12:32:24.434Z" },
+    { url = "https://files.pythonhosted.org/packages/32/5b/2ea4d1763458f649efe8da780d800be2ca3bf977532d1c6d8b914df78192/eclipse_zenoh-1.10.2-cp39-abi3-macosx_10_12_x86_64.macosx_11_0_arm64.macosx_10_12_universal2.whl", hash = "sha256:e7903cb5d8a28e0056c10e0bc872e07ca6e11463b41013c3bdf05fb586f0c768", size = 19256165, upload-time = "2026-10-28T12:32:26.629Z" },
+    { url = "https://files.pythonhosted.org/packages/9e/eb/c92b2d55f08a32cd68db820f94ced2c4083567aa0dee05a51243340ac0ac/eclipse_zenoh-1.10.2-cp39-abi3-macosx_10_12_x86_64.whl", hash = "sha256:a1a36b27671a2a1bd958248c6adfb1ca13456f7de1865d9669f50f0b0e85e602", size = 9870819, upload-time = "2026-10-28T12:32:28.659Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/7d/49ca3a5f5385ceedf15336a60a56b4c72eee744748ea35e232022650355b/eclipse_zenoh-1.10.2-cp39-abi3-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:39ab8569449bd655ae8a4ae99422303b5c09a515df38d90135387854baccf796", size = 10758400, upload-time = "2026-10-28T12:32:30.595Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/1d/f78e91f24e4017adeacbb6b0f4c29c4f380e6320f301f95256f6eaa711d0/eclipse_zenoh-1.10.2-cp39-abi3-manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:945e6df323befcea5b8dc281e5493d4fec192c2bb6ab1d9e91bcaf13632235be", size = 11719767, upload-time = "2026-10-28T12:32:32.489Z" },
+    { url = "https://files.pythonhosted.org/packages/8c/cb/f8fe2e8a8cc4129797667429484bf978c9821aca4efe25f5f7b30f7c0fae/eclipse_zenoh-1.10.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:cd3c922c9f018568f9c7c8747f1aad81b646f5d8e98cc24bfa4aa160f35cdb96", size = 10324413, upload-time = "2026-10-28T12:32:34.586Z" },
+    { url = "https://files.pythonhosted.org/packages/d7/77/109bfe0339b16e81fe2f3428dc6098c4d4e7586a2a317b1e91f190a4c023/eclipse_zenoh-1.10.2-cp39-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:d732e89381c1ad28ee587ad11da4ed2d8b12d985f32d0485658c81b125f4ef9b", size = 10859406, upload-time = "2026-10-28T12:32:36.414Z" },
+    { url = "https://files.pythonhosted.org/packages/a4/bb/0e1585315a8e27e0496d6576e02c71652393371b8eba89864bc302904b4d/eclipse_zenoh-1.10.2-cp39-abi3-win_amd64.whl", hash = "sha256:545fd22a684b7023423e3a85c17b615a0a7a791344bbc7aade67e121e78ca2d5", size = 9140335, upload-time = "2026-10-28T12:32:38.585Z" },
+]
+
+[[package]]
 name = "egl-probe"
 version = "1.0.2"
 source = { registry = "https://pypi.org/simple" }
@@ -3145,6 +3161,10 @@ lerobot = [
     { name = "imageio", extra = ["ffmpeg"], marker = "extra == 'extra-7-provael-lerobot' or (extra == 'extra-7-provael-hardware' and extra == 'extra-7-provael-openpi')" },
     { name = "lerobot", extra = ["libero", "smolvla"], marker = "extra == 'extra-7-provael-lerobot' or (extra == 'extra-7-provael-hardware' and extra == 'extra-7-provael-openpi')" },
 ]
+lerobot-server = [
+    { name = "eclipse-zenoh" },
+    { name = "msgpack" },
+]
 mcp = [
     { name = "mcp" },
 ]
@@ -3196,12 +3216,14 @@ requires-dist = [
     { name = "accelerate", marker = "extra == 'openvla'" },
     { name = "cryptography", marker = "extra == 'attest'", specifier = ">=50" },
     { name = "cryptography", marker = "extra == 'hosted'", specifier = ">=50" },
+    { name = "eclipse-zenoh", marker = "extra == 'lerobot-server'", specifier = ">=1.9.0,<1.11.0" },
     { name = "fastapi", marker = "extra == 'hosted'", specifier = ">=0.110" },
     { name = "imageio", extras = ["ffmpeg"], marker = "extra == 'hardware'", specifier = ">=2.34.0,<3.0.0" },
     { name = "imageio", extras = ["ffmpeg"], marker = "extra == 'lerobot'", specifier = ">=2.34.0,<3.0.0" },
     { name = "lerobot", extras = ["feetech", "hardware", "libero", "smolvla"], marker = "extra == 'hardware'", specifier = "==0.7.0" },
     { name = "lerobot", extras = ["libero", "smolvla"], marker = "extra == 'lerobot'", specifier = "==0.7.0" },
     { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.3" },
+    { name = "msgpack", marker = "extra == 'lerobot-server'", specifier = ">=1.1.0,<2.0.0" },
     { name = "msgpack", marker = "extra == 'remote'", specifier = ">=1.0.5" },
     { name = "numpy" },
     { name = "onnxruntime", marker = "extra == 'onnx'", specifier = ">=1.32" },
@@ -3220,7 +3242,7 @@ requires-dist = [
     { name = "uvicorn", marker = "extra == 'hosted'", specifier = ">=0.27" },
     { name = "websockets", marker = "extra == 'remote'", specifier = ">=15.0" },
 ]
-provides-extras = ["attest", "dataset", "hardware", "hosted", "lerobot", "mcp", "onnx", "openpi", "openvla", "remote"]
+provides-extras = ["attest", "dataset", "hardware", "hosted", "lerobot", "lerobot-server", "mcp", "onnx", "openpi", "openvla", "remote"]
 
 [package.metadata.requires-dev]
 dev = [

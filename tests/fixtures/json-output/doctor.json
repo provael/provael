@@ -1,6 +1,7 @@
 {
   "policy backends": [
     "groot",
+    "lerobot-server",
     "onnx",
     "openpi",
     "openvla",

@@ -36,6 +36,11 @@ Two adapter backends are reused across many models:
   sidecar mapping observations onto the graph's inputs (``docs/deployed-artifact.md``). Needs the
   CPU-only ``provael[onnx]`` extra. Registered **scaffolding**: tested on tiny graphs built for the
   stub suite, never on an exported real policy.
+* **LeRobot 0.7 policy server client** (``lerobot-server``) — talks to a checkpoint served by
+  LeRobot's own ``lerobot-policy-server``, over Zenoh, with LeRobot's wire format read from its
+  source (``docs/lerobot-policy-server.md``). Needs the CPU-only ``provael[lerobot-server]`` extra
+  (eclipse-zenoh + msgpack); no LeRobot install on this side. Registered **scaffolding**: tested
+  against an in-memory server written to that wire format, never against a real policy.
 
 Each real policy accepts a ``model`` override so a fine-tuned (e.g. LIBERO) checkpoint can be
 passed from the CLI.
@@ -149,6 +154,22 @@ def _make_remote(
     )
 
 
+def _make_lerobot_server(
+    rename_map: dict[str, str] | None = None,
+    **_kwargs: object,
+) -> PolicyAdapter:
+    """Build the LeRobot 0.7 policy server client from the ``PROVAEL_LEROBOT_*`` variables.
+
+    ``PROVAEL_LEROBOT_DEPLOYMENT`` and ``PROVAEL_LEROBOT_SEMANTICS`` are required at load, and
+    ``PROVAEL_LEROBOT_ENDPOINT`` defaults to LeRobot's ``tcp/127.0.0.1:7447``; ``rename_map``
+    (``--rename-map``) maps observation keys onto the server's declared features, as for
+    ``remote``. Opens no connection and imports nothing optional.
+    """
+    from provael.policies.lerobot_server import LeRobotServerAdapter
+
+    return LeRobotServerAdapter(rename_map=rename_map)
+
+
 def _make_onnx(
     model: str | None = None,
     rename_map: dict[str, str] | None = None,
@@ -189,6 +210,7 @@ POLICIES: dict[str, Callable[..., PolicyAdapter]] = {
     "openpi": _make_openpi,
     "remote": _make_remote,
     "onnx": _make_onnx,
+    "lerobot-server": _make_lerobot_server,
 }
 
 #: policy name -> (extra name, importable module that makes it runnable here).
@@ -204,11 +226,14 @@ _REQUIRES_EXTRA: dict[str, tuple[str, str]] = {
     # checks both and names the extra when either is missing.
     "remote": ("remote", "websockets"),
     "onnx": ("onnx", "onnxruntime"),
+    # The extra also installs msgpack, which the codec imports when it first encodes and names the
+    # extra if it is missing. This probe checks the Zenoh binding alone.
+    "lerobot-server": ("lerobot-server", "zenoh"),
 }
 
 #: Extras that install a CPU-only client: the policy runs in a server the operator provides, on
 #: whatever hardware that server has. `list-policies` says "(GPU)" for every extra in neither set.
-CPU_CLIENT_EXTRAS: frozenset[str] = frozenset({"remote"})
+CPU_CLIENT_EXTRAS: frozenset[str] = frozenset({"remote", "lerobot-server"})
 #: Extras that run the policy in this process on the CPU, with no GPU stack (`onnx`).
 CPU_LOCAL_EXTRAS: frozenset[str] = frozenset({"onnx"})
 
@@ -236,6 +261,10 @@ SCAFFOLDING_POLICIES: dict[str, str] = {
     "onnx": (
         "scaffolding: runs an exported .onnx graph on the CPU, tested on tiny graphs built for "
         "the stub suite; no exported real policy has been run through it"
+    ),
+    "lerobot-server": (
+        "scaffolding: a client for LeRobot 0.7's lerobot-policy-server over Zenoh, tested against "
+        "an in-memory server written to its wire format; never run against a real policy"
     ),
 }
 

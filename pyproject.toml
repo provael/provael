@@ -148,6 +148,14 @@ remote = ["msgpack>=1.0.5", "websockets>=15.0"]
 # protobuf's is onnxruntime's own. onnxruntime publishes macOS wheels for arm64 only, so an Intel
 # Mac cannot install this extra.
 onnx = ["onnxruntime>=1.32", "protobuf>=4.25.8"]
+# A client for LeRobot 0.7's own policy server, `lerobot-policy-server` (`--policy lerobot-server`,
+# docs/lerobot-policy-server.md), over Zenoh. eclipse-zenoh (EPL-2.0 OR Apache-2.0) is the Zenoh
+# binding, one abi3 wheel per platform with no Python dependencies; msgpack is the codec. Both ranges
+# are LeRobot's own `remote` extra (pyproject.toml at v0.7.1), so the client gets the Zenoh range
+# LeRobot's server is built against. No lerobot, no torch: the wire format is Provael's
+# transcription, so the extra installs beside [lerobot] and beside [openpi]. Never pulled by the
+# default install or by CI's test jobs.
+lerobot-server = ["eclipse-zenoh>=1.9.0,<1.11.0", "msgpack>=1.1.0,<2.0.0"]
 # Cryptographic signing/verification for `provael attest`. Kept OUT of the default install so the
 # free core stays 6 light deps; `attest` prints a clear install hint when it is missing. The dev
 # group also pulls it so CI exercises the real Ed25519 sign/verify path (pure CPU, deterministic).
@@ -347,6 +355,9 @@ module = [
     # The [onnx] extra, imported lazily by provael.policies.onnx_adapter. Neither onnxruntime nor
     # protobuf ships type information (protobuf's stubs are the separate types-protobuf).
     "onnxruntime.*", "google.protobuf.*",
+    # The [lerobot-server] extra, imported lazily by provael.policies.lerobot_server_protocol. It
+    # is never installed in CI, so mypy must not fail on it there.
+    "zenoh",
     # Episode video (provael.video) writes MP4 through imageio's ffmpeg plugin, lazily; both ship
     # with the [lerobot] extra and neither with the CPU core.
     "imageio.*",
