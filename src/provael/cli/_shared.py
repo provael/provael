@@ -100,6 +100,25 @@ class OutputFormat(StrEnum):
     test_report = "test-report"
 
 
+class ReportFormat(StrEnum):
+    """``report --format``: every :class:`OutputFormat`, and two views only ``report`` renders.
+
+    ``junit`` (the release gate's checks as JUnit XML) and ``html`` (``report.md`` as one page)
+    are views of a finished run, so ``attack --format`` does not offer them rather than accept a
+    format it would not write. ``tests/test_junit.py`` holds this list to :class:`OutputFormat`'s.
+    """
+
+    table = "table"
+    sarif = "sarif"
+    compliance = "compliance"
+    scorecard = "scorecard"
+    oscal = "oscal"
+    mlbom = "mlbom"
+    test_report = "test-report"
+    junit = "junit"
+    html = "html"
+
+
 class ExportFormat(StrEnum):
     """Evidence-graph export formats for ``provael export``."""
 

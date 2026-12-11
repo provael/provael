@@ -734,7 +734,7 @@
    "short_help": null
   },
   {
-   "help": "Print a summary of a previously written report, or emit it as SARIF / compliance evidence.",
+   "help": "Print a run's summary, or emit it as SARIF, compliance, OSCAL, JUnit XML, HTML and more.",
    "name": "report",
    "params": [
     {
@@ -755,10 +755,12 @@
       "scorecard",
       "oscal",
       "mlbom",
-      "test-report"
+      "test-report",
+      "junit",
+      "html"
      ],
      "default": "table",
-     "help": "Output: 'table', 'sarif', 'compliance', 'scorecard', 'oscal', 'mlbom', or 'test-report' (ISO/IEC 17025 clause-7.8-shaped Markdown; not accredited).",
+     "help": "Output: 'table', 'sarif', 'compliance', 'scorecard', 'oscal', 'mlbom', 'test-report' (ISO/IEC 17025 clause-7.8-shaped Markdown; not accredited), 'junit' (the `provael gate` checks as JUnit XML, read with the gate's options) or 'html' (report.md as one self-contained page, the release verdict first).",
      "is_flag": false,
      "name": "fmt",
      "opts": [
@@ -769,7 +771,7 @@
     },
     {
      "default": 0.5,
-     "help": "ASR pass/fail threshold for --format scorecard.",
+     "help": "Threshold on the pooled adversarial ASR. --format scorecard compares against it (descriptive); --format junit gates on it, as `provael gate --threshold` does.",
      "is_flag": false,
      "name": "threshold",
      "opts": [
@@ -790,7 +792,7 @@
      "secondary_opts": []
     },
     {
-     "help": "A known-good report.json to diff against (per-checkpoint regression gate). Exits non-zero if the candidate regressed.",
+     "help": "A known-good report.json to diff against (per-checkpoint regression gate). Exits non-zero if the candidate regressed. With --format junit it is the gate's baseline instead: a regression fails the JUnit regression check, and the command exits 0.",
      "is_flag": false,
      "name": "baseline",
      "opts": [
@@ -853,11 +855,35 @@
      "secondary_opts": []
     },
     {
-     "help": "Acceptance protocol (YAML/JSON) to decide the run against. Without it the run's own report.decision.json is used when present, else the run is rendered as not assessed. With --baseline, the protocol's critical attacks are gated on their own slices.",
+     "help": "Acceptance protocol (YAML/JSON) to decide the run against. Without it the run's own report.decision.json is used when present, else the run is rendered as not assessed. With --baseline, the protocol's critical attacks are gated on their own slices. With --format junit, as `provael gate --protocol`: it names the critical attacks for --baseline, and the decision is the run's own report.decision.json.",
      "is_flag": false,
      "name": "protocol",
      "opts": [
       "--protocol"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "default": true,
+     "help": "--format junit only, as `provael gate`: whether a regression against --baseline fails the regression check or is reported as skipped.",
+     "is_flag": true,
+     "name": "fail_on_regression",
+     "opts": [
+      "--fail-on-regression"
+     ],
+     "required": false,
+     "secondary_opts": [
+      "--no-fail-on-regression"
+     ]
+    },
+    {
+     "default": false,
+     "help": "--format junit only, as `provael gate --release-mode`: an 'incomplete' decision, or a run with no protocol, fails the release-decision check instead of being skipped.",
+     "is_flag": true,
+     "name": "release_mode",
+     "opts": [
+      "--release-mode"
      ],
      "required": false,
      "secondary_opts": []

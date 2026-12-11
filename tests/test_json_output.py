@@ -172,6 +172,8 @@ SWEEP: list[tuple[str, str, list[str]]] = [
     ("report", "--format sarif", ["report", "--in", "{run}", "--format", "sarif"]),
     ("report", "--format sarif", ["report", "--in", "{run}", "--format", "mlbom"]),
     ("report", "--format scorecard", ["report", "--in", "{run}", "--format", "scorecard"]),
+    ("report", "--format scorecard", ["report", "--in", "{run}", "--format", "junit"]),
+    ("report", "--format scorecard", ["report", "--in", "{run}", "--format", "html"]),
     ("report", "--out", ["report", "--in", "{run}", "--format", "oscal",
                          "--out", "{root}/r.oscal.json"]),
     ("report", "--baseline", ["report", "--in", "{run}", "--baseline", "{base}"]),

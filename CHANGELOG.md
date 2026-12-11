@@ -63,6 +63,31 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   byte-bound files. No schema's bytes or `$id` change. Why: each `$id` is a URL on `main`, and
   nothing stopped the file behind a pinned one from changing (support policy, rule 6).
 
+- **`report --format junit` and `report --format html`: two views of a finished run.** `junit`
+  writes `provael gate`'s rule as JUnit XML, three test cases (`adversarial-asr`, `regression`,
+  `release-decision`) read with the gate's own options, which `report` now takes (`--release-mode`,
+  `--no-fail-on-regression`; `--threshold` now defaults to the gate's 0.5 from `provael.gate`, the
+  same value). A case fails exactly where the gate reports a failure, with the gate's sentence:
+  `provael.gate.evaluate_checks` returns each check's errors and notes, `evaluate` concatenates
+  them, and the JUnit writer reads the same three, so the messages are written in one place.
+  `tests/test_junit.py` runs every case of `tests/test_gate.py`, and twelve option sets over stub
+  runs end to end, through both. Nothing measured is a failure, a check with nothing to judge is
+  `<skipped>` with its reason, the arms are output and never test cases, and the typed verdict, its
+  criteria and the evidence state are `<properties>`. No timestamp, duration or host name; a
+  character XML cannot hold is written as a visible escape. `html` is `to_markdown`'s text rendered
+  as one page, led by the release verdict as a word: no script, no external request, an inline
+  stylesheet, one `<h1>`, captioned tables with scoped headers, text contrast of 4.5:1 or more
+  (computed by a test), a print stylesheet, a wide table scrolling in its own region; no WCAG audit
+  runs in CI. A link only where `report.md` writes one, a Top-10 id to its own entry, matched on target and
+  text together (a prefix check let `../` in an instruction link off the repository).
+  `tests/test_report_html.py` holds the page's words to `report.md`'s, in order, on every committed
+  run. Both are byte-deterministic, travel in the `--json` envelope as `content`, and are documented
+  in `docs/ci-reports.md` with GitLab, Azure Pipelines and Jenkins examples. `examples/ci/` is
+  unchanged: its templates install 0.50.0, which has neither format. Why: GitLab, Azure DevOps,
+  Jenkins, CircleCI and the GitHub JUnit reporters render JUnit and none reads `report.json`, so a
+  gate failure was a line in a job log; and a reviewer without the CLI had `report.md` as raw
+  Markdown.
+
 - **Example policy servers in Go and Rust, checked in CI.** `examples/remote-policy/go/` and
   `examples/remote-policy/rust/` port `stub_server.py`, one source file each: Go on
   `coder/websocket` and `tinylib/msgp`, pinned by `go.mod` and `go.sum`, and Rust on `tungstenite`

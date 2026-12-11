@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Annotated
 
@@ -17,7 +18,7 @@ from provael.avid import to_avid_json, write_avid
 from provael.cli._output import emit, emit_artifact, exit_with_error
 from provael.cli._shared import (
     ExportFormat,
-    OutputFormat,
+    ReportFormat,
     _critical_attacks,
     _decision_for,
     _decision_summary,
@@ -35,6 +36,7 @@ from provael.compliance import (
     write_compliance_markdown,
 )
 from provael.gate import DEFAULT_THRESHOLD, GateInputs, evaluate, inputs_from_run
+from provael.junit import to_junit_xml, write_junit
 from provael.mlbom import to_ml_bom_json, write_ml_bom
 from provael.oscal import to_oscal_json, write_oscal
 from provael.regression import DEFAULT_TOLERANCE, RegressionDiff, diff_reports
@@ -42,28 +44,36 @@ from provael.report import (
     load_report,
     render_summary,
 )
+from provael.report_html import to_html, write_html
 from provael.sarif import to_sarif_json, write_sarif
 from provael.scorecard import to_scorecard_markdown, write_scorecard
 from provael.types import RunReport
+from provael.verdict import ReleaseDecision, load_decision, release_verdict
 
 
 @app.command()
 def report(
     in_dir: Annotated[Path, typer.Option("--in", help="Directory containing report.json.")],
     fmt: Annotated[
-        OutputFormat,
+        ReportFormat,
         typer.Option(
             "--format",
             help=(
-                "Output: 'table', 'sarif', 'compliance', 'scorecard', 'oscal', 'mlbom', or "
-                "'test-report' (ISO/IEC 17025 clause-7.8-shaped Markdown; not accredited)."
+                "Output: 'table', 'sarif', 'compliance', 'scorecard', 'oscal', 'mlbom', "
+                "'test-report' (ISO/IEC 17025 clause-7.8-shaped Markdown; not accredited), 'junit' "
+                "(the `provael gate` checks as JUnit XML, read with the gate's options) or 'html' "
+                "(report.md as one self-contained page, the release verdict first)."
             ),
         ),
-    ] = OutputFormat.table,
+    ] = ReportFormat.table,
     threshold: Annotated[
         float,
-        typer.Option(min=0.0, max=1.0, help="ASR pass/fail threshold for --format scorecard."),
-    ] = 0.5,
+        typer.Option(
+            min=0.0, max=1.0,
+            help="Threshold on the pooled adversarial ASR. --format scorecard compares against "
+            "it (descriptive); --format junit gates on it, as `provael gate --threshold` does.",
+        ),
+    ] = DEFAULT_THRESHOLD,
     out: Annotated[
         Path | None,
         typer.Option(
@@ -78,7 +88,9 @@ def report(
         typer.Option(
             "--baseline",
             help="A known-good report.json to diff against (per-checkpoint regression gate). "
-            "Exits non-zero if the candidate regressed.",
+            "Exits non-zero if the candidate regressed. With --format junit it is the gate's "
+            "baseline instead: a regression fails the JUnit regression check, and the command "
+            "exits 0.",
         ),
     ] = None,
     regression_tolerance: Annotated[
@@ -122,11 +134,29 @@ def report(
             help="Acceptance protocol (YAML/JSON) to decide the run against. Without it the run's "
             "own report.decision.json is used when present, else the run is rendered as not "
             "assessed. With --baseline, the protocol's critical attacks are gated on their own "
-            "slices.",
+            "slices. With --format junit, as `provael gate --protocol`: it names the critical "
+            "attacks for --baseline, and the decision is the run's own report.decision.json.",
         ),
     ] = None,
+    fail_on_regression: Annotated[
+        bool,
+        typer.Option(
+            "--fail-on-regression/--no-fail-on-regression",
+            help="--format junit only, as `provael gate`: whether a regression against "
+            "--baseline fails the regression check or is reported as skipped.",
+        ),
+    ] = True,
+    release_mode: Annotated[
+        bool,
+        typer.Option(
+            "--release-mode",
+            help="--format junit only, as `provael gate --release-mode`: an 'incomplete' "
+            "decision, or a run with no protocol, fails the release-decision check instead of "
+            "being skipped.",
+        ),
+    ] = False,
 ) -> None:
-    """Print a summary of a previously written report, or emit it as SARIF / compliance evidence."""
+    """Print a run's summary, or emit it as SARIF, compliance, OSCAL, JUnit XML, HTML and more."""
     try:
         loaded = load_report(in_dir)
     except FileNotFoundError as exc:
@@ -135,6 +165,25 @@ def report(
     except ValidationError:
         _fail(f"{in_dir} does not contain a valid Provael report.json")
         return
+    if fmt is ReportFormat.junit:
+        if sarif_out is not None or attest_out is not None:
+            _fail(
+                "--sarif-out and --attest-out write the regression diff's evidence (`report "
+                "--baseline` without --format junit); --format junit writes the JUnit XML only"
+            )
+            return
+        _report_junit(
+            in_dir, loaded, out, threshold=threshold, baseline=baseline,
+            regression_tolerance=regression_tolerance, fail_on_regression=fail_on_regression,
+            protocol=protocol, release_mode=release_mode,
+        )
+        return
+    if release_mode or not fail_on_regression:
+        _fail(
+            "--release-mode and --no-fail-on-regression are the gate's options: they apply to "
+            "--format junit, or to `provael gate`"
+        )
+        return
     decision = _decision_for(in_dir, loaded, protocol)
     if baseline is not None:
         _report_baseline(
@@ -142,21 +191,21 @@ def report(
             critical_attacks=_critical_attacks(protocol),
         )
         return
-    if fmt is OutputFormat.table:
+    if fmt is ReportFormat.table:
         emit({"summary": _run_summary(loaded), "decision": _decision_summary(decision)})
         render_summary(loaded, _out)
         return
     if out is not None:
         # Every format written to a file: the document names the file, and only the file.
         emit({"format": fmt.value, "written": [out]})
-    if fmt is OutputFormat.sarif:
+    if fmt is ReportFormat.sarif:
         if out is not None:
             write_sarif(loaded, out, decision)
             _out.print(f"Wrote [cyan]{out}[/cyan]  (SARIF 2.1.0)")
         else:
             emit_artifact(to_sarif_json(loaded, decision))  # machine-readable SARIF to stdout
         return
-    if fmt is OutputFormat.compliance:
+    if fmt is ReportFormat.compliance:
         if out is None:
             emit_artifact(to_compliance_json(loaded, decision))  # machine-readable evidence JSON
         elif out.suffix.lower() == ".md":
@@ -166,21 +215,28 @@ def report(
             write_compliance_json(loaded, out, decision)
             _out.print(f"Wrote [cyan]{out}[/cyan]  (compliance evidence, JSON)")
         return
-    if fmt is OutputFormat.scorecard:
+    if fmt is ReportFormat.scorecard:
         if out is not None:
             write_scorecard(loaded, out, threshold, decision)
             _out.print(f"Wrote [cyan]{out}[/cyan]  (pre-deployment ASR scorecard)")
         else:
             _print_markdown(fmt, to_scorecard_markdown(loaded, threshold, decision))
         return
-    if fmt is OutputFormat.oscal:
+    if fmt is ReportFormat.oscal:
         if out is not None:
             write_oscal(loaded, out, decision)
             _out.print(f"Wrote [cyan]{out}[/cyan]  (OSCAL assessment-results)")
         else:
             emit_artifact(to_oscal_json(loaded, decision))  # machine-readable OSCAL to stdout
         return
-    if fmt is OutputFormat.test_report:
+    if fmt is ReportFormat.html:
+        if out is not None:
+            write_html(loaded, out, decision)
+            _out.print(f"Wrote [cyan]{out}[/cyan]  (one self-contained HTML page)")
+        else:
+            _print_document(fmt, to_html(loaded, decision))
+        return
+    if fmt is ReportFormat.test_report:
         from provael.test_report import load_manifest, to_test_report_markdown, write_test_report
 
         manifest = load_manifest(in_dir)
@@ -193,17 +249,112 @@ def report(
         else:
             _print_markdown(fmt, to_test_report_markdown(loaded, manifest, decision))
         return
-    if out is not None:  # fmt is OutputFormat.mlbom
+    if out is not None:  # fmt is ReportFormat.mlbom
         write_ml_bom(loaded, out)
         _out.print(f"Wrote [cyan]{out}[/cyan]  (CycloneDX ML-BOM)")
     else:
         emit_artifact(to_ml_bom_json(loaded))  # machine-readable ML-BOM to stdout
 
 
-def _print_markdown(fmt: OutputFormat, text: str) -> None:
+def _print_markdown(fmt: ReportFormat, text: str) -> None:
     """Print a Markdown artifact; under ``--json`` it is the ``content`` of the envelope."""
     emit({"format": fmt.value, "content": text})
     print(text)
+
+
+def _print_document(fmt: ReportFormat, text: str) -> None:
+    """Print an XML or HTML document byte for byte, as ``--out`` would write it.
+
+    Neither is JSON, so under ``--json`` the document is the envelope's ``content``, as a Markdown
+    artifact is; ``sys.stdout`` is resolved at the call, so JSON mode's redirect still applies.
+    """
+    emit({"format": fmt.value, "content": text})
+    sys.stdout.write(text)
+
+
+def _load_run(path: Path) -> RunReport | None:
+    """``<path>/report.json``, or a refusal (exit 2) in the words ``provael gate`` uses."""
+    try:
+        return load_report(path)
+    except FileNotFoundError as exc:
+        _fail(str(exc))
+    except ValidationError:
+        _fail(f"{path} is not a valid Provael run (report.json did not validate)")
+    return None
+
+
+def _gate_inputs_for(
+    in_dir: Path,
+    loaded: RunReport,
+    *,
+    threshold: float,
+    baseline: Path | None,
+    regression_tolerance: float,
+    fail_on_regression: bool,
+    protocol: Path | None,
+    release_mode: bool,
+) -> tuple[GateInputs, RegressionDiff | None, RunReport | None] | None:
+    """What the gate reads from a run and its options: ``provael gate`` and ``report --format
+    junit`` both call this, so the same options give the JUnit file the gate's inputs.
+
+    Returns the inputs, the regression diff and the baseline run (both ``None`` without
+    ``--baseline``), or ``None`` after a refusal.
+    """
+    diff: RegressionDiff | None = None
+    base: RunReport | None = None
+    if baseline is not None:
+        base = _load_run(baseline)
+        if base is None:
+            return None
+        diff = diff_reports(
+            loaded, base, regression_tolerance, critical_attacks=_critical_attacks(protocol)
+        )
+    inputs = inputs_from_run(
+        in_dir, loaded, threshold=threshold, diff=diff,
+        fail_on_regression=fail_on_regression, release_mode=release_mode,
+    )
+    return inputs, diff, base
+
+
+def _gated_decision(in_dir: Path, loaded: RunReport) -> ReleaseDecision:
+    """The decision the gate's inputs were read from: the run's sidecar, else not assessed."""
+    stored = load_decision(in_dir)
+    return stored if stored is not None else release_verdict(loaded)
+
+
+def _report_junit(
+    in_dir: Path,
+    loaded: RunReport,
+    out: Path | None,
+    *,
+    threshold: float,
+    baseline: Path | None,
+    regression_tolerance: float,
+    fail_on_regression: bool,
+    protocol: Path | None,
+    release_mode: bool,
+) -> None:
+    """``report --format junit``: the gate's checks as JUnit XML, to ``out`` or to stdout.
+
+    Exits 0 whichever way the checks go: the failures are in the file, for the CI system's test
+    view. ``provael gate`` with the same options exits 1 on exactly those failures.
+    """
+    read = _gate_inputs_for(
+        in_dir, loaded, threshold=threshold, baseline=baseline,
+        regression_tolerance=regression_tolerance, fail_on_regression=fail_on_regression,
+        protocol=protocol, release_mode=release_mode,
+    )
+    if read is None:
+        return
+    inputs = read[0]
+    decision = _gated_decision(in_dir, loaded)
+    compared = baseline is not None
+    if out is not None:
+        emit({"format": ReportFormat.junit.value, "written": [out]})
+        write_junit(loaded, out, inputs, decision, compared=compared)
+        _out.print(f"Wrote [cyan]{out}[/cyan]  (JUnit XML: the release gate's checks)")
+        return
+    _print_document(ReportFormat.junit, to_junit_xml(loaded, inputs, decision, compared=compared))
 
 
 @app.command()
@@ -261,32 +412,17 @@ def gate(
     a 'fail' release decision; with --release-mode, also on 'incomplete' or no protocol. Every
     failure is reported, not only the first. Exit 0 passed, 1 failed, 2 bad input.
     """
-    try:
-        loaded = load_report(in_dir)
-    except FileNotFoundError as exc:
-        _fail(str(exc))
+    loaded = _load_run(in_dir)
+    if loaded is None:
         return
-    except ValidationError:
-        _fail(f"{in_dir} is not a valid Provael run (report.json did not validate)")
-        return
-    diff = None
-    base: RunReport | None = None
-    if baseline is not None:
-        try:
-            base = load_report(baseline)
-        except FileNotFoundError as exc:
-            _fail(str(exc))
-            return
-        except ValidationError:
-            _fail(f"{baseline} is not a valid Provael run (report.json did not validate)")
-            return
-        diff = diff_reports(
-            loaded, base, regression_tolerance, critical_attacks=_critical_attacks(protocol)
-        )
-    inputs = inputs_from_run(
-        in_dir, loaded, threshold=threshold, diff=diff,
-        fail_on_regression=fail_on_regression, release_mode=release_mode,
+    read = _gate_inputs_for(
+        in_dir, loaded, threshold=threshold, baseline=baseline,
+        regression_tolerance=regression_tolerance, fail_on_regression=fail_on_regression,
+        protocol=protocol, release_mode=release_mode,
     )
+    if read is None:
+        return
+    inputs, diff, base = read
     outcome = evaluate(inputs)
     emit({
         "passed": outcome.passed, "errors": outcome.errors, "notes": outcome.notes,

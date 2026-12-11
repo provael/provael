@@ -84,6 +84,7 @@ nav:
   - CLI reference: cli.md
   - Automation:
       - Gate a release in CI: ci.md
+      - Test reports and an HTML page: ci-reports.md
       - Exit codes: exit-codes.md
       - JSON output: json-output.md
       - Environment variables: environment.md
