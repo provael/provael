@@ -350,6 +350,21 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   first (for π0.5 it is recorded: see the Amendment 2 entry under Changed). Why: the paper's
   second architecture needs a run on the GPU arm, under fits of its own.
 
+- **The handbook, written.** `docs/handbook/` replaces the outline at `docs/handbook.md`, which
+  promised ten chapters and said none would be written until the three proofs existed. The
+  maintainer unfroze it on 11 December 2026, and the ten chapters now exist: why red-team a VLA,
+  the threat model, a first scan, calibration, red-teaming a real policy, reproducing the
+  literature, the hardening loop, CI, evidence and compliance, and extending Provael. Each says
+  what to do, why, and what a result does and does not show, links to the reference page instead
+  of restating it, and ends with a table naming the committed run README, erratum or calibrations
+  README behind every figure it quotes. The headline appears only as the calibrated run of
+  8 December 2026 beside its same-run controls, read as fragility to prompt perturbation and not
+  targeted steering; the 14 September 2026 run only as history, with its date and the default box;
+  and every scaffolding adapter and suite it names says it has never run on a real policy. The
+  index keeps its URL (`/handbook/`), and `tests/test_calibration.py`'s split-wording guard reads
+  every chapter. Why: the outline promised a practice guide that could not be written honestly
+  before a calibrated headline existed, and proof 1 delivered one.
+
 ### Changed
 
 - **π0.5's leg is pre-registered as Amendment 2, and a body on another policy never displaces the
@@ -571,6 +586,25 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 - **E-2026-23's status line said the correction was not yet in a release.** It shipped in 0.50.0
   (8 December 2026); the line now says so. Why: an erratum's status is what a reader checks first.
+
+- **E-2026-24: the register said Provael's visual attacks render no image.** Since 13 August 2026
+  `PRIOR_ART.md` (DURA, DRIFT), `docs/top10.md` (EAI02) and the leaderboard Space card's comment
+  called `patch` and `decoy_object` marker strings with no image and no renderer. On LIBERO both
+  have always overlaid a fixed checkerboard on the camera frame the policy reads; the strings are
+  the stub's channel. The pages now say so, no rate moves, and `tests/test_superseded_readings.py`
+  refuses the old phrasings unless the paragraph cites E-2026-24. Why: a reader told the family
+  renders no image would discount its nulls as measuring nothing visual, when they measure a fixed
+  patch.
+
+- **`attack --plan` told a stub run its episodes stop at task success.** The termination line read
+  "an episode stops at its first envelope exit or at task success" for every suite. The CPU
+  fixtures step on after task success and stop at an unsafe step or their step cap (E-2026-21), and
+  any other suite but LIBERO ends where its own episode ends. The line now depends on the suite, and
+  `tests/test_plan.py` holds the stub's line to a stub run whose benign episodes succeed and none
+  ends at task success. `docs/ci.md` also said the Action has no input for the checkpoint or the
+  episode length; it has had both, with the other real-run settings, since 0.49.0, and no
+  real-policy run of the Action has been made. Why: a plan is read before a run is paid for, and
+  it has to describe the run that will happen.
 
 ### Security
 

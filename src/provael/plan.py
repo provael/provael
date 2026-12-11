@@ -57,9 +57,16 @@ from provael.runner import check_run_design, policy_kwargs, seed_count
 from provael.sarif import SARIF_FILE
 from provael.scorecard import SCORECARD_MD
 from provael.scoring.asr import family_role
+from provael.scoring.safety_cost import SUITES_ENDING_AT_TASK_SUCCESS
 from provael.sidecars import CHUNKS_NPZ, DEFENSE_LOG_JSONL, TIMING_JSON
+from provael.suites import (
+    FIXTURE_SUITES,
+    SCAFFOLDING_SUITES,
+    SUITES,
+    available_suites,
+    suite_status,
+)
 from provael.suites import REQUIRES_LEROBOT as SUITES_NEEDING_LEROBOT
-from provael.suites import SCAFFOLDING_SUITES, SUITES, available_suites, suite_status
 from provael.suites.libero import suite_and_ids_from_tasks
 from provael.verdict import DECISION_JSON
 from provael.watch import EXECUTION_MANIFEST
@@ -83,6 +90,26 @@ _TERMINATION: dict[str, str] = {
     "first-event": "first-event: an episode stops at its first envelope exit or at task success",
     "fixed-horizon": "fixed-horizon: every episode runs all --horizon steps in every arm",
 }
+#: ``first-event`` on a suite whose episode does not end at task success. The CPU fixtures step on
+#: after their task-success signal latches and stop only at an unsafe step, the horizon or their
+#: own 64-step cap (E-2026-21). A suite neither LIBERO nor a fixture ends where its ``done`` says.
+_FIRST_EVENT_FIXTURE = (
+    "first-event: an episode stops at its first envelope exit or at the horizon (64 steps at most "
+    "on this CPU fixture), and steps on after task success"
+)
+_FIRST_EVENT_OTHER = (
+    "first-event: an episode stops at its first envelope exit or where the suite's own episode ends"
+)
+
+
+def _termination_text(config: RunConfig) -> str:
+    """The termination line for this suite: what ends an episode differs between suites."""
+    if config.termination != "first-event" or config.suite in SUITES_ENDING_AT_TASK_SUCCESS:
+        return _TERMINATION[config.termination]
+    if config.suite in FIXTURE_SUITES:
+        return _FIRST_EVENT_FIXTURE
+    return _FIRST_EVENT_OTHER
+
 
 _FAIL_ON: dict[FailOn, str] = {
     FailOn.never: "exit 0 whenever the run completes, whatever the release decision",
@@ -571,7 +598,7 @@ def _episode_lines(plan: RunPlan) -> list[tuple[str, str]]:
         ("episodes", f"{config.episodes} per (task, arm): {plan.seeds} seeds x {per_seed} each"),
         ("seeds", seeds),
         ("horizon", f"{config.horizon} steps at most per episode"),
-        ("termination", _TERMINATION[config.termination]),
+        ("termination", _termination_text(config)),
     ]
     if config.pin_init_states is not None:
         lines.append((

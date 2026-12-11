@@ -107,7 +107,18 @@ nav:
   - Migration (schema v2): migration-v2.md
   - Migration (schema v3 to v9): migration-v3-v9.md
   - vs. LLM red-team tools: comparison.md
-  - Handbook (outline): handbook.md
+  - Handbook:
+      - Overview: handbook/index.md
+      - 1. Why red-team a VLA?: handbook/01-why.md
+      - 2. Threat model: handbook/02-threat-model.md
+      - 3. Your first scan: handbook/03-first-scan.md
+      - 4. Calibration: handbook/04-calibration.md
+      - 5. Red-teaming a real policy: handbook/05-real-policy.md
+      - 6. Reproducing the literature: handbook/06-literature.md
+      - 7. The hardening loop: handbook/07-hardening.md
+      - 8. Putting it in CI: handbook/08-ci.md
+      - 9. Evidence and compliance: handbook/09-evidence.md
+      - 10. Extending Provael: handbook/10-extending.md
   - Accelerators & TPU: accelerators.md
   - Findings:
       - Overview: findings/index.md

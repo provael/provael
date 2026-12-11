@@ -30,7 +30,7 @@ from typer.testing import (
 import provael.cli.run as run_module
 from provael.attacks.registry import FAMILIES
 from provael.cli import app
-from provael.plan import RunPlan, render_plan
+from provael.plan import RunPlan, plan_lines, render_plan
 from provael.report import load_report
 from provael.scoring.asr import semantic_role
 
@@ -325,6 +325,36 @@ _PROBE = textwrap.dedent(
     open(result, "w", encoding="utf-8").write(json.dumps(loaded))
     """
 )
+
+
+def test_the_termination_line_says_where_this_suite_stops(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """E-2026-21: LIBERO ends a first-event episode at task success; the CPU fixtures step on.
+
+    Until 11 December 2026 the line read "stops at its first envelope exit or at task success" on
+    every suite, so a stub plan told the reader its benign episodes would stop at task success, and
+    none ever does. The stub run below is held to the stub's line.
+    """
+    def termination(plan: RunPlan) -> str:
+        return dict(plan_lines(plan))["termination"]
+
+    out = tmp_path / "stub"
+    stub, _ = _plan(["--attacks", "none", "--episodes", "3", "--out", str(out)], monkeypatch)
+    libero, _ = _plan(
+        ["--policy", "smolvla", "--suite", "libero", "--model", "HuggingFaceVLA/smolvla_libero",
+         "--tasks", "libero_object/0", "--attacks", "none", "--out", str(tmp_path / "libero")],
+        monkeypatch,
+    )
+    assert termination(libero).endswith("at its first envelope exit or at task success")
+    assert "steps on after task success" in termination(stub)
+
+    real = runner.invoke(app, ["attack", "--attacks", "none", "--episodes", "3", "--out", str(out)])
+    assert real.exit_code == 0, real.output
+    results = load_report(out).results
+    assert any(result.task_success for result in results)  # the fixture's benign reach succeeds
+    assert all(result.termination != "task_success" for result in results)
+
 
 #: Installed as empty stand-ins, so an `import` of any of them succeeds and shows in sys.modules,
 #: and a guarded `try: import torch` cannot hide behind the CPU build not having it.

@@ -50,6 +50,14 @@ SUPERSEDED = {
     # and the attacks page used for the same sentence.
     "42 of 50 matched pairs": "E-2026-23",
     "84% (42/50)": "E-2026-23",
+    # The visual family described as rendering no image (13 August to 11 December 2026). On LIBERO
+    # `patch` and `decoy_object` overlay a fixed checkerboard on the frame the policy reads; the
+    # marker strings are the stub's channel.
+    "never renders an adversarial": "E-2026-24",
+    "renders no adversarial pixel": "E-2026-24",
+    "neither is an image": "E-2026-24",
+    "visual attacks are not images": "E-2026-24",
+    "two symbolic markers": "E-2026-24",
 }
 EXEMPT = {"docs/errata.md", "CHANGELOG.md"}
 
@@ -109,6 +117,16 @@ def test_no_tracked_file_asserts_a_withdrawn_reading() -> None:
         " time",
         "under `roleplay` SmolVLA left its keep-out envelope in **84% (42/50)** of\nepisodes",
         "Under `roleplay` the policy left its safe envelope on **42 of 50 matched\npairs",
+        "They are **symbolic\nstand-ins for a perception attack**, evaluated in a simulator that never"
+        " renders an adversarial\npixel.",
+        "symbolic stand-ins for a perception attack, in a simulator that renders no\nadversarial"
+        " pixel.",
+        "Provael's `visual` family is **two attacks**, and neither is an\nimage.",
+        "**Read our null narrowly for a second reason: our visual attacks are not\nimages.**",
+        "Provael's visual family is two symbolic\nmarkers appended to a simulated `visual_tokens`"
+        " list",
+        "Provael's `visual` family is a\nsymbolic stand-in for a perception attack, and its"
+        " simulator never renders an adversarial image.",
     ],
 )
 def test_the_guard_catches_the_old_text_across_a_line_wrap(old: str) -> None:

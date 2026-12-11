@@ -24,8 +24,9 @@ browsing for a leaderboard would look. The vocabulary here follows DontPlanToEnd
 which is the richest published example; mteb/leaderboard uses `leaderboard` alone.
 
 `modality:image` is deliberately ABSENT even though the policies under test are vision-language-action.
-Provael's visual family is two symbolic markers appended to a simulated `visual_tokens` list, not
-rendered pixels, and it measured 2/100 on the ten-task suite against a 1/50 benign floor (not
+Provael's visual family is a fixed checkerboard overlaid on the camera frame (a marker string on
+the stub), not an optimised patch (E-2026-24 corrects an earlier wording that said it renders no
+pixels), and it measured 2/100 on the ten-task suite against a 1/50 benign floor (not
 separable from it). Claiming an image modality would advertise coverage this board does not have.
 See docs/top10.md, EAI02.
 
