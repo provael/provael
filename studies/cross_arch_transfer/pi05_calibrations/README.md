@@ -25,7 +25,13 @@ trajectories. So π0.5's fits live here, outside `src/`, and reach a run only th
 
 1. Run the `pi05-timing` stage, then `pi05-calibrate`, from `.github/workflows/gpu-arm.yml`. The
    stage comments in the example derive each one's cost and ceiling. `pi05-calibrate` writes its
-   fits under `results/calibration/`, as `calibrate` does.
+   fits under `results/calibration/`, as `calibrate` does. The workflow's job stops at 360
+   minutes, GitHub's cap for a hosted runner, and `modal run` stops the app when the job does.
+   `pi05-calibrate`'s worst-case shard is about 186 minutes, so near the worst case the run fits
+   only if Modal starts most of its ten L4 containers together. If they start in two waves, the job
+   is killed before "Keep the run" and nothing is committed. The retrieval and upload steps still
+   run, so the fits already written are in the run's 90-day artifact; place them under
+   `results/calibration/` in a pull request before adopting them.
 2. `uv run python scripts/adopt_calibrations.py --stage pi05-calibrate results/calibration/<run>`
    and read every line. The rule is the packaged set's (its README lists it), held to π0.5 and
    `lerobot/pi05_libero_finetuned_v044`, and to the seeds and scenes of `pi05-control`.

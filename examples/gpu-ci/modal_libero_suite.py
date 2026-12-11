@@ -731,7 +731,9 @@ STAGES: dict[str, dict[str, str]] = {
     #   * the timeout, 16,200 s rather than 9,000 s. π0.5 has never run on an L4, and a shard whose
     #     53 episodes all ran the horizon at SmolVLA's slowest L4 pace would take
     #     174 + 53 x 280 x 0.741 = ~11,170 s, past 9,000; a shard that overruns writes no fit at
-    #     all. 16,200 s leaves ~45% over that worst case.
+    #     all. 16,200 s leaves ~45% over that worst case. The workflow's job stops at 21,600 s
+    #     (GitHub's cap), so a worst-case run fits only if most shards start together; the set's
+    #     README says what is kept when they do not.
     #   * where the fits go: CALIB_SETS["pi05"], never the package (CALIB_SETS says why), through
     #     `scripts/adopt_calibrations.py --stage pi05-calibrate`.
     #
@@ -1002,11 +1004,12 @@ app = modal.App(f"provael-libero-{STAGE}", image=image)
     timeout=int(CFG["timeout"]),
     volumes={"/runs": volume, "/cache": cache},
     # Only a stage that names one (HF_SECRET); fixed here, at decoration, like the timeout. The
-    # secret must exist before the function runs, and must carry HF_TOKEN.
-    secrets=(
-        [modal.Secret.from_name(CFG["hf_secret"], required_keys=["HF_TOKEN"])]
+    # secret must exist before the function runs, and must carry HF_TOKEN. A stage that names none
+    # passes no `secrets` at all, so it is decorated exactly as it was before the π0.5 stages.
+    **(
+        {"secrets": [modal.Secret.from_name(CFG["hf_secret"], required_keys=["HF_TOKEN"])]}
         if "hf_secret" in CFG
-        else []
+        else {}
     ),
 )
 def redteam(stage: str, task: str | None = None) -> str:

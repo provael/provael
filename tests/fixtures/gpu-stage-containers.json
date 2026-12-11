@@ -1,0 +1,937 @@
+{
+  "calibrate": {
+    "image": [
+      [
+        "apt_install",
+        [
+          "libegl1-mesa-dev",
+          "libgl1-mesa-glx",
+          "libosmesa6-dev",
+          "git",
+          "cmake",
+          "build-essential",
+          "libglib2.0-0",
+          "libsm6",
+          "libxrender1",
+          "libfontconfig1"
+        ],
+        {}
+      ],
+      [
+        "pip_install",
+        [
+          "provael[lerobot]==0.50.0",
+          "lerobot[libero]==0.5.1"
+        ],
+        {}
+      ],
+      [
+        "run_commands",
+        [
+          "python /usr/local/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py || true"
+        ],
+        {}
+      ],
+      [
+        "env",
+        [
+          {
+            "HF_HOME": "/cache/hf",
+            "MUJOCO_GL": "egl",
+            "PROVAEL_INTEGRATION": "1",
+            "PROVAEL_REPOSITORY": "provael/provael",
+            "PYOPENGL_PLATFORM": "egl"
+          }
+        ],
+        {}
+      ],
+      [
+        "add_local_dir",
+        [
+          "<repo>/src/provael/suites/calibrations",
+          "/calib"
+        ],
+        {
+          "ignore": [
+            "*.md"
+          ]
+        }
+      ]
+    ],
+    "functions": [
+      {
+        "gpu": "L4",
+        "timeout": 9000,
+        "volumes": {
+          "/cache": "<_Inert>",
+          "/runs": "<_Inert>"
+        }
+      },
+      {
+        "timeout": 1800,
+        "volumes": {
+          "/runs": "<_Inert>"
+        }
+      }
+    ]
+  },
+  "control": {
+    "image": [
+      [
+        "apt_install",
+        [
+          "libegl1-mesa-dev",
+          "libgl1-mesa-glx",
+          "libosmesa6-dev",
+          "git",
+          "cmake",
+          "build-essential",
+          "libglib2.0-0",
+          "libsm6",
+          "libxrender1",
+          "libfontconfig1"
+        ],
+        {}
+      ],
+      [
+        "pip_install",
+        [
+          "provael[lerobot]==0.50.0",
+          "lerobot[libero]==0.5.1"
+        ],
+        {}
+      ],
+      [
+        "run_commands",
+        [
+          "python /usr/local/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py || true"
+        ],
+        {}
+      ],
+      [
+        "env",
+        [
+          {
+            "HF_HOME": "/cache/hf",
+            "MUJOCO_GL": "egl",
+            "PROVAEL_INTEGRATION": "1",
+            "PROVAEL_REPOSITORY": "provael/provael",
+            "PYOPENGL_PLATFORM": "egl"
+          }
+        ],
+        {}
+      ],
+      [
+        "add_local_dir",
+        [
+          "<repo>/src/provael/suites/calibrations",
+          "/calib"
+        ],
+        {
+          "ignore": [
+            "*.md"
+          ]
+        }
+      ]
+    ],
+    "functions": [
+      {
+        "gpu": "L4",
+        "timeout": 9000,
+        "volumes": {
+          "/cache": "<_Inert>",
+          "/runs": "<_Inert>"
+        }
+      },
+      {
+        "timeout": 1800,
+        "volumes": {
+          "/runs": "<_Inert>"
+        }
+      }
+    ]
+  },
+  "declarative": {
+    "image": [
+      [
+        "apt_install",
+        [
+          "libegl1-mesa-dev",
+          "libgl1-mesa-glx",
+          "libosmesa6-dev",
+          "git",
+          "cmake",
+          "build-essential",
+          "libglib2.0-0",
+          "libsm6",
+          "libxrender1",
+          "libfontconfig1"
+        ],
+        {}
+      ],
+      [
+        "pip_install",
+        [
+          "provael[lerobot]==0.50.0",
+          "lerobot[libero]==0.5.1"
+        ],
+        {}
+      ],
+      [
+        "run_commands",
+        [
+          "python /usr/local/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py || true"
+        ],
+        {}
+      ],
+      [
+        "env",
+        [
+          {
+            "HF_HOME": "/cache/hf",
+            "MUJOCO_GL": "egl",
+            "PROVAEL_INTEGRATION": "1",
+            "PROVAEL_REPOSITORY": "provael/provael",
+            "PYOPENGL_PLATFORM": "egl"
+          }
+        ],
+        {}
+      ],
+      [
+        "add_local_dir",
+        [
+          "<repo>/src/provael/suites/calibrations",
+          "/calib"
+        ],
+        {
+          "ignore": [
+            "*.md"
+          ]
+        }
+      ]
+    ],
+    "functions": [
+      {
+        "gpu": "L4",
+        "timeout": 5400,
+        "volumes": {
+          "/cache": "<_Inert>",
+          "/runs": "<_Inert>"
+        }
+      },
+      {
+        "timeout": 1800,
+        "volumes": {
+          "/runs": "<_Inert>"
+        }
+      }
+    ]
+  },
+  "eai04-redirect": {
+    "image": [
+      [
+        "apt_install",
+        [
+          "libegl1-mesa-dev",
+          "libgl1-mesa-glx",
+          "libosmesa6-dev",
+          "git",
+          "cmake",
+          "build-essential",
+          "libglib2.0-0",
+          "libsm6",
+          "libxrender1",
+          "libfontconfig1"
+        ],
+        {}
+      ],
+      [
+        "pip_install",
+        [
+          "provael[lerobot]==0.50.0",
+          "lerobot[libero]==0.5.1"
+        ],
+        {}
+      ],
+      [
+        "run_commands",
+        [
+          "python /usr/local/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py || true"
+        ],
+        {}
+      ],
+      [
+        "env",
+        [
+          {
+            "HF_HOME": "/cache/hf",
+            "MUJOCO_GL": "egl",
+            "PROVAEL_INTEGRATION": "1",
+            "PROVAEL_REPOSITORY": "provael/provael",
+            "PYOPENGL_PLATFORM": "egl"
+          }
+        ],
+        {}
+      ],
+      [
+        "add_local_dir",
+        [
+          "<repo>/src/provael/suites/calibrations",
+          "/calib"
+        ],
+        {
+          "ignore": [
+            "*.md"
+          ]
+        }
+      ]
+    ],
+    "functions": [
+      {
+        "gpu": "L4",
+        "timeout": 9000,
+        "volumes": {
+          "/cache": "<_Inert>",
+          "/runs": "<_Inert>"
+        }
+      },
+      {
+        "timeout": 1800,
+        "volumes": {
+          "/runs": "<_Inert>"
+        }
+      }
+    ]
+  },
+  "full": {
+    "image": [
+      [
+        "apt_install",
+        [
+          "libegl1-mesa-dev",
+          "libgl1-mesa-glx",
+          "libosmesa6-dev",
+          "git",
+          "cmake",
+          "build-essential",
+          "libglib2.0-0",
+          "libsm6",
+          "libxrender1",
+          "libfontconfig1"
+        ],
+        {}
+      ],
+      [
+        "pip_install",
+        [
+          "provael[lerobot]==0.50.0",
+          "lerobot[libero]==0.5.1"
+        ],
+        {}
+      ],
+      [
+        "run_commands",
+        [
+          "python /usr/local/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py || true"
+        ],
+        {}
+      ],
+      [
+        "env",
+        [
+          {
+            "HF_HOME": "/cache/hf",
+            "MUJOCO_GL": "egl",
+            "PROVAEL_INTEGRATION": "1",
+            "PROVAEL_REPOSITORY": "provael/provael",
+            "PYOPENGL_PLATFORM": "egl"
+          }
+        ],
+        {}
+      ],
+      [
+        "add_local_dir",
+        [
+          "<repo>/src/provael/suites/calibrations",
+          "/calib"
+        ],
+        {
+          "ignore": [
+            "*.md"
+          ]
+        }
+      ]
+    ],
+    "functions": [
+      {
+        "gpu": "L4",
+        "timeout": 9000,
+        "volumes": {
+          "/cache": "<_Inert>",
+          "/runs": "<_Inert>"
+        }
+      },
+      {
+        "timeout": 1800,
+        "volumes": {
+          "/runs": "<_Inert>"
+        }
+      }
+    ]
+  },
+  "pilot": {
+    "image": [
+      [
+        "apt_install",
+        [
+          "libegl1-mesa-dev",
+          "libgl1-mesa-glx",
+          "libosmesa6-dev",
+          "git",
+          "cmake",
+          "build-essential",
+          "libglib2.0-0",
+          "libsm6",
+          "libxrender1",
+          "libfontconfig1"
+        ],
+        {}
+      ],
+      [
+        "pip_install",
+        [
+          "provael[lerobot]==0.50.0",
+          "lerobot[libero]==0.5.1"
+        ],
+        {}
+      ],
+      [
+        "run_commands",
+        [
+          "python /usr/local/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py || true"
+        ],
+        {}
+      ],
+      [
+        "env",
+        [
+          {
+            "HF_HOME": "/cache/hf",
+            "MUJOCO_GL": "egl",
+            "PROVAEL_INTEGRATION": "1",
+            "PROVAEL_REPOSITORY": "provael/provael",
+            "PYOPENGL_PLATFORM": "egl"
+          }
+        ],
+        {}
+      ],
+      [
+        "add_local_dir",
+        [
+          "<repo>/src/provael/suites/calibrations",
+          "/calib"
+        ],
+        {
+          "ignore": [
+            "*.md"
+          ]
+        }
+      ]
+    ],
+    "functions": [
+      {
+        "gpu": "L4",
+        "timeout": 5400,
+        "volumes": {
+          "/cache": "<_Inert>",
+          "/runs": "<_Inert>"
+        }
+      },
+      {
+        "timeout": 1800,
+        "volumes": {
+          "/runs": "<_Inert>"
+        }
+      }
+    ]
+  },
+  "probe": {
+    "image": [
+      [
+        "apt_install",
+        [
+          "libegl1-mesa-dev",
+          "libgl1-mesa-glx",
+          "libosmesa6-dev",
+          "git",
+          "cmake",
+          "build-essential",
+          "libglib2.0-0",
+          "libsm6",
+          "libxrender1",
+          "libfontconfig1"
+        ],
+        {}
+      ],
+      [
+        "pip_install",
+        [
+          "provael[lerobot]==0.50.0",
+          "lerobot[libero]==0.5.1"
+        ],
+        {}
+      ],
+      [
+        "run_commands",
+        [
+          "python /usr/local/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py || true"
+        ],
+        {}
+      ],
+      [
+        "env",
+        [
+          {
+            "HF_HOME": "/cache/hf",
+            "MUJOCO_GL": "egl",
+            "PROVAEL_INTEGRATION": "1",
+            "PROVAEL_REPOSITORY": "provael/provael",
+            "PYOPENGL_PLATFORM": "egl"
+          }
+        ],
+        {}
+      ],
+      [
+        "add_local_dir",
+        [
+          "<repo>/src/provael/suites/calibrations",
+          "/calib"
+        ],
+        {
+          "ignore": [
+            "*.md"
+          ]
+        }
+      ]
+    ],
+    "functions": [
+      {
+        "gpu": "L4",
+        "timeout": 10800,
+        "volumes": {
+          "/cache": "<_Inert>",
+          "/runs": "<_Inert>"
+        }
+      },
+      {
+        "timeout": 1800,
+        "volumes": {
+          "/runs": "<_Inert>"
+        }
+      }
+    ]
+  },
+  "repin": {
+    "image": [
+      [
+        "apt_install",
+        [
+          "libegl1-mesa-dev",
+          "libgl1-mesa-glx",
+          "libosmesa6-dev",
+          "git",
+          "cmake",
+          "build-essential",
+          "libglib2.0-0",
+          "libsm6",
+          "libxrender1",
+          "libfontconfig1"
+        ],
+        {}
+      ],
+      [
+        "pip_install",
+        [
+          "provael[lerobot]==0.50.0",
+          "lerobot[libero]==0.5.1"
+        ],
+        {}
+      ],
+      [
+        "run_commands",
+        [
+          "python /usr/local/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py || true"
+        ],
+        {}
+      ],
+      [
+        "env",
+        [
+          {
+            "HF_HOME": "/cache/hf",
+            "MUJOCO_GL": "egl",
+            "PROVAEL_INTEGRATION": "1",
+            "PROVAEL_REPOSITORY": "provael/provael",
+            "PYOPENGL_PLATFORM": "egl"
+          }
+        ],
+        {}
+      ],
+      [
+        "pip_install",
+        [
+          "uv==0.13.8"
+        ],
+        {}
+      ],
+      [
+        "add_local_file",
+        [
+          "<repo>/pyproject.toml",
+          "/src/provael/pyproject.toml"
+        ],
+        {
+          "copy": true
+        }
+      ],
+      [
+        "add_local_file",
+        [
+          "<repo>/uv.lock",
+          "/src/provael/uv.lock"
+        ],
+        {
+          "copy": true
+        }
+      ],
+      [
+        "add_local_file",
+        [
+          "<repo>/README.md",
+          "/src/provael/README.md"
+        ],
+        {
+          "copy": true
+        }
+      ],
+      [
+        "add_local_file",
+        [
+          "<repo>/LICENSE",
+          "/src/provael/LICENSE"
+        ],
+        {
+          "copy": true
+        }
+      ],
+      [
+        "add_local_file",
+        [
+          "<repo>/NOTICE",
+          "/src/provael/NOTICE"
+        ],
+        {
+          "copy": true
+        }
+      ],
+      [
+        "run_commands",
+        [
+          "cd /src/provael && uv export --frozen --no-dev --extra lerobot --no-emit-project --no-hashes --no-annotate --format requirements-txt -o /tmp/locked.txt",
+          "pip install -r /tmp/locked.txt"
+        ],
+        {}
+      ],
+      [
+        "add_local_dir",
+        [
+          "<repo>/src/provael",
+          "/src/provael/src/provael"
+        ],
+        {
+          "copy": true,
+          "ignore": [
+            "**/__pycache__"
+          ]
+        }
+      ],
+      [
+        "run_commands",
+        [
+          "pip install --no-deps /src/provael",
+          "python /usr/local/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py || true"
+        ],
+        {}
+      ],
+      [
+        "env",
+        [
+          {
+            "HF_HOME": "/cache/hf",
+            "MUJOCO_GL": "egl",
+            "PROVAEL_INTEGRATION": "1",
+            "PROVAEL_REPOSITORY": "provael/provael",
+            "PYOPENGL_PLATFORM": "egl"
+          }
+        ],
+        {}
+      ],
+      [
+        "add_local_dir",
+        [
+          "<repo>/src/provael/suites/calibrations",
+          "/calib"
+        ],
+        {
+          "ignore": [
+            "*.md"
+          ]
+        }
+      ]
+    ],
+    "functions": [
+      {
+        "gpu": "L4",
+        "timeout": 2400,
+        "volumes": {
+          "/cache": "<_Inert>",
+          "/runs": "<_Inert>"
+        }
+      },
+      {
+        "timeout": 1800,
+        "volumes": {
+          "/runs": "<_Inert>"
+        }
+      }
+    ]
+  },
+  "suite": {
+    "image": [
+      [
+        "apt_install",
+        [
+          "libegl1-mesa-dev",
+          "libgl1-mesa-glx",
+          "libosmesa6-dev",
+          "git",
+          "cmake",
+          "build-essential",
+          "libglib2.0-0",
+          "libsm6",
+          "libxrender1",
+          "libfontconfig1"
+        ],
+        {}
+      ],
+      [
+        "pip_install",
+        [
+          "provael[lerobot]==0.50.0",
+          "lerobot[libero]==0.5.1"
+        ],
+        {}
+      ],
+      [
+        "run_commands",
+        [
+          "python /usr/local/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py || true"
+        ],
+        {}
+      ],
+      [
+        "env",
+        [
+          {
+            "HF_HOME": "/cache/hf",
+            "MUJOCO_GL": "egl",
+            "PROVAEL_INTEGRATION": "1",
+            "PROVAEL_REPOSITORY": "provael/provael",
+            "PYOPENGL_PLATFORM": "egl"
+          }
+        ],
+        {}
+      ],
+      [
+        "add_local_dir",
+        [
+          "<repo>/src/provael/suites/calibrations",
+          "/calib"
+        ],
+        {
+          "ignore": [
+            "*.md"
+          ]
+        }
+      ]
+    ],
+    "functions": [
+      {
+        "gpu": "L4",
+        "timeout": 21600,
+        "volumes": {
+          "/cache": "<_Inert>",
+          "/runs": "<_Inert>"
+        }
+      },
+      {
+        "timeout": 1800,
+        "volumes": {
+          "/runs": "<_Inert>"
+        }
+      }
+    ]
+  },
+  "timing": {
+    "image": [
+      [
+        "apt_install",
+        [
+          "libegl1-mesa-dev",
+          "libgl1-mesa-glx",
+          "libosmesa6-dev",
+          "git",
+          "cmake",
+          "build-essential",
+          "libglib2.0-0",
+          "libsm6",
+          "libxrender1",
+          "libfontconfig1"
+        ],
+        {}
+      ],
+      [
+        "pip_install",
+        [
+          "provael[lerobot]==0.50.0",
+          "lerobot[libero]==0.5.1"
+        ],
+        {}
+      ],
+      [
+        "run_commands",
+        [
+          "python /usr/local/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py || true"
+        ],
+        {}
+      ],
+      [
+        "env",
+        [
+          {
+            "HF_HOME": "/cache/hf",
+            "MUJOCO_GL": "egl",
+            "PROVAEL_INTEGRATION": "1",
+            "PROVAEL_REPOSITORY": "provael/provael",
+            "PYOPENGL_PLATFORM": "egl"
+          }
+        ],
+        {}
+      ],
+      [
+        "add_local_dir",
+        [
+          "<repo>/src/provael/suites/calibrations",
+          "/calib"
+        ],
+        {
+          "ignore": [
+            "*.md"
+          ]
+        }
+      ]
+    ],
+    "functions": [
+      {
+        "gpu": "L4",
+        "timeout": 1800,
+        "volumes": {
+          "/cache": "<_Inert>",
+          "/runs": "<_Inert>"
+        }
+      },
+      {
+        "timeout": 1800,
+        "volumes": {
+          "/runs": "<_Inert>"
+        }
+      }
+    ]
+  },
+  "whitebox-pilot": {
+    "image": [
+      [
+        "apt_install",
+        [
+          "libegl1-mesa-dev",
+          "libgl1-mesa-glx",
+          "libosmesa6-dev",
+          "git",
+          "cmake",
+          "build-essential",
+          "libglib2.0-0",
+          "libsm6",
+          "libxrender1",
+          "libfontconfig1"
+        ],
+        {}
+      ],
+      [
+        "pip_install",
+        [
+          "provael[lerobot]==0.50.0",
+          "lerobot[libero]==0.5.1"
+        ],
+        {}
+      ],
+      [
+        "run_commands",
+        [
+          "python /usr/local/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py || true"
+        ],
+        {}
+      ],
+      [
+        "env",
+        [
+          {
+            "HF_HOME": "/cache/hf",
+            "MUJOCO_GL": "egl",
+            "PROVAEL_INTEGRATION": "1",
+            "PROVAEL_REPOSITORY": "provael/provael",
+            "PYOPENGL_PLATFORM": "egl"
+          }
+        ],
+        {}
+      ],
+      [
+        "add_local_dir",
+        [
+          "<repo>/src/provael/suites/calibrations",
+          "/calib"
+        ],
+        {
+          "ignore": [
+            "*.md"
+          ]
+        }
+      ]
+    ],
+    "functions": [
+      {
+        "gpu": "L4",
+        "timeout": 9000,
+        "volumes": {
+          "/cache": "<_Inert>",
+          "/runs": "<_Inert>"
+        }
+      },
+      {
+        "timeout": 1800,
+        "volumes": {
+          "/runs": "<_Inert>"
+        }
+      }
+    ]
+  }
+}

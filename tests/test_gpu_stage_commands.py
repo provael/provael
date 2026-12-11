@@ -34,6 +34,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 EXAMPLE = REPO / "examples" / "gpu-ci" / "modal_libero_suite.py"
 GOLDEN = REPO / "tests" / "fixtures" / "gpu-stage-commands.json"
+CONTAINERS = REPO / "tests" / "fixtures" / "gpu-stage-containers.json"
 
 _spec = importlib.util.spec_from_file_location("gpu_arm_plan", REPO / "scripts" / "gpu_arm_plan.py")
 assert _spec and _spec.loader
@@ -71,17 +72,29 @@ class _App:
 
 
 class _Image:
-    """``modal.Image``: every builder call returns the image, and each ``add_local_dir`` is kept."""
+    """``modal.Image``: every builder call returns the image and is kept, in order, in ``calls``.
+
+    ``local_dirs`` keeps each ``add_local_dir`` as well, as a path, for the tests that read it.
+    """
 
     def __init__(self) -> None:
         self.local_dirs: list[tuple[Path, str]] = []
+        self.calls: list[tuple[str, tuple[Any, ...], dict[str, Any]]] = []
 
-    def add_local_dir(self, local: Any, remote: str, **_kwargs: Any) -> _Image:
+    def add_local_dir(self, local: Any, remote: str, **kwargs: Any) -> _Image:
         self.local_dirs.append((Path(local), remote))
+        self.calls.append(("add_local_dir", (local, remote), kwargs))
         return self
 
-    def __getattr__(self, _name: str) -> Callable[..., _Image]:
-        return lambda *_a, **_k: self
+    def __getattr__(self, name: str) -> Callable[..., _Image]:
+        if name.startswith("__"):
+            raise AttributeError(name)
+
+        def build(*args: Any, **kwargs: Any) -> _Image:
+            self.calls.append((name, args, kwargs))
+            return self
+
+        return build
 
 
 def _load(
@@ -169,6 +182,54 @@ def test_every_stage_that_existed_before_pi05_starts_the_commands_it_always_did(
     now = capture(EXAMPLE, golden)
     for stage, calls in golden.items():
         assert now[stage] == calls, f"`{stage}` no longer starts the commands it did at 04ecaea"
+
+
+def _plain(value: Any) -> Any:
+    """``value`` as JSON can hold it, with this checkout's path written as ``<repo>``.
+
+    ``PROVAEL_COMMIT`` is dropped: it stamps the commit the image was built from (the checkout's
+    HEAD, or the pinned tag's commit, which a shallow clone cannot resolve), so it differs on every
+    commit and is not part of what a stage runs.
+    """
+    if isinstance(value, dict):
+        return {str(k): _plain(v) for k, v in sorted(value.items()) if k != "PROVAEL_COMMIT"}
+    if isinstance(value, list | tuple):
+        return [_plain(v) for v in value]
+    if isinstance(value, str | Path):
+        return str(value).replace(str(REPO), "<repo>")
+    if value is None or isinstance(value, bool | int | float):
+        return value
+    return f"<{type(value).__name__}>"
+
+
+def containers(example: Path, names: Iterable[str]) -> dict[str, dict[str, Any]]:
+    """Per stage, what the dispatching driver builds: every image call and every decorator.
+
+    Loaded with ``modal.is_local()`` true, as on the machine that runs ``modal run``, so the
+    image layers that only the driver adds (the checkout, the calibration sets) are built too.
+    """
+    found: dict[str, dict[str, Any]] = {}
+    for name in names:
+        _, image = _load(example, name, local=True)
+        found[name] = {
+            "image": _plain(image.calls),
+            "functions": _plain([dict(d) for d in _App.decorated]),
+        }
+    return found
+
+
+def test_every_stage_that_existed_before_pi05_builds_the_container_it_always_did() -> None:
+    """The commands' twin: each pre-existing stage's image layers, GPU, timeout, volumes, secrets.
+
+    ``tests/fixtures/gpu-stage-containers.json`` was captured from the example on `main` at
+    04ecaea, as the commands golden was, so a layer one of these stages gains or loses (the π0.5
+    calibration set, say) fails here even when every command it starts is unchanged.
+    """
+    golden = json.loads(CONTAINERS.read_text(encoding="utf-8"))
+    assert set(golden) == set(json.loads(GOLDEN.read_text(encoding="utf-8")))
+    now = containers(EXAMPLE, golden)
+    for stage, built in golden.items():
+        assert now[stage] == built, f"`{stage}` no longer builds the container it did at 04ecaea"
 
 
 def test_the_golden_names_every_stage_but_the_pi05_ones() -> None:
@@ -267,7 +328,8 @@ def test_only_the_pi05_stages_mount_the_hugging_face_secret(stage: str) -> None:
     module, _ = _load(EXAMPLE, stage)
     (decorated,) = [d for d in _App.decorated if "gpu" in d]
     expected = [("secret", "huggingface-secret", ("HF_TOKEN",))] if stage in PI05 else []
-    assert decorated["secrets"] == expected
+    assert decorated.get("secrets", []) == expected
+    assert ("secrets" in decorated) == (stage in PI05)
     assert decorated["timeout"] == int(module.STAGES[stage]["timeout"])
 
 
