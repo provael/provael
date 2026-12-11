@@ -324,6 +324,27 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 - **E-2026-23's status line said the correction was not yet in a release.** It shipped in 0.50.0
   (8 December 2026); the line now says so. Why: an erratum's status is what a reader checks first.
 
+### Security
+
+- **fsspec and setuptools take their fixed versions, and OpenSSF Scorecard can read the reviewed
+  allow-list.** `uv.lock` moves fsspec from 2026.2.0 to 2026.6.0 (PYSEC-2026-4217) and setuptools
+  from 83.0.0 to 84.1.0 (GHSA-xmj3-9gf7-h52w), and nothing else; both fit the caps the lock already
+  had (datasets 5.2.0, lerobot 0.7.0). Their entries leave `.github/pip-audit-extras-allowlist.toml`
+  and `vex/provael.openvex.json` (version 5), which fall from five to three. The two Hugging Face
+  Space requirement files raise gradio from `>=5` and `>=5.50.0` to `>=6.23.1`, the version the
+  leaderboard Space runs and one OSV lists no advisory for, and `tests/test_space_card.py` holds
+  both floors to the card's `sdk_version`. A new `osv-scanner.toml` beside `uv.lock` ignores the
+  three advisories still on the allow-list, each until its review date and with a summary of its
+  reason: two in torch 2.10.0, which stays because a different torch is a different measured
+  stack, and lerobot's, which OSV does not map to lerobot and Scorecard never counted.
+  `tests/test_osv_scanner_config.py` holds the two files to the same ids and dates. Scorecard's
+  Vulnerabilities check read 0 on 11 December 2026 from 17 advisories, 13 in gradio from the two
+  lower bounds and 4 on the allow-list; osv-scanner 2.7.1, the version Scorecard pins, finds none
+  on this change, so the check should read 10 at Scorecard's next run.
+  `docs/maintainers/scorecard.md` gives the reading and the arithmetic. Why: two advisories had
+  fixed versions the lock could take, the gradio floors named versions no Space runs, and
+  Scorecard could not see the review the allow-list records.
+
 ## [0.50.0] — 2026-12-08
 
 ### Added

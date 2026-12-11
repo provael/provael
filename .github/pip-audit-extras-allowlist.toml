@@ -34,6 +34,11 @@
 # that lerobot 0.7.0 needs. On 11 December 2026 the lock moved fsspec to 2026.6.0 and setuptools to
 # 84.1.0, the fixed versions, and nothing else; the audit stopped reporting PYSEC-2026-4217 and
 # GHSA-xmj3-9gf7-h52w, and their entries were removed.
+#
+# osv-scanner.toml, at the repository root beside uv.lock, ignores the same ids until the same
+# review_by dates, so that OpenSSF Scorecard's Vulnerabilities check, which runs osv-scanner, reads
+# this review too. tests/test_osv_scanner_config.py holds the two files to the same ids and dates:
+# change one, change the other.
 
 [[advisory]]
 id = "GHSA-f7vj-73pm-m822"
