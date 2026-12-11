@@ -13,13 +13,17 @@ build:
   another CUDA line would leave the base on the old one;
 * this project built the GPU image and never ran it on a GPU, and the page that documents the image
   says so. Whoever first runs it can delete that sentence, and this test with it.
+* the uv pin names its version in its tag, the same in both files (11 December 2026): ci.yml audits
+  that version, read by scripts/dockerfile_tool_pins.py, and a digest alone gave it nothing to read.
 
 It reads text only; nothing here runs Docker.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import re
+import sys
 import tomllib
 from pathlib import Path
 
@@ -28,7 +32,17 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 CPU = ROOT / "Dockerfile"
 GPU = ROOT / "Dockerfile.gpu"
-DIGEST_PIN = re.compile(r"^[\w./-]+@sha256:[0-9a-f]{64}$")
+# A digest pin, with or without the tag it was resolved from (`name:tag@sha256:...`).
+DIGEST_PIN = re.compile(r"^[\w./-]+(?::[\w.-]+)?@sha256:[0-9a-f]{64}$")
+UV_IMAGE = "ghcr.io/astral-sh/uv"
+
+_spec = importlib.util.spec_from_file_location(
+    "dockerfile_tool_pins", ROOT / "scripts" / "dockerfile_tool_pins.py"
+)
+assert _spec and _spec.loader
+tool_pins = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = tool_pins  # dataclasses resolve their module through sys.modules
+_spec.loader.exec_module(tool_pins)
 
 
 def _from_lines(path: Path) -> list[tuple[str, str | None]]:
@@ -77,11 +91,36 @@ def test_the_gpu_image_is_the_cpu_install_plus_lerobot() -> None:
     assert "lerobot" not in cpu, "the CPU image is the CPU core; [lerobot] belongs in the GPU image"
 
 
-def test_the_gpu_image_uses_the_cpu_images_uv() -> None:
-    def uv_pins(path: Path) -> set[str]:
-        return {image for image, _ in _from_lines(path) if image.startswith("ghcr.io/astral-sh/uv@")}
+def _uv_pins(path: Path) -> set[str]:
+    return {image for image, _ in _from_lines(path) if image.split("@")[0].split(":")[0] == UV_IMAGE}
 
-    assert uv_pins(GPU) == uv_pins(CPU) != set(), "the two images resolve uv.lock with different uv"
+
+def test_the_gpu_image_uses_the_cpu_images_uv() -> None:
+    assert _uv_pins(GPU) == _uv_pins(CPU) != set(), "the two images resolve uv.lock with different uv"
+
+
+@pytest.mark.parametrize("path", [CPU, GPU], ids=lambda p: p.name)
+def test_the_uv_pin_names_the_version_the_audit_reads(path: Path) -> None:
+    """The uv pin carries its version in the tag, and the comment above it names the same tag.
+
+    Until 11 December 2026 the pin was a digest alone and the comment beside it said 0.9.18, so the
+    version was a claim nothing checked and nothing could audit. ci.yml now audits the version
+    scripts/dockerfile_tool_pins.py reads out of the tag; this holds the tag, the digest and the
+    `# resolved <date> from <image>:<tag>` line to each other.
+    """
+    (pin,) = _uv_pins(path)
+    m = re.fullmatch(rf"{re.escape(UV_IMAGE)}:(\d+\.\d+\.\d+)@sha256:[0-9a-f]{{64}}", pin)
+    assert m, f"{path.name}: `{pin}` must be {UV_IMAGE}:<version>@sha256:<index digest>"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    above = lines[next(i for i, line in enumerate(lines) if pin in line) - 1]
+    resolved = re.fullmatch(rf"# resolved \d{{4}}-\d{{2}}-\d{{2}} from {re.escape(UV_IMAGE)}:(\S+)", above)
+    assert resolved, f"{path.name}: the uv pin is not preceded by `# resolved <date> from <tag>`"
+    assert resolved.group(1) == m.group(1), (
+        f"{path.name}: resolved from {resolved.group(1)}, pinned as {m.group(1)}"
+    )
+    read, problems = tool_pins.collect([path])
+    assert problems == [], problems
+    assert read == [f"uv=={m.group(1)}"], "the audit would read another version than the tag names"
 
 
 def test_the_cuda_base_follows_the_lock() -> None:

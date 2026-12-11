@@ -349,6 +349,19 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   that, kept, would change which policy the published measurement names, a decision to record
   first (for π0.5 it is recorded: see the Amendment 2 entry under Changed). Why: the paper's
   second architecture needs a run on the GPU arm, under fits of its own.
+- **`scripts/dockerfile_tool_pins.py`, and a gating audit of the uv the Dockerfiles pin.** The
+  script reads `Dockerfile` and `Dockerfile.gpu`, finds every `FROM` and `COPY --from=` that names
+  `ghcr.io/astral-sh/uv`, and prints the version each pin's tag names as a requirement line
+  (`uv==0.13.14`), once; it fails, one line per problem, on a pin whose tag names no version, a pin
+  with no digest, two files pinning two versions, or files that pin no uv at all. `ci.yml`'s audit
+  job gains a step, "Audit tools the Dockerfiles pin (pip-audit)", that runs it, refuses an empty
+  file, and audits the line with `pip-audit==2.10.1 --strict --no-deps --disable-pip`.
+  `tests/test_dockerfile_tool_pins.py` holds the script to fixtures and the step to its wiring;
+  `tests/test_dockerfiles.py` now requires both files' uv pin to be
+  `ghcr.io/astral-sh/uv:<version>@sha256:<digest>`, under a `# resolved <date> from` line naming
+  the same tag, and to be the version the script reads. `.github/dependabot.yml` says why it has no
+  `docker` entry. Why: uv is not in `uv.lock`, so the lock's audit never saw the uv the images were
+  built with, and its pin was a digest that named no version (see Security).
 
 - **The handbook, written.** `docs/handbook/` replaces the outline at `docs/handbook.md`, which
   promised ten chapters and said none would be written until the three proofs existed. The
@@ -627,6 +640,25 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   `docs/maintainers/scorecard.md` gives the reading and the arithmetic. Why: two advisories had
   fixed versions the lock could take, the gradio floors named versions no Space runs, and
   Scorecard could not see the review the allow-list records.
+- **Both images build with uv 0.13.14, in place of uv 0.9.18 and its three advisories.**
+  `Dockerfile` and `Dockerfile.gpu` pin `ghcr.io/astral-sh/uv:0.13.14` by its multi-arch index
+  digest (resolved 11 December 2026) instead of the uv 0.9.18 digest that built the CPU images of
+  0.33.0 to 0.50.0 and the GPU images 0.49.0-gpu and 0.50.0-gpu. uv 0.9.18 has CVE-2026-119327
+  (GHSA-hq85-5cpj-mr62, fixed in 0.13.4: its bundled CA store trusts an emSign root whose
+  intermediate CA keys are compromised), CVE-2026-114109 (GHSA-4gg8-gxpx-9rph, fixed in 0.11.15)
+  and CVE-2026-114110 (GHSA-pjjw-68hj-v9mw, fixed in 0.11.6); OSV lists none for 0.13.14. uv runs
+  only in the build stages and is in neither runtime image. What it installs from `uv.lock` is
+  hash-checked, and so is the GPU image's CPython; the build requirements the lock does not cover
+  (hatchling for Provael itself, and in the GPU image those of the packages built from source) were
+  fetched over TLS that trusted that root. That is the reach `SECURITY.md` states, with no claim
+  that any build was attacked. Those build requirements are still fetched without a hash: uv
+  checks one only when it is supplied (`build-constraint-dependencies`), and documents
+  `--require-build-hashes` as experimental, so that is left for its own change. The CPU build
+  stage now runs on the runtime's own python base with uv copied in, since uv's
+  python3.12-bookworm-slim images stopped at 0.9.30, so the venv's interpreter is the runtime's by
+  construction; the GPU image copies `/uv`, where the plain uv image keeps it. No patch release:
+  0.51.0's images will be the first built with a fixed uv. Why: the three advisories had been
+  public since April, May and October 2026, and nothing in this repository could see them.
 
 ## [0.50.0] — 2026-12-08
 

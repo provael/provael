@@ -195,6 +195,24 @@ these. The `.sigstore.json` bundles are in the format cosign 3 writes: cosign 3.
 default, cosign 2.4 or later needs `--new-bundle-format`.
 [docs/verify-release.md](docs/verify-release.md) has the commands and the identity to pin.
 
+**The uv that built the images (11 December 2026).** The CPU images of releases 0.33.0 to 0.50.0,
+and the GPU images 0.49.0-gpu and 0.50.0-gpu, were built with uv 0.9.18, which has three
+advisories: CVE-2026-119327 (GHSA-hq85-5cpj-mr62: its bundled CA store trusts the emSign ECC Root
+CA - G3, under which eight intermediate CA keys are compromised; fixed in uv 0.13.4),
+CVE-2026-114109 (GHSA-4gg8-gxpx-9rph: a file write through a wheel's entry-point names; fixed in uv
+0.11.15) and CVE-2026-114110 (GHSA-pjjw-68hj-v9mw: a file deletion through a wheel's RECORD entries;
+fixed in uv 0.11.6). uv ran only in the build stages (`uv sync --locked`, and `uv python install
+3.12.12` in the GPU image) and is in neither runtime image. Every package it installed from
+`uv.lock` was checked against the lock's hashes, and the GPU image's CPython against the hash uv
+ships with. What the lock does not cover is build requirements: Provael's own build backend
+(hatchling, in every image) and, in the two GPU images, the build requirements of the seven
+packages they built from source (antlr4-python3-runtime, bddl, docopt, egl-probe, evdev,
+hf-egl-probe, robomimic) were fetched from PyPI without a hash, over TLS checked against the CA
+store CVE-2026-119327 is about. So the reach was an attacker on a build's network path holding a
+certificate from one of those intermediates. This states what the builds trusted; it is not a
+report that any build was attacked. The images of 0.51.0 will be the first built with a fixed uv
+(0.13.14), and CI now audits the uv version the Dockerfiles pin.
+
 ### Network egress, by path
 
 Three paths, three different answers; stating them together is what stops the CPU claim being read

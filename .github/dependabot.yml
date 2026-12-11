@@ -70,3 +70,12 @@ updates:
       # lerobot 0.7.0 requires setuptools>=71.0.0,<85.0.0.
       - dependency-name: "setuptools"
         versions: [">=85"]
+
+  # No `docker` entry, on purpose (11 December 2026). GitHub's Dependabot documentation, read that
+  # day (the supported-ecosystems page and the options reference), says a docker entry looks for a
+  # `Dockerfile` in the configured directory and parses image tags as SemVer. It does not say that
+  # it reads a file named `Dockerfile.gpu`, nor that it rewrites a `name:tag@sha256:` pin in place,
+  # and both Dockerfiles pin uv that way (the python and CUDA bases by digest alone, with no tag to
+  # compare). An entry that silently skipped one file would look like coverage. The uv pin is
+  # watched by ci.yml's "Audit tools the Dockerfiles pin (pip-audit)" step instead, which fails a
+  # pull request or a push to main once the advisory feed lists the pinned version.
