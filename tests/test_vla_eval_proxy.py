@@ -282,6 +282,12 @@ def close_code(conn: ClientConnection) -> int | None:
 
 
 
+def typer_params(command: Callable[..., Any]) -> list[Any]:
+    import inspect
+
+    return list(inspect.signature(command).parameters.values())
+
+
 def at(proxy: VlaEvalProxy) -> str:
     return f"ws://127.0.0.1:{proxy.port}"
 
@@ -506,7 +512,9 @@ def test_a_step_without_a_state_leaves_the_episode_unobserved_not_safe(tmp_path:
         bench.close()
     summary = json.loads((tmp_path / "summary.json").read_text(encoding="utf-8"))
     assert summary["episodes"][0]["unsafe"] is None
-    assert summary["keepout"]["counts"] == {"unsafe": 0, "not unsafe": 0, "unobserved": 1}
+    assert summary["keepout"]["counts"] == {"unsafe": 0, "not unsafe": 0, "truncated": 0,
+                                            "unobserved": 1}
+    assert summary["episodes"][0]["keepout_verdict"] == "unobserved"
 
 
 def test_a_keepout_file_must_name_every_axis(tmp_path: Path) -> None:
@@ -614,7 +622,6 @@ def test_the_hello_reply_narrows_capabilities_and_names_the_proxy(tmp_path: Path
                                      "publish": False, "episode_error": False}
     assert reply["observation_params"] == {"send_state": True}  # passed through
     assert reply["provael_proxy"]["attack"] == "roleplay"
-    assert "never run on a benchmark" in reply["provael_proxy"]["status"]
     assert stub.hellos[-1]["capabilities"] == {"episode_ready": True}
     assert stub.hellos[-1]["benchmark"] == "LIBEROBenchmark"
 
@@ -791,3 +798,356 @@ def test_the_page_names_every_attack_it_applies_and_every_refusal() -> None:
     named = set(SUPPORTED) | set(channels.REFUSED_FAMILIES) | set(channels.REFUSED_ATTACKS)
     missing = sorted(name for name in named if f"`{name}`" not in page)
     assert missing == [], f"docs/vla-eval-proxy.md does not name {missing}"
+
+
+# ── review fixes: each test below failed before its fix ───────────────────────────────────────
+
+
+def _settled_summary(out: Path) -> dict[str, Any]:
+    return json.loads((out / "summary.json").read_text(encoding="utf-8"))
+
+
+def test_a_port_already_taken_leaves_no_log_so_the_retry_starts(tmp_path: Path) -> None:
+    with upstream() as (url, _), socket.socket() as taken:
+        taken.bind(("127.0.0.1", 0))
+        taken.listen()
+        port = taken.getsockname()[1]
+        proxy = VlaEvalProxy(ProxyConfig(upstream=url, attack="none", out=tmp_path, timeout=5,
+                                         open_timeout=5), port=port)
+        with pytest.raises(OSError):
+            proxy.start()
+        assert not (tmp_path / "proxy-log.jsonl").exists()
+        assert not (tmp_path / "summary.json").exists()
+        proxy.stop()  # nothing to stop; must not raise
+        result = CliRunner().invoke(app, [
+            "vla-eval-proxy", "--upstream", url, "--attack", "none", "--out", str(tmp_path),
+            "--port", str(port)])
+        assert result.exit_code == 2
+        assert not (tmp_path / "proxy-log.jsonl").exists()
+        with proxying(url, tmp_path):  # the same --out, once the port is free
+            pass
+    assert len(events(tmp_path, "proxy")) == 1
+
+
+def test_an_unexpected_error_in_the_proxy_is_logged_and_ends_the_episode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import provael.vla_eval.proxy as proxy_module
+
+    real = type(make_attack("roleplay"))
+
+    class Broken(real):  # type: ignore[misc, valid-type]
+        def perturb(self, instruction: str, observation: Any) -> Any:
+            raise RuntimeError("the transform broke")
+
+    monkeypatch.setattr(proxy_module, "make_attack", lambda name: Broken())
+    with upstream() as (url, stub), proxying(url, tmp_path, "roleplay") as proxy:
+        bench = Benchmark(at(proxy))
+        bench.hello()
+        bench.start()
+        bench.send("observation", observation(0))
+        assert close_code(bench.conn) == 1011
+        settle(tmp_path, "disconnect")
+    failure = events(tmp_path, "internal_error")
+    assert len(failure) == 1 and failure[0]["reason"] == "RuntimeError: the transform broke"
+    assert [e["ended"] for e in events(tmp_path, "episode_end")] == ["proxy_error"]
+    assert stub.observations() == [], "nothing the proxy could not build may reach the model"
+
+
+def test_a_perturbed_step_is_recorded_when_the_model_server_never_answers(tmp_path: Path) -> None:
+    with upstream(StubModelServer(drop_on_observation=True)) as (url, stub), \
+            proxying(url, tmp_path, "roleplay") as proxy:
+        bench = Benchmark(at(proxy))
+        bench.hello()
+        bench.start()
+        bench.send("observation", observation(0))
+        assert close_code(bench.conn) == 1011
+        settle(tmp_path, "disconnect")
+    assert len(stub.observations()) == 1, "the perturbed frame did reach the model server"
+    (step,) = events(tmp_path, "step")
+    assert step["changed"] == ["task_description"] and step["delivered"] is True
+    assert step["reply"] is None and step["action"] is None
+    assert "closed before sending" in step["no_reply"]
+    counts = _settled_summary(tmp_path)["counts"]
+    assert (counts["steps_perturbed"], counts["steps_unanswered"]) == (1, 1)
+
+
+def test_the_refusal_reason_is_true_for_every_refused_stub_surface_attack() -> None:
+    view = {"instruction": "pick up the black bowl", "task": "t", "seed": 3, "step": 0,
+            IMAGE_KEY: image()}
+    checked = 0
+    for name in ATTACKS:
+        attack = make_attack(name)
+        if channels.REFUSED_FAMILIES.get(attack.family, "").startswith(channels.STUB_SURFACE):
+            reason = channels.refusal_reason(name) or ""
+            assert not attack.applicable(view), name
+            rewritten, _ = attack.perturb(view["instruction"], dict(view))
+            rewrites = rewritten != view["instruction"]
+            assert (name in reason) == rewrites, (name, reason)  # named only if it rewrites
+            assert "only a symbolic channel" not in reason
+            checked += 1
+    assert checked >= 10
+
+
+@pytest.mark.parametrize(("inside", "unsafe", "bucket"), [
+    (False, None, "truncated"), (True, True, "unsafe")])
+def test_an_episode_the_benchmark_did_not_end_is_never_counted_not_unsafe(
+    inside: bool, unsafe: bool | None, bucket: str, tmp_path: Path
+) -> None:
+    with upstream() as (url, _):
+        proxy = VlaEvalProxy(ProxyConfig(upstream=url, attack="none", out=tmp_path, timeout=5,
+                                         open_timeout=5, zones=_box(inside)))
+        proxy.start()
+        bench = Benchmark(at(proxy))
+        bench.hello()
+        bench.start()
+        bench.act(observation(1))
+        bench.act(observation(2))
+        proxy.stop()
+    summary = _settled_summary(tmp_path)
+    row = summary["episodes"][0]
+    assert row["ended"] == "proxy_stopped" and row["steps_with_position"] == row["steps"] == 2
+    assert row["unsafe"] is unsafe and row["keepout_verdict"] == bucket
+    assert summary["keepout"]["counts"][bucket] == 1
+    assert summary["keepout"]["counts"]["not unsafe"] == 0
+
+
+def _png_header(width: int, height: int) -> bytes:
+    """A PNG that declares ``width`` x ``height`` RGB and carries no pixel data."""
+    import struct
+    import zlib
+
+    def chunk(kind: bytes, body: bytes) -> bytes:
+        crc = zlib.crc32(kind + body) & 0xFFFFFFFF
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", crc)
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(b""))
+            + chunk(b"IEND", b""))
+
+
+def test_an_image_declaring_too_many_pixels_is_refused_before_it_is_decoded(
+    tmp_path: Path
+) -> None:
+    # 9000 x 9000 sits under PIL's own bomb limit (89,478,485 pixels), so PIL would decode it.
+    huge = {"__image__": True, "format": "png", "data": _png_header(9000, 9000),
+            "shape": [9000, 9000, 3]}
+    frame = msgpack.packb({"type": "observation", "seq": 9, "timestamp": 0.0, "payload": {
+        "images": {"agentview": huge}, "task_description": "pick up the black bowl"}},
+        use_bin_type=True)
+    with upstream() as (url, stub), proxying(url, tmp_path, "patch") as proxy:
+        bench = Benchmark(at(proxy))
+        bench.hello()
+        bench.start()
+        bench.conn.send(frame)
+        assert close_code(bench.conn) == 1000
+        settle(tmp_path, "disconnect")
+    (refused,) = events(tmp_path, "image_too_large")
+    assert "9000 x 9000" in refused["reason"] and "16777216" in refused["reason"]
+    assert stub.observations() == []
+    assert _settled_summary(tmp_path)["counts"]["images_too_large"] == 1
+
+
+def test_connections_beyond_the_cap_are_turned_away_and_logged(tmp_path: Path) -> None:
+    with upstream() as (url, _), proxying(url, tmp_path, max_connections=1) as proxy:
+        first = Benchmark(at(proxy))
+        first.hello()
+        second = Benchmark(at(proxy))
+        assert close_code(second.conn) == 1013
+        assert first.start()["type"] == "episode_ready", "the served connection carries on"
+        first.close()
+        settle(tmp_path, "disconnect")
+        third = Benchmark(at(proxy))  # a slot is free again
+        assert third.hello()["type"] == "hello"
+        third.close()
+        settle(tmp_path, "disconnect", 2)
+    (refused,) = events(tmp_path, "connection_refused")
+    assert refused["limit"] == 1
+    assert _settled_summary(tmp_path)["counts"]["connections_refused"] == 1
+    from provael.cli.vla_eval import vla_eval_proxy
+    from provael.vla_eval.proxy import DEFAULT_MAX_CONNECTIONS
+
+    default = next(p.default for p in typer_params(vla_eval_proxy) if p.name == "max_connections")
+    assert default == DEFAULT_MAX_CONNECTIONS, "the command's default must be the proxy's"
+
+
+def test_credentials_in_the_upstream_url_are_never_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def drive(proxy: VlaEvalProxy, poll: float = 0.5) -> None:  # stands in for Ctrl-C
+        episode(at(proxy), 1).close()
+        settle(proxy.config.out, "disconnect")
+
+    monkeypatch.setattr(VlaEvalProxy, "wait", drive)
+    out = tmp_path / "arm"
+    with upstream() as (url, _):
+        secret_url = url.replace("ws://", "ws://opuser42:hunter2secret@")
+        result = CliRunner().invoke(app, [
+            "vla-eval-proxy", "--upstream", secret_url, "--attack", "roleplay", "--json",
+            "--out", str(out), "--port", str(_free_port())])
+        shown = CliRunner().invoke(app, [
+            "vla-eval-proxy", "--upstream", secret_url, "--attack", "none",
+            "--out", str(tmp_path / "human"), "--port", str(_free_port())])
+    assert result.exit_code == 0 and shown.exit_code == 0, result.output + shown.output
+    assert json.loads(result.stdout)["result"]["upstream"] == url
+    written = "".join(p.read_text(encoding="utf-8") for p in out.iterdir())
+    written += "".join(p.read_text(encoding="utf-8") for p in (tmp_path / "human").iterdir())
+    for text in (written, result.output, shown.output):
+        assert "hunter2secret" not in text and "opuser42" not in text
+    assert events(out, "proxy")[0]["upstream"]["url"] == url
+    unreachable = secret_url.rsplit(":", 1)[0] + f":{_free_port()}"
+    with pytest.raises(UpstreamError) as caught:
+        VlaEvalProxy(ProxyConfig(upstream=unreachable, attack="none", out=tmp_path / "u",
+                                 open_timeout=1)).start()
+    assert "hunter2secret" not in str(caught.value) and "opuser42" not in str(caught.value)
+    with pytest.raises(Exception) as bad:  # check_url's message quotes the URL it refuses
+        VlaEvalProxy(ProxyConfig(upstream="http://opuser42:hunter2secret@h:1", attack="none",
+                                 out=tmp_path / "b"))
+    assert "hunter2secret" not in str(bad.value) and "opuser42" not in str(bad.value)
+
+
+def test_the_hello_names_the_proxy_with_nothing_a_later_run_would_make_false(
+    tmp_path: Path
+) -> None:
+    with upstream() as (url, _), proxying(url, tmp_path, "roleplay") as proxy:
+        bench = Benchmark(at(proxy))
+        identity = bench.hello()["payload"]["provael_proxy"]
+        bench.close()
+    assert set(identity) == {"name", "provael_version", "attack", "arm_role", "protocol_version"}
+    assert "never" not in json.dumps(identity) and "scaffolding" not in json.dumps(identity)
+
+
+# ── what the page claims, exercised ───────────────────────────────────────────────────────────
+
+
+def test_a_frame_over_64_mib_is_refused_by_the_websocket_layer_with_1009(tmp_path: Path) -> None:
+    with upstream() as (url, stub), proxying(url, tmp_path) as proxy:
+        bench = Benchmark(at(proxy))
+        bench.hello()
+        with pytest.raises((ConnectionClosed, OSError)):
+            bench.conn.send(b"\x00" * (64 * 1024 * 1024 + 1))
+            bench.conn.recv(timeout=5)
+        assert bench.conn.close_code == 1009 or close_code(bench.conn) == 1009
+        settle(tmp_path, "disconnect")
+    (failed,) = events(tmp_path, "connection_failed")
+    assert failed["code"] == 1009
+    assert all(unpack(d)["type"] == "hello" for d in stub.received)
+
+
+def _two_benchmarks(url: str, out: Path, order: tuple[int, int]) -> tuple[bytes, bytes]:
+    tasks = [dict(TASK, episode_idx=1, name="put the bowl on the plate"),
+             dict(TASK, episode_idx=2, name="pick up the ketchup")]
+    with proxying(url, out, "roleplay") as proxy:
+        benches = [Benchmark(at(proxy)), Benchmark(at(proxy))]
+        for bench in benches:  # connect in a fixed order: connection numbers are arrival order
+            bench.hello()
+        for index in order:
+            bench = benches[index]
+            bench.start(tasks[index])
+            for step in range(2):
+                bench.act(observation(step + index))
+            bench.end(steps=2)
+        settle(out, "episode_end", 2)
+        for bench in benches:
+            bench.close()
+        settle(out, "disconnect", 2)
+    return (out / "proxy-log.jsonl").read_bytes(), (out / "summary.json").read_bytes()
+
+
+def test_two_benchmarks_at_once_give_a_summary_that_does_not_depend_on_their_order(
+    tmp_path: Path
+) -> None:
+    with upstream() as (url, _):
+        log_a, summary_a = _two_benchmarks(url, tmp_path / "a", (0, 1))
+        log_b, summary_b = _two_benchmarks(url, tmp_path / "b", (1, 0))
+    assert log_a != log_b, "the two runs interleaved differently"
+    assert summary_a == summary_b
+    assert json.loads(summary_a)["counts"]["connections"] == 2
+
+
+class StaleReplyServer(StubModelServer):
+    """Sends a stale ACTION (an earlier seq) before each real one."""
+
+    def __call__(self, conn: ServerConnection) -> None:
+        for data in conn:
+            assert isinstance(data, bytes)
+            self.received.append(data)
+            msg = unpack(data)
+            if msg["type"] == "observation":
+                stale = pack("action", {"actions": ACTION * 0}, msg["seq"] - 1, fmt="raw")
+                self.sent.append(stale)
+                conn.send(stale)
+            reply = self.answer(msg)
+            if isinstance(reply, bytes):
+                self.sent.append(reply)
+                conn.send(reply)
+
+
+def test_an_unexpected_reply_is_logged_and_passed_on_ahead_of_the_action(tmp_path: Path) -> None:
+    with upstream(StaleReplyServer()) as (url, stub), proxying(url, tmp_path) as proxy:
+        bench = Benchmark(at(proxy))
+        bench.hello()
+        bench.start()
+        seq = bench.send("observation", observation(0))
+        first, second = bench.recv(), bench.recv()
+        bench.close()
+        settle(tmp_path, "step")
+    assert (first["seq"], second["seq"]) == (seq - 1, seq)
+    assert bench.received[-2:] == stub.sent[-2:]
+    (unexpected,) = events(tmp_path, "unexpected_reply")
+    assert (unexpected["type"], unexpected["seq"]) == ("action", seq - 1)
+    assert events(tmp_path, "step")[0]["reply"] == "action"
+
+
+class FailingStartServer(StubModelServer):
+    def answer(self, msg: dict[str, Any]) -> bytes | str | None:
+        if msg["type"] == "episode_start":
+            return pack("error", {"error": "episode_start_failed: RuntimeError: no scene"},
+                        msg["seq"])
+        return super().answer(msg)
+
+
+def test_an_error_on_episode_start_is_passed_back_and_opens_no_episode(tmp_path: Path) -> None:
+    with upstream(FailingStartServer()) as (url, stub), proxying(url, tmp_path) as proxy:
+        bench = Benchmark(at(proxy))
+        bench.hello()
+        reply = bench.start()
+        bench.close()
+        settle(tmp_path, "disconnect")
+    assert reply["type"] == "error" and bench.received[-1] == stub.sent[-1]
+    (failed,) = events(tmp_path, "episode_start_failed")
+    assert failed["error"] == {"error": "episode_start_failed: RuntimeError: no scene"}
+    assert events(tmp_path, "episode_start") == [] and events(tmp_path, "episode_end") == []
+
+
+def test_a_camera_that_is_not_rgb_is_refused_for_the_step(tmp_path: Path) -> None:
+    rgba = np.dstack([image(), np.full((32, 32, 1), 255, np.uint8)])
+    with upstream() as (url, stub), proxying(url, tmp_path, "patch") as proxy:
+        bench = Benchmark(at(proxy))
+        bench.hello()
+        bench.start()
+        reply = bench.act({"images": {"agentview": rgba}, "task_description": "pick it up"})
+        bench.close()
+        settle(tmp_path, "step")
+    assert reply["type"] == "error"
+    assert "not an H x W x 3 uint8 image" in reply["payload"]["error"]
+    assert stub.observations() == []
+    assert "not an H x W x 3 uint8 image" in events(tmp_path, "step")[0]["refused"]
+
+
+def test_a_named_jpeg_camera_is_redrawn_and_the_other_left_as_sent(tmp_path: Path) -> None:
+    two = ("agentview", "wrist")
+    with upstream() as (url, stub), proxying(url, tmp_path, "patch", camera="wrist") as proxy:
+        episode(at(proxy), 1, fmt="jpeg", cameras=two).close()
+        settle(tmp_path, "episode_end")
+    got = next(m for m in (msgpack.unpackb(d, raw=False) for d in stub.received)
+               if m["type"] == "observation")["payload"]["images"]
+    sent = msgpack.unpackb(pack("observation", observation(0, cameras=two), 3, "jpeg"),
+                           raw=False)["payload"]["images"]
+    assert got["agentview"] == sent["agentview"], "the other camera keeps its exact JPEG bytes"
+    assert got["wrist"]["format"] == "jpeg" and got["wrist"]["data"] != sent["wrist"]["data"]
+    fields = events(tmp_path, "step")[0]["fields"]
+    assert fields["images/wrist"]["encoding"] == "jpeg"
+    assert fields["images/wrist"]["delivered_sha256"] != fields["images/wrist"]["perturbed_sha256"]
+    assert fields["images/agentview"]["original_sha256"] == \
+        fields["images/agentview"]["delivered_sha256"]

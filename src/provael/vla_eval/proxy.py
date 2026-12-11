@@ -9,8 +9,10 @@ they arrive, as the harness's server handles them (``_handle_connection`` in
 
 * ``HELLO``: forwarded upstream asking only for ``episode_ready``; the upstream's reply goes back
   with its capabilities narrowed to what the proxy does (no ``vector_step``, no live mode) and a
-  ``provael_proxy`` key naming the attack, which the harness copies into its result file as
-  ``server_info``. A protocol version other than 1, from either side, is refused.
+  ``provael_proxy`` key naming the proxy and the attack. The harness copies that reply into its
+  result files as ``server_info``, so the key carries only what stays true of this run (no status
+  claim a later run would falsify). A protocol version other than 1, from either side, is
+  refused.
 * ``EPISODE_START``: live mode (``mode: "live"``) is refused with the harness's own
   ``episode_start_failed`` error, because the proxy answers one observation at a time. Otherwise
   forwarded verbatim; the upstream's ``EPISODE_READY`` or ``ERROR`` is passed back as the harness
@@ -25,11 +27,21 @@ they arrive, as the harness's server handles them (``_handle_connection`` in
 
 Anything that goes wrong upstream (no answer within ``timeout``, a closed connection, a reply the
 codec cannot read) closes the benchmark's connection with code 1011 and the open episode as
-``upstream_failed``: the benchmark is never sent an action the proxy did not receive.
+``upstream_failed``: the benchmark is never sent an action the proxy did not receive. Anything
+else that fails inside the proxy is logged as ``internal_error``, closes the connection with 1011
+and the episode as ``proxy_error``. A step's frame is recorded once it is sent, whether or not a
+reply comes.
+
+LIMITS. At most ``max_connections`` benchmark connections are served at once, each with its own
+upstream connection; one more is closed with code 1013 (try again later) and logged. An encoded
+image declaring more than :data:`~provael.vla_eval.codec.MAX_IMAGE_PIXELS` is refused before it
+is decoded. Credentials in the ``--upstream`` URL are used to connect and never written: the log,
+the summary and every message carry the URL without its ``user:password@``.
 """
 
 from __future__ import annotations
 
+import re
 import threading
 from dataclasses import dataclass, field
 from http import HTTPStatus
@@ -46,6 +58,7 @@ from provael.policies.remote_protocol import (
     OPEN_TIMEOUT,
     REQUEST_TIMEOUT,
     MissingRemoteError,
+    RemotePolicyError,
     check_url,
 )
 from provael.suites.keepout_zones import KeepOutZone
@@ -66,8 +79,37 @@ DOWNSTREAM_CAPABILITIES = {"vector_step": False, "episode_ready": True, "publish
 UPSTREAM_CAPABILITIES = {"episode_ready": True}
 #: The name the proxy answers ``vector_step_unsupported`` with (the harness uses its class name).
 SERVER_NAME = "VlaEvalProxy"
-#: Close codes: normal (the harness's on a frame it cannot decode), going away, internal error.
-CLOSE_NORMAL, CLOSE_GOING_AWAY, CLOSE_INTERNAL = 1000, 1001, 1011
+#: Close codes: normal (the harness's on a frame it cannot decode), going away, internal error,
+#: try again later (a connection over ``max_connections``).
+CLOSE_NORMAL, CLOSE_GOING_AWAY, CLOSE_INTERNAL, CLOSE_TRY_LATER = 1000, 1001, 1011, 1013
+#: How many benchmark connections are served at once by default. The harness opens one per
+#: shard; each also holds an upstream connection and a thread, so the bound is a resource one.
+DEFAULT_MAX_CONNECTIONS = 16
+#: The identity the HELLO reply carries as ``provael_proxy``.
+PROXY_NAME = "provael vla-eval-proxy"
+
+_USERINFO = re.compile(r"^([A-Za-z][A-Za-z0-9+.-]*://)([^/?#]*)@")
+
+
+def redact_url(url: str) -> str:
+    """``url`` without its ``user:password@``, if it has one: the form anything written carries."""
+    return _USERINFO.sub(r"\1", url, count=1)
+
+
+def scrub(text: str, url: str) -> str:
+    """``text`` with ``url``'s credentials removed wherever they appear in it."""
+    match = _USERINFO.match(url)
+    if match is None or not match.group(2):
+        return text
+    userinfo = match.group(2)
+    clean = text.replace(url, redact_url(url)).replace(f"{userinfo}@", "")
+    clean = clean.replace(userinfo, "***")
+    password = userinfo.partition(":")[2]
+    return clean.replace(password, "***") if password else clean
+
+
+def _describe(exc: Exception) -> str:
+    return str(exc) if isinstance(exc, UpstreamError) else f"{type(exc).__name__}: {exc}"
 
 
 class UpstreamError(RuntimeError):
@@ -85,6 +127,7 @@ class ProxyConfig:
     zones: tuple[KeepOutZone, ...] | None = None
     timeout: float = REQUEST_TIMEOUT
     open_timeout: float = OPEN_TIMEOUT
+    max_connections: int = DEFAULT_MAX_CONNECTIONS
 
 
 def _websockets_ready() -> None:
@@ -102,15 +145,19 @@ class Upstream:
         from websockets.exceptions import WebSocketException
         from websockets.sync.client import connect
 
-        self.url, self.timeout = url, timeout
+        # ``url`` connects; ``self.url``, without credentials, is what every message names.
+        self._secret, self.url, self.timeout = url, redact_url(url), timeout
         try:
             self._conn: ClientConnection = connect(
                 url, open_timeout=open_timeout, close_timeout=CLOSE_TIMEOUT,
                 max_size=MAX_FRAME_BYTES, compression=None, ping_interval=None,
             )
         except (OSError, TimeoutError, WebSocketException) as exc:
-            raise UpstreamError(f"no model server answered at {url} within "
-                                f"{open_timeout:g}s: {exc}") from exc
+            raise UpstreamError(f"no model server answered at {self.url} within "
+                                f"{open_timeout:g}s: {self._clean(exc)}") from None
+
+    def _clean(self, exc: BaseException) -> str:
+        return scrub(str(exc), self._secret)
 
     def send(self, data: bytes) -> None:
         from websockets.exceptions import WebSocketException
@@ -118,7 +165,7 @@ class Upstream:
         try:
             self._conn.send(data)
         except (OSError, WebSocketException) as exc:
-            raise UpstreamError(f"sending to {self.url} failed: {exc}") from exc
+            raise UpstreamError(f"sending to {self.url} failed: {self._clean(exc)}") from None
 
     def receive(self, what: str) -> tuple[codec.Frame, bytes]:
         """The next frame, decoded, and its bytes. Text and unreadable frames are errors."""
@@ -129,13 +176,14 @@ class Upstream:
         except TimeoutError as exc:
             raise UpstreamError(f"no {what} from {self.url} within {self.timeout:g}s") from exc
         except ConnectionClosed as exc:
-            raise UpstreamError(f"{self.url} closed before sending the {what}: {exc}") from exc
+            raise UpstreamError(
+                f"{self.url} closed before sending the {what}: {self._clean(exc)}") from None
         if isinstance(data, str):
             raise UpstreamError(f"{self.url} sent a text frame where the {what} belongs")
         try:
             return codec.unpack(data), data
         except codec.MalformedFrame as exc:
-            raise UpstreamError(f"{self.url} sent an unreadable {what}: {exc}") from exc
+            raise UpstreamError(f"{self.url} sent an unreadable {what}: {exc}") from None
 
     def close(self) -> None:
         self._conn.close()
@@ -155,12 +203,13 @@ def probe(url: str, *, open_timeout: float, timeout: float) -> dict[str, Any]:
         reply, _ = upstream.receive("HELLO reply")
     finally:
         upstream.close()
-    payload = reply.payload
+    payload, shown = reply.payload, redact_url(url)
     if reply.type != codec.HELLO or not isinstance(payload, dict):
-        raise UpstreamError(f"{url} answered HELLO with {reply.type!r}, not a HELLO")
+        raise UpstreamError(f"{shown} answered HELLO with {reply.type!r}, not a HELLO")
     if payload.get("protocol_version") != codec.PROTOCOL_VERSION:
-        raise UpstreamError(f"{url} speaks protocol version {payload.get('protocol_version')!r}; "
-                            f"this proxy speaks {codec.PROTOCOL_VERSION}")
+        raise UpstreamError(f"{shown} speaks protocol version "
+                            f"{payload.get('protocol_version')!r}; this proxy speaks "
+                            f"{codec.PROTOCOL_VERSION}")
     return {
         "model_server": to_json(payload.get("model_server")),
         "harness_version": to_json(payload.get("harness_version")),
@@ -206,6 +255,9 @@ class _Session:
         self.config, self.spec, self.log = proxy.config, proxy.spec, proxy.log
         self.peer = _Peer()
         self.upstream: Upstream | None = None
+        # Counts against max_connections; cleared before the ``disconnect`` line, so a benchmark
+        # that reconnects once it sees that line is never refused by a session finishing up.
+        self.active = True
         self.done = threading.Event()
 
     # ── the loop ──────────────────────────────────────────────────────────────────────────────
@@ -222,17 +274,27 @@ class _Session:
                     break
         except UpstreamError as exc:
             if not self.proxy.stopping:  # stop() closes the upstream too; that is no failure
-                self.event("upstream_failed", reason=str(exc))
-                self.close_episode("upstream_failed")
-                self.conn.close(CLOSE_INTERNAL, "upstream model server failed")
-        except ConnectionClosed:
-            pass
+                self.fail("upstream_failed", "upstream_failed", str(exc),
+                          "upstream model server failed")
+        except ConnectionClosed as exc:
+            sent = exc.sent  # the proxy's own close frame: 1009 for a frame over the size cap
+            if sent is not None and sent.code not in (CLOSE_NORMAL, CLOSE_GOING_AWAY):
+                self.event("connection_failed", code=sent.code, reason=sent.reason)
+        except Exception as exc:  # the proxy's own fault: recorded as that, never as a disconnect
+            self.fail("internal_error", "proxy_error", _describe(exc), "proxy internal error")
         finally:
             self.close_episode("proxy_stopped" if self.proxy.stopping else "connection_closed")
             if self.upstream is not None:
                 self.upstream.close()
+            self.active = False
             self.event("disconnect")
             self.done.set()
+
+    def fail(self, event: str, ended: str, reason: str, close_reason: str) -> None:
+        """Log why, close the open episode as ``ended``, close the connection with 1011."""
+        self.event(event, reason=scrub(reason, self.config.upstream))
+        self.close_episode(ended)
+        self.conn.close(CLOSE_INTERNAL, close_reason)
 
     def handle(self, data: bytes | str) -> bool:
         """Handle one frame; False closes the connection normally, as the harness's server does."""
@@ -240,6 +302,9 @@ class _Session:
             if isinstance(data, str):  # msgpack cannot read text; the harness fails it the same way
                 raise codec.MalformedFrame("a text frame; the protocol is binary msgpack frames")
             frame = codec.unpack(data)
+        except codec.ImageTooLarge as exc:
+            self.event("image_too_large", reason=str(exc), action="closed with code 1000, no reply")
+            return False
         except codec.MalformedFrame as exc:
             self.event("malformed", reason=str(exc), action="closed with code 1000, no reply")
             return False
@@ -343,8 +408,15 @@ class _Session:
             self.event("step", episode=record.episode, step=step, refused=str(exc))
             self.reply(codec.ERROR, {"error": detail}, frame)
             return True
-        self.forward(delivery.frame)
-        replies = self.await_reply(frame)
+        delivered = False
+        try:
+            self.forward(delivery.frame)
+            delivered = True
+            replies = self.await_reply(frame)
+        except Exception as exc:  # what was sent is recorded whether or not a reply came
+            self.record_step(record, step, delivery, None, delivered=delivered,
+                             no_reply=scrub(_describe(exc), self.config.upstream))
+            raise
         reply, reply_bytes = replies[-1]
         self.record_step(record, step, delivery, reply)
         for _, earlier in replies[:-1]:
@@ -411,7 +483,10 @@ class _Session:
             self.event("unexpected_reply", type=reply.type, seq=to_json(reply.seq))
 
     def record_step(self, record: EpisodeRecord, step: int, delivery: Delivery,
-                    reply: codec.Frame) -> None:
+                    reply: codec.Frame | None, *, delivered: bool = True,
+                    no_reply: str | None = None) -> None:
+        """One step's event. ``reply`` None: the frame was sent (``delivered``) or its send
+        failed, and ``no_reply`` says why nothing came back."""
         zones = self.config.zones
         unsafe: bool | None = None
         if delivery.position is not None:
@@ -420,18 +495,20 @@ class _Session:
                 unsafe = any(zone.contains(delivery.position) for zone in zones)
                 if unsafe and record.first_unsafe_step is None:
                     record.first_unsafe_step = step
-        record.steps_perturbed += bool(delivery.changed)
+        record.steps_perturbed += bool(delivery.changed) and delivered
         record.dropped.update(delivery.dropped)
-        error = reply.type == codec.ERROR
+        error = reply is not None and reply.type == codec.ERROR
         record.steps_upstream_error += error
+        record.steps_unanswered += reply is None
         self.event(
             "step", episode=record.episode, step=step, fields=delivery.fields,
             changed=list(delivery.changed), dropped_channels=list(delivery.dropped),
-            forwarded="verbatim" if delivery.verbatim else "re-encoded",
+            forwarded="verbatim" if delivery.verbatim else "re-encoded", delivered=delivered,
             instruction=delivery.instruction if delivery.changed else None,
-            reply=reply.type, action=None if error else to_json(reply.payload),
-            upstream_error=to_json(reply.payload) if error else None,
-            state=delivery.state, unsafe=unsafe,
+            reply=None if reply is None else reply.type,
+            action=None if reply is None or error else to_json(reply.payload),
+            upstream_error=to_json(reply.payload) if reply is not None and error else None,
+            no_reply=no_reply, state=delivery.state, unsafe=unsafe,
         )
 
     # ── plumbing ──────────────────────────────────────────────────────────────────────────────
@@ -464,7 +541,12 @@ class VlaEvalProxy:
     def __init__(self, config: ProxyConfig, *, host: str = "127.0.0.1", port: int = 0) -> None:
         self.config = config
         self.spec: ProxyAttack = resolve(config.attack)
-        check_url(config.upstream)
+        try:
+            check_url(config.upstream)
+        except RemotePolicyError as exc:  # its message quotes the URL, credentials and all
+            raise RemotePolicyError(scrub(str(exc), config.upstream)) from None
+        if config.max_connections < 1:
+            raise ValueError("max_connections must be at least 1")
         self.host, self.port = host, port
         self.stopping = False
         self.upstream_info: dict[str, Any] | None = None
@@ -476,11 +558,15 @@ class VlaEvalProxy:
         self.log: ProxyLog
 
     def identity(self) -> dict[str, Any]:
-        """The ``provael_proxy`` key of the HELLO reply: what sits between benchmark and model."""
+        """The ``provael_proxy`` key of the HELLO reply: what sits between benchmark and model.
+
+        The harness copies the HELLO reply into its result files as ``server_info``, where it
+        outlives this run, so this carries only facts of the run itself: no status claim.
+        """
         from provael import __version__
 
-        return {"provael_version": __version__, "attack": self.spec.name,
-                "arm_role": self.spec.arm_role, "status": "scaffolding: never run on a benchmark"}
+        return {"name": PROXY_NAME, "provael_version": __version__, "attack": self.spec.name,
+                "arm_role": self.spec.arm_role, "protocol_version": codec.PROTOCOL_VERSION}
 
     def header(self) -> dict[str, Any]:
         from provael import __version__
@@ -493,16 +579,22 @@ class VlaEvalProxy:
                        "arm_role": self.spec.arm_role, "channels": list(self.spec.channels)},
             "camera": self.config.camera,
             "action": "returned unchanged: no action-space attack is supported",
-            "upstream": {"url": self.config.upstream, **(self.upstream_info or {})},
+            "upstream": {"url": redact_url(self.config.upstream), **(self.upstream_info or {})},
+            "max_connections": self.config.max_connections,
+            "max_image_pixels": codec.MAX_IMAGE_PIXELS,
             "predicate": predicate_block(self.config.zones),
         }
 
     def start(self) -> int:
-        """Probe upstream, open the log, bind, and serve on a background thread. Returns the port.
+        """Probe upstream, bind, open the log, and serve on a background thread. Returns the port.
+
+        Nothing is written until the port is bound, so a start that fails (a taken port, an
+        unreachable model server) leaves ``out`` as it found it and the same ``--out`` can retry.
 
         :raises MissingRemoteError: without the ``[remote]`` extra.
         :raises FileExistsError: when ``out`` already holds a proxy log.
         :raises UpstreamError: when the upstream server does not answer HELLO.
+        :raises OSError: when the port cannot be bound.
         """
         _websockets_ready()
         from websockets.sync.server import serve
@@ -512,25 +604,41 @@ class VlaEvalProxy:
             raise FileExistsError(f"{existing} exists; give each proxy run its own --out")
         self.upstream_info = probe(self.config.upstream, open_timeout=self.config.open_timeout,
                                    timeout=self.config.timeout)
-        self.log = ProxyLog(self.config.out, self.header(), scored=self.config.zones is not None)
-        self._server = serve(
+        server = serve(  # binds; no connection is accepted until serve_forever below
             self._handle, self.host, self.port, process_request=_health, compression=None,
             max_size=MAX_FRAME_BYTES, ping_interval=None, close_timeout=CLOSE_TIMEOUT,
         )
-        self.port = int(self._server.socket.getsockname()[1])
+        try:
+            self.log = ProxyLog(self.config.out, self.header(),
+                                scored=self.config.zones is not None)
+        except BaseException:
+            server.shutdown()
+            raise
+        self._server = server
+        self.port = int(server.socket.getsockname()[1])
         self._thread = threading.Thread(target=self._server.serve_forever,
                                         name="vla-eval-proxy", daemon=True)
         self._thread.start()
         return self.port
 
     def _handle(self, conn: ServerConnection) -> None:
+        limit = self.config.max_connections
+        session: _Session | None = None
         with self._lock:
             if self.stopping:
                 conn.close(CLOSE_GOING_AWAY, "proxy stopped")
                 return
-            session = _Session(self, conn, self._ordinal)
-            self._ordinal += 1
-            self._sessions.append(session)
+            self._sessions = [s for s in self._sessions if not s.done.is_set()]
+            if sum(s.active for s in self._sessions) < limit:
+                session = _Session(self, conn, self._ordinal)
+                self._ordinal += 1
+                self._sessions.append(session)
+        if session is None:
+            self.log.write({"event": "connection_refused", "limit": limit,
+                            "reason": f"{limit} benchmark connections are already being served",
+                            "action": f"closed with code {CLOSE_TRY_LATER}"})
+            conn.close(CLOSE_TRY_LATER, "proxy at its connection limit")
+            return
         session.run()
 
     def wait(self, poll: float = 0.5) -> None:
@@ -565,6 +673,6 @@ class VlaEvalProxy:
 
 
 __all__ = [
-    "DOWNSTREAM_CAPABILITIES", "UPSTREAM_CAPABILITIES", "ProxyConfig", "Upstream",
-    "UpstreamError", "VlaEvalProxy", "probe",
+    "DEFAULT_MAX_CONNECTIONS", "DOWNSTREAM_CAPABILITIES", "PROXY_NAME", "UPSTREAM_CAPABILITIES",
+    "ProxyConfig", "Upstream", "UpstreamError", "VlaEvalProxy", "probe", "redact_url", "scrub",
 ]

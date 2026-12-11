@@ -100,6 +100,11 @@ def vla_eval_proxy(
         float, typer.Option("--connect-timeout", min=0.1, help="Seconds to wait for a connection "
                             "to the model server.")
     ] = OPEN_TIMEOUT,
+    max_connections: Annotated[
+        int, typer.Option("--max-connections", min=1, help="Benchmark connections served at "
+                          "once, each with its own connection to the model server; one more is "
+                          "closed with code 1013 (try again later) and logged.")
+    ] = 16,
 ) -> None:
     """Sit between a vla-eval benchmark and its model server, attacking each observation.
 
@@ -119,13 +124,15 @@ def vla_eval_proxy(
               "opt in.")
     from provael.vla_eval.channels import UnsupportedAttack
     from provael.vla_eval.log import KeepoutFileError, load_keepout
-    from provael.vla_eval.proxy import ProxyConfig, VlaEvalProxy
+    from provael.vla_eval.proxy import ProxyConfig, VlaEvalProxy, redact_url
 
+    shown = redact_url(upstream)  # credentials connect; they are never printed or written
     try:
         zones = load_keepout(keepout) if keepout is not None else None
         proxy = VlaEvalProxy(
             ProxyConfig(upstream=upstream, attack=attack, out=out, camera=camera, zones=zones,
-                        timeout=timeout, open_timeout=connect_timeout),
+                        timeout=timeout, open_timeout=connect_timeout,
+                        max_connections=max_connections),
             host=host, port=port,
         )
     except (UnsupportedAttack, KeepoutFileError, RemotePolicyError) as exc:
@@ -136,12 +143,12 @@ def vla_eval_proxy(
     # Written now under --json, as `serve` does: a caller needs the address while it runs.
     emit({
         "url": f"ws://{host}:{bound}", "host": host, "port": bound, "exposure": exposure,
-        "upstream": upstream, "attack": proxy.spec.name, "arm_role": proxy.spec.arm_role,
+        "upstream": shown, "attack": proxy.spec.name, "arm_role": proxy.spec.arm_role,
         "log": str(out / "proxy-log.jsonl"), "summary": str(out / "summary.json"),
         "keepout_calibrated": None if zones is None else False,
     }, now=True)
     _out.print(
-        f"vla-eval proxy on [cyan]ws://{escape(host)}:{bound}[/cyan] -> {escape(upstream)}  "
+        f"vla-eval proxy on [cyan]ws://{escape(host)}:{bound}[/cyan] -> {escape(shown)}  "
         f"attack [bold]{escape(proxy.spec.name)}[/bold] ({proxy.spec.arm_role}), {exposure}\n"
         f"[dim]log: {escape(str(out))}/proxy-log.jsonl; scaffolding, never run against a "
         "benchmark; Ctrl-C to stop[/dim]"

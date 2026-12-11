@@ -66,10 +66,20 @@ _IMAGE = "__image__"
 _ALLOWED_KINDS = frozenset("biuf")
 #: ``pil_img.save(buf, format="JPEG", quality=95)`` in ``protocol/image_codec.py``.
 JPEG_QUALITY = 95
+#: The most pixels an encoded image may declare before the proxy decodes it. The harness has no
+#: cap of its own below PIL's decompression-bomb limit (89,478,485 pixels, refused at twice
+#: that), so a frame well inside the 64 MiB size cap can still declare an image that decodes to
+#: gigabytes. 4096 x 4096 is far above any vla-eval camera (LIBERO's are 256 x 256) and far
+#: below PIL's limit. A deviation from the harness, which would decode such a frame.
+MAX_IMAGE_PIXELS = 4096 * 4096
 
 
 class MalformedFrame(ValueError):
     """A frame the harness's ``unpack_message`` would refuse with ``ValueError``."""
+
+
+class ImageTooLarge(MalformedFrame):
+    """An encoded image declaring more than :data:`MAX_IMAGE_PIXELS`, refused before decoding."""
 
 
 @dataclass(frozen=True)
@@ -120,7 +130,14 @@ def _decode_image(obj: Mapping[str, Any]) -> npt.NDArray[Any]:
         return np.frombuffer(obj["data"], dtype=dtype).reshape(obj["shape"]).copy()
     from PIL import Image
 
-    return np.array(Image.open(io.BytesIO(obj["data"])))
+    with Image.open(io.BytesIO(obj["data"])) as img:  # reads the header; decodes nothing yet
+        width, height = img.size
+        if width * height > MAX_IMAGE_PIXELS:
+            raise ImageTooLarge(
+                f"a {obj['format']} image declaring {width} x {height} pixels; the proxy decodes "
+                f"at most {MAX_IMAGE_PIXELS} pixels (4096 x 4096) per image"
+            )
+        return np.array(img)
 
 
 def unpack(frame: bytes | str) -> Frame:
@@ -133,6 +150,8 @@ def unpack(frame: bytes | str) -> Frame:
     try:
         decoded = msgpack.unpackb(frame, object_hook=decode_value, raw=False)
         raw = msgpack.unpackb(frame, raw=False)
+    except ImageTooLarge:
+        raise
     except Exception as exc:  # the harness catches everything here and re-raises ValueError
         size = len(frame)
         raise MalformedFrame(f"Failed to decode msgpack data ({size} bytes): {exc}") from exc
@@ -215,8 +234,8 @@ def text_digest(text: str) -> str:
 
 __all__ = [
     "ACTION", "EPISODE_END", "EPISODE_ERROR", "EPISODE_READY", "EPISODE_START", "ERROR",
-    "HARNESS_COMMIT", "HARNESS_RELEASE", "HELLO", "MESSAGE_TYPES", "OBSERVATION",
-    "PROTOCOL_VERSION", "PUBLISH", "VECTOR_RESULT", "VECTOR_STEP", "Frame", "MalformedFrame",
-    "array_digest", "decode_value", "encode_like", "encoding_of", "pack", "repack", "text_digest",
-    "unpack",
+    "HARNESS_COMMIT", "HARNESS_RELEASE", "HELLO", "MAX_IMAGE_PIXELS", "MESSAGE_TYPES",
+    "OBSERVATION", "PROTOCOL_VERSION", "PUBLISH", "VECTOR_RESULT", "VECTOR_STEP", "Frame",
+    "ImageTooLarge", "MalformedFrame", "array_digest", "decode_value", "encode_like",
+    "encoding_of", "pack", "repack", "text_digest", "unpack",
 ]

@@ -546,6 +546,7 @@ The benchmark connects here as if this were its model server: give the harness t
 | `--keepout` |  | no | A JSON file of keep-out boxes ({name, x, y, z}) to score states[0:3] against, recorded as uncalibrated. Without it, poses are recorded and nothing is scored. |
 | `--timeout` | `60.0` | no | Seconds to wait for each reply from the model server. Range: `x>=0.1`. |
 | `--connect-timeout` | `10.0` | no | Seconds to wait for a connection to the model server. Range: `x>=0.1`. |
+| `--max-connections` | `16` | no | Benchmark connections served at once, each with its own connection to the model server; one more is closed with code 1013 (try again later) and logged. Range: `x>=1`. |
 | `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael mitigation`

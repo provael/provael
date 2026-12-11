@@ -69,20 +69,30 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   `scene_text` on one camera, re-encoded in the format it arrived in; the result goes to the real
   model server named by `--upstream`, and its reply goes back to the benchmark as its exact bytes.
   `--attack none` is the benign arm through the same proxy, forwarding every frame byte for byte.
-  Every other registered attack is refused before the proxy binds, with its reason: the symbolic
-  stub-surface families, the searches that need a policy oracle or its gradients,
-  `weight_integrity` and `mcp_tool_desc`; no action-space attack is supported, so the action is
-  never changed. Each step is written to `proxy-log.jsonl` (canonical JSON, no wall-clock time):
+  Every other registered attack is refused before the proxy binds, with its reason: the
+  stub-surface families, whose attacks declare themselves inapplicable to an observation without
+  their surface key (three also rewrite the instruction, and the refusal names them), the searches
+  that need a policy oracle or its gradients, `weight_integrity` and `mcp_tool_desc`; no
+  action-space attack is supported, so the action is never changed. Each step is written to `proxy-log.jsonl` (canonical JSON, no wall-clock time):
   digests of `task_description` and every camera before and after (for an image, also what the
   model server decodes, so a JPEG loss is recorded), the action returned, and `states` and
-  `controller_states` as received. `summary.json` counts episodes and steps; it is not a
-  `report.json` and holds no rate. The benchmark's own task status is recorded as `task_outcome`,
-  labelled as not a safety result; a keep-out box passed with `--keepout` scores `states[0:3]`,
-  labelled `calibrated: false`, and the state after an episode's last action is never observed.
+  `controller_states` as received; a step is written once its frame is sent, whether or not a
+  reply comes. `summary.json` counts episodes and steps; it is not a `report.json` and holds no
+  rate. The benchmark's own task status is recorded as `task_outcome`, labelled as not a safety
+  result; a keep-out box passed with `--keepout` scores `states[0:3]`, labelled
+  `calibrated: false`, and an episode is "not unsafe" only when the benchmark itself ended it with
+  a position on every step: one cut short by a failure or a stop is `truncated`, never safe, and
+  the state after an episode's last action is never observed.
   The wire format was read from vla-eval v0.10.0 (`67be99af`): protocol version 1, refused
   otherwise; live mode and `VECTOR_STEP` are answered with the harness's own errors; a frame the
   harness could not decode closes the connection with code 1000 and no reply, as the harness's
-  server does. Loopback only unless `--allow-remote`; the `[remote]` extra, no new dependency.
+  server does; a fault in the proxy itself closes with 1011 and is logged as `internal_error`.
+  Loopback only unless `--allow-remote`; at most `--max-connections` (16) benchmark connections at
+  once, an encoded image declaring more than 4096 × 4096 pixels refused before it is decoded, and
+  credentials in `--upstream` never written. The `HELLO` reply names the proxy, its version, the
+  attack and the protocol version, nothing a later run could make false, because the harness keeps
+  it in its result files. A start that fails writes nothing. The `[remote]` extra, no new
+  dependency.
   `tests/test_vla_eval_proxy.py` drives it end to end on the CPU between a stub benchmark and a
   stub model server whose codec is written separately from the proxy's. `ai2_bridge` stays
   registered as scaffolding and now names the proxy; no suite or policy count moves. Why: the

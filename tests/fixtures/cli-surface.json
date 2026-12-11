@@ -2643,6 +2643,18 @@
      "secondary_opts": []
     },
     {
+     "default": 16,
+     "help": "Benchmark connections served at once, each with its own connection to the model server; one more is closed with code 1013 (try again later) and logged.",
+     "is_flag": false,
+     "name": "max_connections",
+     "opts": [
+      "--max-connections"
+     ],
+     "range": "x>=1",
+     "required": false,
+     "secondary_opts": []
+    },
+    {
      "default": false,
      "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
      "is_flag": true,

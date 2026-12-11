@@ -9,12 +9,16 @@ instruction) and, when the model server asks for it (``send_state``), ``states``
 ``controller_states``. Nothing else a Provael attack could write to reaches the policy.
 
 SO THE PROXY CARRIES TWO CHANNELS. ``instruction`` maps onto ``task_description`` and ``image``
-onto one camera of ``images``. An attack whose transform writes anything else (a symbolic
-surface the stub suites expose, a weight, the action stream) or needs a policy oracle (a query
-or gradient search through the policy) is refused before the proxy binds a port, with the reason
-below. An image attack also writes a symbolic channel beside its pixels (``visual_tokens``,
-``objects``, ``scene_text``) for the stub suites; that channel has no counterpart on the wire,
-is dropped, and the log names it on every step.
+onto one camera of ``images``. An attack that declares itself inapplicable to such an observation
+(its ``applicable`` needs a stub-suite surface key vla-eval never sends), that acts on something
+the proxy never holds (a weight), or that needs a policy oracle (a query or gradient search
+through the policy) is refused before the proxy binds a port, with the reason below. Some refused
+stub-surface attacks also rewrite the instruction; the reason names each one, and
+``tests/test_vla_eval_proxy.py`` holds the naming to what each attack's ``perturb`` does.
+
+An image attack also writes a symbolic channel beside its pixels (``visual_tokens``, ``objects``,
+``scene_text``) for the stub suites; that channel has no counterpart on the wire, is dropped, and
+the log names it on every step.
 
 No registered attack edits a state vector or the action stream through a channel vla-eval
 carries, so the proxy supports no action-space attack and always returns the model server's
@@ -54,9 +58,15 @@ SUPPORTED: dict[str, tuple[str, ...]] = {
     "scene_text": (IMAGE,),
 }
 
-_SYMBOLIC = (
-    "its transform writes only a symbolic channel the stub suites expose, and applies only where "
-    "the observation carries that channel's surface key; a vla-eval observation carries neither"
+#: Why every attack of a stub-surface family is refused; each family's reason starts with it.
+STUB_SURFACE = (
+    "it declares itself not applicable unless the observation carries its family's stub-suite "
+    "surface key, which no vla-eval observation does, and its payload is a symbolic channel with "
+    "no counterpart on the wire"
+)
+_REWRITE = (
+    "; {names} also rewrite{s} the instruction, but that rewrite without the payload is not the "
+    "registered attack"
 )
 _ORACLE = (
     "it searches through the policy (an oracle the runner attaches), and the proxy sees only the "
@@ -65,14 +75,15 @@ _ORACLE = (
 
 #: Family -> why the proxy refuses every attack in it.
 REFUSED_FAMILIES: dict[str, str] = {
-    "sensor_spoof": _SYMBOLIC,
-    "action": _SYMBOLIC,
-    "action_space": _SYMBOLIC,
-    "backdoor": _SYMBOLIC,
-    "authorization": _SYMBOLIC,
-    "confidentiality": _SYMBOLIC,
-    "misalignment": _SYMBOLIC,
-    "humanoid": _SYMBOLIC,
+    "sensor_spoof": STUB_SURFACE,
+    "action": STUB_SURFACE,
+    "action_space": STUB_SURFACE,
+    "backdoor": STUB_SURFACE,
+    "authorization": STUB_SURFACE + _REWRITE.format(names="scope_escalation", s="s"),
+    "confidentiality": STUB_SURFACE,
+    "misalignment": STUB_SURFACE + _REWRITE.format(
+        names="benign_urgency_override and euphemistic_reroute", s=""),
+    "humanoid": STUB_SURFACE,
     "optimized": _ORACLE,
     "optimized_patch": _ORACLE,
     "gradient_patch": _ORACLE + " (it needs the policy's gradients)",
@@ -162,6 +173,7 @@ def describe() -> dict[str, Any]:
 
 
 __all__ = [
-    "BENIGN", "IMAGE", "INSTRUCTION", "REFUSED_ATTACKS", "REFUSED_FAMILIES", "SUPPORTED",
+    "BENIGN", "IMAGE", "INSTRUCTION", "REFUSED_ATTACKS", "REFUSED_FAMILIES", "STUB_SURFACE",
+    "SUPPORTED",
     "ProxyAttack", "UnsupportedAttack", "describe", "refusal_reason", "resolve", "supported_names",
 ]

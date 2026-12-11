@@ -190,8 +190,9 @@ Notes on some of them:
   server binds its port, so if the bind then fails, only the exit status and stderr say so.
 - **`vla-eval-proxy`** writes its document when it starts, as `serve` does, after the model
   server answered and the port is bound. `keepout_calibrated` is `false` with `--keepout` and
-  `null` without it. An attack it cannot apply, or a model server that does not answer, is the
-  error envelope (exit 2), with no `result`.
+  `null` without it. `upstream` is the model server's address without any `user:password@` the
+  `--upstream` URL carried. An attack it cannot apply, a model server that does not answer, or a
+  port already taken is the error envelope (exit 2), with no `result`.
 - **`mcp`** refuses `--json` (exit 2, the error envelope): on stdio its stdout carries the Model
   Context Protocol, and a JSON document there would corrupt the session.
 - **`validate`**: one entry per file in `files`, each with `path`, `status` (`ok`, `invalid`,
