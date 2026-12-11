@@ -519,12 +519,13 @@ jobs:
           uvx pip-audit==2.10.1 --strict --progress-spinner off -r audit-default.txt
 
       # The GPU extras are not what `pip install provael` resolves, but [lerobot], [openvla],
-      # [attest], [hosted], [remote], [mcp], [onnx], [dataset], [lerobot-server] and [mcap] load
-      # in-process, so a new advisory in them has to stop a merge. ([remote]'s two packages, [mcp]'s
-      # SDK, [onnx]'s onnxruntime, [dataset]'s pyarrow, [lerobot-server]'s eclipse-zenoh and
-      # [mcap]'s writer are also in the dev group, so the gating lane above already sees them;
-      # they are named here too so this lane audits every extra that co-installs.) Failing on every advisory would not do that: torch
-      # and transformers advisories routinely have no
+      # [attest], [hosted], [remote], [mcp], [onnx], [dataset], [lerobot-server], [mcap] and [inspect]
+      # load in-process, so a new advisory in them has to stop a merge. ([remote]'s two packages,
+      # [mcp]'s SDK, [onnx]'s onnxruntime, [dataset]'s pyarrow, [lerobot-server]'s eclipse-zenoh,
+      # [mcap]'s writer and [inspect]'s inspect-ai are also in the dev group, so the gating lane
+      # above already sees them; they are named here too so this lane audits every extra that
+      # co-installs.) Failing on every advisory would not do that: torch and transformers
+      # advisories routinely have no
       # fixed version, lerobot's pin holds some of the rest back, and a detector that is always
       # red reports nothing. So known ids sit in .github/pip-audit-extras-allowlist.toml, each with a
       # reason, a reachability finding and a review date, and scripts/check_audit_allowlist.py fails

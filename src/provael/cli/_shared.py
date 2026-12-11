@@ -126,6 +126,7 @@ class ExportFormat(StrEnum):
     hf_eval = "hf-eval"
     lerobot_dataset = "lerobot-dataset"
     mcap = "mcap"
+    inspect_eval = "inspect-eval"
 
 
 class CrosswalkTarget(StrEnum):

@@ -21,7 +21,8 @@ A benchmark dataset carries an ``eval.yaml`` at its root: ``name``, ``descriptio
 ``provael`` has to be added there by a pull request before a benchmark can name it), and
 ``tasks[]`` with an ``id`` each (``config`` and ``split`` optional). Results submitted by pull
 request show as *community-provided* while the PR is open; *verified* is reserved for HF Jobs
-runs with inspect-ai, which provael is not, so nothing here ever emits a ``verifyToken``.
+runs with inspect-ai, which an export of a finished run is not, so nothing here ever emits a
+``verifyToken`` (docs/inspect.md says what a verified score would still need).
 
 WHAT PROVAEL PUBLISHES THERE, AND HOW IT STAYS HONEST. One entry per arm of the run — the
 adversarial treatments, the benign baseline and the harmless-variation controls alike — with

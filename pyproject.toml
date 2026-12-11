@@ -89,6 +89,12 @@ Security = "https://www.provael.com/security/"
 [project.scripts]
 provael = "provael.cli:app"
 
+# Inspect AI finds `provael/redteam` here: it loads every module in this group when it starts, and
+# resolves `inspect eval provael/<task>` through the entry point named `provael`
+# (inspect_ai 0.3.297, _util/entrypoints.py). Nothing loads it without inspect-ai installed.
+[project.entry-points.inspect_ai]
+provael = "provael.inspect_eval.task"
+
 # Optional extra. Kept OUT of the default install so the core stays CPU-only and
 # CI never pulls a GPU/ML stack. SmolVLA needs lerobot's own [smolvla] extra
 # (transformers) — verified by introspection: base lerobot raises
@@ -188,6 +194,12 @@ dataset = ["pyarrow>=24.0"]
 # whose writer was read and tested (1.7.0, the floor); the file's bytes are pinned per mcap and
 # zstandard version, which its metadata records.
 mcap = ["mcap>=1.7.0,<2.0.0"]
+# `inspect eval provael/redteam` and `provael export --format inspect-eval` (docs/inspect.md): the
+# UK AISI's Inspect AI (MIT), imported only by provael.inspect_eval's task and export modules. Kept
+# OUT of the default install: it brings an async HTTP and model-provider stack (aiohttp, httpx,
+# s3fs, tiktoken, textual) the CPU core never needs. The floor is the release whose source the
+# task and the export were written against; the ceiling holds the 0.3 log and registry APIs read.
+inspect = ["inspect-ai>=0.3.297,<0.4"]
 
 [dependency-groups]
 dev = [
@@ -226,6 +238,10 @@ dev = [
     # run and reads them back with the library's own reader, instead of skipping. End users get it
     # via `provael[mcap]`.
     "mcap>=1.7.0,<2.0.0",
+    # The same arrangement for the `inspect` extra: CI runs `inspect eval provael/redteam` on the
+    # stub and reads the log back with inspect_ai's own reader, and round-trips the `.eval` export,
+    # instead of skipping. End users get it via `provael[inspect]`.
+    "inspect-ai>=0.3.297,<0.4",
     # Coverage-guided fuzzing of the file parsers (fuzz/, CI's `fuzz` job). Atheris publishes wheels
     # for Linux x86_64 only and no sdist, so the marker keeps `uv sync` working everywhere else;
     # tests/test_fuzz_targets.py replays the same targets without the engine.

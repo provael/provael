@@ -137,7 +137,8 @@ Draft202012Validator(schema).validate(json.load(open("report.json", encoding="ut
   `meta/provael.json` and `meta/provael_manifest.json` described on
   [its page](lerobot-dataset.md)), the MCAP file `provael export --format mcap` writes (MCAP's
   format; each topic's JSON Schema travels inside the file, and [its page](mcap.md) describes
-  them), the JSON lines logs
+  them), the `.eval` log `provael export --format inspect-eval` writes (Inspect AI's format, read
+  back by its own reader; [its page](inspect.md)), the JSON lines logs
   (`defense-log.jsonl`, trial ledgers, and the `trials.jsonl` and run-level `watch.jsonl` that
   `provael watch` keeps in its `--dir`), `chunks.npz`, the episode videos, and the Markdown and
   HTML renders (`report.md`, `report.*.md`, the page `report --format html` writes,

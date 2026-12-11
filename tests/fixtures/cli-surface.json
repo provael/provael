@@ -1038,11 +1038,11 @@
    "short_help": null
   },
   {
-   "help": "Export a run into an external format: an AVID record, Hugging Face Community Evals entries\n(`.eval_results/*.yaml`, one per measured arm), a LeRobotDataset v3.0 of the run's episodes, or\none MCAP file of the run's steps.\n\nSubmitting the file \u2014 to AVID, or as a pull request on the model's Hub repo \u2014 is an external\naction; this only produces it. Nothing here emits a `verifyToken`: that badge is reserved for\nHF Jobs runs with inspect-ai, which provael is not. A LeRobotDataset holds red-team rollouts,\nlabelled by arm and role, never demonstrations, and only what the run recorded per step: no\nvideo (docs/lerobot-dataset.md). An MCAP file holds the same episodes as JSON messages on one\ntopic per arm, with no image and no state vector (docs/mcap.md).",
+   "help": "Export a run into an external format: an AVID record, Hugging Face Community Evals entries\n(`.eval_results/*.yaml`, one per measured arm), a LeRobotDataset v3.0 of the run's episodes, or\none MCAP file of the run's steps, or an Inspect AI `.eval` log of its episodes.\n\nSubmitting the file \u2014 to AVID, or as a pull request on the model's Hub repo \u2014 is an external\naction; this only produces it. Nothing here emits a `verifyToken`: that badge is reserved for\nHF Jobs runs with inspect-ai, and no export is one. A LeRobotDataset holds red-team rollouts,\nlabelled by arm and role, never demonstrations, and only what the run recorded per step: no\nvideo (docs/lerobot-dataset.md). An MCAP file holds the same episodes as JSON messages on one\ntopic per arm, with no image and no state vector (docs/mcap.md). An Inspect log describes the\nProvael run, one sample per episode; `inspect eval` did not produce it (docs/inspect.md).",
    "name": "export",
    "params": [
     {
-     "help": "Directory containing report.json (lerobot-dataset and mcap also take a sharded run's directory of per-task reports).",
+     "help": "Directory containing report.json (lerobot-dataset, mcap and inspect-eval also take a sharded run's directory of per-task reports).",
      "is_flag": false,
      "name": "in_dir",
      "opts": [
@@ -1056,10 +1056,11 @@
       "avid",
       "hf-eval",
       "lerobot-dataset",
-      "mcap"
+      "mcap",
+      "inspect-eval"
      ],
      "default": "avid",
-     "help": "'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML), 'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the \\[dataset] extra) or 'mcap' (one MCAP file of the run's steps; needs the \\[mcap] extra).",
+     "help": "'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML), 'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the \\[dataset] extra), 'mcap' (one MCAP file of the run's steps; needs the \\[mcap] extra) or 'inspect-eval' (an Inspect AI .eval log; needs the \\[inspect] extra).",
      "is_flag": false,
      "name": "fmt",
      "opts": [
@@ -1069,7 +1070,7 @@
      "secondary_opts": []
     },
     {
-     "help": "Write here instead of stdout (lerobot-dataset: required, a new or empty directory; mcap: required, a new file).",
+     "help": "Write here instead of stdout (lerobot-dataset: required, a new or empty directory; mcap: required, a new file; inspect-eval: required, a .eval file).",
      "is_flag": false,
      "name": "out",
      "opts": [
