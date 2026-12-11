@@ -55,7 +55,8 @@ publicly miss.
    calibration, moved here from proof 1 on 8 December 2026) and
    OpenVLA-OFT or GR00T N1.7 through the allenai harness path, nulls published as nulls. Its
    October–December 2026 window will be missed (recorded 6 December 2026): it follows the calibrated
-   re-run, and the harness path's proxy, frozen until 11 December 2026, is not built yet.
+   re-run, and the harness path's proxy, on main since 11 December 2026 and not yet in a release,
+   has never run against a harness benchmark.
 
 Still owed alongside them, from what is already published: **complete provenance on every new
 committed run** (`tests/test_results_provenance.py` refuses a shard without `repository`, `commit`,
@@ -100,7 +101,8 @@ work is a customer protocol agreed before a paid run).
 - **Integrations and output formats that need no GPU or hardware time, unfrozen 11 December
   2026:** static HTML and JUnit views of a report, LeRobotDataset v3 and MCAP export, a client for
   the LeRobot 0.7 policy server over Zenoh, the model-server proxy for the allenai evaluation
-  harness, a ROS 2 route (rosbridge first, then an audit node), an Inspect task, the Every Eval
+  harness (on main since 11 December 2026, not yet in a release, and never run against a harness
+  benchmark: [the proxy's page](https://docs.provael.com/latest/vla-eval-proxy/)), a ROS 2 route (rosbridge first, then an audit node), an Inspect task, the Every Eval
   Ever, Inspect `.eval`, in-toto Test Result and SPDX-AI formats, and the handbook. They waited for
   proofs 1 and 2 because they are worth nothing on top of an uncalibrated predicate. Proof 1 was
   delivered on 8 December 2026, so the predicate they carry is calibrated for the one policy and
@@ -298,10 +300,13 @@ comparison here would be reporting a hardware fault as a finding.
     [allenai/vla-evaluation-harness#127](https://github.com/allenai/vla-evaluation-harness/issues/127)
     (8 September 2026): the end-effector state **does** reach the model-server side with
     `send_state: true`, and `StepRecorder` is the intended hook for a second writer. So the
-    supported route is a **model-server proxy** that perturbs what the policy sees and scores the
-    pose it receives — the plugin work above, no longer frozen (11 December 2026) and not built
-    yet — not a suite adapter on the caller side. The benign control arm is expressible either way. Full
-    notes, with the correction on top, in [docs/studies/ai2-bridge-notes.md](https://docs.provael.com/latest/studies/ai2-bridge-notes/).
+    supported route is a **model-server proxy** that perturbs what the policy sees and records the
+    pose it receives, not a suite adapter on the caller side. The proxy is built, on main since
+    11 December 2026 and not yet in a release ([its page](https://docs.provael.com/latest/vla-eval-proxy/)); it has run only
+    against stub servers in its tests, never against a harness benchmark, so this item stays
+    planned until one has gone through it. The benign control arm is expressible through the same
+    proxy. Full notes, with the correction on top, in
+    [docs/studies/ai2-bridge-notes.md](https://docs.provael.com/latest/studies/ai2-bridge-notes/).
 - **Standards (submissions and proposals until a body accepts them):** MITRE ATLAS case study (sent 8 August 2026, withdrawn 27 September after E-2026-12), OWASP
   Agentic embodied annex, OECD.AI listing (live at <https://oecd.ai/en/catalogue/tools/provael>) (drafts in
   [docs/standards](https://github.com/provael/provael/tree/main/docs/standards)).

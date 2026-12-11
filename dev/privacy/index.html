@@ -2253,6 +2253,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../vla-eval-proxy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The vla-eval proxy (AI2 harness, scaffolding)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../deployed-artifact/" class="md-nav__link">
         
   
@@ -2509,10 +2536,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_35" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
         
           
-          <label class="md-nav__link" for="__nav_35" id="__nav_35_label" tabindex="">
+          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
             
   
   
@@ -2530,8 +2557,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_35_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_35">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_36">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2792,10 +2819,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
         
           
-          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
+          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
             
   
   
@@ -2813,8 +2840,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_36">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_37">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3075,10 +3102,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
         
           
-          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
+          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
             
   
   
@@ -3096,8 +3123,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_37">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_38">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3190,10 +3217,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
         
           
-          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
+          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
             
   
   
@@ -3211,8 +3238,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_38">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_39">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3989,7 +4016,7 @@ run on the stub fixtures opens no network connection at all, and a test holds it
 <p>The table below lists every place the installed package can reach the network. It was built by
 reading the code (<code>urllib</code>, <code>requests</code>, <code>httpx</code>, <code>huggingface_hub</code>, <code>socket</code>, websocket clients,
 and every <code>subprocess</code> call under <code>src/provael/</code>) on 6 December 2026, on <code>main</code>, and read again
-for the <code>remote</code> policy and <code>check-server</code> on 11 December 2026. Each row is
+for the <code>remote</code> policy, <code>check-server</code> and <code>vla-eval-proxy</code> on 11 December 2026. Each row is
 something you start yourself, and each names the way to avoid it.</p>
 <h2 id="every-network-touchpoint">Every network touchpoint</h2>
 <table>
@@ -4058,6 +4085,13 @@ something you start yourself, and each names the way to avoid it.</p>
 <td>Fixed probe requests: each declared input at its declared shape, filled with a fixed pattern or zeros, and a fixed prompt. Nothing from your runs</td>
 <td>Do not run it</td>
 <td><code>src/provael/policies/remote_conformance.py</code>, <code>src/provael/cli/remote.py</code></td>
+</tr>
+<tr>
+<td><code>provael vla-eval-proxy --upstream &lt;address&gt;</code> (the <code>[remote]</code> extra)</td>
+<td>It listens on loopback (port 8100 unless <code>--port</code> says otherwise; another interface only with <code>--allow-remote</code>), and opens websocket connections to the model server you name: one at start, to check it answers, then one per benchmark that connects (at most <code>--max-connections</code> at once, 16 by default)</td>
+<td>Every observation the benchmark sends (camera frames, instruction, state), after the attack you named has changed it, goes to that model server, and its actions go back to the benchmark. Nothing goes anywhere else. A <code>user:password@</code> in the address is used to connect and never written to the log, the summary or the console</td>
+<td>Do not run it</td>
+<td><code>src/provael/vla_eval/</code>, <code>src/provael/cli/vla_eval.py</code></td>
 </tr>
 <tr>
 <td><code>provael offline-study</code> on a Hub dataset (the <code>[lerobot]</code> extra)</td>

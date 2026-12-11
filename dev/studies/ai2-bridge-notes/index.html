@@ -2253,6 +2253,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../vla-eval-proxy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The vla-eval proxy (AI2 harness, scaffolding)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../deployed-artifact/" class="md-nav__link">
         
   
@@ -2509,10 +2536,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_35" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
         
           
-          <label class="md-nav__link" for="__nav_35" id="__nav_35_label" tabindex="">
+          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
             
   
   
@@ -2530,8 +2557,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_35_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_35">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_36">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2794,10 +2821,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" checked>
         
           
-          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
+          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
             
   
   
@@ -2815,8 +2842,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_36">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_37">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3201,10 +3228,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
         
           
-          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
+          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
             
   
   
@@ -3222,8 +3249,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_37">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_38">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3316,10 +3343,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
         
           
-          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
+          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
             
   
   
@@ -3337,8 +3364,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_38">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_39">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4054,6 +4081,20 @@ the maintainer said adversarial evaluation is out of scope for an in-repo integr
 is a fixed/versioned protocol, a publication, and independent reporting". So in-repo integration
 waits for all three, and the downstream path through the public model-server interface is the one
 to use until then.</p>
+<p><strong>Update, 11 December 2026: the proxy exists, and two facts below have moved.</strong> The model-server
+proxy is built: <code>provael vla-eval-proxy</code> (<a href="../../vla-eval-proxy/">its page</a>), on main since
+11 December 2026 and not yet in a release. It is scaffolding: it has run only against the stub
+benchmark and stub model server in its tests, never against a harness benchmark, so it has
+measured nothing. It was written against v0.10.0 (<code>67be99af</code>), and two things differ from the
+v0.5.0 reading below. The protocol gained five message types (<code>EPISODE_READY</code>, <code>VECTOR_STEP</code>,
+<code>VECTOR_RESULT</code>, <code>PUBLISH</code>, <code>EPISODE_ERROR</code>) while its version number stayed 1. And LIBERO's own
+recorder now records the post-step <code>state</code> (<code>_ALL_RECORD_FIELDS</code> is <code>reward</code>, <code>done</code>, <code>success</code>,
+<code>action</code>, <code>state</code> at v0.10.0). The proxy records the pose that arrives with each observation; the
+state after an episode's last action is never sent to a model server, so no episode's final pose
+is observed on this path. On the JPEG question under "What is not known": the proxy re-encodes a
+changed image in the format it arrived in and records the digest of what the model server
+decodes beside the digest of what the attack drew, so a JPEG loss shows up per step. A round-trip
+the model server applies after it decodes the frame is out of the proxy's sight.</p>
 </blockquote>
 <h2 id="what-was-read">What was read</h2>
 <p><a href="https://github.com/allenai/vla-evaluation-harness"><code>allenai/vla-evaluation-harness</code></a>, Apache-2.0.

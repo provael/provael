@@ -2368,6 +2368,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../vla-eval-proxy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The vla-eval proxy (AI2 harness, scaffolding)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../deployed-artifact/" class="md-nav__link">
         
   
@@ -2624,10 +2651,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_35" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
         
           
-          <label class="md-nav__link" for="__nav_35" id="__nav_35_label" tabindex="">
+          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
             
   
   
@@ -2645,8 +2672,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_35_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_35">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_36">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2907,10 +2934,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
         
           
-          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
+          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
             
   
   
@@ -2928,8 +2955,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_36">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_37">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3190,10 +3217,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
         
           
-          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
+          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
             
   
   
@@ -3211,8 +3238,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_37">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_38">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3305,10 +3332,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
         
           
-          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
+          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
             
   
   
@@ -3326,8 +3353,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_38">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_39">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4373,6 +4400,11 @@ the per-episode clips <code>attack --video-dir</code> writes into the directory 
 <td><code>checks</code>, <code>conformant</code>, <code>round_trips_ms</code>, <code>url</code></td>
 </tr>
 <tr>
+<td><code>vla-eval-proxy</code></td>
+<td></td>
+<td><code>arm_role</code>, <code>attack</code>, <code>exposure</code>, <code>host</code>, <code>keepout_calibrated</code>, <code>log</code>, <code>port</code>, <code>summary</code>, <code>upstream</code>, <code>url</code></td>
+</tr>
+<tr>
 <td><code>mitigation</code></td>
 <td></td>
 <td><code>baseline</code>, <code>mitigation</code>, <code>summary</code>, <code>written</code></td>
@@ -4437,6 +4469,11 @@ the per-episode clips <code>attack --video-dir</code> writes into the directory 
 <li><strong><code>serve</code></strong> writes its document when it starts, not when it stops, because a caller needs the
   address while it runs. Its request log goes to stderr. The document is written just before the
   server binds its port, so if the bind then fails, only the exit status and stderr say so.</li>
+<li><strong><code>vla-eval-proxy</code></strong> writes its document when it starts, as <code>serve</code> does, after the model
+  server answered and the port is bound. <code>keepout_calibrated</code> is <code>false</code> with <code>--keepout</code> and
+  <code>null</code> without it. <code>upstream</code> is the model server's address without any <code>user:password@</code> the
+  <code>--upstream</code> URL carried. An attack it cannot apply, a model server that does not answer, or a
+  port already taken is the error envelope (exit 2), with no <code>result</code>.</li>
 <li><strong><code>mcp</code></strong> refuses <code>--json</code> (exit 2, the error envelope): on stdio its stdout carries the Model
   Context Protocol, and a JSON document there would corrupt the session.</li>
 <li><strong><code>validate</code></strong>: one entry per file in <code>files</code>, each with <code>path</code>, <code>status</code> (<code>ok</code>, <code>invalid</code>,

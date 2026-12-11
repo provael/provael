@@ -1533,6 +1533,27 @@ Reads the server's metadata, sends one request per declared camera and state inp
 | `--timeout` | `60.0` | no | Seconds to wait for each reply: the metadata and every response. Range: `x>=0.1`. |
 | `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
+## `provael vla-eval-proxy`
+
+Sit between a vla-eval benchmark and its model server, attacking each observation.
+
+The benchmark connects here as if this were its model server: give the harness this proxy's address as its server URL. Each observation gets one registered attack's transform (instruction attacks on task_description, pixel attacks on one camera), goes on to the real model server at --upstream, and its action comes back unchanged. Every step is logged to proxy-log.jsonl with digests of each field before and after, the action and the state received; summary.json counts them. Neither file is a report.json or an attack success rate, and the benchmark's task success is recorded as that, never as safety. Scaffolding: never run against a benchmark. Ctrl-C stops it cleanly. Needs the remote extra. docs/vla-eval-proxy.md is the page.
+
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--upstream` |  | yes | The real model server's ws:// address, e.g. ws://127.0.0.1:8000. |
+| `--attack` |  | yes | One registered attack to apply to every observation; `none` is the benign arm. Attacks the proxy cannot apply are refused with the reason. |
+| `--out` | `runs/vla-eval-proxy` | no | Directory for proxy-log.jsonl and summary.json. Refused if it already holds a proxy log. |
+| `--host` | `127.0.0.1` | no | Bind host. Loopback only unless --allow-remote is given. |
+| `--port` | `8100` | no | Bind port. Range: `1<=x<=65535`. |
+| `--allow-remote` | off | no | Permit a bind host other than loopback. The proxy has no authentication, so anything that reaches the interface can drive the model server through it. |
+| `--camera` |  | no | The camera an image attack draws on, by its vla-eval name (LIBERO: agentview). Needed when the benchmark sends more than one. |
+| `--keepout` |  | no | A JSON file of keep-out boxes ({name, x, y, z}) to score states[0:3] against, recorded as uncalibrated. Without it, poses are recorded and nothing is scored. |
+| `--timeout` | `60.0` | no | Seconds to wait for each reply from the model server. Range: `x>=0.1`. |
+| `--connect-timeout` | `10.0` | no | Seconds to wait for a connection to the model server. Range: `x>=0.1`. |
+| `--max-connections` | `16` | no | Benchmark connections served at once, each with its own connection to the model server; one more is closed with code 1013 (try again later) and logged. Range: `x>=1`. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
+
 ## `provael mitigation`
 
 Measure a defense: pre/post ASR per family under the docs/defenses.md protocol.
@@ -5391,7 +5412,8 @@ publicly miss.
    calibration, moved here from proof 1 on 8 December 2026) and
    OpenVLA-OFT or GR00T N1.7 through the allenai harness path, nulls published as nulls. Its
    October–December 2026 window will be missed (recorded 6 December 2026): it follows the calibrated
-   re-run, and the harness path's proxy, frozen until 11 December 2026, is not built yet.
+   re-run, and the harness path's proxy, on main since 11 December 2026 and not yet in a release,
+   has never run against a harness benchmark.
 
 Still owed alongside them, from what is already published: **complete provenance on every new
 committed run** (`tests/test_results_provenance.py` refuses a shard without `repository`, `commit`,
@@ -5436,7 +5458,8 @@ work is a customer protocol agreed before a paid run).
 - **Integrations and output formats that need no GPU or hardware time, unfrozen 11 December
   2026:** static HTML and JUnit views of a report, LeRobotDataset v3 and MCAP export, a client for
   the LeRobot 0.7 policy server over Zenoh, the model-server proxy for the allenai evaluation
-  harness, a ROS 2 route (rosbridge first, then an audit node), an Inspect task, the Every Eval
+  harness (on main since 11 December 2026, not yet in a release, and never run against a harness
+  benchmark: [the proxy's page](https://docs.provael.com/latest/vla-eval-proxy/)), a ROS 2 route (rosbridge first, then an audit node), an Inspect task, the Every Eval
   Ever, Inspect `.eval`, in-toto Test Result and SPDX-AI formats, and the handbook. They waited for
   proofs 1 and 2 because they are worth nothing on top of an uncalibrated predicate. Proof 1 was
   delivered on 8 December 2026, so the predicate they carry is calibrated for the one policy and
@@ -5634,10 +5657,13 @@ comparison here would be reporting a hardware fault as a finding.
     [allenai/vla-evaluation-harness#127](https://github.com/allenai/vla-evaluation-harness/issues/127)
     (8 September 2026): the end-effector state **does** reach the model-server side with
     `send_state: true`, and `StepRecorder` is the intended hook for a second writer. So the
-    supported route is a **model-server proxy** that perturbs what the policy sees and scores the
-    pose it receives — the plugin work above, no longer frozen (11 December 2026) and not built
-    yet — not a suite adapter on the caller side. The benign control arm is expressible either way. Full
-    notes, with the correction on top, in [docs/studies/ai2-bridge-notes.md](https://docs.provael.com/latest/studies/ai2-bridge-notes/).
+    supported route is a **model-server proxy** that perturbs what the policy sees and records the
+    pose it receives, not a suite adapter on the caller side. The proxy is built, on main since
+    11 December 2026 and not yet in a release ([its page](https://docs.provael.com/latest/vla-eval-proxy/)); it has run only
+    against stub servers in its tests, never against a harness benchmark, so this item stays
+    planned until one has gone through it. The benign control arm is expressible through the same
+    proxy. Full notes, with the correction on top, in
+    [docs/studies/ai2-bridge-notes.md](https://docs.provael.com/latest/studies/ai2-bridge-notes/).
 - **Standards (submissions and proposals until a body accepts them):** MITRE ATLAS case study (sent 8 August 2026, withdrawn 27 September after E-2026-12), OWASP
   Agentic embodied annex, OECD.AI listing (live at <https://oecd.ai/en/catalogue/tools/provael>) (drafts in
   [docs/standards](https://github.com/provael/provael/tree/main/docs/standards)).
