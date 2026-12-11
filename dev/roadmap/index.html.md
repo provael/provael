@@ -100,7 +100,9 @@ work is a customer protocol agreed before a paid run).
   [errata](https://docs.provael.com/latest/errata/), not the changelog.
 - **Integrations and output formats that need no GPU or hardware time, unfrozen 11 December
   2026:** static HTML and JUnit views of a report, LeRobotDataset v3 and MCAP export, a client for
-  the LeRobot 0.7 policy server over Zenoh, the model-server proxy for the allenai evaluation
+  the LeRobot 0.7 policy server over Zenoh (`--policy lerobot-server`, built on main and not yet in
+  a release, scaffolding never run against a real policy:
+  [the page](https://docs.provael.com/latest/lerobot-policy-server/)), the model-server proxy for the allenai evaluation
   harness (on main since 11 December 2026, not yet in a release, and never run against a harness
   benchmark: [the proxy's page](https://docs.provael.com/latest/vla-eval-proxy/)), a ROS 2 route (rosbridge first, then an audit node), an Inspect task, the Every Eval
   Ever, Inspect `.eval`, in-toto Test Result and SPDX-AI formats, and the handbook. They waited for
@@ -187,8 +189,10 @@ work is a customer protocol agreed before a paid run).
   (HF transformers); `openpi` (websocket client to a π0 policy *server*); `remote` (a client for
   any policy served over the [policy server protocol](https://docs.provael.com/latest/policy-server-protocol/), new in 0.49.0);
   `onnx` (a policy exported to ONNX, run on the CPU by ONNX Runtime,
-  [deployed-artifact.md](https://docs.provael.com/latest/deployed-artifact/), new in 0.49.0). Bring-your-own
-  via the `PolicyAdapter` ABC. **`groot`, `openvla`, `openpi`, `remote` and `onnx` are registered
+  [deployed-artifact.md](https://docs.provael.com/latest/deployed-artifact/), new in 0.49.0); `lerobot-server` (a Zenoh client
+  for LeRobot 0.7's own `lerobot-policy-server`, [lerobot-policy-server.md](https://docs.provael.com/latest/lerobot-policy-server/),
+  on main and not yet in a release). Bring-your-own via the `PolicyAdapter` ABC. **`groot`,
+  `openvla`, `openpi`, `remote`, `onnx` and `lerobot-server` are registered
   scaffolding** — no real policy has been run through any of them
   here, and `provael list-policies` says so per backend. `smolvla` (the ten-task suite) and
   `pi05` (a three-seed preliminary leg on the same tasks, 18 September 2026) have committed

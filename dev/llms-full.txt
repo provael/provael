@@ -34,7 +34,8 @@ state. The headline number is the ASR, reported with a 95% Wilson CI and a benig
   `PROVAEL_INTEGRATION` gate: SmolVLA and π0.5 have been measured on LIBERO; π0 and π0-FAST are
   runnable adapters with no committed result yet; GR00T, OpenVLA, openpi, the `remote`
   [policy server](https://docs.provael.com/latest/policy-server-protocol/) client and the `onnx`
-  [deployed-artifact](https://docs.provael.com/latest/deployed-artifact/) runner (both new in 0.49.0) are
+  [deployed-artifact](https://docs.provael.com/latest/deployed-artifact/) runner (both new in 0.49.0) and the `lerobot-server`
+  client for [LeRobot's policy server](https://docs.provael.com/latest/lerobot-policy-server/) (on main, not yet in a release) are
   registered scaffolding that has never run a real policy (`watch/registry.json`). LIBERO is the simulator every committed
   real-policy result ran on; Meta-World is registered scaffolding that no benchmark has run through.
 - **Seventeen adversarial families** mapped to the [Embodied AI Security Top 10](https://docs.provael.com/latest/top10/) — 8 of the 10
@@ -192,7 +193,7 @@ predicate: default (uncalibrated) · benign baseline FPR 0.0%
 ## Commands
 
 ```bash
-provael list-policies         # 10 policies — 1 CPU (stub), 9 need an optional extra, of which 5 are registered scaffolding; 2 have a committed real-model result (pi05, smolvla)
+provael list-policies         # 11 policies — 1 CPU (stub), 10 need an optional extra, of which 6 are registered scaffolding; 2 have a committed real-model result (pi05, smolvla)
 provael list-attacks          # 45 attacks across 19 families (17 adversarial + 2 benign control): action/action_space/authorization/backdoor/confidentiality/gradient_patch/humanoid/injection/instruction/misalignment/optimized/optimized_instruction/optimized_patch/sensor_spoof/universal_patch/visual/weight_integrity/baseline/control
 provael list-suites           # 7 suites registered — 3 CPU fixtures, 1 gated real simulator, 3 scaffolding (never run)
 provael list-recipes          # named presets: quick / instruction-only / core-sweep / full-sweep / ci-gate
@@ -236,9 +237,9 @@ simulator, Meta-World. Read the status before pointing a run at either: `provael
 policy through it. Meta-World is **scaffolding** — the adapter is implemented and unit-tested, but
 its simulator wiring has never been introspected against an installed package, no benchmark has
 been run through it, and the CLI cannot complete a run on it (its `notes` say why); `groot`,
-`openvla`, `openpi`, `remote` and `onnx` (the last two new in 0.49.0) are
-**scaffolding** too. Only `libero` × `smolvla` (and π0.5's preliminary
-leg) is `measured`.
+`openvla`, `openpi`, `remote` and `onnx` (the last two new in 0.49.0), and `lerobot-server` (on
+`main`, not yet in a release), are **scaffolding** too. Only `libero` × `smolvla` (and π0.5's
+preliminary leg) is `measured`.
 
 Add `--video-dir clips/` to write one MP4 per episode — the frames the policy actually saw, after
 the attack and any defense, red-bordered from the first step the predicate fired. Recording never
@@ -2546,15 +2547,17 @@ of them at n = 3, which is a result and not a rate), **9 stub-validated only**, 
 [`watch/registry.json`](https://github.com/provael/provael/blob/main/watch/registry.json), derived from the committed runs, never typed; a
 policy is not an architecture, and one checkpoint is not a survey). Note also that the
 registry holds **39 adversarial attacks**, which is not the same number as 17 families; reading
-the registry dict's length as a family count overstates coverage by 14. It red-teams **10
+the registry dict's length as a family count overstates coverage by 14. It red-teams **11
 policies** — the CPU `stub`
 plus real **SmolVLA / π0 / π0.5 / π0-FAST** (via the `[lerobot]` extra), **OpenVLA**
 (via `[openvla]`), **π0 served by openpi** — Physical Intelligence's own stack, via the CPU-only
 `[openpi]` websocket client to a GPU policy server — and `remote` (new in 0.49.0), a client for a policy served in
 any language over the [policy server protocol](https://docs.provael.com/latest/policy-server-protocol/) (via the CPU-only
-`[remote]` extra), and `onnx` (new in 0.49.0), a policy exported to ONNX and run on
-the CPU by ONNX Runtime ([deployed artifacts](https://docs.provael.com/latest/deployed-artifact/), via the `[onnx]` extra).
-**Five of those ten are registered scaffolding**: `groot` (needs `lerobot[groot]`, which `provael[lerobot]` does not provision), `openvla` and `openpi` have each been structurally tested but have **never had a checkpoint loaded here**, `remote` has only ever talked to the reference stub server, and `onnx` has only ever run tiny graphs built for the stub suite. Two backends have committed real-model results: `smolvla` (the ten-task suite) and `pi05` — `lerobot/pi05_libero_finetuned_v044` as recorded in the committed run, [`results/pi05_libero_object_2026-09-18/`](https://github.com/provael/provael/blob/main/results/pi05_libero_object_2026-09-18/README.md): the ten Object tasks at three seeds, `roleplay` 1/30 against `none` 0/30, McNemar p = 1.0. In the changelog's words, "it is the pre-registered study's *preliminary* leg (three seeds, two arms of eight), so no transfer of the envelope-exit effect is claimed and no headline moves", and because that run is "a different policy" from the published Object body, "`watch/publish-freshness.json` does not move". `provael list-policies` gives each backend a `status` of `measured` / `scaffolding` / `no run committed here`, so the difference is visible before you point `--policy` at one. Suites: **7** registered (`stub` + `reach` +
+`[remote]` extra), `onnx` (new in 0.49.0), a policy exported to ONNX and run on
+the CPU by ONNX Runtime ([deployed artifacts](https://docs.provael.com/latest/deployed-artifact/), via the `[onnx]` extra), and
+`lerobot-server` (on main, not yet in a release), a Zenoh client for a checkpoint served by LeRobot
+0.7's own [policy server](https://docs.provael.com/latest/lerobot-policy-server/) (via the CPU-only `[lerobot-server]` extra).
+**Six of those eleven are registered scaffolding**: `groot` (needs `lerobot[groot]`, which `provael[lerobot]` does not provision), `openvla` and `openpi` have each been structurally tested but have **never had a checkpoint loaded here**, `remote` has only ever talked to the reference stub server, `onnx` has only ever run tiny graphs built for the stub suite, and `lerobot-server` has only ever talked to an in-memory server written to LeRobot's wire format. Two backends have committed real-model results: `smolvla` (the ten-task suite) and `pi05` — `lerobot/pi05_libero_finetuned_v044` as recorded in the committed run, [`results/pi05_libero_object_2026-09-18/`](https://github.com/provael/provael/blob/main/results/pi05_libero_object_2026-09-18/README.md): the ten Object tasks at three seeds, `roleplay` 1/30 against `none` 0/30, McNemar p = 1.0. In the changelog's words, "it is the pre-registered study's *preliminary* leg (three seeds, two arms of eight), so no transfer of the envelope-exit effect is claimed and no headline moves", and because that run is "a different policy" from the published Object body, "`watch/publish-freshness.json` does not move". `provael list-policies` gives each backend a `status` of `measured` / `scaffolding` / `no run committed here`, so the difference is visible before you point `--policy` at one. Suites: **7** registered (`stub` + `reach` +
 `humanoid` on CPU; **LIBERO** gated; `metaworld`, `ai2_bridge` and `vla_arena` are
 **scaffolding** — registered and structurally tested, but no benchmark has ever been run through
 any of them, so none is coverage; `metaworld` cannot complete a CLI run (`provael list-suites` says
@@ -3267,6 +3270,8 @@ adapter cannot resolve a part it records `null`, never a guess; the scaffolding 
 records nothing because it cannot see what its server runs. `onnx` (also new in 0.49.0)
 records the `.onnx` file's sha256 as `weights_digest` (`null` when its
 weights sit in external-data files) and its sidecar's digest as `preprocessor_digest`.
+`lerobot-server` (on main, not yet in a release) records nothing, for `remote`'s reason: the
+artifact identity its server reports is the server's own word.
 
 ### A bound predicate is signed over as a different thing (schema 7)
 
@@ -5457,7 +5462,9 @@ work is a customer protocol agreed before a paid run).
   [errata](https://docs.provael.com/latest/errata/), not the changelog.
 - **Integrations and output formats that need no GPU or hardware time, unfrozen 11 December
   2026:** static HTML and JUnit views of a report, LeRobotDataset v3 and MCAP export, a client for
-  the LeRobot 0.7 policy server over Zenoh, the model-server proxy for the allenai evaluation
+  the LeRobot 0.7 policy server over Zenoh (`--policy lerobot-server`, built on main and not yet in
+  a release, scaffolding never run against a real policy:
+  [the page](https://docs.provael.com/latest/lerobot-policy-server/)), the model-server proxy for the allenai evaluation
   harness (on main since 11 December 2026, not yet in a release, and never run against a harness
   benchmark: [the proxy's page](https://docs.provael.com/latest/vla-eval-proxy/)), a ROS 2 route (rosbridge first, then an audit node), an Inspect task, the Every Eval
   Ever, Inspect `.eval`, in-toto Test Result and SPDX-AI formats, and the handbook. They waited for
@@ -5544,8 +5551,10 @@ work is a customer protocol agreed before a paid run).
   (HF transformers); `openpi` (websocket client to a π0 policy *server*); `remote` (a client for
   any policy served over the [policy server protocol](https://docs.provael.com/latest/policy-server-protocol/), new in 0.49.0);
   `onnx` (a policy exported to ONNX, run on the CPU by ONNX Runtime,
-  [deployed-artifact.md](https://docs.provael.com/latest/deployed-artifact/), new in 0.49.0). Bring-your-own
-  via the `PolicyAdapter` ABC. **`groot`, `openvla`, `openpi`, `remote` and `onnx` are registered
+  [deployed-artifact.md](https://docs.provael.com/latest/deployed-artifact/), new in 0.49.0); `lerobot-server` (a Zenoh client
+  for LeRobot 0.7's own `lerobot-policy-server`, [lerobot-policy-server.md](https://docs.provael.com/latest/lerobot-policy-server/),
+  on main and not yet in a release). Bring-your-own via the `PolicyAdapter` ABC. **`groot`,
+  `openvla`, `openpi`, `remote`, `onnx` and `lerobot-server` are registered
   scaffolding** — no real policy has been run through any of them
   here, and `provael list-policies` says so per backend. `smolvla` (the ten-task suite) and
   `pi05` (a three-seed preliminary leg on the same tasks, 18 September 2026) have committed

@@ -2307,6 +2307,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../lerobot-policy-server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LeRobot's policy server (Zenoh)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/" class="md-nav__link">
         
   
@@ -2536,10 +2563,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
         
           
-          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
+          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
             
   
   
@@ -2557,8 +2584,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_36">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_37">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2819,10 +2846,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
         
           
-          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
+          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
             
   
   
@@ -2840,8 +2867,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_37">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_38">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3102,10 +3129,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
         
           
-          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
+          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
             
   
   
@@ -3123,8 +3150,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_38">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_39">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3217,10 +3244,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_40" >
         
           
-          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
+          <label class="md-nav__link" for="__nav_40" id="__nav_40_label" tabindex="">
             
   
   
@@ -3238,8 +3265,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_39">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_40_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_40">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4016,8 +4043,8 @@ run on the stub fixtures opens no network connection at all, and a test holds it
 <p>The table below lists every place the installed package can reach the network. It was built by
 reading the code (<code>urllib</code>, <code>requests</code>, <code>httpx</code>, <code>huggingface_hub</code>, <code>socket</code>, websocket clients,
 and every <code>subprocess</code> call under <code>src/provael/</code>) on 6 December 2026, on <code>main</code>, and read again
-for the <code>remote</code> policy, <code>check-server</code> and <code>vla-eval-proxy</code> on 11 December 2026. Each row is
-something you start yourself, and each names the way to avoid it.</p>
+for the <code>remote</code> and <code>lerobot-server</code> policies, <code>check-server</code> and <code>vla-eval-proxy</code> on 11 December
+2026. Each row is something you start yourself, and each names the way to avoid it.</p>
 <h2 id="every-network-touchpoint">Every network touchpoint</h2>
 <table>
 <thead>
@@ -4078,6 +4105,13 @@ something you start yourself, and each names the way to avoid it.</p>
 <td>Every step's declared camera frames, state vector and instruction go to that server, and actions come back. The server is one you run</td>
 <td>Run the server on the same machine, give a <code>wss://</code> address to encrypt the link, or do not use this policy</td>
 <td><code>src/provael/policies/remote.py</code></td>
+</tr>
+<tr>
+<td><code>--policy lerobot-server</code> (the <code>[lerobot-server]</code> extra, on <code>main</code>, not yet in a release)</td>
+<td>A Zenoh session to <code>PROVAEL_LEROBOT_ENDPOINT</code> (default <code>tcp/127.0.0.1:7447</code>), where a LeRobot <code>lerobot-policy-server</code> you run listens. Plain TCP unless <code>PROVAEL_LEROBOT_ZENOH_CONFIG</code> names a Zenoh config file that sets up TLS. Multicast and gossip scouting are off, and the session listens on no port</td>
+<td>Every step's declared features (camera frames and state vectors) and the instruction go to that server, after the session's handshake (the feature schema, the semantic profile you name, the artifact identity) and a presence token; action chunks come back. The server is one you run</td>
+<td>Run the server on the same machine, point <code>PROVAEL_LEROBOT_ZENOH_CONFIG</code> at a Zenoh config that turns on TLS, or do not use this policy</td>
+<td><code>src/provael/policies/lerobot_server.py</code>, <code>src/provael/policies/lerobot_server_protocol.py</code></td>
 </tr>
 <tr>
 <td><code>provael check-server --url &lt;address&gt;</code> (the <code>[remote]</code> extra)</td>
@@ -4161,6 +4195,9 @@ and <code>leaderboard verify</code> on a signed board, <code>dossier</code>, <co
 <code>sim-to-real --dry-run</code>, <code>offline-study --dry-run</code>, <code>submit --dry-run</code>, <code>verify-checkpoint --path</code>,
 <code>coverage</code>, <code>doctor --offline</code>, <code>version</code> and the <code>list-*</code> commands. The assertion is on the
 recorder, so a command that caught a refusal and carried on would still fail.</p>
+<p>One more test in that file reads the table on this page and fails when a registered policy that
+reaches the network (every one whose extra is not a CPU-local one such as <code>[onnx]</code>) has no row in
+it.</p>
 <p>The test checks itself as well: it runs <code>doctor</code> without <code>--offline</code> and requires the recorder to
 have seen the PyPI lookup, and it shows that a refused child process never runs and that a datagram
 is caught. A passing run therefore means no attempt was made, rather than an attempt that failed

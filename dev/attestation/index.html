@@ -2527,6 +2527,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../lerobot-policy-server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LeRobot's policy server (Zenoh)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/" class="md-nav__link">
         
   
@@ -2756,10 +2783,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
         
           
-          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
+          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
             
   
   
@@ -2777,8 +2804,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_36">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_37">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3039,10 +3066,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
         
           
-          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
+          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
             
   
   
@@ -3060,8 +3087,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_37">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_38">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3322,10 +3349,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
         
           
-          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
+          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
             
   
   
@@ -3343,8 +3370,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_38">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_39">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3437,10 +3464,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_40" >
         
           
-          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
+          <label class="md-nav__link" for="__nav_40" id="__nav_40_label" tabindex="">
             
   
   
@@ -3458,8 +3485,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_39">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_40_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_40">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4436,7 +4463,9 @@ adapter cannot resolve a part it records <code>null</code>, never a guess; the s
 (<code>openvla</code>, <code>openpi</code>, <code>groot</code>) have never run and record nothing, and <code>remote</code> (new in 0.49.0)
 records nothing because it cannot see what its server runs. <code>onnx</code> (also new in 0.49.0)
 records the <code>.onnx</code> file's sha256 as <code>weights_digest</code> (<code>null</code> when its
-weights sit in external-data files) and its sidecar's digest as <code>preprocessor_digest</code>.</p>
+weights sit in external-data files) and its sidecar's digest as <code>preprocessor_digest</code>.
+<code>lerobot-server</code> (on main, not yet in a release) records nothing, for <code>remote</code>'s reason: the
+artifact identity its server reports is the server's own word.</p>
 <h3 id="a-bound-predicate-is-signed-over-as-a-different-thing-schema-7">A bound predicate is signed over as a different thing (schema 7)</h3>
 <p>Since 0.45.0 (wired on main on 21 September 2026; no report from 0.44.0 or earlier carries it).
 Each calibrated task's entry in the signed

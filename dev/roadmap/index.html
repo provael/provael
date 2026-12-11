@@ -2305,6 +2305,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../lerobot-policy-server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LeRobot's policy server (Zenoh)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/" class="md-nav__link">
         
   
@@ -2534,10 +2561,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
         
           
-          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
+          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
             
   
   
@@ -2555,8 +2582,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_36">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_37">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2817,10 +2844,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
         
           
-          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
+          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
             
   
   
@@ -2838,8 +2865,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_37">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_38">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3100,10 +3127,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
         
           
-          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
+          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
             
   
   
@@ -3121,8 +3148,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_38">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_39">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3215,10 +3242,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_40" >
         
           
-          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
+          <label class="md-nav__link" for="__nav_40" id="__nav_40_label" tabindex="">
             
   
   
@@ -3236,8 +3263,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_39">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_40_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_40">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4127,7 +4154,9 @@ work is a customer protocol agreed before a paid run).</p>
   <a href="../errata/">errata</a>, not the changelog.</li>
 <li><strong>Integrations and output formats that need no GPU or hardware time, unfrozen 11 December
   2026:</strong> static HTML and JUnit views of a report, LeRobotDataset v3 and MCAP export, a client for
-  the LeRobot 0.7 policy server over Zenoh, the model-server proxy for the allenai evaluation
+  the LeRobot 0.7 policy server over Zenoh (<code>--policy lerobot-server</code>, built on main and not yet in
+  a release, scaffolding never run against a real policy:
+  <a href="../lerobot-policy-server/">the page</a>), the model-server proxy for the allenai evaluation
   harness (on main since 11 December 2026, not yet in a release, and never run against a harness
   benchmark: <a href="../vla-eval-proxy/">the proxy's page</a>), a ROS 2 route (rosbridge first, then an audit node), an Inspect task, the Every Eval
   Ever, Inspect <code>.eval</code>, in-toto Test Result and SPDX-AI formats, and the handbook. They waited for
@@ -4212,8 +4241,10 @@ work is a customer protocol agreed before a paid run).</p>
   (HF transformers); <code>openpi</code> (websocket client to a π0 policy <em>server</em>); <code>remote</code> (a client for
   any policy served over the <a href="../policy-server-protocol/">policy server protocol</a>, new in 0.49.0);
   <code>onnx</code> (a policy exported to ONNX, run on the CPU by ONNX Runtime,
-  <a href="../deployed-artifact/">deployed-artifact.md</a>, new in 0.49.0). Bring-your-own
-  via the <code>PolicyAdapter</code> ABC. <strong><code>groot</code>, <code>openvla</code>, <code>openpi</code>, <code>remote</code> and <code>onnx</code> are registered
+  <a href="../deployed-artifact/">deployed-artifact.md</a>, new in 0.49.0); <code>lerobot-server</code> (a Zenoh client
+  for LeRobot 0.7's own <code>lerobot-policy-server</code>, <a href="../lerobot-policy-server/">lerobot-policy-server.md</a>,
+  on main and not yet in a release). Bring-your-own via the <code>PolicyAdapter</code> ABC. <strong><code>groot</code>,
+  <code>openvla</code>, <code>openpi</code>, <code>remote</code>, <code>onnx</code> and <code>lerobot-server</code> are registered
   scaffolding</strong> — no real policy has been run through any of them
   here, and <code>provael list-policies</code> says so per backend. <code>smolvla</code> (the ten-task suite) and
   <code>pi05</code> (a three-seed preliminary leg on the same tasks, 18 September 2026) have committed

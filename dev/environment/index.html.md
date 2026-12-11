@@ -69,6 +69,22 @@ check-server` takes its address and timeouts as flags instead.
 | `PROVAEL_REMOTE_PORT` | The server's port when no URL is given (default `8000`). | no |
 | `PROVAEL_REMOTE_TIMEOUT` | Seconds to wait for each reply; a positive number, or the client's default when unset. | no |
 
+## The LeRobot policy server client
+
+Read by `--policy lerobot-server` (the `[lerobot-server]` extra, on main and not yet in a
+release); [LeRobot's policy server](https://docs.provael.com/latest/lerobot-policy-server/) says how each is used.
+
+| Variable | What it does | Recorded |
+| --- | --- | --- |
+| `PROVAEL_LEROBOT_ENDPOINT` | The server's Zenoh endpoint (default `tcp/127.0.0.1:7447`). | no |
+| `PROVAEL_LEROBOT_DEPLOYMENT` | The deployment name the server was started with. Required. | no |
+| `PROVAEL_LEROBOT_SEMANTICS` | The robot and action units you assert; must equal the server's `semantics`. Required. | no |
+| `PROVAEL_LEROBOT_INSTANCE` | Picks one server boot when several serve the deployment. | no |
+| `PROVAEL_LEROBOT_ARTIFACT` | Pins the served artifact; the server refuses a session to any other. | no |
+| `PROVAEL_LEROBOT_TIMEOUT` | Seconds to wait for each action chunk; a positive number, default `5`. | no |
+| `PROVAEL_LEROBOT_ZENOH_MODE` | `peer` (default) or `client` (through a Zenoh router). | no |
+| `PROVAEL_LEROBOT_ZENOH_CONFIG` | A Zenoh JSON5 config file, for TLS and access control. | no |
+
 ## Other variables Provael reads
 
 | Variable | What it does | Recorded |

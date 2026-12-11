@@ -2426,6 +2426,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../lerobot-policy-server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LeRobot's policy server (Zenoh)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/" class="md-nav__link">
         
   
@@ -2655,10 +2682,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
         
           
-          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
+          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
             
   
   
@@ -2676,8 +2703,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_36">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_37">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2938,10 +2965,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_37" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
         
           
-          <label class="md-nav__link" for="__nav_37" id="__nav_37_label" tabindex="">
+          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
             
   
   
@@ -2959,8 +2986,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_37_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_37">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_38">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3221,10 +3248,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
         
           
-          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
+          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
             
   
   
@@ -3242,8 +3269,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_38">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_39">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3336,10 +3363,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_40" >
         
           
-          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
+          <label class="md-nav__link" for="__nav_40" id="__nav_40_label" tabindex="">
             
   
   
@@ -3357,8 +3384,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_39">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_40_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_40">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4090,6 +4117,10 @@ WebSocket server next to your policy. It sends a metadata frame declaring its ca
 inputs and its action chunk, then answers each observation request (frames, state, instruction)
 with an action chunk. Everything is msgpack, and arrays use openpi's msgpack-numpy map, so the
 server needs a msgpack library and a WebSocket library and nothing from Provael.</p>
+<p>If your checkpoint is already served by LeRobot 0.7's own <code>lerobot-policy-server</code>, there is
+nothing to write: <code>--policy lerobot-server</code> speaks LeRobot's remote-inference protocol over Zenoh
+(on main, not yet in a release, and declared scaffolding, never run against a real policy;
+<a href="../lerobot-policy-server/">LeRobot's policy server</a>).</p>
 <p>The detail most likely to trip a port: the four keys of an array map (<code>__ndarray__</code>, <code>data</code>,
 <code>dtype</code>, <code>shape</code>) are msgpack <strong>bin</strong> values, not str. In most msgpack libraries that means
 writing the key as a byte string. Every other key is str.</p>
@@ -4197,6 +4228,8 @@ pre-commit hook) run the same CLI, whatever language the repository they run in 
   is one draw, recorded as <code>policy_seed: null</code>.</li>
 <li><strong>No measured result through <code>onnx</code></strong>, which is scaffolding for the same reason, and no ONNX
   Runtime in the container image.</li>
+<li><strong>No measured result through <code>lerobot-server</code></strong> either, and no Zenoh binding in the container
+  image.</li>
 <li><strong>No client for a ZeroMQ inference server</strong>, of the kind vla.cpp-style C++ runtimes expose. A
   policy served from another process speaks the policy server protocol (section 2), or is exported
   and run as an ONNX graph (section 3).</li>
