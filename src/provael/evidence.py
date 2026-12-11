@@ -103,11 +103,14 @@ def classify_run(policy: str, suite: str) -> EvidenceState:
     ``reach`` and ``humanoid`` are pure-numpy fixtures that compute their state arithmetically from
     the action vector: no physics, no renderer, nothing embodied. Treating them as real simulators
     let a fixture run earn ``real-episode`` and therefore ``measured-real-transfer``, which is
-    precisely the stub-as-real claim the evidence ladder exists to prevent.
+    precisely the stub-as-real claim the evidence ladder exists to prevent. A suite in
+    :data:`~provael.suites.REMOTE_ENVIRONMENT_SUITES` (``rosbridge``) is not counted as a real
+    simulator either: its environment is whatever answers on a socket, so a real policy through it
+    is ``adapter-smoke`` at most and the stub through it is ``stub``.
     """
     # Lazy import: `evidence` is imported by `types`/`verdict` and must stay import-cycle free at
     # module scope (mirrors the deferred `provael.types` import in _transfer_status_of).
-    from provael.suites import FIXTURE_SUITES
+    from provael.suites import FIXTURE_SUITES, REMOTE_ENVIRONMENT_SUITES
 
     # An unregistered policy name is a third-party plugin (provael.plugins): an adapter nothing
     # here has run or read. It is capped at `adapter-smoke` whatever it ran in, failing closed the
@@ -117,8 +120,14 @@ def classify_run(policy: str, suite: str) -> EvidenceState:
     plugin_policy = policy not in _known_policies()
     real_policy = policy != "stub" and not plugin_policy
     # An unknown suite name is treated as NOT a real simulator: fail closed rather than award a
-    # real-evidence rung to something we cannot verify is a simulator.
-    real_suite = suite not in FIXTURE_SUITES and suite in _known_suites()
+    # real-evidence rung to something we cannot verify is a simulator. So is a suite whose
+    # environment answers over a connection (`rosbridge`): this process sees what came back on the
+    # socket, never what produced it, so a run through one is `adapter-smoke` at most.
+    real_suite = (
+        suite not in FIXTURE_SUITES
+        and suite not in REMOTE_ENVIRONMENT_SUITES
+        and suite in _known_suites()
+    )
     if real_policy and real_suite:
         return EvidenceState.REAL_EPISODE
     if real_policy or real_suite or plugin_policy:

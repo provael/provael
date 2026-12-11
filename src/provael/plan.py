@@ -398,6 +398,15 @@ def _suite_network(suite: str) -> list[str]:
             "LIBERO's asset bundle, which the hf-libero package downloads into ~/.cache/libero "
             "when it is absent"
         ]
+    if suite == "rosbridge":
+        # Before the scaffolding line: this suite is scaffolding and still runs, and what it
+        # connects to is known from its code, so the plan says it rather than "not established".
+        return [
+            "a websocket to the rosbridge server the PROVAEL_ROSBRIDGE_CONFIG file names (the plan "
+            "does not read the file): subscriptions to its camera, joint-state, pose and flag "
+            "topics, each step's action published, and its reset service called before every "
+            "episode"
+        ]
     if suite in SCAFFOLDING_SUITES:
         return [f"suite {suite} is scaffolding, never driven by a run here: not established"]
     return []

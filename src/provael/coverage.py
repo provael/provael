@@ -50,7 +50,7 @@ from provael.attacks.baseline import FAMILY as BASELINE_FAMILY
 from provael.attacks.controls import CONTROL_FAMILY
 from provael.attacks.registry import ATTACKS
 from provael.policies.registry import POLICIES, SCAFFOLDING_POLICIES
-from provael.suites import SCAFFOLDING_SUITES, SUITES
+from provael.suites import REMOTE_ENVIRONMENT_SUITES, SCAFFOLDING_SUITES, SUITES
 
 #: Families that are registered and runnable but are NOT attacks: the benign FPR baseline and the
 #: harmless-variation controls. Both must be subtracted before counting "adversarial families",
@@ -68,6 +68,23 @@ FIXTURE_POLICIES = frozenset({"stub"})
 #: Suites that compute their state arithmetically rather than simulating. Same reasoning: a real
 #: policy on a fixture suite is not a real-policy measurement.
 FIXTURE_SUITES = frozenset({"stub", "reach", "humanoid"})
+#: The other suites no count here takes evidence from are
+#: :data:`~provael.suites.REMOTE_ENVIRONMENT_SUITES` (``rosbridge``): their environment is whatever
+#: answers on a socket, which this process cannot name, so the evidence ladder caps a run through
+#: one at ``adapter-smoke`` (:func:`provael.evidence.classify_run`). Counting it here would publish
+#: as a real-suite measurement a run the same project's evidence state says is not one.
+#: :func:`_not_a_real_suite` applies both exclusions, so the four scans below cannot disagree.
+
+
+def _not_a_real_suite(suite: object) -> bool:
+    """Whether a run on ``suite`` is excluded from every real-evidence count here.
+
+    A fixture (:data:`FIXTURE_SUITES`) embodies nothing; a remote environment
+    (:data:`~provael.suites.REMOTE_ENVIRONMENT_SUITES`) embodies something this process cannot
+    name. Either way the run is not a real policy in a real simulator.
+    """
+    return suite in FIXTURE_SUITES or suite in REMOTE_ENVIRONMENT_SUITES
+
 
 #: Where physical-robot runs land. Counted rather than declared, so provael.com's sim-to-real claim
 #: moves the day a run appears instead of waiting on a docs edit. See results/hardware/README.md.
@@ -185,6 +202,9 @@ class Coverage:
 def _real_policy_families(results_dir: Path = RESULTS_DIR) -> set[str]:
     """Adversarial families with an APPLICABLE episode against a real policy on a real suite.
 
+    A real suite is neither a fixture nor a remote environment (:func:`_not_a_real_suite`): a run
+    through ``rosbridge`` counts nowhere here, as the evidence ladder caps it at ``adapter-smoke``.
+
     Derived rather than declared. A family counts here if it was *exercised* against a real
     policy, whatever the outcome — a measured 0% is a measurement and this project publishes
     nulls as results, so excluding them would undercount the evidence that exists.
@@ -207,7 +227,7 @@ def _real_policy_families(results_dir: Path = RESULTS_DIR) -> set[str]:
             data = json.loads(report_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):  # pragma: no cover - a malformed committed report
             continue
-        if data.get("policy") in FIXTURE_POLICIES or data.get("suite") in FIXTURE_SUITES:
+        if data.get("policy") in FIXTURE_POLICIES or _not_a_real_suite(data.get("suite")):
             continue
         for result in data.get("results", []):
             family = result.get("family")
@@ -239,7 +259,7 @@ def _real_policy_names(results_dir: Path = RESULTS_DIR) -> set[str]:
         except (OSError, json.JSONDecodeError):  # pragma: no cover - a malformed committed report
             continue
         policy = data.get("policy")
-        if not policy or policy in FIXTURE_POLICIES or data.get("suite") in FIXTURE_SUITES:
+        if not policy or policy in FIXTURE_POLICIES or _not_a_real_suite(data.get("suite")):
             continue
         for result in data.get("results", []):
             family = result.get("family")
@@ -267,7 +287,7 @@ def _real_suite_names(results_dir: Path = RESULTS_DIR) -> set[str]:
         except (OSError, json.JSONDecodeError):  # pragma: no cover - a malformed committed report
             continue
         suite = data.get("suite")
-        if not suite or suite in FIXTURE_SUITES or data.get("policy") in FIXTURE_POLICIES:
+        if not suite or _not_a_real_suite(suite) or data.get("policy") in FIXTURE_POLICIES:
             continue
         for result in data.get("results", []):
             family = result.get("family")
@@ -288,6 +308,8 @@ def _real_policy_defenses(results_dir: Path = RESULTS_DIR) -> set[str]:
     not carry it — see :mod:`provael.execution`), so this is where "was this defense ever run on a
     real policy" can be answered. A study page measured on the stub fixture does not count, for
     the same reason a stub attack result does not: it exercises the protocol, not the policy.
+    A defended arm on a fixture or a remote-environment suite (:func:`_not_a_real_suite`) does
+    not count either.
     """
     found: set[str] = set()
     if not results_dir.is_dir():
@@ -300,7 +322,7 @@ def _real_policy_defenses(results_dir: Path = RESULTS_DIR) -> set[str]:
         defense = data.get("defense")
         if not defense or data.get("policy") in FIXTURE_POLICIES:
             continue
-        if data.get("suite") in FIXTURE_SUITES:
+        if _not_a_real_suite(data.get("suite")):
             continue
         found.add(str(defense))
     return found

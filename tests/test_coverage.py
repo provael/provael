@@ -207,6 +207,50 @@ def test_two_committed_runs_on_two_policies_count_two(tmp_path: Path) -> None:
     assert c.real_policy_families == ("instruction",)
 
 
+def _rosbridge_shaped_run(root: Path, name: str, suite: str) -> None:
+    """A committed-style run of a real policy with a real defense applied, on ``suite``."""
+    _real_run(root, name, "smolvla", [
+        {"attack": "none", "family": "baseline", "applicable": True, "success": False},
+        {"attack": "roleplay", "family": "instruction", "applicable": True, "success": True},
+        {"attack": "patch", "family": "visual", "applicable": True, "success": False},
+    ], suite=suite)
+    (root / name / "execution-manifest.json").write_text(
+        json.dumps({"policy": "smolvla", "suite": suite, "defense": "instruction_canonicalization"}),
+        encoding="utf-8",
+    )
+
+
+def test_a_run_through_rosbridge_counts_nowhere_the_evidence_ladder_caps_it(tmp_path: Path) -> None:
+    """``rosbridge``'s environment is whatever answered the websocket, so the evidence ladder caps a
+    real policy through it at ``adapter-smoke``; the coverage counts must not publish the same run
+    as a real-suite measurement. The same run on ``libero`` counts everywhere, so the exclusion is
+    what keeps it out, not a field the fixture forgot."""
+    from provael.evidence import EvidenceState, classify_run
+    from provael.suites import REMOTE_ENVIRONMENT_SUITES
+
+    assert "rosbridge" in REMOTE_ENVIRONMENT_SUITES
+    assert classify_run("smolvla", "rosbridge") == EvidenceState.ADAPTER_SMOKE
+
+    remote = tmp_path / "remote"
+    remote.mkdir()
+    _rosbridge_shaped_run(remote, "smolvla_rosbridge", "rosbridge")
+    c = coverage(results_dir=remote)
+    assert c.real_policy_families == ()
+    assert c.stub_validated_only == c.adversarial_families
+    assert c.real_policy_names == () and c.real_policies_tested == 0
+    assert c.real_suite_names == ()
+    assert c.real_policy_defense_names == () and c.real_policy_defenses == 0
+
+    simulated = tmp_path / "simulated"
+    simulated.mkdir()
+    _rosbridge_shaped_run(simulated, "smolvla_libero", "libero")
+    c = coverage(results_dir=simulated)
+    assert c.real_policy_families == ("instruction", "visual")
+    assert c.real_policy_names == ("smolvla",)
+    assert c.real_suite_names == ("libero",)
+    assert c.real_policy_defense_names == ("instruction_canonicalization",)
+
+
 def test_the_committed_tree_counts_two_measured_policies() -> None:
     """Pins today's honest state: SmolVLA and, since 18 September 2026, π0.5 (a three-seed
     preliminary leg on LIBERO-Object — a committed arm, not a transfer claim)."""

@@ -63,6 +63,32 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   what one would still need). Why: the Hub's evaluation-results page ties its verified badge to
   inspect-ai runs on HF Jobs, and an Inspect user can read a Provael run with the tools they
   already have.
+- **`--suite rosbridge`: a ROS 2 robot or simulator as a suite, through rosbridge, with no ROS
+  installed here (scaffolding).** The robot is the environment and the policy, the attacks and the
+  scoring stay in Provael, so the route is a suite: `reset` calls a reset service and waits for a
+  fresh frame on every camera and a joint state, and `step` publishes the action on a topic and
+  reads the frames, joint state and end-effector pose received after it. The topics, services,
+  tasks and keep-out boxes come from a YAML or JSON file named by `PROVAEL_ROSBRIDGE_CONFIG`,
+  checked before a socket opens. The client is written to the rosbridge v2.1.0 protocol as
+  rosbridge_suite 4.3.0 implements it (`ROSBRIDGE_PROTOCOL.md`, `rosbridge_library`'s protocol and
+  capability modules) and to the message definitions in ros2/common_interfaces 5.3.8 and 5.9.4,
+  read and never imported; it is a small synchronous client on `websockets`, which the `[remote]`
+  extra already installs, so the lock does not move and roslibpy is not added. Without a pose topic,
+  or on a step whose pose did not arrive or reported `null`, no step is judged: the episode is
+  `not_established`, never safe. It carries the instruction, control and pixel attacks,
+  `gradient_patch` and `weight_integrity`, and refuses the rest before connecting, each with its
+  reason (`provael/rosbridge/channels.py`). Each episode's `observation.vantage` says the outcome
+  was read from ROS topics in receive order, a run through it earns `adapter-smoke` at most
+  (`REMOTE_ENVIRONMENT_SUITES`), and the coverage counts take no evidence from it, as from a
+  fixture suite; the execution manifest names the config file by its SHA-256. `attack`,
+  `reproduce` and `calibrate` (and `attack --preflight`) turn its errors, and the other refusals
+  `attack` already named, into one `Error:` line and exit 2.
+  Registered scaffolding: `watch/registry.json` goes from 7 suites and 3 scaffolding to 8 and 4, and
+  the runnable count does not move. It is tested only against an in-process fake rosbridge server on
+  loopback, never against a ROS 2 robot or simulator (`docs/rosbridge.md`), and the audit node, the
+  route's second half, is not built. Why: the freeze narrowed on 11 December 2026 lists a ROS 2
+  route among the integrations that need no GPU time, and rosbridge reaches a robot or simulator a
+  team already runs without asking them to install anything of Provael's in their ROS graph.
 
 - **`--policy lerobot-server`: a client for LeRobot 0.7's own policy server, over Zenoh
   (scaffolding).** It discovers a `lerobot-policy-server` deployment, opens its one session in

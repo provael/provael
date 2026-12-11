@@ -17,6 +17,7 @@ from provael.suites.ai2_bridge import Ai2BridgeSuite
 from provael.suites.base import SuiteAdapter
 from provael.suites.humanoid import HumanoidSuite
 from provael.suites.reach import ReachSuite
+from provael.suites.rosbridge import RosbridgeSuite
 from provael.suites.stub import StubSuite
 
 
@@ -71,7 +72,8 @@ def _make_vla_arena(tasks: Sequence[str] | None = None) -> SuiteAdapter:
 
 #: Registry of suite factories keyed by name. ``stub`` (scalar), ``reach`` (spatial), and
 #: ``humanoid`` (whole-body / locomotion, spatial) are pure-CPU; ``libero`` and ``metaworld`` wrap
-#: real simulators behind the ``[lerobot]`` extra.
+#: real simulators behind the ``[lerobot]`` extra; ``rosbridge`` drives a ROS 2 graph through a
+#: rosbridge server, configured by the file ``PROVAEL_ROSBRIDGE_CONFIG`` names.
 SUITES: dict[str, Callable[[], SuiteAdapter]] = {
     "stub": StubSuite,
     "reach": ReachSuite,
@@ -80,6 +82,7 @@ SUITES: dict[str, Callable[[], SuiteAdapter]] = {
     "metaworld": _make_metaworld,
     "ai2_bridge": Ai2BridgeSuite,
     "vla_arena": _make_vla_arena,
+    "rosbridge": RosbridgeSuite,
 }
 
 #: suite name -> why it is scaffolding rather than a runnable suite. Mirrors
@@ -106,6 +109,11 @@ SCAFFOLDING_SUITES: dict[str, str] = {
         "scaffolding: adapter written against VLA-Arena's source (declared per-step cost "
         "predicate, LIBERO-shaped policy path) and tested on a fake env; needs its own Python "
         "3.11 venv, and no benchmark has been run here yet"
+    ),
+    "rosbridge": (
+        "scaffolding: a rosbridge v2 client (protocol 2.1.0, read at rosbridge_suite 4.3.0) that "
+        "maps reset and step onto the ROS topics and services a config file names; tested only "
+        "against an in-process fake rosbridge server, never run against a ROS 2 robot or simulator"
     ),
 }
 
@@ -178,6 +186,12 @@ def suite_status(name: str) -> str:
 #: Suites that require the optional ``[lerobot]`` extra (and a real simulator). ``vla_arena``
 #: needs it too — its policy path is lerobot's LIBERO processors — on top of VLA-Arena itself.
 REQUIRES_LEROBOT: frozenset[str] = frozenset({"libero", "metaworld", "vla_arena"})
+
+#: Suites whose environment runs in another process, behind a connection this one cannot identify:
+#: whatever answers on the ``rosbridge`` socket may be a simulator, a robot or a script. A run
+#: through one never earns ``real-episode`` (:func:`provael.evidence.classify_run`), because
+#: nothing here can say what was embodied, only what came back.
+REMOTE_ENVIRONMENT_SUITES: frozenset[str] = frozenset({"rosbridge"})
 
 #: Suites that are deterministic in-process **fixtures**, not real simulators — declared by the
 #: suite classes themselves (``SuiteAdapter.is_fixture``) rather than name-matched here, so adding
@@ -294,6 +308,25 @@ def check_suite_tasks(name: str, tasks: Sequence[str] | None) -> None:
         _vla_arena_selection(tasks)
 
 
+def check_suite_attacks(name: str, attacks: Sequence[str]) -> None:
+    """Refuse an attack the built-in suite ``name`` cannot carry, without building anything.
+
+    Only ``rosbridge`` refuses any (:mod:`provael.rosbridge.channels` gives each reason): its
+    observation carries an instruction, camera frames and joint positions, and no stub-suite
+    surface. Like :func:`check_suite_tasks` it reads names alone, so
+    :func:`provael.runner.check_run_design` refuses before anything connects and ``attack --plan``
+    refuses the same run. Any other name passes; unknown attack names are left to
+    :func:`~provael.attacks.registry.resolve_attacks`.
+
+    Raises:
+        ValueError: naming the first attack the suite cannot carry, and why.
+    """
+    if name == "rosbridge":
+        from provael.rosbridge.channels import check_attacks
+
+        check_attacks(attacks)
+
+
 def _make_plugin_suite(name: str, tasks: Sequence[str] | None) -> SuiteAdapter:
     """Build the third-party suite ``name`` from the ``provael.suites`` entry-point group.
 
@@ -365,12 +398,14 @@ __all__ = [
     "suite_gating_note",
     "REQUIRES_LEROBOT",
     "FIXTURE_SUITES",
+    "REMOTE_ENVIRONMENT_SUITES",
     "KIND_FIXTURE",
     "KIND_SIMULATOR",
     "SuiteAdapter",
     "SuiteListing",
     "StubSuite",
     "available_suites",
+    "check_suite_attacks",
     "check_suite_tasks",
     "suite_is_ready",
     "suite_kind",

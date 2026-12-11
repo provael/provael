@@ -85,8 +85,9 @@ src/provael/
 │                     `rot180(...)`), onnx (an exported graph on the CPU) and lerobot-server
 │                     (a Zenoh client for LeRobot 0.7's policy server): implemented,
 │                     unit-tested, never run on a real policy — + registry.py; base.py is the ABC
-├── suites/           simulators: libero, reach, humanoid, stub; metaworld, ai2_bridge and
-│                     vla_arena are declared scaffolding; keepout_zones.py + calibrations/ hold
+├── suites/           simulators: libero, reach, humanoid, stub; metaworld, ai2_bridge,
+│                     vla_arena and rosbridge (a ROS 2 graph through a rosbridge server) are
+│                     declared scaffolding; keepout_zones.py + calibrations/ hold
 │                     the adopted per-task keep-out fits (the ten LIBERO-Object fits since
 │                     0.50.0, #136; a LIBERO task with none is refused unless
 │                     PROVAEL_REQUIRE_CALIBRATED=0)
@@ -99,6 +100,10 @@ src/provael/
 ├── vla_eval/         the vla-eval proxy (`provael vla-eval-proxy`): the harness's wire format read
 │                     at its v0.10.0 (codec.py), the attacks it can carry and the ones it refuses
 │                     (channels.py), the per-step log (log.py); scaffolding, never run on a benchmark
+├── rosbridge/        the rosbridge suite's parts: the v2 protocol read at rosbridge_suite 4.3.0
+│                     (protocol.py), ROS 2 message shapes (messages.py), a sync client on
+│                     websockets (client.py), its config file (config.py), the attacks it carries
+│                     and refuses (channels.py); scaffolding, never run against ROS 2
 ├── studies/          pre-registered studies (e.g. cross-architecture transfer, offline
 │                     real-robot observation)
 ├── evidence.py       evidence-state ladder — how far a result has actually been verified
