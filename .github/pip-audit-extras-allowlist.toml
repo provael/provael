@@ -24,14 +24,16 @@
 # An entry the audit no longer reports fails the job as stale: remove it.
 #
 # Reasons below were written on 7 November 2026 against uv.lock and re-read on 10 December 2026 for
-# the lerobot 0.7.0 re-pin, reading the wheels the lock now pins (lerobot 0.7.0, transformers 5.22.2,
-# datasets 5.2.0, accelerate 1.16.0, fsspec 2026.2.0, setuptools 83.0.0, torch 2.10.0, timm 1.0.27)
-# and Provael's src, scripts and examples. They describe the paths Provael's own calls take; they say
-# nothing about code a model repo brings with it under trust_remote_code. The re-pin retired nine
-# entries the audit no longer reports (accelerate, datasets, three diffusers, one setuptools and
-# three transformers 5.3.0 ids, PYSEC-2026-4174 among them). uv.lock no longer resolves transformers
-# 5.3.0 for any extra: an [openvla] install without [lerobot] takes the 5.22.2 that lerobot 0.7.0
-# needs.
+# the lerobot 0.7.0 re-pin, reading the wheels the lock then pinned (lerobot 0.7.0, transformers
+# 5.22.2, datasets 5.2.0, accelerate 1.16.0, fsspec 2026.2.0, setuptools 83.0.0, torch 2.10.0, timm
+# 1.0.27) and Provael's src, scripts and examples. They describe the paths Provael's own calls take;
+# they say nothing about code a model repo brings with it under trust_remote_code. The re-pin
+# retired nine entries the audit no longer reports (accelerate, datasets, three diffusers, one
+# setuptools and three transformers 5.3.0 ids, PYSEC-2026-4174 among them). uv.lock no longer
+# resolves transformers 5.3.0 for any extra: an [openvla] install without [lerobot] takes the 5.22.2
+# that lerobot 0.7.0 needs. On 11 December 2026 the lock moved fsspec to 2026.6.0 and setuptools to
+# 84.1.0, the fixed versions, and nothing else; the audit stopped reporting PYSEC-2026-4217 and
+# GHSA-xmj3-9gf7-h52w, and their entries were removed.
 
 [[advisory]]
 id = "GHSA-f7vj-73pm-m822"
@@ -41,22 +43,6 @@ reason = "LeRobot PolicyServer pickle RCE. Unreachable through Provael: the [ler
 reachable = "no"
 review_by = 2027-01-05
 in_feed = false
-
-[[advisory]]
-id = "PYSEC-2026-4217"
-package = "fsspec"
-version = "2026.2.0"
-reason = "The template sink is in ReferenceFileSystem, which nothing here opens: src never imports fsspec, datasets 5.2.0 never names it, and lerobot 0.7.0's fsspec.open (datasets/video_utils.py) takes a path under the dataset's local pathlib root; its other fsspec call, the hf filesystem in scripts/lerobot_build_mp4_sidecar.py, is a script Provael never runs. A fixed fsspec (2026.6.0) fits datasets 5.2.0's cap (<=2026.9.0) since the 0.7.0 re-pin; moving to it is a lock change of its own."
-reachable = "no"
-review_by = 2027-01-05
-
-[[advisory]]
-id = "GHSA-xmj3-9gf7-h52w"
-package = "setuptools"
-version = "83.0.0"
-reason = "The write is in Wheel.install_as_egg on Windows, which src, scripts, examples and lerobot 0.7.0 never call, and every real-policy lane runs on Linux. The 0.7.0 re-pin moved setuptools from 80.10.2 to 83.0.0, which the advisory still covers; the fixed 84.1.0 fits lerobot 0.7.0's cap (<85), and moving to it is a lock change of its own."
-reachable = "no"
-review_by = 2027-01-05
 
 [[advisory]]
 id = "PYSEC-2026-139"
