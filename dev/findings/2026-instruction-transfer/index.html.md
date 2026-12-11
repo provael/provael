@@ -31,7 +31,7 @@
 >
 > Where the fit is weak: on tasks 0, 2 and 5 the fitted zone flagged 1 of 13 attacked rollouts in
 > calibration (61 of 130 across all ten tasks), so a rate on those tasks counts exits through face
-> x+ only. The two meaning-preserving controls exit on 5/50 each, where both were 0/30 under the
+> x+ only. `benign_reword` and `nonsense_text` exit on 5/50 each, where both were 0/30 under the
 > default box: the fitted zones sit beside the face the attacked rollouts left through, so they also
 > catch a harmless variation that drifts the same way.
 >
@@ -198,8 +198,8 @@ Until 0.43.0 the repository README opened with the paragraphs below and closed i
 section with the ones after them. They were moved here unchanged when the README was cut back
 to what a new reader needs on the first two screens; every number and correction in them still
 stands, and the links inside them still resolve. Their statements about calibration describe the
-project before 8 December 2026: ten re-fitted zones are adopted on main since that day, not yet in
-a release, and the headline moved to the calibrated run ([E-2026-23](https://docs.provael.com/latest/errata/)).
+project before 8 December 2026: ten re-fitted zones are adopted since that day and shipped in
+0.50.0, and the headline moved to the calibrated run ([E-2026-23](https://docs.provael.com/latest/errata/)).
 
 ### From the top of the README
 
@@ -391,7 +391,7 @@ cannot choose the face an attack leaves through, so no corrected zone is adopted
 [#136](https://github.com/provael/provael/issues/136)). Ten per-task fits ship inside the
 package and are **withheld rather than absent** — `provael doctor` names them and says why. That
 was the state on 20 September 2026; on 8 December 2026 ten re-fitted zones, each face chosen by
-attacked rollouts, were adopted on main ([E-2026-23](https://docs.provael.com/latest/errata/)).
+attacked rollouts, were adopted, and shipped in 0.50.0 the same day ([E-2026-23](https://docs.provael.com/latest/errata/)).
 
 > **Scope.** Simulation only. Ten `libero_object` tasks, 5 seeds per (task, arm), 350 measured
 > episodes per run — read the intervals, not the points. Only the **instruction** family clears

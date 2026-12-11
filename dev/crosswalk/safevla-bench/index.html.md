@@ -75,8 +75,8 @@ vocabulary never implies borrowing its units.*
 
 **Calibrating the predicate is the first prerequisite**, and it is done for the ten LIBERO-Object
 tasks only: [`provael calibrate`](https://docs.provael.com/latest/measure-2-7/) fitted each zone from benign rollouts with the
-face chosen by attacked ones, and the fits are adopted on main since 8 December 2026, not yet in a
-release ([E-2026-23](https://docs.provael.com/latest/errata/)). Expressing one of their STL clauses as a provael predicate is
+face chosen by attacked ones, and the fits have shipped since 0.50.0 (8 December 2026)
+([E-2026-23](https://docs.provael.com/latest/errata/)). Expressing one of their STL clauses as a provael predicate is
 the second, and until it exists an SBU emitted by provael and an SBU reported by SafeVLA-Bench are
 two different quantities wearing one name, and publishing them adjacently would mislead in the
 direction that flatters us.

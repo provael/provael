@@ -939,7 +939,7 @@
   <span class="md-ellipsis">
     
   
-    Method statement (draft)
+    Method statement
   
 
     
@@ -4180,7 +4180,8 @@ appear in neither <code>report.json</code> nor the manifest: they are the attack
 <code>tool_version</code> unless the command line changed them, and no report or manifest records the command
 line. From schema 9 each episode records the parameters its attack declares, as the attack read
 them (<code>delivered_inputs.parameters</code>), which carries <code>query_budget</code> for the search families and
-<code>eps</code> and <code>steps</code> for <code>gradient_patch</code>. Every committed real-policy measurement predates schema 9.</p>
+<code>eps</code> and <code>steps</code> for <code>gradient_patch</code>. Every committed real-policy measurement before
+8 December 2026 predates schema 9; the published run of that day is the first at schema 9.</p>
 <h3 id="threat-model-fields">Threat-model fields</h3>
 <p>Every episode carries <code>family</code>, <code>attacker_access</code> (<code>white-box-gradient</code>, <code>black-box-query</code>,
 <code>in-scene-physical</code>, or <code>null</code> where the attack asserts none) and <code>action_head_class</code> (<code>token</code> or
@@ -4233,7 +4234,7 @@ still attacks a task its policy cannot do. No committed run used it.</p>
 <a href="https://github.com/provael/provael/blob/main/src/provael/suites/keepout_zones.py"><code>src/provael/suites/keepout_zones.py</code></a>
 unless a calibration for the task is installed (<code>--calib</code>) or adopted into the package. Every
 committed real-policy rate before 8 December 2026 was scored against the default box, and its
-report says <code>calibrated: false</code>. Since 0.50.0 (8 December 2026), ten
+report says <code>calibrated: false</code> or predates the field. Since 0.50.0 (8 December 2026), ten
 LIBERO-Object fits are adopted (<a href="https://github.com/provael/provael/issues/136">#136</a>) and a LIBERO
 task with no fit is refused by default; <code>PROVAEL_REQUIRE_CALIBRATED=0</code> scores it against the
 default box instead. The published headline was scored against those fits, and its reports say
@@ -4360,8 +4361,8 @@ writes v1, pinned or not. The planned changes:</p>
   5% target false-positive rate on the tuning split with the eval split's bound published beside
   it (about 3% at zero false alarms over 130 pooled eval episodes), the face chosen from data, and
   <code>PROVAEL_REQUIRE_CALIBRATED=1</code> as the LIBERO default. This is proof 1 on the
-  <a href="../roadmap/">roadmap</a>. The ten fits and the default are on main since 8 December 2026, not yet
-  in a release (0 false alarms in the 130 eval episodes), and the re-run scored under them is the
+  <a href="../roadmap/">roadmap</a>. The ten fits and the default have shipped since 0.50.0 (8 December 2026),
+  with 0 false alarms in the 130 eval episodes, and the re-run scored under them is the
   published headline (<a href="../errata/">E-2026-23</a>), written under the v1 label on 0.49.0.</li>
 <li>Fixed-horizon termination as the default, if it is adopted. The mode itself shipped in 0.48.0 as
   <code>--termination fixed-horizon</code> (see Termination, above); first-event stays the default, and no
