@@ -2306,6 +2306,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../inspect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect AI (task and .eval export)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../policy-server-protocol/" class="md-nav__link">
         
   
@@ -2670,10 +2697,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
         
           
-          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
+          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
             
   
   
@@ -2691,8 +2718,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_38">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_39">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2953,10 +2980,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_40" >
         
           
-          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
+          <label class="md-nav__link" for="__nav_40" id="__nav_40_label" tabindex="">
             
   
   
@@ -2974,8 +3001,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_39">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_40_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_40">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3236,10 +3263,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_40" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_41" >
         
           
-          <label class="md-nav__link" for="__nav_40" id="__nav_40_label" tabindex="">
+          <label class="md-nav__link" for="__nav_41" id="__nav_41_label" tabindex="">
             
   
   
@@ -3257,8 +3284,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_40_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_40">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_41_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_41">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3351,10 +3378,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_41" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_42" >
         
           
-          <label class="md-nav__link" for="__nav_41" id="__nav_41_label" tabindex="">
+          <label class="md-nav__link" for="__nav_42" id="__nav_42_label" tabindex="">
             
   
   
@@ -3372,8 +3399,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_41_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_41">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_42_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_42">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4255,7 +4282,8 @@ the <code>jsonschema</code> package:</p>
   <code>meta/provael.json</code> and <code>meta/provael_manifest.json</code> described on
   <a href="../lerobot-dataset/">its page</a>), the MCAP file <code>provael export --format mcap</code> writes (MCAP's
   format; each topic's JSON Schema travels inside the file, and <a href="../mcap/">its page</a> describes
-  them), the JSON lines logs
+  them), the <code>.eval</code> log <code>provael export --format inspect-eval</code> writes (Inspect AI's format, read
+  back by its own reader; <a href="../inspect/">its page</a>), the JSON lines logs
   (<code>defense-log.jsonl</code>, trial ledgers, and the <code>trials.jsonl</code> and run-level <code>watch.jsonl</code> that
   <code>provael watch</code> keeps in its <code>--dir</code>), <code>chunks.npz</code>, the episode videos, and the Markdown and
   HTML renders (<code>report.md</code>, <code>report.*.md</code>, the page <code>report --format html</code> writes,

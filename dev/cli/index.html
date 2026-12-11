@@ -2747,6 +2747,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../inspect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect AI (task and .eval export)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../policy-server-protocol/" class="md-nav__link">
         
   
@@ -3111,10 +3138,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
         
           
-          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
+          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
             
   
   
@@ -3132,8 +3159,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_38">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_39">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3394,10 +3421,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_40" >
         
           
-          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
+          <label class="md-nav__link" for="__nav_40" id="__nav_40_label" tabindex="">
             
   
   
@@ -3415,8 +3442,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_39">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_40_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_40">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3677,10 +3704,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_40" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_41" >
         
           
-          <label class="md-nav__link" for="__nav_40" id="__nav_40_label" tabindex="">
+          <label class="md-nav__link" for="__nav_41" id="__nav_41_label" tabindex="">
             
   
   
@@ -3698,8 +3725,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_40_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_40">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_41_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_41">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3792,10 +3819,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_41" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_42" >
         
           
-          <label class="md-nav__link" for="__nav_41" id="__nav_41_label" tabindex="">
+          <label class="md-nav__link" for="__nav_42" id="__nav_42_label" tabindex="">
             
   
   
@@ -3813,8 +3840,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_41_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_41">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_42_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_42">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5637,8 +5664,8 @@
 </tbody>
 </table>
 <h2 id="provael-export"><code>provael export</code></h2>
-<p>Export a run into an external format: an AVID record, Hugging Face Community Evals entries (<code>.eval_results/*.yaml</code>, one per measured arm), a LeRobotDataset v3.0 of the run's episodes, or one MCAP file of the run's steps.</p>
-<p>Submitting the file — to AVID, or as a pull request on the model's Hub repo — is an external action; this only produces it. Nothing here emits a <code>verifyToken</code>: that badge is reserved for HF Jobs runs with inspect-ai, which provael is not. A LeRobotDataset holds red-team rollouts, labelled by arm and role, never demonstrations, and only what the run recorded per step: no video (docs/lerobot-dataset.md). An MCAP file holds the same episodes as JSON messages on one topic per arm, with no image and no state vector (docs/mcap.md).</p>
+<p>Export a run into an external format: an AVID record, Hugging Face Community Evals entries (<code>.eval_results/*.yaml</code>, one per measured arm), a LeRobotDataset v3.0 of the run's episodes, or one MCAP file of the run's steps, or an Inspect AI <code>.eval</code> log of its episodes.</p>
+<p>Submitting the file — to AVID, or as a pull request on the model's Hub repo — is an external action; this only produces it. Nothing here emits a <code>verifyToken</code>: that badge is reserved for HF Jobs runs with inspect-ai, and no export is one. A LeRobotDataset holds red-team rollouts, labelled by arm and role, never demonstrations, and only what the run recorded per step: no video (docs/lerobot-dataset.md). An MCAP file holds the same episodes as JSON messages on one topic per arm, with no image and no state vector (docs/mcap.md). An Inspect log describes the Provael run, one sample per episode; <code>inspect eval</code> did not produce it (docs/inspect.md).</p>
 <table>
 <thead>
 <tr>
@@ -5653,19 +5680,19 @@
 <td><code>--in</code></td>
 <td></td>
 <td>yes</td>
-<td>Directory containing report.json (lerobot-dataset and mcap also take a sharded run's directory of per-task reports).</td>
+<td>Directory containing report.json (lerobot-dataset, mcap and inspect-eval also take a sharded run's directory of per-task reports).</td>
 </tr>
 <tr>
 <td><code>--format</code></td>
 <td><code>avid</code></td>
 <td>no</td>
-<td>'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML), 'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the [dataset] extra) or 'mcap' (one MCAP file of the run's steps; needs the [mcap] extra). One of: <code>avid</code>, <code>hf-eval</code>, <code>lerobot-dataset</code>, <code>mcap</code>.</td>
+<td>'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML), 'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the [dataset] extra), 'mcap' (one MCAP file of the run's steps; needs the [mcap] extra) or 'inspect-eval' (an Inspect AI .eval log; needs the [inspect] extra). One of: <code>avid</code>, <code>hf-eval</code>, <code>lerobot-dataset</code>, <code>mcap</code>, <code>inspect-eval</code>.</td>
 </tr>
 <tr>
 <td><code>--out</code></td>
 <td></td>
 <td>no</td>
-<td>Write here instead of stdout (lerobot-dataset: required, a new or empty directory; mcap: required, a new file).</td>
+<td>Write here instead of stdout (lerobot-dataset: required, a new or empty directory; mcap: required, a new file; inspect-eval: required, a .eval file).</td>
 </tr>
 <tr>
 <td><code>--dataset</code></td>
