@@ -45,7 +45,7 @@ nav:
       - "05 · Bring your own VLA": notebooks/05_bring_your_own_policy.md
   - Attack catalog: attacks.md
   - Measurement protocol: protocol.md
-  - Method statement (draft): method-statement.md
+  - Method statement: method-statement.md
   - Defenses: defenses.md
   - Leaderboard:
       - The board: leaderboard.md
