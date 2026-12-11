@@ -6,7 +6,8 @@ run on the stub fixtures opens no network connection at all, and a test holds it
 
 The table below lists every place the installed package can reach the network. It was built by
 reading the code (`urllib`, `requests`, `httpx`, `huggingface_hub`, `socket`, websocket clients,
-and every `subprocess` call under `src/provael/`) on 6 December 2026, on `main`. Each row is
+and every `subprocess` call under `src/provael/`) on 6 December 2026, on `main`, and read again
+for the `remote` policy and `check-server` on 11 December 2026. Each row is
 something you start yourself, and each names the way to avoid it.
 
 ## Every network touchpoint
@@ -19,6 +20,8 @@ something you start yourself, and each names the way to avoid it.
 | The LIBERO suite: `--suite libero` (the `[lerobot]` extra) | `hf-libero` fetches its asset bundle into `~/.cache/libero` on first use | Whatever `hf-libero` requests; Provael does not make this call itself | Pre-fetch once on a connected machine and copy `~/.cache/libero` across | `src/provael/suites/libero.py` |
 | `--policy openvla` (the `[openvla]` extra) | `transformers` downloads the checkpoint (default `openvla/openvla-7b`) from the Hub, with `trust_remote_code=True` because OpenVLA ships its model code there | Hub requests, as above | A local checkpoint directory with `HF_HUB_OFFLINE=1` | `src/provael/policies/openvla_adapter.py` |
 | `--policy openpi` (the `[openpi]` extra) | A TCP check, then a websocket to the policy server at `OPENPI_HOST`:`OPENPI_PORT` (default `localhost:8000`) | Every step's observation (camera images, robot state, instruction text) goes to that server, and actions come back. The server is one you run | Run the server on the same machine, or do not use this policy | `src/provael/policies/openpi_adapter.py`, `src/provael/policies/registry.py` |
+| `--policy remote` (the `[remote]` extra) | A websocket to the policy server you name: `PROVAEL_REMOTE_URL`, else `ws://PROVAEL_REMOTE_HOST:PROVAEL_REMOTE_PORT` (default `ws://localhost:8000`). Plain `ws://` unless you give a `wss://` address | Every step's declared camera frames, state vector and instruction go to that server, and actions come back. The server is one you run | Run the server on the same machine, give a `wss://` address to encrypt the link, or do not use this policy | `src/provael/policies/remote.py` |
+| `provael check-server --url <address>` (the `[remote]` extra) | Two websocket connections to the address you give, `ws://` or `wss://` | Fixed probe requests: each declared input at its declared shape, filled with a fixed pattern or zeros, and a fixed prompt. Nothing from your runs | Do not run it | `src/provael/policies/remote_conformance.py`, `src/provael/cli/remote.py` |
 | `provael offline-study` on a Hub dataset (the `[lerobot]` extra) | `hf_hub_download` of the dataset's `meta/info.json`, then `LeRobotDataset` downloads the recorded frames | Hub requests, as above | Pre-fetch the dataset into the Hub cache and set `HF_HUB_OFFLINE=1` | `src/provael/datasets/lerobot_frames.py` |
 | `provael serve` (the `[hosted]` extra, experimental) | Nothing outbound. It listens on loopback only, unless you pass `--allow-remote` | Responses to whoever connects | Do not start it; it refuses to start without `PROVAEL_ENABLE_EXPERIMENTAL_HOSTED` | `src/provael/hosted/` |
 

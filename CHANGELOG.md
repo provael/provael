@@ -177,6 +177,14 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **The privacy page now lists `--policy remote` and `provael check-server`.** Both reach the
+  network (a websocket to the policy server you run, plain `ws://` unless you give a `wss://`
+  address), and `docs/privacy.md`, which says it lists every place the package can reach the
+  network, had missed both since the `[remote]` extra shipped in 0.49.0. The maintainer's
+  private-assessment procedure also kept a copy of an engagement's deliverables for 90 days, which
+  no published template allowed: it now keeps none past the contract's deletion date (30 days
+  after final delivery in the published DPA and rules-of-engagement templates).
+
 - **The audit allow-list said PYSEC-2026-4174 was not reachable while the VEX said affected.**
   The code sides with the VEX: the OpenVLA adapter passes `trust_remote_code=True`, and
   transformers 5.3.0's `from_pretrained` hands that flag to `adjust_generation_fn`, which calls the
