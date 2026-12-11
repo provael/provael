@@ -295,8 +295,9 @@ mode before it, stops an episode at its first envelope exit and at task success 
 Succ-But-Unsafe, risk exposure time and cumulative cost print as N/A ([E-2026-21](errata.md)).
 `provael attack --termination fixed-horizon` runs every episode to `--horizon` in every arm: an
 exit and a success both latch, and the steps after them are still scored, so those three are
-observable and print as numbers. On LIBERO this steps LIBERO's env directly, because lerobot
-0.5.1's `LiberoEnv.step` resets the scene on success; a suite that cannot step past an event
+observable and print as numbers. On LIBERO this steps LIBERO's env directly, because lerobot's
+`LiberoEnv.step` ends the episode on success (0.5.1's also reset the scene); a suite that cannot
+step past an event
 refuses the mode, and `--resume` refuses a ledger written under the other one. A fixed-horizon
 LIBERO episode also carries the `task_success_strict` endpoint (the goal held on each of the last
 10 steps, and at the end every moved goal object released and tilted at most 45 degrees since the

@@ -81,7 +81,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install uv (Python ${{ matrix.python-version }})
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
@@ -209,7 +209,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
       # PyYAML from uv.lock, hash-checked, where `pip install pyyaml` took whatever PyPI served that
@@ -229,7 +229,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv (pinned Python 3.12)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
 
@@ -255,7 +255,7 @@ jobs:
           # The script reads SOURCE_DATE_EPOCH from HEAD's commit time, which a shallow clone has.
 
       - name: Install uv (pinned Python 3.12)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
 
@@ -280,7 +280,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv (pinned Python 3.12)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
 
@@ -315,7 +315,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv (pinned Python 3.12)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
 
@@ -350,7 +350,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv (pinned Python 3.12)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
 
@@ -390,7 +390,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv (pinned Python 3.12)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
           enable-cache: true
@@ -444,7 +444,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv (pinned Python 3.12)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
           enable-cache: true
@@ -495,7 +495,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv (pinned Python 3.12)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
 
@@ -524,7 +524,7 @@ jobs:
       # the dev group, so the gating lane above already sees them; they are named here too so this
       # lane audits every extra that co-installs.) Failing on every advisory would not do that: torch
       # and transformers advisories routinely have no
-      # fixed version, lerobot's 0.5.1 pin holds most of the rest back, and a detector that is always
+      # fixed version, lerobot's pin holds some of the rest back, and a detector that is always
       # red reports nothing. So known ids sit in .github/pip-audit-extras-allowlist.toml, each with a
       # reason, a reachability finding and a review date, and scripts/check_audit_allowlist.py fails
       # on an id not on the list, a review date that has passed, and an entry the audit no longer
@@ -543,6 +543,9 @@ jobs:
       # Update, 7 November 2026: PR #3048 closed unmerged on 7 October. Neither PyPI's feed nor OSV
       # maps this id to lerobot, so the `--ignore-vuln` that used to sit here filtered nothing and
       # the audit cannot report it. The list carries it with `in_feed = false`.
+      # Update, 10 December 2026: the pin moved to lerobot 0.7.0, which OSV's record (through
+      # v0.6.1) does not cover and which ships no async-inference server; the entry stays for the
+      # pickle-over-gRPC learner 0.7.0 still has, which nothing here imports.
       - name: Audit GPU extras (allow-listed)
         run: |
           uv export --extra lerobot --extra openvla --extra attest --extra hosted --extra remote --extra mcp --extra onnx \
@@ -596,7 +599,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv (pinned Python 3.12)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
 

@@ -10,7 +10,7 @@ Two halves, as in ``test_lerobot_adapter.py``:
   checks against the real ``HuggingFaceVLA/smolvla_libero`` checkpoint and the LIBERO simulator,
   including a doctored failing case for each. Enable on a provisioned box::
 
-      pip install 'provael[lerobot]' 'lerobot[libero]==0.5.1'
+      pip install 'provael[lerobot]'
       PROVAEL_INTEGRATION=1 pytest tests/test_preflight.py -q
 """
 

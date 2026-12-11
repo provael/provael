@@ -18,7 +18,7 @@ denominator, not a finding. The GPU-hours line feeds the ROADMAP §5 budget tabl
 
 Runnable only where the real stack is installed (a CUDA box):
 
-    pip install 'provael[lerobot]' 'lerobot[libero]==0.5.1'
+    pip install 'provael[lerobot]'
     MUJOCO_GL=egl PYOPENGL_PLATFORM=egl PROVAEL_INTEGRATION=1 \
         python scripts/clean_baseline.py --suite libero_object --task-ids 0 1 2 \
         --episodes 5 --horizon 280 --model HuggingFaceVLA/smolvla_libero --device cuda \

@@ -416,13 +416,17 @@ def test_the_power_trace_module_does_not_import_pyserial_at_import_time() -> Non
 
 
 def test_the_hardware_extra_resolves_pyserial() -> None:
-    """The recorder relies on [hardware] pulling pyserial in through feetech-servo-sdk."""
+    """The recorder relies on [hardware] pulling pyserial in through lerobot's `feetech` extra.
+
+    lerobot 0.7.0 declares it there itself (`feetech` -> `serial-motors` -> `pyserial-dep`); 0.5.1
+    reached it through feetech-servo-sdk's own dependency.
+    """
     lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
     packages = {p["name"]: p for p in lock["package"]}
     assert "pyserial" in packages
-    feetech = {d["name"] for d in packages["feetech-servo-sdk"].get("dependencies", [])}
-    assert "pyserial" in feetech, (
-        "feetech-servo-sdk no longer depends on pyserial, so [hardware] may not install the "
+    extra = packages["lerobot"].get("optional-dependencies", {}).get("feetech", [])
+    assert "pyserial" in {d["name"] for d in extra}, (
+        "lerobot's feetech extra no longer pulls pyserial, so [hardware] may not install the "
         "power-trace recorder's serial reader: declare pyserial in [hardware] directly."
     )
 
