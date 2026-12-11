@@ -51,6 +51,15 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   `provael certify` was announced for removal in 0.46.0 and shipped in three more releases before
   a changelog said so; the support policy now calls a missed removal missed (rule 2).
 
+- **`tests/test_published_schemas.py` holds every superseded schema to a recorded sha256.** The
+  seven superseded files (`report.v4` to `report.v8`, `leaderboard.v5` and `leaderboard.v6`) are
+  pinned by digest. The test fails when one of them changes or is deleted, and when a schema is
+  superseded with no digest recorded, so retiring a schema is a deliberate record. The superseded
+  set is read from the file names in `schemas/`, not from a list kept by hand. `.gitattributes`
+  turns line-ending conversion off for `schemas/*.schema.json`, as it already does for the other
+  byte-bound files. No schema's bytes or `$id` change. Why: each `$id` is a URL on `main`, and
+  nothing stopped the file behind a pinned one from changing (support policy, rule 6).
+
 - **Example policy servers in Go and Rust, checked in CI.** `examples/remote-policy/go/` and
   `examples/remote-policy/rust/` port `stub_server.py`, one source file each: Go on
   `coder/websocket` and `tinylib/msgp`, pinned by `go.mod` and `go.sum`, and Rust on `tungstenite`
