@@ -3775,7 +3775,7 @@
   <span class="md-ellipsis">
     
   
-    Versioning and support (draft)
+    Versioning and support
   
 
     
@@ -3964,12 +3964,12 @@ editing it.</p>
 <tr>
 <td><code>VerifyResult.ok</code> (True for unsigned)</td>
 <td><code>overall_strict_ok</code> / <code>integrity_only_ok</code></td>
-<td>Fail-closed. <code>ok</code> is now a deprecated alias for <code>overall_strict_ok</code>.</td>
+<td>Fail-closed. <code>ok</code> is now a deprecated alias for <code>overall_strict_ok</code>; it raises a <code>DeprecationWarning</code> and is removed in 0.53.0 (<a href="../support-policy/">support policy</a>).</td>
 </tr>
 <tr>
 <td><code>transfer_status</code> (2-state)</td>
 <td><code>evidence_state</code> (<code>provael.evidence</code>)</td>
-<td>Finer-grained; <code>transfer_status</code> retained as a derived, deprecated view.</td>
+<td>Finer-grained; <code>transfer_status</code> retained as a derived, deprecated view. The function <code>provael.evidence.transfer_status_of</code> raises a <code>DeprecationWarning</code> and is removed in 0.53.0; the <code>transfer_status</code> fields in output files stay.</td>
 </tr>
 <tr>
 <td><code>/insurer-report</code></td>
