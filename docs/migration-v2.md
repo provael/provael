@@ -24,8 +24,8 @@ editing it.
 
 | Old | New | Why |
 |---|---|---|
-| `VerifyResult.ok` (True for unsigned) | `overall_strict_ok` / `integrity_only_ok` | Fail-closed. `ok` is now a deprecated alias for `overall_strict_ok`. |
-| `transfer_status` (2-state) | `evidence_state` (`provael.evidence`) | Finer-grained; `transfer_status` retained as a derived, deprecated view. |
+| `VerifyResult.ok` (True for unsigned) | `overall_strict_ok` / `integrity_only_ok` | Fail-closed. `ok` is now a deprecated alias for `overall_strict_ok`; it raises a `DeprecationWarning` and is removed in 0.53.0 ([support policy](support-policy.md)). |
+| `transfer_status` (2-state) | `evidence_state` (`provael.evidence`) | Finer-grained; `transfer_status` retained as a derived, deprecated view. The function `provael.evidence.transfer_status_of` raises a `DeprecationWarning` and is removed in 0.53.0; the `transfer_status` fields in output files stay. |
 | `/insurer-report` | `/assurance-report` | Structured evidence **draft**, not an insurer/Notified-Body opinion. |
 | `MOTION_SLICE = (1, 4)` | `ActionSchema` (`provael.scoring.action_schema`) | The suite declares its real action layout; incompatible ⇒ N/A, not a guessed slice. |
 | binary pass/fail | `ReleaseVerdict` (`provael.verdict`) | `incomplete` / `fail` / `conditional` / `pass`. |

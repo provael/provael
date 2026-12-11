@@ -39,6 +39,18 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Added
 
+- **A registry of runtime deprecations, and a test that a removal is not missed.**
+  `src/provael/_deprecations.py` records each deprecated name once: the name, the first release
+  that warns, the removal release and the replacement. Each warning's text is built from its
+  record. `tests/test_deprecations.py` fails once `provael.__version__` reaches a recorded removal
+  version while the name still resolves (a Python name, or a CLI command or option written as
+  typed), when a record keeps a name for fewer than two minor releases, when its replacement does
+  not exist, and when a Python record's warning does not fire with the record's text from the
+  caller's line. The release that reaches a removal version then fails until the name is removed,
+  or the record gets a new removal version and the changelog says the first was missed. Why:
+  `provael certify` was announced for removal in 0.46.0 and shipped in three more releases before
+  a changelog said so; the support policy now calls a missed removal missed (rule 2).
+
 - **Example policy servers in Go and Rust, checked in CI.** `examples/remote-policy/go/` and
   `examples/remote-policy/rust/` port `stub_server.py`, one source file each: Go on
   `coder/websocket` and `tinylib/msgp`, pinned by `go.mod` and `go.sum`, and Rust on `tungstenite`
@@ -184,6 +196,20 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   checkpoint name may now break at its slash and underscore, which clears the two overfull lines
   the PDF build reported; the PDF builds with tectonic and stays uncommitted. Why: the draft's
   README required both papers in the register before the draft could cite them.
+
+### Deprecated
+
+- **`VerifyResult.ok` and `provael.evidence.transfer_status_of` warn, and are removed in 0.53.0.**
+  Since 0.25.0 `ok` has been called a deprecated alias, and `transfer_status` a deprecated derived
+  view of `evidence_state`, in docstrings and the migration guide only, with no warning and no
+  removal version. Each now raises a `DeprecationWarning` naming the removal release and the
+  replacement: `VerifyResult.overall_strict_ok` (or `integrity_only_ok` for the digest layer alone)
+  and `provael.evidence.evidence_state_of`. Provael's own emitters stop calling `transfer_status_of`
+  and call a private helper that does not warn, so the `transfer_status` fields in compliance
+  output, assurance reports, attestations, OSCAL, the ML-BOM, the dossier and the reference server's
+  report are unchanged. The test suite turns either warning into an error wherever a test does not
+  expect it (`filterwarnings` in `pyproject.toml`). Why: support policy, rule 3; a docstring is not
+  read by the code that calls the name.
 
 ### Fixed
 

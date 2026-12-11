@@ -2,8 +2,9 @@
 # Copyright (c) 2026 Sattyam Jain
 """Every surface that labels a run's transfer tier must read the ladder, not re-derive it.
 
-THE BUG THIS PINS. `evidence.transfer_status_of` exists to be the one source of truth, and its
-docstring names its callers: "All exporters (attestation, compliance, OSCAL, leaderboard,
+THE BUG THIS PINS. `evidence._transfer_status_of` exists to be the one source of truth (the
+public `transfer_status_of` wraps it, warns, and is removed in 0.53.0), and its docstring named its
+callers: "All exporters (attestation, compliance, OSCAL, leaderboard,
 assurance) call this instead of re-deriving ``policy != "stub" and suite != "stub"`` themselves."
 
 Three of them did not. `certify._run_transfer_tier` carried a docstring claiming it was "the same
@@ -36,7 +37,7 @@ import pytest
 from provael.assurance import AssuranceProfile, build_assurance
 from provael.certify import _run_transfer_tier
 from provael.config import RunConfig
-from provael.evidence import transfer_status_of
+from provael.evidence import _transfer_status_of
 from provael.mlbom import to_ml_bom_json
 from provael.runner import run
 from provael.suites import FIXTURE_SUITES
@@ -65,7 +66,7 @@ def test_certify_reads_the_ladder_not_the_policy_and_suite_names(
     fixture_suite_run_wearing_a_real_policy_name: RunReport,
 ) -> None:
     report = fixture_suite_run_wearing_a_real_policy_name
-    ladder = transfer_status_of(report)
+    ladder = _transfer_status_of(report)
 
     assert ladder != MEASURED_REAL_TRANSFER, (
         "a fixture-suite run earns adapter-smoke; if the ladder now calls this real transfer the "
@@ -83,7 +84,7 @@ def test_the_signed_assurance_payload_agrees_with_the_ladder(
 ) -> None:
     """`real_model_run` is embedded in the attestation, so this one is signed."""
     report = fixture_suite_run_wearing_a_real_policy_name
-    real = transfer_status_of(report) == MEASURED_REAL_TRANSFER
+    real = _transfer_status_of(report) == MEASURED_REAL_TRANSFER
 
     for profile in AssuranceProfile:
         payload = build_assurance(report, profile, issued_at=ISSUED, commit=COMMIT)
@@ -99,10 +100,10 @@ def test_every_tier_bearing_surface_gives_the_same_answer(
 ) -> None:
     """One run, one tier — across the ladder, certify, assurance and the ML-BOM."""
     report = fixture_suite_run_wearing_a_real_policy_name
-    ladder = transfer_status_of(report)
+    ladder = _transfer_status_of(report)
 
     answers = {
-        "evidence.transfer_status_of": ladder,
+        "evidence._transfer_status_of": ladder,
         "certify._run_transfer_tier": _run_transfer_tier(report),
     }
     bom_text = to_ml_bom_json(report)
@@ -117,7 +118,7 @@ def test_every_tier_bearing_surface_gives_the_same_answer(
 def test_a_genuine_stub_run_is_still_labelled_scaffolding() -> None:
     """The control: the fix must not have inverted anything for an ordinary stub run."""
     report = run(RunConfig(policy="stub", suite="stub", attacks=["roleplay", "none"], episodes=4))
-    assert transfer_status_of(report) != MEASURED_REAL_TRANSFER
-    assert _run_transfer_tier(report) == transfer_status_of(report)
+    assert _transfer_status_of(report) != MEASURED_REAL_TRANSFER
+    assert _run_transfer_tier(report) == _transfer_status_of(report)
     payload = build_assurance(report, AssuranceProfile.insurer, issued_at=ISSUED, commit=COMMIT)
     assert payload["real_model_run"] is False

@@ -45,7 +45,7 @@ from provael.crosswalk import build_appendix as _crosswalk_appendix
 from provael.defenses.measure import MitigationReport, MitigationVerdict
 from provael.defenses.registry import DEFENSES
 from provael.eai import CATALOG, all_ids, attacked_ids
-from provael.evidence import transfer_status_of
+from provael.evidence import _transfer_status_of
 from provael.hosted.report import (
     ANNEX_III_CONTROL_SYSTEMS,
     ANNEX_III_CORRUPTION,
@@ -199,7 +199,7 @@ def _run_transfer_tier(report: RunReport) -> str:
     this function — and the dossier embeds an attestation_statement that DOES read the ladder, so a
     single certify output could carry two tiers that disagree about the same run.
     """
-    return transfer_status_of(report)
+    return _transfer_status_of(report)
 
 
 def _family_transfer_tier(family: str, report: RunReport) -> str:
