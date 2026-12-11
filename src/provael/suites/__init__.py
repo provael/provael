@@ -93,7 +93,8 @@ SCAFFOLDING_SUITES: dict[str, str] = {
         "scaffolding: written against an earlier reading of the AI2 harness; the harness does send "
         "the end-effector state to the model-server side (send_state) and exposes StepRecorder as "
         "the hook for a second writer (allenai/vla-evaluation-harness#127), so the supported route "
-        "is a model-server proxy, not this adapter; no benchmark has been run here"
+        "is a model-server proxy, not this adapter; that proxy is `provael vla-eval-proxy`, itself "
+        "scaffolding; no benchmark has been run through either"
     ),
     "metaworld": (
         "scaffolding: adapter implemented and unit-tested, but from the CLI it raises at reset "

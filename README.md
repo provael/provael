@@ -219,6 +219,10 @@ it is **evidence, not certification**.
   `provael check-server`; new in 0.49.0, and `remote` is scaffolding), example servers for it in
   Python, Go and Rust under [examples/remote-policy/](examples/remote-policy/), and the JSON
   outputs with their schemas.
+- **A policy you evaluate in AI2's vla-eval harness:** [docs/vla-eval-proxy.md](docs/vla-eval-proxy.md)
+  — `provael vla-eval-proxy`, a model server the benchmark connects to that applies one attack to
+  each observation and forwards it to the real one (on main since 11 December 2026, not yet in a
+  release; scaffolding, never run against a harness benchmark).
 - **A policy you ship as an ONNX file:** [docs/deployed-artifact.md](docs/deployed-artifact.md) —
   `--policy onnx` runs the exported `.onnx` graph on the CPU with a sidecar mapping observations
   onto its inputs (`provael[onnx]`; new in 0.49.0, and `onnx` is scaffolding).

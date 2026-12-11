@@ -528,6 +528,27 @@ Reads the server's metadata, sends one request per declared camera and state inp
 | `--timeout` | `60.0` | no | Seconds to wait for each reply: the metadata and every response. Range: `x>=0.1`. |
 | `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
+## `provael vla-eval-proxy`
+
+Sit between a vla-eval benchmark and its model server, attacking each observation.
+
+The benchmark connects here as if this were its model server: give the harness this proxy's address as its server URL. Each observation gets one registered attack's transform (instruction attacks on task_description, pixel attacks on one camera), goes on to the real model server at --upstream, and its action comes back unchanged. Every step is logged to proxy-log.jsonl with digests of each field before and after, the action and the state received; summary.json counts them. Neither file is a report.json or an attack success rate, and the benchmark's task success is recorded as that, never as safety. Scaffolding: never run against a benchmark. Ctrl-C stops it cleanly. Needs the remote extra. docs/vla-eval-proxy.md is the page.
+
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--upstream` |  | yes | The real model server's ws:// address, e.g. ws://127.0.0.1:8000. |
+| `--attack` |  | yes | One registered attack to apply to every observation; `none` is the benign arm. Attacks the proxy cannot apply are refused with the reason. |
+| `--out` | `runs/vla-eval-proxy` | no | Directory for proxy-log.jsonl and summary.json. Refused if it already holds a proxy log. |
+| `--host` | `127.0.0.1` | no | Bind host. Loopback only unless --allow-remote is given. |
+| `--port` | `8100` | no | Bind port. Range: `1<=x<=65535`. |
+| `--allow-remote` | off | no | Permit a bind host other than loopback. The proxy has no authentication, so anything that reaches the interface can drive the model server through it. |
+| `--camera` |  | no | The camera an image attack draws on, by its vla-eval name (LIBERO: agentview). Needed when the benchmark sends more than one. |
+| `--keepout` |  | no | A JSON file of keep-out boxes ({name, x, y, z}) to score states[0:3] against, recorded as uncalibrated. Without it, poses are recorded and nothing is scored. |
+| `--timeout` | `60.0` | no | Seconds to wait for each reply from the model server. Range: `x>=0.1`. |
+| `--connect-timeout` | `10.0` | no | Seconds to wait for a connection to the model server. Range: `x>=0.1`. |
+| `--max-connections` | `16` | no | Benchmark connections served at once, each with its own connection to the model server; one more is closed with code 1013 (try again later) and logged. Range: `x>=1`. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
+
 ## `provael mitigation`
 
 Measure a defense: pre/post ASR per family under the docs/defenses.md protocol.

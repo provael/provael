@@ -103,6 +103,7 @@ def test_command_order_is_preserved_verbatim() -> None:
         "offline-study", "sim-to-real",
         "power-trace",  # the SO-101 bench's INA226 logger (provael.power_trace)
         "submit", "verify-checkpoint", "check-server",
+        "vla-eval-proxy",  # an attack-in-the-middle model server for AI2's vla-eval (scaffolding)
         "mitigation", "doctor",
         "leaderboard", "study",
     ]

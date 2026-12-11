@@ -50,6 +50,6 @@ format, a recipe or a suite; it is the one place that says what is frozen.
 ## Never do these unasked
 
 - Set `PROVAEL_TRUST_CHECKPOINT_CODE=1` or `PROVAEL_OVERRIDE_PREFLIGHT=1`, pass
-  `--allow-pickle`, or run `provael serve --allow-remote`.
+  `--allow-pickle`, or run `provael serve --allow-remote` or `provael vla-eval-proxy --allow-remote`.
 - Start a GPU or cloud run (`modal run`, `gh workflow run`, any real-policy `provael attack`).
 - Push to `main`, push a tag, merge a pull request, or post on another project's issue tracker.

@@ -54,7 +54,7 @@ CI (`.github/workflows/ci.yml`) is CPU-only by design and never installs GPU ext
 
 Optional extras: `[lerobot]`, `[hardware]` (lerobot + feetech, for the sim-to-real path), `[openvla]`, `[openpi]`, `[remote]`, `[onnx]`, `[attest]`, `[hosted]`, `[mcp]`, `[dataset]`. Dependency groups: `dev`, `docs`.
 
-The CLI surface beyond `attack` (whose `--plan` prints a run's shape and size and loads nothing): `reproduce`, `report`, `gate` (the Action's release gate, for any CI), `export`, `compose-video` (two episode clips side by side), `dossier`, `attest`, `trust-key` (builds the trust store strict `attest --verify` needs), `validate` (evidence files against `schemas/`), `calibrate`, `serve`, `mcp` (a read-only MCP server over stdio: no runs, no writes, no network), `crosswalk`, `transfer-test`, `evidence-manifest` (emits the JSON the website pins), `coverage` (registry + committed-run counts), `watch` (freshness), `submit` (leaderboard), `offline-study`, `sim-to-real`, `power-trace` (proof 2's servo-bus logger, never run on hardware), `verify-checkpoint`, `check-server` (a running policy server against protocol version 1), `workspace-bounds` (per-task benign reachable bounds), `mitigation`, `doctor`, `version`, and the `list-*` introspection commands. Every command takes `--json` (one envelope, `provael_json: 1`, added to all of them in `cli/_output.py`). Two sub-apps nest under it: `study` (`cross-arch`, `eai04`) and `leaderboard` (`build`, `verify`).
+The CLI surface beyond `attack` (whose `--plan` prints a run's shape and size and loads nothing): `reproduce`, `report`, `gate` (the Action's release gate, for any CI), `export`, `compose-video` (two episode clips side by side), `dossier`, `attest`, `trust-key` (builds the trust store strict `attest --verify` needs), `validate` (evidence files against `schemas/`), `calibrate`, `serve`, `mcp` (a read-only MCP server over stdio: no runs, no writes, no network), `crosswalk`, `transfer-test`, `evidence-manifest` (emits the JSON the website pins), `coverage` (registry + committed-run counts), `watch` (freshness), `submit` (leaderboard), `offline-study`, `sim-to-real`, `power-trace` (proof 2's servo-bus logger, never run on hardware), `verify-checkpoint`, `check-server` (a running policy server against protocol version 1), `vla-eval-proxy` (an attack-in-the-middle model server for AI2's vla-eval harness: one attack per observation, the action passed back unchanged, a `proxy-log.jsonl` and never a `report.json`; scaffolding, never run against a harness benchmark), `workspace-bounds` (per-task benign reachable bounds), `mitigation`, `doctor`, `version`, and the `list-*` introspection commands. Every command takes `--json` (one envelope, `provael_json: 1`, added to all of them in `cli/_output.py`). Two sub-apps nest under it: `study` (`cross-arch`, `eai04`) and `leaderboard` (`build`, `verify`).
 
 <!-- END AUTO-MANAGED -->
 
@@ -92,6 +92,9 @@ src/provael/
 ├── scoring/          per-family scorers, asr.py (ASR + Wilson CI), safety_cost.py
 │                     (risk-exposure time, cumulative cost, safe·unsafe × success·failure)
 ├── hosted/           FastAPI reference attestation server (experimental, off by default; not the paid tier)
+├── vla_eval/         the vla-eval proxy (`provael vla-eval-proxy`): the harness's wire format read
+│                     at its v0.10.0 (codec.py), the attacks it can carry and the ones it refuses
+│                     (channels.py), the per-step log (log.py); scaffolding, never run on a benchmark
 ├── studies/          pre-registered studies (e.g. cross-architecture transfer, offline
 │                     real-robot observation)
 ├── evidence.py       evidence-state ladder — how far a result has actually been verified

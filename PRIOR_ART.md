@@ -39,10 +39,11 @@ Not a paper but the harness this project intends to plug into rather than compet
 — 18 benchmarks at v0.4.0, 20 at v0.5.0, a model-server interface the policies plug into, and
 `StepRecorder`, which its maintainer named as the intended hook for external tooling
 ([#127](https://github.com/allenai/vla-evaluation-harness/issues/127)); what it has that we do not
-is benchmarks, models and users. A model-server proxy that perturbs what the policy sees and scores
+is benchmarks, models and users. A model-server proxy that perturbs what the policy sees and records
 the end-effector state the harness already sends is the supported route
-([interface notes](docs/studies/ai2-bridge-notes.md), correction on top), and it is on the roadmap
-after the calibrated predicate and the hardware run.
+([interface notes](docs/studies/ai2-bridge-notes.md), correction on top). It is built,
+`provael vla-eval-proxy` ([its page](docs/vla-eval-proxy.md)), on main since 11 December 2026 and
+not yet in a release, and it has never run against a harness benchmark.
 
 ## The works we build on
 
