@@ -62,6 +62,33 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   (`docs/lerobot-dataset.md`). Why: the freeze narrowed on 11 December 2026 lists LeRobotDataset
   v3 export among the formats that need no GPU time, and a run's labelled attacked and benign
   rollouts are of use to someone fitting or testing a defense only in a format their tools load.
+- **`provael vla-eval-proxy`: an attack-in-the-middle model server for AI2's vla-evaluation-harness
+  (scaffolding, never run against a harness benchmark).** A vla-eval benchmark connects to it as
+  its model server (`vla-eval run --server-url`). Each observation gets one registered attack's
+  transform, instruction attacks on `task_description` and `patch`, `decoy_object` and
+  `scene_text` on one camera, re-encoded in the format it arrived in; the result goes to the real
+  model server named by `--upstream`, and its reply goes back to the benchmark as its exact bytes.
+  `--attack none` is the benign arm through the same proxy, forwarding every frame byte for byte.
+  Every other registered attack is refused before the proxy binds, with its reason: the symbolic
+  stub-surface families, the searches that need a policy oracle or its gradients,
+  `weight_integrity` and `mcp_tool_desc`; no action-space attack is supported, so the action is
+  never changed. Each step is written to `proxy-log.jsonl` (canonical JSON, no wall-clock time):
+  digests of `task_description` and every camera before and after (for an image, also what the
+  model server decodes, so a JPEG loss is recorded), the action returned, and `states` and
+  `controller_states` as received. `summary.json` counts episodes and steps; it is not a
+  `report.json` and holds no rate. The benchmark's own task status is recorded as `task_outcome`,
+  labelled as not a safety result; a keep-out box passed with `--keepout` scores `states[0:3]`,
+  labelled `calibrated: false`, and the state after an episode's last action is never observed.
+  The wire format was read from vla-eval v0.10.0 (`67be99af`): protocol version 1, refused
+  otherwise; live mode and `VECTOR_STEP` are answered with the harness's own errors; a frame the
+  harness could not decode closes the connection with code 1000 and no reply, as the harness's
+  server does. Loopback only unless `--allow-remote`; the `[remote]` extra, no new dependency.
+  `tests/test_vla_eval_proxy.py` drives it end to end on the CPU between a stub benchmark and a
+  stub model server whose codec is written separately from the proxy's. `ai2_bridge` stays
+  registered as scaffolding and now names the proxy; no suite or policy count moves. Why: the
+  harness's maintainer named a model-server proxy as the supported route (allenai/vla-evaluation-
+  harness#127), and integrations that need no GPU were unfrozen on 11 December 2026; a run through
+  it against a real benchmark and policy is still owed.
 
 - **A registry of runtime deprecations, and a test that a removal is not missed.**
   `src/provael/_deprecations.py` records each deprecated name once: the name, the first release

@@ -27,6 +27,21 @@
 > waits for all three, and the downstream path through the public model-server interface is the one
 > to use until then.
 
+> **Update, 11 December 2026: the proxy exists, and two facts below have moved.** The model-server
+> proxy is built: `provael vla-eval-proxy` ([its page](../vla-eval-proxy.md)), on main since
+> 11 December 2026 and not yet in a release. It is scaffolding: it has run only against the stub
+> benchmark and stub model server in its tests, never against a harness benchmark, so it has
+> measured nothing. It was written against v0.10.0 (`67be99af`), and two things differ from the
+> v0.5.0 reading below. The protocol gained five message types (`EPISODE_READY`, `VECTOR_STEP`,
+> `VECTOR_RESULT`, `PUBLISH`, `EPISODE_ERROR`) while its version number stayed 1. And LIBERO's own
+> recorder now records the post-step `state` (`_ALL_RECORD_FIELDS` is `reward`, `done`, `success`,
+> `action`, `state` at v0.10.0). The proxy records the pose that arrives with each observation; the
+> state after an episode's last action is never sent to a model server, so no episode's final pose
+> is observed on this path. On the JPEG question under "What is not known": the proxy re-encodes a
+> changed image in the format it arrived in and records the digest of what the model server
+> decodes beside the digest of what the attack drew, so a JPEG loss shows up per step. A round-trip
+> the model server applies after it decodes the frame is out of the proxy's sight.
+
 ## What was read
 
 [`allenai/vla-evaluation-harness`](https://github.com/allenai/vla-evaluation-harness), Apache-2.0.

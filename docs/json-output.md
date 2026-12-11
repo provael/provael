@@ -147,6 +147,7 @@ the per-episode clips `attack --video-dir` writes into the directory you named.
 | `submit` | | `dry_run`, `keyid`, `opened`, `out`, `pr`, `steps`, `written` |
 | `verify-checkpoint` | | `record`, `written` |
 | `check-server` | | `checks`, `conformant`, `round_trips_ms`, `url` |
+| `vla-eval-proxy` | | `arm_role`, `attack`, `exposure`, `host`, `keepout_calibrated`, `log`, `port`, `summary`, `upstream`, `url` |
 | `mitigation` | | `baseline`, `mitigation`, `summary`, `written` |
 | `doctor` | | `checks` |
 | `leaderboard build` | | `independent_submitters`, `inputs_digest`, `is_demo`, `rows`, `signature`, `submitters`, `written` |
@@ -187,6 +188,10 @@ Notes on some of them:
 - **`serve`** writes its document when it starts, not when it stops, because a caller needs the
   address while it runs. Its request log goes to stderr. The document is written just before the
   server binds its port, so if the bind then fails, only the exit status and stderr say so.
+- **`vla-eval-proxy`** writes its document when it starts, as `serve` does, after the model
+  server answered and the port is bound. `keepout_calibrated` is `false` with `--keepout` and
+  `null` without it. An attack it cannot apply, or a model server that does not answer, is the
+  error envelope (exit 2), with no `result`.
 - **`mcp`** refuses `--json` (exit 2, the error envelope): on stdio its stdout carries the Model
   Context Protocol, and a JSON document there would corrupt the session.
 - **`validate`**: one entry per file in `files`, each with `path`, `status` (`ok`, `invalid`,

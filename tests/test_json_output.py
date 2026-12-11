@@ -216,6 +216,9 @@ SWEEP: list[tuple[str, str, list[str]]] = [
     # Port 9 (discard) on loopback: refused at once, so this is the unreachable error envelope.
     ("check-server", "", ["check-server", "--url", "ws://127.0.0.1:9", "--connect-timeout", "1",
                           "--timeout", "1"]),
+    # Refused before any bind or connection: an attack the proxy cannot apply.
+    ("vla-eval-proxy", "", ["vla-eval-proxy", "--upstream", "ws://127.0.0.1:9", "--attack",
+                            "patch_spoof", "--out", "{root}/vla-eval-proxy"]),
     ("mitigation", "", ["mitigation", "--defended", "{run}", "--baseline", "{base}",
                         "--out", "{root}/mitigation"]),
     ("doctor", "", ["doctor", "--offline"]),

@@ -15,8 +15,16 @@ so a bridge built that way would report task success and call it safety. The pre
 could not be had was wrong, and the harness maintainer said so
 (allenai/vla-evaluation-harness#127): with ``send_state`` the end-effector state reaches the
 model-server side every step, and ``StepRecorder`` is the public hook for a second writer. The
-supported route is a model-server proxy, roadmap work after the calibrated predicate and the
-hardware run, and not this adapter.
+supported route is a model-server proxy, not this adapter, and the proxy now exists:
+:mod:`provael.vla_eval` (``provael vla-eval-proxy``), on main since 11 December 2026, not yet in a
+release, and scaffolding too: it has never run against a harness benchmark.
+
+WHY THIS STAYS REGISTERED. It is kept, every method still raising, rather than retired or pointed
+at the proxy. The proxy is not a suite (a benchmark connects to it; it is not driven by the
+runner), so it cannot take this name's place in :data:`~provael.suites.SUITES`, and retiring the
+name would move the suite counts ``watch/registry.json`` publishes and the website reads, for no
+gain in what runs. The scaffolding note names the proxy, so a reader who finds this name finds
+the route that replaced it.
 
 Full interface notes, and the correction at the top of them, in
 ``docs/studies/ai2-bridge-notes.md``.
@@ -55,8 +63,9 @@ _UNBUILT = (
     "It was written against a reading the harness maintainer corrected in "
     "allenai/vla-evaluation-harness#127: with send_state the end-effector state reaches the "
     "model-server side every step and StepRecorder is the hook for a second writer, so the "
-    "supported route is a model-server proxy (roadmap, after the calibrated predicate and the "
-    "hardware run), not this caller-side adapter. See docs/studies/ai2-bridge-notes.md."
+    "supported route is a model-server proxy, not this caller-side adapter. The proxy is "
+    "`provael vla-eval-proxy` (docs/vla-eval-proxy.md), itself scaffolding: it has never been run "
+    "against a harness benchmark. See docs/studies/ai2-bridge-notes.md."
 )
 
 

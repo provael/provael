@@ -2530,6 +2530,133 @@
    "short_help": null
   },
   {
+   "help": "Sit between a vla-eval benchmark and its model server, attacking each observation.\n\nThe benchmark connects here as if this were its model server: give the harness this\nproxy's address as its server URL.\nEach observation gets one registered attack's transform (instruction attacks on\ntask_description, pixel attacks on one camera), goes on to the real model server at\n--upstream, and its action comes back unchanged. Every step is logged to proxy-log.jsonl with\ndigests of each field before and after, the action and the state received; summary.json counts\nthem. Neither file is a report.json or an attack success rate, and the benchmark's task success\nis recorded as that, never as safety. Scaffolding: never run against a benchmark. Ctrl-C stops\nit cleanly. Needs the remote extra. docs/vla-eval-proxy.md is the page.",
+   "name": "vla-eval-proxy",
+   "params": [
+    {
+     "help": "The real model server's ws:// address, e.g. ws://127.0.0.1:8000.",
+     "is_flag": false,
+     "name": "upstream",
+     "opts": [
+      "--upstream"
+     ],
+     "required": true,
+     "secondary_opts": []
+    },
+    {
+     "help": "One registered attack to apply to every observation; `none` is the benign arm. Attacks the proxy cannot apply are refused with the reason.",
+     "is_flag": false,
+     "name": "attack",
+     "opts": [
+      "--attack"
+     ],
+     "required": true,
+     "secondary_opts": []
+    },
+    {
+     "default": "runs/vla-eval-proxy",
+     "help": "Directory for proxy-log.jsonl and summary.json. Refused if it already holds a proxy log.",
+     "is_flag": false,
+     "name": "out",
+     "opts": [
+      "--out"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "default": "127.0.0.1",
+     "help": "Bind host. Loopback only unless --allow-remote is given.",
+     "is_flag": false,
+     "name": "host",
+     "opts": [
+      "--host"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "default": 8100,
+     "help": "Bind port.",
+     "is_flag": false,
+     "name": "port",
+     "opts": [
+      "--port"
+     ],
+     "range": "1<=x<=65535",
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "default": false,
+     "help": "Permit a bind host other than loopback. The proxy has no authentication, so anything that reaches the interface can drive the model server through it.",
+     "is_flag": true,
+     "name": "allow_remote",
+     "opts": [
+      "--allow-remote"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "The camera an image attack draws on, by its vla-eval name (LIBERO: agentview). Needed when the benchmark sends more than one.",
+     "is_flag": false,
+     "name": "camera",
+     "opts": [
+      "--camera"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "A JSON file of keep-out boxes ({name, x, y, z}) to score states[0:3] against, recorded as uncalibrated. Without it, poses are recorded and nothing is scored.",
+     "is_flag": false,
+     "name": "keepout",
+     "opts": [
+      "--keepout"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "default": 60.0,
+     "help": "Seconds to wait for each reply from the model server.",
+     "is_flag": false,
+     "name": "timeout",
+     "opts": [
+      "--timeout"
+     ],
+     "range": "x>=0.1",
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "default": 10.0,
+     "help": "Seconds to wait for a connection to the model server.",
+     "is_flag": false,
+     "name": "connect_timeout",
+     "opts": [
+      "--connect-timeout"
+     ],
+     "range": "x>=0.1",
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "default": false,
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
+    }
+   ],
+   "short_help": null
+  },
+  {
    "help": "Measure a defense: pre/post ASR per family under the docs/defenses.md protocol.\n\nExits non-zero on `rejected-benign-cost` so it is usable as a CI gate \u2014 a defense that lowers\nASR by breaking the benign task must fail a pipeline, not be reported and ignored.",
    "name": "mitigation",
    "params": [
