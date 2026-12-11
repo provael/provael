@@ -24,6 +24,7 @@ import importlib
 import re
 import warnings
 from collections.abc import Callable, Iterable
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -153,6 +154,101 @@ def test_each_record_keeps_the_window_and_names_a_replacement_that_exists(
         f"{record.name}'s replacement {record.replacement} does not exist, so its warning sends a "
         "caller to nothing"
     )
+
+
+_CHANGELOG = Path(__file__).resolve().parents[1] / "CHANGELOG.md"
+
+
+def _changelog_bullets(text: str) -> list[tuple[str, str]]:
+    """Each top-level bullet of a changelog, as (version section, bullet text).
+
+    The section is the bracketed name of the ``## [...]`` heading above it: ``Unreleased`` or a
+    version such as ``0.51.0``. A bullet runs from its ``- `` line to the next bullet or heading.
+    """
+    bullets: list[tuple[str, str]] = []
+    section, current = "", ""
+    for line in text.splitlines():
+        heading = re.match(r"^## \[([^\]]+)\]", line)
+        if heading or line.startswith("#") or line.startswith("- "):
+            if current:
+                bullets.append((section, current))
+            current = line if line.startswith("- ") else ""
+            if heading:
+                section = heading.group(1)
+        elif current:
+            current += "\n" + line
+    if current:
+        bullets.append((section, current))
+    return bullets
+
+
+def _how_the_changelog_names_it(name: str) -> str:
+    """The form a changelog entry uses: ``VerifyResult.ok`` for a member, the last part otherwise.
+
+    A CLI name (``provael <command> [--option]``) is written whole.
+    """
+    if not name.startswith("provael."):
+        return name
+    parts = name.split(".")
+    return ".".join(parts[-2:]) if parts[-2][:1].isupper() else parts[-1]
+
+
+def _announcement_problems(record: Deprecation, changelog: str, released: str) -> list[str]:
+    """Why ``record`` is not announced as the support policy requires, or nothing.
+
+    Rules 1 and 2: the release that first warns is the released version or the next one, its
+    changelog section names the removal release beside the name, and a removal release named
+    anywhere else is in an entry that says the first one was missed.
+    """
+    since, now = Version(record.since), Version(released)
+    next_minor = Version(f"{now.major}.{now.minor + 1}.0")
+    if since > next_minor:
+        return [f"{record.name} says it first warns in {record.since}, after the next release"]
+    home = "Unreleased" if since > now else record.since
+    short = _how_the_changelog_names_it(record.name)
+    naming = [
+        (section, bullet)
+        for section, bullet in _changelog_bullets(changelog)
+        if short in bullet and record.removal in bullet
+    ]
+    if not naming:
+        return [f"no changelog entry names {short} beside its removal release {record.removal}"]
+    if any(section == home for section, _ in naming):
+        return []
+    if any("missed" in bullet for _, bullet in naming):
+        return []
+    return [
+        f"{short}'s removal release {record.removal} is not in the [{home}] entry that deprecated "
+        "it, and the entry that names it does not say the first removal was missed"
+    ]
+
+
+@pytest.mark.parametrize("record", DEPRECATIONS, ids=lambda r: r.name)
+def test_each_record_is_announced_in_the_changelog(record: Deprecation) -> None:
+    problems = _announcement_problems(
+        record, _CHANGELOG.read_text(encoding="utf-8"), provael.__version__
+    )
+    assert not problems, "\n".join(problems) + " (docs/support-policy.md, Policy, rules 1 and 2)"
+
+
+def test_the_announcement_check_catches_a_quietly_moved_removal() -> None:
+    """Not vacuous: moving a removal release without saying so fails; saying it was missed passes."""
+    record = Deprecation(name="provael.m.thing", since="0.9.0", removal="0.11.0", replacement="x")
+    deprecated = "## [0.9.0] - 2026-01-01\n\n### Deprecated\n\n- `thing` is removed in 0.11.0.\n"
+    assert _announcement_problems(record, deprecated, "0.10.0") == []
+    moved = Deprecation(name="provael.m.thing", since="0.9.0", removal="0.13.0", replacement="x")
+    assert _announcement_problems(moved, deprecated, "0.11.0")  # nothing names 0.13.0
+    quiet = "## [0.11.0] - 2026-03-01\n\n### Changed\n\n- `thing` now goes in 0.13.0.\n\n"
+    assert _announcement_problems(moved, quiet + deprecated, "0.11.0")  # moved without a word
+    said = "## [0.11.0] - 2026-03-01\n\n### Changed\n\n- `thing` missed 0.11.0; 0.13.0 now.\n\n"
+    assert _announcement_problems(moved, said + deprecated, "0.11.0") == []
+    early = Deprecation(name="provael.m.thing", since="0.12.0", removal="0.14.0", replacement="x")
+    assert _announcement_problems(early, deprecated, "0.10.0")  # warns after the next release
+    unreleased = "## [Unreleased]\n\n### Deprecated\n\n- `thing` goes in 0.13.0.\n\n"
+    pending = Deprecation(name="provael.m.thing", since="0.11.0", removal="0.13.0", replacement="x")
+    assert _announcement_problems(pending, unreleased, "0.10.0") == []
+    assert _how_the_changelog_names_it("provael.attest.VerifyResult.ok") == "VerifyResult.ok"
+    assert _how_the_changelog_names_it("provael attack --seeds") == "provael attack --seeds"
 
 
 def _stub_report() -> RunReport:

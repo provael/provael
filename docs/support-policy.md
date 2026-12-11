@@ -17,22 +17,28 @@ context"). Every commitment below depends on that one person's time.
 
 Adopted 11 December 2026. A rule that names no test is kept by the maintainer, not by CI.
 
-1. **Deprecation window.** A deprecated CLI command or option, or a deprecated name in
-   `provael.__all__`, keeps working with a warning for at least two minor releases after the
-   release that deprecates it. The changelog entry that deprecates it names the release that
+1. **Deprecation window.** A deprecated CLI command or option, or a deprecated public Python name
+   (a name in `provael.__all__`, or a documented function, class or member of a `provael` module,
+   such as `provael.evidence.transfer_status_of`), keeps working with a warning for at least two
+   minor releases after the release that deprecates it. The changelog entry that deprecates it names the release that
    removes it. Experimental surfaces that are off by default are excluded: the reference server
    (`provael serve` and its routes, the `[hosted]` extra) can change without a window, as the
    `/insurer-report` rename did. For each recorded deprecation,
    [`tests/test_deprecations.py`](https://github.com/provael/provael/blob/main/tests/test_deprecations.py)
-   fails if the removal release is fewer than two minors after the first release that warns.
+   fails if the removal release is fewer than two minors after the first release that warns, if
+   the first release that warns is later than the next one, and if no entry in that release's
+   changelog section names the removal release beside the name.
 2. **A missed removal is called missed.** When a release reaches a deprecation's announced removal
    version and the name still exists, that release removes it, or its changelog names a new
    removal version and says the first one was missed. Every runtime deprecation is recorded once in
    [`src/provael/_deprecations.py`](https://github.com/provael/provael/blob/main/src/provael/_deprecations.py),
    with the first release that warns, the removal release and the replacement, and its warning
    text is built from that record. `tests/test_deprecations.py` fails once `provael.__version__`
-   reaches a recorded removal version while the name still resolves, so the release that reaches
-   it cannot pass its tests until one of the two is done.
+   reaches a recorded removal version while the name still resolves, and fails when a record's
+   removal release is named only outside the changelog section that deprecated it, in an entry that
+   does not say the first removal was missed. So the release that reaches a removal version cannot
+   pass its tests until one of the two is done, and a removal version cannot move without a
+   changelog entry that says so. Whether that entry says it plainly is the maintainer's to keep.
 3. **Python deprecations warn at runtime.** A deprecated Python name raises a
    `DeprecationWarning` that names its removal release and its replacement. Two names do, and
    0.51.0, the next release, is the first to ship the warnings:

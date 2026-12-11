@@ -45,9 +45,12 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   record. `tests/test_deprecations.py` fails once `provael.__version__` reaches a recorded removal
   version while the name still resolves (a Python name, or a CLI command or option written as
   typed), when a record keeps a name for fewer than two minor releases, when its replacement does
-  not exist, and when a Python record's warning does not fire with the record's text from the
-  caller's line. The release that reaches a removal version then fails until the name is removed,
-  or the record gets a new removal version and the changelog says the first was missed. Why:
+  not exist, when a Python record's warning does not fire with the record's text from the
+  caller's line, when no changelog entry in the section of the release that first warns names the
+  removal release beside the name, and when a removal release appears only in another entry that
+  does not say the first was missed. The release that reaches a removal version then fails until
+  the name is removed, or the record gets a new removal version and a changelog entry says the
+  first was missed. Why:
   `provael certify` was announced for removal in 0.46.0 and shipped in three more releases before
   a changelog said so; the support policy now calls a missed removal missed (rule 2).
 
