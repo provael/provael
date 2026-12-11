@@ -1974,6 +1974,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../ci-reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test reports and an HTML page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../exit-codes/" class="md-nav__link">
         
   
@@ -4084,9 +4112,9 @@ without it is the artifact.</p>
 </tr>
 </tbody>
 </table>
-<p>A Markdown or YAML artifact is not JSON, so it travels inside the envelope as <code>content</code>:
-<code>report --format scorecard</code> or <code>test-report</code>, <code>crosswalk --format md</code> and <code>export --format hf-eval</code>,
-each without <code>--out</code>. <code>evidence-manifest</code> writes its manifest to <code>--out</code>, never to stdout, so its
+<p>A Markdown, YAML, XML or HTML artifact is not JSON, so it travels inside the envelope as
+<code>content</code>: <code>report --format scorecard</code>, <code>test-report</code>, <code>junit</code> or <code>html</code>, <code>crosswalk --format md</code>
+and <code>export --format hf-eval</code>, each without <code>--out</code>. <code>evidence-manifest</code> writes its manifest to <code>--out</code>, never to stdout, so its
 document names the file.</p>
 <h2 id="what-each-command-returns">What each command returns</h2>
 <p>The <code>result</code> keys, by command. <code>summary</code> and <code>decision</code> have the same shape wherever they appear
@@ -4356,7 +4384,9 @@ the per-episode clips <code>attack --video-dir</code> writes into the directory 
   (<code>seeds</code>, <code>records_per_task</code>, <code>step_bound_per_task</code>; <code>records_total</code> and <code>step_bound_total</code> are
   <code>null</code> when the suite's own task list applies). Nothing runs, as without <code>--json</code>.</li>
 <li><strong><code>report</code></strong>: the <code>--format sarif</code> row stands for <code>compliance</code>, <code>oscal</code> and <code>mlbom</code> too, and the
-  <code>--format scorecard</code> row for <code>test-report</code>; the <code>--out</code> row covers every format.</li>
+  <code>--format scorecard</code> row for <code>test-report</code>, <code>junit</code> and <code>html</code>; the <code>--out</code> row covers every
+  format. <code>--format junit</code> exits 0 whichever way the gate's checks go: its failures are in the
+  file, and <code>gate</code> with the same options is the one that exits 1.</li>
 <li><strong><code>list-policies</code>, <code>list-suites</code></strong>: a row's <code>ready_here</code> says whether its dependency imports on
   this machine and <code>status</code> whether a committed run has ever driven it. They are different
   questions, as the tables' footnotes say.</li>

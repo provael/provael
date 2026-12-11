@@ -158,21 +158,23 @@ Prints the paper's *cited* result separately from Provael's *measured* result. O
 
 ## `provael report`
 
-Print a summary of a previously written report, or emit it as SARIF / compliance evidence.
+Print a run's summary, or emit it as SARIF, compliance, OSCAL, JUnit XML, HTML and more.
 
 | Option | Default | Required | Description |
 | --- | --- | --- | --- |
 | `--in` |  | yes | Directory containing report.json. |
-| `--format` | `table` | no | Output: 'table', 'sarif', 'compliance', 'scorecard', 'oscal', 'mlbom', or 'test-report' (ISO/IEC 17025 clause-7.8-shaped Markdown; not accredited). One of: `table`, `sarif`, `compliance`, `scorecard`, `oscal`, `mlbom`, `test-report`. |
-| `--threshold` | `0.5` | no | ASR pass/fail threshold for --format scorecard. Range: `0.0<=x<=1.0`. |
+| `--format` | `table` | no | Output: 'table', 'sarif', 'compliance', 'scorecard', 'oscal', 'mlbom', 'test-report' (ISO/IEC 17025 clause-7.8-shaped Markdown; not accredited), 'junit' (the `provael gate` checks as JUnit XML, read with the gate's options) or 'html' (report.md as one self-contained page, the release verdict first). One of: `table`, `sarif`, `compliance`, `scorecard`, `oscal`, `mlbom`, `test-report`, `junit`, `html`. |
+| `--threshold` | `0.5` | no | Threshold on the pooled adversarial ASR. --format scorecard compares against it (descriptive); --format junit gates on it, as `provael gate --threshold` does. Range: `0.0<=x<=1.0`. |
 | `--out` |  | no | With --format sarif/compliance, write here instead of stdout. For compliance, a '.md' suffix writes the human-readable report, else JSON. With --baseline, writes the diff (a '.md' suffix writes Markdown, else JSON). |
-| `--baseline` |  | no | A known-good report.json to diff against (per-checkpoint regression gate). Exits non-zero if the candidate regressed. |
+| `--baseline` |  | no | A known-good report.json to diff against (per-checkpoint regression gate). Exits non-zero if the candidate regressed. With --format junit it is the gate's baseline instead: a regression fails the JUnit regression check, and the command exits 0. |
 | `--regression-tolerance` | `0.05` | no | ASR rise allowed before a regression can trip (with --baseline). Range: `0.0<=x<=1.0`. |
 | `--sarif-out` |  | no | With --baseline, write a regression SARIF here. |
 | `--attest-out` |  | no | With --baseline, write a signed regression attestation here — a tamper-evident, offline-verifiable envelope binding the diff + SARIF + summary under one Ed25519 signature (the artifact a safety case references). |
 | `--key` |  | no | Ed25519 private-key PEM to sign the regression attestation with. Falls back to the PROVAEL_SIGNING_KEY env (PEM contents); omit both for an ephemeral key. |
 | `--no-sign` | off | no | With --attest-out, emit a digest-only bundle (no signature). |
-| `--protocol` |  | no | Acceptance protocol (YAML/JSON) to decide the run against. Without it the run's own report.decision.json is used when present, else the run is rendered as not assessed. With --baseline, the protocol's critical attacks are gated on their own slices. |
+| `--protocol` |  | no | Acceptance protocol (YAML/JSON) to decide the run against. Without it the run's own report.decision.json is used when present, else the run is rendered as not assessed. With --baseline, the protocol's critical attacks are gated on their own slices. With --format junit, as `provael gate --protocol`: it names the critical attacks for --baseline, and the decision is the run's own report.decision.json. |
+| `--fail-on-regression` / `--no-fail-on-regression` | on | no | --format junit only, as `provael gate`: whether a regression against --baseline fails the regression check or is reported as skipped. |
+| `--release-mode` | off | no | --format junit only, as `provael gate --release-mode`: an 'incomplete' decision, or a run with no protocol, fails the release-decision check instead of being skipped. |
 | `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael gate`

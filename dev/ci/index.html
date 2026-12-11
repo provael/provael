@@ -16,7 +16,7 @@
         <link rel="prev" href="../cli/">
       
       
-        <link rel="next" href="../exit-codes/">
+        <link rel="next" href="../ci-reports/">
       
       
         
@@ -2050,6 +2050,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#test-reports-and-a-page-for-reviewers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test reports and a page for reviewers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#exit-codes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2075,6 +2086,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ci-reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test reports and an HTML page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -3910,6 +3949,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#test-reports-and-a-page-for-reviewers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test reports and a page for reviewers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#exit-codes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4010,6 +4060,11 @@ That stays the default until 1.0. To fail the command itself on the decision:</p
 <p>Every output is written before it exits. <code>--fail-on</code> reads the decision only: it does not check
 the threshold, a baseline, or whether anything adversarial was measured. For those, use
 <code>provael gate</code>.</p>
+<h2 id="test-reports-and-a-page-for-reviewers">Test reports and a page for reviewers</h2>
+<p><code>provael report --format junit</code> writes the gate's checks as JUnit XML, which GitLab, Azure DevOps,
+Jenkins, CircleCI and the GitHub JUnit reporter actions show as test results, and
+<code>--format html</code> writes <code>report.md</code> as one page a reviewer can open without the CLI:
+<a href="../ci-reports/">Test reports and an HTML page</a>.</p>
 <h2 id="exit-codes">Exit codes</h2>
 <p>The full list, command by command, is on <a href="../exit-codes/">Exit codes</a>.</p>
 <h2 id="reading-the-result-from-a-script">Reading the result from a script</h2>

@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://docs.provael.com/latest/exit-codes/">
       
       
-        <link rel="prev" href="../ci/">
+        <link rel="prev" href="../ci-reports/">
       
       
         <link rel="next" href="../json-output/">
@@ -1954,6 +1954,34 @@
     
   
     Gate a release in CI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ci-reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test reports and an HTML page
   
 
     
@@ -4005,6 +4033,11 @@ minor release.</p>
 <tr>
 <td><code>provael report --threshold</code></td>
 <td>Never: the threshold is printed, not enforced. Use <code>provael gate</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>provael report --format junit</code></td>
+<td>Never on the gate's checks: a check that fails is a <code>&lt;failure&gt;</code> in the file, for the CI system's test view. <code>provael gate</code> with the same options exits 1 on exactly those</td>
 <td>0</td>
 </tr>
 <tr>

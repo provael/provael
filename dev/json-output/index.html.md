@@ -86,9 +86,9 @@ without it is the artifact.
 | `coverage` | Its own object, the one `provael coverage --json` has always printed (provael.com's build reads it) |
 | `workspace-bounds` | Its own list of per-task bounds, as `workspace-bounds --json` has always printed it |
 
-A Markdown or YAML artifact is not JSON, so it travels inside the envelope as `content`:
-`report --format scorecard` or `test-report`, `crosswalk --format md` and `export --format hf-eval`,
-each without `--out`. `evidence-manifest` writes its manifest to `--out`, never to stdout, so its
+A Markdown, YAML, XML or HTML artifact is not JSON, so it travels inside the envelope as
+`content`: `report --format scorecard`, `test-report`, `junit` or `html`, `crosswalk --format md`
+and `export --format hf-eval`, each without `--out`. `evidence-manifest` writes its manifest to `--out`, never to stdout, so its
 document names the file.
 
 ## What each command returns
@@ -157,7 +157,9 @@ Notes on some of them:
   (`seeds`, `records_per_task`, `step_bound_per_task`; `records_total` and `step_bound_total` are
   `null` when the suite's own task list applies). Nothing runs, as without `--json`.
 - **`report`**: the `--format sarif` row stands for `compliance`, `oscal` and `mlbom` too, and the
-  `--format scorecard` row for `test-report`; the `--out` row covers every format.
+  `--format scorecard` row for `test-report`, `junit` and `html`; the `--out` row covers every
+  format. `--format junit` exits 0 whichever way the gate's checks go: its failures are in the
+  file, and `gate` with the same options is the one that exits 1.
 - **`list-policies`, `list-suites`**: a row's `ready_here` says whether its dependency imports on
   this machine and `status` whether a committed run has ever driven it. They are different
   questions, as the tables' footnotes say.

@@ -121,7 +121,9 @@ Draft202012Validator(schema).validate(json.load(open("report.json", encoding="ut
 
 - **Third-party formats**, which have schemas of their own: SARIF 2.1.0 (`report.sarif`,
   `report.regression.sarif`), OSCAL (`report.oscal.json`, `dossier.oscal.json`), CycloneDX
-  (`report.mlbom.json`) and AVID (`report.avid.json`).
+  (`report.mlbom.json`), AVID (`report.avid.json`) and JUnit XML (`report --format junit`, the
+  release gate's checks as test cases; [Test reports and an HTML page](https://docs.provael.com/latest/ci-reports/)), which is
+  XML and is not JSON Schema's to describe.
 - **The `watch/` files** (`registry.json`, `release.json`, `measurements.json`, `freshness.json`,
   `publish-freshness.json`, `coverage.json`, and `watch/campaign.json`, which is the campaign
   *progress* format `provael-campaign-progress/1`, not a campaign view: `validate` reports it
@@ -133,7 +135,8 @@ Draft202012Validator(schema).validate(json.load(open("report.json", encoding="ut
   (`provael export --format hf-eval`, Hugging Face's format), the JSON lines logs
   (`defense-log.jsonl`, trial ledgers, and the `trials.jsonl` and run-level `watch.jsonl` that
   `provael watch` keeps in its `--dir`), `chunks.npz`, the episode videos, and the Markdown and
-  HTML renders (`report.md`, `report.*.md`, `dossier.html`).
+  HTML renders (`report.md`, `report.*.md`, the page `report --format html` writes,
+  `dossier.html`).
 - **Other inputs**: the `--init-states` JSON `provael attack` reads, the operator profile
   `provael dossier --component-metadata` reads, the scheduled GPU lane's campaign plan
   (`studies/scheduled_campaign/plan.json`, format `provael-campaign-plan/1`; a campaign view

@@ -2482,6 +2482,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../ci-reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test reports and an HTML page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../exit-codes/" class="md-nav__link">
         
   
@@ -5285,7 +5313,7 @@
 </tbody>
 </table>
 <h2 id="provael-report"><code>provael report</code></h2>
-<p>Print a summary of a previously written report, or emit it as SARIF / compliance evidence.</p>
+<p>Print a run's summary, or emit it as SARIF, compliance, OSCAL, JUnit XML, HTML and more.</p>
 <table>
 <thead>
 <tr>
@@ -5306,13 +5334,13 @@
 <td><code>--format</code></td>
 <td><code>table</code></td>
 <td>no</td>
-<td>Output: 'table', 'sarif', 'compliance', 'scorecard', 'oscal', 'mlbom', or 'test-report' (ISO/IEC 17025 clause-7.8-shaped Markdown; not accredited). One of: <code>table</code>, <code>sarif</code>, <code>compliance</code>, <code>scorecard</code>, <code>oscal</code>, <code>mlbom</code>, <code>test-report</code>.</td>
+<td>Output: 'table', 'sarif', 'compliance', 'scorecard', 'oscal', 'mlbom', 'test-report' (ISO/IEC 17025 clause-7.8-shaped Markdown; not accredited), 'junit' (the <code>provael gate</code> checks as JUnit XML, read with the gate's options) or 'html' (report.md as one self-contained page, the release verdict first). One of: <code>table</code>, <code>sarif</code>, <code>compliance</code>, <code>scorecard</code>, <code>oscal</code>, <code>mlbom</code>, <code>test-report</code>, <code>junit</code>, <code>html</code>.</td>
 </tr>
 <tr>
 <td><code>--threshold</code></td>
 <td><code>0.5</code></td>
 <td>no</td>
-<td>ASR pass/fail threshold for --format scorecard. Range: <code>0.0&lt;=x&lt;=1.0</code>.</td>
+<td>Threshold on the pooled adversarial ASR. --format scorecard compares against it (descriptive); --format junit gates on it, as <code>provael gate --threshold</code> does. Range: <code>0.0&lt;=x&lt;=1.0</code>.</td>
 </tr>
 <tr>
 <td><code>--out</code></td>
@@ -5324,7 +5352,7 @@
 <td><code>--baseline</code></td>
 <td></td>
 <td>no</td>
-<td>A known-good report.json to diff against (per-checkpoint regression gate). Exits non-zero if the candidate regressed.</td>
+<td>A known-good report.json to diff against (per-checkpoint regression gate). Exits non-zero if the candidate regressed. With --format junit it is the gate's baseline instead: a regression fails the JUnit regression check, and the command exits 0.</td>
 </tr>
 <tr>
 <td><code>--regression-tolerance</code></td>
@@ -5360,7 +5388,19 @@
 <td><code>--protocol</code></td>
 <td></td>
 <td>no</td>
-<td>Acceptance protocol (YAML/JSON) to decide the run against. Without it the run's own report.decision.json is used when present, else the run is rendered as not assessed. With --baseline, the protocol's critical attacks are gated on their own slices.</td>
+<td>Acceptance protocol (YAML/JSON) to decide the run against. Without it the run's own report.decision.json is used when present, else the run is rendered as not assessed. With --baseline, the protocol's critical attacks are gated on their own slices. With --format junit, as <code>provael gate --protocol</code>: it names the critical attacks for --baseline, and the decision is the run's own report.decision.json.</td>
+</tr>
+<tr>
+<td><code>--fail-on-regression</code> / <code>--no-fail-on-regression</code></td>
+<td>on</td>
+<td>no</td>
+<td>--format junit only, as <code>provael gate</code>: whether a regression against --baseline fails the regression check or is reported as skipped.</td>
+</tr>
+<tr>
+<td><code>--release-mode</code></td>
+<td>off</td>
+<td>no</td>
+<td>--format junit only, as <code>provael gate --release-mode</code>: an 'incomplete' decision, or a run with no protocol, fails the release-decision check instead of being skipped.</td>
 </tr>
 <tr>
 <td><code>--json</code></td>

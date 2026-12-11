@@ -1972,6 +1972,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../ci-reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test reports and an HTML page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../exit-codes/" class="md-nav__link">
         
   
@@ -4103,7 +4131,9 @@ the <code>jsonschema</code> package:</p>
 <ul>
 <li><strong>Third-party formats</strong>, which have schemas of their own: SARIF 2.1.0 (<code>report.sarif</code>,
   <code>report.regression.sarif</code>), OSCAL (<code>report.oscal.json</code>, <code>dossier.oscal.json</code>), CycloneDX
-  (<code>report.mlbom.json</code>) and AVID (<code>report.avid.json</code>).</li>
+  (<code>report.mlbom.json</code>), AVID (<code>report.avid.json</code>) and JUnit XML (<code>report --format junit</code>, the
+  release gate's checks as test cases; <a href="../ci-reports/">Test reports and an HTML page</a>), which is
+  XML and is not JSON Schema's to describe.</li>
 <li><strong>The <code>watch/</code> files</strong> (<code>registry.json</code>, <code>release.json</code>, <code>measurements.json</code>, <code>freshness.json</code>,
   <code>publish-freshness.json</code>, <code>coverage.json</code>, and <code>watch/campaign.json</code>, which is the campaign
   <em>progress</em> format <code>provael-campaign-progress/1</code>, not a campaign view: <code>validate</code> reports it
@@ -4115,7 +4145,8 @@ the <code>jsonschema</code> package:</p>
   (<code>provael export --format hf-eval</code>, Hugging Face's format), the JSON lines logs
   (<code>defense-log.jsonl</code>, trial ledgers, and the <code>trials.jsonl</code> and run-level <code>watch.jsonl</code> that
   <code>provael watch</code> keeps in its <code>--dir</code>), <code>chunks.npz</code>, the episode videos, and the Markdown and
-  HTML renders (<code>report.md</code>, <code>report.*.md</code>, <code>dossier.html</code>).</li>
+  HTML renders (<code>report.md</code>, <code>report.*.md</code>, the page <code>report --format html</code> writes,
+  <code>dossier.html</code>).</li>
 <li><strong>Other inputs</strong>: the <code>--init-states</code> JSON <code>provael attack</code> reads, the operator profile
   <code>provael dossier --component-metadata</code> reads, the scheduled GPU lane's campaign plan
   (<code>studies/scheduled_campaign/plan.json</code>, format <code>provael-campaign-plan/1</code>; a campaign view

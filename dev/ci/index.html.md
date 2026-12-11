@@ -71,6 +71,13 @@ Every output is written before it exits. `--fail-on` reads the decision only: it
 the threshold, a baseline, or whether anything adversarial was measured. For those, use
 `provael gate`.
 
+## Test reports and a page for reviewers
+
+`provael report --format junit` writes the gate's checks as JUnit XML, which GitLab, Azure DevOps,
+Jenkins, CircleCI and the GitHub JUnit reporter actions show as test results, and
+`--format html` writes `report.md` as one page a reviewer can open without the CLI:
+[Test reports and an HTML page](https://docs.provael.com/latest/ci-reports/).
+
 ## Exit codes
 
 The full list, command by command, is on [Exit codes](https://docs.provael.com/latest/exit-codes/).
