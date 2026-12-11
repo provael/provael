@@ -12,11 +12,12 @@
 #   * A run started from a laptop leaves its log on that laptop. `gpu-scheduled.yml` exists partly
 #     so the canary's output is an artifact anyone can read; the expensive stages deserve the same.
 #
-# WHY IT IS NOT SCHEDULED, AND MUST NOT BECOME SCHEDULED. Each stage here costs $5-$12 per run
-# against a $30/month credit — `gpu-scheduled.yml`'s canary is ~$0.49 and that is what a schedule
-# can afford. These are measurements taken deliberately, once, and then committed and cited. A
-# cron on this file would drain the credit in a week and produce a pile of near-identical reports
-# nobody reads. `workflow_dispatch` is the whole safety model, alongside the opt-in variable below.
+# WHY IT IS NOT SCHEDULED, AND MUST NOT BECOME SCHEDULED. The ten-task stages here cost about
+# $5-$25 per run, with ceilings up to ~$36 (each option below names both), against a $30/month
+# credit — `gpu-scheduled.yml`'s canary is ~$0.49 and that is what a schedule can afford. These
+# are measurements taken deliberately, once, and then committed and cited. A cron on this file
+# would drain the credit in a week and produce a pile of near-identical reports nobody reads.
+# `workflow_dispatch` is the whole safety model, alongside the opt-in variable below.
 #
 # COST SAFETY, same three layers as gpu-scheduled.yml:
 #   * `ENABLE_GPU_SCHEDULED` must be "true" (Settings -> Variables), or the job no-ops in seconds.
@@ -40,7 +41,7 @@ on:
         type: choice
         options:
           - timing          # 1 episode, ~$0.05 — proves the path works before spending
-          - calibrate       # ~$8  [~$12] BOTH arms; fits the predicate and picks its face
+          - calibrate       # ~$16.46 [~$19.98] BOTH arms; fits the predicate and picks its face (measured, 8 Dec)
           - eai04-redirect  # ~$11 [~$20] optimized_instruction transfer + the four controls
           - control         # ~$11 [~$20] the falsification arm, scored against the adopted fits
           - declarative     # ~$5.47 [~$12] declarative_text beside none and roleplay, control's scenes
@@ -48,6 +49,9 @@ on:
           - probe           # ~$6.11      direction check across all ten tasks
           - whitebox-pilot  # ~$2 [~$4]   weight_integrity ladder + gradient_patch on the real adapter, 2 tasks x 2 seeds; needs provael >= 0.42.0 in the image
           - repin           # ~$0.65 [~$1.60] lerobot 0.7.0 on the checkout: 3 tasks x {none, roleplay} x 3 seeds, the calibrated run's scenes
+          - pi05-timing     # ~$0.05-0.08 [~$0.40] pi0.5's first L4 episode; needs the huggingface-secret Modal secret
+          - pi05-calibrate  # ~$8.04-24.80 [~$35.96] pi0.5's own fits, into studies/cross_arch_transfer/pi05_calibrations/ via adopt --stage
+          - pi05-control    # ~$5.29-14.20 [~$19.98] control's six arms on pi0.5 under its own fits; the plan refuses it until they are adopted
         default: timing
       confirm_spend:
         description: 'Type the stage name again to confirm the spend'
@@ -153,8 +157,10 @@ jobs:
         # It imports provael for the calibrate stage's seed split, so it runs after the install
         # step above. For `calibrate` it also refuses, exiting non-zero, when the stage would roll
         # out a seed the published headline run scored, or start a task's fit on the scene that
-        # run's first episode on the task started from (#136); `pipefail` turns that into a failed
-        # step, and the arm below never starts.
+        # run's first episode on the task started from (#136). For any stage it refuses one
+        # scored against a calibration set that does not pass the adoption rule on every task it
+        # runs, and one whose kept run would change which policy the published measurement names.
+        # `pipefail` turns a refusal into a failed step, and the arm below never starts.
         #
         # `shell: bash` + `pipefail` are load-bearing here, not hygiene: the pipe into `tee` would
         # otherwise hand the step TEE's exit status, so a plan script that crashed would leave the
@@ -206,7 +212,8 @@ jobs:
       # TWO SHAPES, because the stages produce two different things and putting them in one place
       # would be wrong in both directions:
       #
-      #   * `calibrate` writes per-task calibration artifacts (smolvla__libero__<task>.json) and NO
+      #   * a calibration (`calibrate`, `pi05-calibrate`) writes per-task calibration artifacts
+      #     (<policy>__libero__<task>.json, under libero_object_<stage>/) and NO
       #     report.json. Those are a fitted predicate, not a measurement, so they land in
       #     results/calibration/ where `--calib` can read them and where the measurement ledger —
       #     which walks results/** for execution-manifest.json — cannot see them. Verified: adding

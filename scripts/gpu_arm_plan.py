@@ -62,6 +62,14 @@ reported, not refused against: it is not scored under this calibration, its late
 recorded, and no window of 40 states clears an unknown walk. It must not be re-scored under these
 zones either, which the plan says. Refused while the image installs a release whose `calibrate` has
 no ``--pin-init-states``.
+
+AND A SECOND POLICY (11 December 2026). The π0.5 stages brought a second calibration, fitted by a
+stage named ``pi05-calibrate`` into a set of its own, so nothing here tests a stage's name any more.
+What a stage runs is its ``kind``, which fit a pinned stage is held against is its ``calib`` set's
+calibrate stage (the example's ``CALIB_SETS``), and :func:`calib_check` reviews that set's fits for
+the policy and checkpoint the stage runs, every task of it covered. :func:`published_check` adds
+the one refusal no seed or scene can show: a run that, kept as planned, would change which body
+the published surfaces name.
 """
 
 from __future__ import annotations
@@ -190,6 +198,26 @@ def stages() -> dict[str, dict[str, str]]:
     return result
 
 
+def stage_kind(stage: str, cfg: dict[str, str]) -> str:
+    """What ``stage`` runs, ``"calibrate"`` or ``"attack"`` (the example's ``stage_kind``).
+
+    ``cfg`` is the stage's config or a variant of it: its own ``kind`` when it names one, else the
+    committed stage's, so a check handed a committed stage with a value changed checks that stage.
+    """
+    example = _example()
+    source = cfg if "kind" in cfg else example.STAGES.get(stage, cfg)
+    return str(example.stage_kind(source))
+
+
+def fit_stage(cfg: dict[str, str]) -> str:
+    """The calibrate stage whose fits ``cfg`` is scored against: its ``calib`` set's stage.
+
+    A stage that names no set is scored against the packaged fits, which ``calibrate`` makes.
+    """
+    sets: dict[str, dict[str, str]] = _example().CALIB_SETS
+    return sets[cfg["calib"]]["calibrate"] if cfg.get("calib") in sets else "calibrate"
+
+
 def image_pin() -> str:
     """The provael release the GPU image installs (the example's ``PROVAEL_PIN``)."""
     return str(_example().PROVAEL_PIN)
@@ -219,6 +247,14 @@ def plan(stage: str) -> str:
         "the number that matters, not the expected spend. The stage's own comment in "
         "`examples/gpu-ci/modal_libero_suite.py` derives the expected figure.",
     ]
+    if "hf_secret" in cfg:
+        lines += [
+            "",
+            f"Its containers mount the Modal secret `{cfg['hf_secret']}`, which must hold "
+            "`HF_TOKEN` for a Hugging Face account granted the gated repository its checkpoint "
+            "loads (`HF_SECRET` in the example names it). Modal looks the secret up when "
+            "`modal run` starts the app, and the run does not start without it.",
+        ]
     return "\n".join(lines)
 
 
@@ -459,13 +495,15 @@ def pinned_init_states(cfg: dict[str, str]) -> list[int]:
     return sorted({(start + seed) % INIT_STATES for seed in range(base, base + int(cfg["seeds"]))})
 
 
-def pinned_scene_check(cfg: dict[str, str], fit: dict[str, str]) -> tuple[bool, str]:
+def pinned_scene_check(
+    cfg: dict[str, str], fit: dict[str, str], fit_name: str = "calibrate"
+) -> tuple[bool, str]:
     """Whether a stage that pins its scenes can start an episode where the fit can, as Markdown.
 
     Per task, over the tasks both stages run: the stage's pinned states
-    (:func:`pinned_init_states`) against the `calibrate` stage ``fit``'s window
-    (:func:`fit_init_states`). Any state in both refuses, and so does an image whose provael
-    predates ``--pin-init-states``. Both ranges are printed either way.
+    (:func:`pinned_init_states`) against the calibrate stage ``fit``'s window
+    (:func:`fit_init_states`), named ``fit_name`` in the text. Any state in both refuses, and so
+    does an image whose provael predates ``--pin-init-states``. Both ranges are printed either way.
     """
     states, window = pinned_init_states(cfg), fit_init_states(fit)
     tasks = cfg["tasks"].split(",")
@@ -482,10 +520,10 @@ def pinned_scene_check(cfg: dict[str, str], fit: dict[str, str]) -> tuple[bool, 
         f"{_ranges(states)} of {_task_span(tasks)}.",
         "",
         (
-            f"`calibrate` pins every rollout of {_task_span(fitted)}, in every split and in the "
+            f"`{fit_name}` pins every rollout of {_task_span(fitted)}, in every split and in the "
             f"attacked arm, to init states {_ranges(window)} on each task."
             if "pin_init_states" in fit
-            else f"`calibrate` fits {_task_span(fitted)} from init state "
+            else f"`{fit_name}` fits {_task_span(fitted)} from init state "
             f"{int(fit.get('init_state_offset', '0'))}, one or two states on per rollout, so its "
             f"fit's rollouts can start from init states {_ranges(window)} on each task. The tuning "
             "split and the attacked arm follow the fit and are not planned here."
@@ -498,7 +536,7 @@ def pinned_scene_check(cfg: dict[str, str], fit: dict[str, str]) -> tuple[bool, 
             f"**Refused:** init states {_ranges(overlap)} are pinned here and inside the fit's "
             f"window, on {_task_span(shared)}, so this stage would score episodes on scenes the "
             "envelope was fitted on (#136). Move `pin_init_states` here or `init_state_offset` in "
-            "`calibrate`. Nothing has been billed."
+            f"`{fit_name}`. Nothing has been billed."
         )
     if _release(image_pin()) <= _release(LAST_RELEASE_WITHOUT_PIN):
         refusals.append(
@@ -508,7 +546,7 @@ def pinned_scene_check(cfg: dict[str, str], fit: dict[str, str]) -> tuple[bool, 
             "has it first. Nothing has been billed."
         )
     if not shared:
-        lines += ["", "No shared scene: `calibrate` fits none of this stage's tasks."]
+        lines += ["", f"No shared scene: `{fit_name}` fits none of this stage's tasks."]
     elif not overlap:
         lines += [
             "",
@@ -597,19 +635,21 @@ def seed_check(
 ) -> tuple[bool, str]:
     """Whether a dispatch may run as far as its seeds go, and the Markdown that says why.
 
-    Only `calibrate` fits anything, so another stage passes with nothing to say unless it pins its
-    scenes; then :func:`pinned_scene_check` holds them against ``fit``, the `calibrate` stage
-    (read from the example when not given). For `calibrate`, any seed the stage rolls out that the
-    headline run scored refuses the dispatch, whichever split it lands in.
+    Only a calibration (:func:`stage_kind`) fits anything, so another stage passes with nothing to
+    say unless it pins its scenes; then :func:`pinned_scene_check` holds them against ``fit``, the
+    calibrate stage that fits the set it is scored against (:func:`fit_stage`, read from the
+    example when not given). For a calibration, any seed it rolls out that the headline run scored
+    refuses the dispatch, whichever split it lands in.
 
     It compares SEEDS, then STARTING SCENES through :func:`scene_check`. Under lerobot 0.5.1 LIBERO
     picks each episode's starting scene from a reset counter, not from the seed, so disjoint seeds
     are necessary and not sufficient.
     """
-    if stage != "calibrate":
+    if stage_kind(stage, cfg) != "calibrate":
         if "pin_init_states" not in cfg:
             return True, ""
-        return pinned_scene_check(cfg, fit if fit is not None else stages()["calibrate"])
+        name = fit_stage(cfg)
+        return pinned_scene_check(cfg, fit if fit is not None else stages()[name], name)
     run, scored, n_records = headline_seeds(root)
     splits = calibrate_splits(cfg)
     rolled = sorted(seed for seeds in splits.values() for seed in seeds)
@@ -653,44 +693,145 @@ def seed_check(
 
 
 def calib_check(cfg: dict[str, str], directory: Path | None = None) -> tuple[bool, str]:
-    """A stage scored against the adopted fits may run only if every one passes the adoption rule.
+    """A stage scored against a calibration set may run only if every fit in it passes the rule.
 
-    ``"calib": "adopted"`` makes the container pass ``--calib`` with the packaged calibrations, and
-    on 0.49.0 the strict mode that would refuse an uncovered task cannot be used with ``--calib``
-    (``LAST_RELEASE_WITH_STRICT_CALIB_REFUSAL`` in the example). So the rule is checked here,
-    before anything bills: all ten tasks, each fit valid for the scored checkpoint, clear of the
-    scored seeds and scenes. ``directory`` defaults to the packaged calibrations.
+    ``calib`` names a set (the example's ``CALIB_SETS``): ``"adopted"``, the packaged fits, or
+    ``"pi05"``, π0.5's. The container passes the set with ``--calib``, so the rule is checked here,
+    before anything bills: every task of the set's calibrate stage fitted, each fit valid for the
+    policy and checkpoint this stage runs, clear of the scored seeds and scenes, and every task this
+    stage runs among them. The last matters most for a set that is not packaged: a task it leaves
+    out falls back to the packaged SmolVLA box, and strict mode does not refuse that, since a
+    packaged fit exists. ``directory`` defaults to the set's committed directory.
     """
     if "calib" not in cfg:
         return True, ""
-    if cfg["calib"] != "adopted":
-        return False, f"**Refused:** `calib` is {cfg['calib']!r}; it takes only 'adopted'."
+    example = _example()
+    sets: dict[str, dict[str, str]] = example.CALIB_SETS
+    if cfg["calib"] not in sets:
+        offered = " or ".join(repr(name) for name in sets)
+        return False, f"**Refused:** `calib` is {cfg['calib']!r}; it takes only {offered}."
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import adopt_calibrations  # a sibling script that imports this one, so imported late
 
-    from provael.suites.keepout_zones import CALIBRATION_DIR
-
-    source = directory if directory is not None else CALIBRATION_DIR
-    fits = adopt_calibrations.review(
-        source, adopt_calibrations.DEFAULT_MODEL, adopt_calibrations.scored_windows(), False
-    )
-    failed = [f for f in fits if f.problems]
+    chosen = sets[cfg["calib"]]
+    fitter = stages()[chosen["calibrate"]]
+    policy, model = example.stage_policy(cfg), example.stage_model(cfg)
     lines = ["#### Calibration", ""]
-    if fits and not failed:
+    if example.stage_policy(fitter) != policy:
         lines.append(
-            f"Scored against the {len(fits)} adopted fits in `{source.name}/`, passed with "
+            f"**Refused:** this stage runs `{policy}`, and the `{cfg['calib']}` set is fitted by "
+            f"`{chosen['calibrate']}` on `{example.stage_policy(fitter)}`: its fits would load for "
+            "no task, and every task would be scored against the packaged box. Nothing has been "
+            "billed."
+        )
+        return False, "\n".join(lines)
+    source = directory if directory is not None else ROOT / chosen["dir"]
+    windows = adopt_calibrations.scored_windows(stage=chosen["calibrate"])
+    fits = adopt_calibrations.review(source, model, windows, False, policy)
+    failed = [f for f in fits if f.problems]
+    fitted = {f.task for f in fits}
+    tasks = cfg.get("tasks", ",".join(windows.tasks)).split(",")
+    uncovered = [task for task in tasks if task not in fitted]
+    if fits and not failed and not uncovered:
+        lines.append(
+            f"Scored against the {len(fits)} {cfg['calib']} fits in `{source.name}/`, passed with "
             "`--calib`; each passes the adoption rule (`scripts/adopt_calibrations.py`)."
         )
         return True, "\n".join(lines)
+    adopt = "`scripts/adopt_calibrations.py" + (
+        "`" if chosen["calibrate"] == "calibrate" else f" --stage {chosen['calibrate']}`"
+    )
     lines.append(
-        "**Refused:** this stage is scored against the adopted calibrations, and "
-        f"{len(failed) or 'none'} of {len(fits)} packaged fits pass the adoption rule. Run "
-        "`scripts/adopt_calibrations.py` on the calibrate stage's output first (#136). Nothing has "
-        "been billed."
+        f"**Refused:** this stage is scored against the {cfg['calib']} calibrations, and "
+        f"{len(fits) - len(failed) or 'none'} of {len(fits)} fits in `{source.name}/` pass the "
+        "adoption rule. "
+        f"Run {adopt} on `{chosen['calibrate']}`'s output first (#136). Nothing has been billed."
+        if failed or not fits
+        else f"**Refused:** this stage is scored against the {cfg['calib']} calibrations, and "
+        f"they fit none of {_task_span(uncovered)}, where the packaged box would score it "
+        "instead. Nothing has been billed."
     )
     for fit in failed[:3]:
         lines.append(f"- {fit.path.name}: {fit.problems[0]}")
+    if uncovered and (failed or not fits):
+        lines.append(f"- no fit for {_task_span(uncovered)}")
     return False, "\n".join(lines)
+
+
+def _planned_records(stage: str, cfg: dict[str, str]) -> list[Any]:
+    """The measurement records a stage's run would add once kept, one per shard, as planned.
+
+    What :mod:`provael.watch` would read off its reports: the stage's policy on LIBERO at the
+    image's release, its resolved arms times seeds times repeats a task, calibrated where a set is
+    passed or every task has a packaged fit (a run reads those whatever its policy, on 0.50.0).
+    Rates and the date are placeholders; which body is published reads neither.
+    """
+    from provael.attacks.registry import resolve_attacks
+    from provael.suites.keepout_zones import CALIBRATED_ZONES
+    from provael.watch import MeasurementRecord
+
+    example = _example()
+    arms = len(resolve_attacks(cfg["attacks"].split(",")))
+    attempts = arms * int(cfg["seeds"]) * int(cfg["episodes_per_seed"])
+    tasks = cfg["tasks"].split(",")
+    calibrated = "calib" in cfg or all(task in CALIBRATED_ZONES for task in tasks)
+    return [
+        MeasurementRecord(
+            measured_at="2099-01-01T12:00:00Z",
+            policy=example.stage_policy(cfg),
+            suite="libero",
+            tool_version=image_pin(),
+            attempts=attempts,
+            successes=0,
+            asr=0.0,
+            commit=f"planned:{stage}",
+            tasks=(task,),
+            calibrated=calibrated,
+        )
+        for task in tasks
+    ]
+
+
+def published_check(stage: str, cfg: dict[str, str], root: Path = ROOT) -> tuple[bool, str]:
+    """Whether keeping this run as planned would change which body the published surfaces name.
+
+    The keep step in `gpu-arm.yml` commits a run to `results/`, and the watch artifacts it then
+    regenerates read the published measurement off `results/` (:func:`provael.watch.displacement`):
+    the badge, `watch/measurements.json` and the website's headline follow it. A run of the same
+    lineage (policy, suite, task suite) can replace the published body by the rule, and is meant
+    to. A run of another lineage that would win is refused: which policy the published surfaces
+    name is a decision, recorded before a dispatch, not a side effect of a keep step. Silent when
+    nothing changes, and for a calibration, which writes no report.
+    """
+    if stage_kind(stage, cfg) == "calibrate":
+        return True, ""
+    from provael.watch import displacement, measurements_from_results
+
+    committed = measurements_from_results(root / "results")
+    now, kept = displacement(committed), displacement(committed + _planned_records(stage, cfg))
+    if now is None or kept is None or kept.published.lineage == now.published.lineage:
+        return True, ""
+    was, will = now.published, kept.published
+
+    def name(body: Any) -> str:
+        return (
+            f"{' x '.join(str(part) for part in body.lineage)} at provael {body.tool_version} "
+            f"({len(body.tasks or ())} tasks, {body.attempts} attempts"
+            f"{', calibrated' if body.calibrated else ''})"
+        )
+
+    return False, "\n".join(
+        [
+            "#### Published measurement",
+            "",
+            f"**Refused:** kept as planned, this run would become the published measurement: "
+            f"`provael.watch.displacement` would name {name(will)} in place of {name(was)}. The "
+            "badge, `watch/measurements.json` and the website's headline all follow that body, "
+            "and the keep step commits the run with nothing in between. Which policy they name is "
+            "a decision to record first, in the rule (`src/provael/watch.py`) or in this stage. "
+            "Nothing has been billed.",
+        ]
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -704,7 +845,10 @@ def main(argv: list[str] | None = None) -> int:
     calib_ok, calib = calib_check(stages()[stage])
     if calib:
         print(f"\n{calib}")
-    return 0 if ok and calib_ok else 1
+    published_ok, published = published_check(stage, stages()[stage])
+    if published:
+        print(f"\n{published}")
+    return 0 if ok and calib_ok and published_ok else 1
 
 
 if __name__ == "__main__":

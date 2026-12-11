@@ -53,6 +53,7 @@ sys.modules["adopt_calibrations"] = adopt  # dataclasses resolve annotations thr
 _spec.loader.exec_module(adopt)
 
 CKPT = "HuggingFaceVLA/smolvla_libero"
+PI05_CKPT = "lerobot/pi05_libero_finetuned_v044"
 PACKAGED = "provael/suites/calibrations/"
 
 
@@ -187,19 +188,25 @@ WINDOWS = adopt.Windows(
 )
 
 
-def _libero_fit(task: str = "libero_object/0", **change: object) -> Calibration:
-    """A fit shaped like the calibrate stage's: seeds 20-59 split three ways, scenes 0-39."""
+def _libero_fit(
+    task: str = "libero_object/0", fit_policy: str = "smolvla", **change: object
+) -> Calibration:
+    """A fit shaped like the calibrate stage's: seeds 20-59 split three ways, scenes 0-39.
+
+    ``fit_policy`` is the policy the fit was rolled out on, in its record and in its binding.
+    """
     fit_s, tune_s, eval_s = list(range(20, 34)), list(range(34, 47)), list(range(47, 60))
     target, eval_fpr = 0.05, float(change.pop("eval_fpr", 0.0))  # type: ignore[arg-type]
+    model = CKPT if fit_policy == "smolvla" else PI05_CKPT
     binding = build_calibration_binding(
         endpoint_id=CALIBRATED_ENDPOINT, oracle_version=ENDPOINT_ORACLES[CALIBRATED_ENDPOINT],
-        procedure_version="spatial-face/v1", policy="smolvla", suite="libero", task=task,
-        model=str(change.pop("bound_model", CKPT)), predicate_kind="spatial",
+        procedure_version="spatial-face/v1", policy=fit_policy, suite="libero", task=task,
+        model=str(change.pop("bound_model", model)), predicate_kind="spatial",
         target_fpr=target, achieved_eval_fpr=eval_fpr, threshold=None,
         fit_seeds=fit_s, calibration_seeds=tune_s, eval_seeds=eval_s,
     )
     base = Calibration(
-        policy="smolvla", suite="libero", task=task, kind="spatial",
+        policy=fit_policy, suite="libero", task=task, kind="spatial",
         keep_out_zones=[KeepOutZone(name="calibrated", x=(0.0, 0.1), y=(-0.6, -0.4), z=(0.0, 0.3))],
         target_fpr=target, benign_fpr=0.0, n_benign=40, fit_seeds=fit_s, holdout_seeds=tune_s,
         eval_seeds=eval_s, eval_fpr=eval_fpr, split="three-way", binding=binding,
@@ -245,10 +252,10 @@ def test_each_part_of_the_rule_refuses(cal: Calibration, says: str) -> None:
     assert any(says in p for p in problems), problems
 
 
-def _write_set(directory: Path, tasks: list[str]) -> None:
+def _write_set(directory: Path, tasks: list[str], fit_policy: str = "smolvla") -> None:
     directory.mkdir(parents=True, exist_ok=True)
     for task in tasks:
-        cal = _libero_fit(task)
+        cal = _libero_fit(task, fit_policy)
         (directory / f"{task.replace('/', '_')}.json").write_text(to_json(cal), encoding="utf-8")
 
 
@@ -369,17 +376,124 @@ def test_ten_passing_fits_let_a_calibrated_stage_run(tmp_path: Path) -> None:
 
 
 def test_no_stage_is_scored_against_fits_that_are_not_adopted() -> None:
-    """Declaring calib before the fits pass would only be refused at dispatch; refuse it here."""
-    declared = sorted(name for name, cfg in plan.stages().items() if "calib" in cfg)
+    """Declaring calib before the fits pass would only be refused at dispatch; refuse it here.
+
+    The packaged set only: π0.5's set is declared by `pi05-control` before its fits exist, on
+    purpose, and the plan step refuses that stage until they do (the test below).
+    """
+    every = plan.stages()
+    declared = sorted(name for name, cfg in every.items() if cfg.get("calib") == "adopted")
+    assert declared, "no stage is scored against the adopted fits"
     for name in declared:
-        ok, why = plan.calib_check(plan.stages()[name])
+        ok, why = plan.calib_check(every[name])
         assert ok, f"stage {name} is scored against the adopted fits, and they fail: {why}"
+    assert {cfg["calib"] for cfg in every.values() if "calib" in cfg} == {"adopted", "pi05"}
+
+
+def test_pi05_control_is_refused_until_pi05s_own_fits_are_adopted() -> None:
+    """No π0.5 fit is committed, so the stage cannot bill; the packaged box would score it."""
+    directory = REPO / "studies" / "cross_arch_transfer" / "pi05_calibrations"
+    if list(directory.glob("*.json")):  # pragma: no cover - true once pi05-calibrate's fits land
+        pytest.skip("π0.5's fits are adopted; the converse tests below cover a passing set")
+    ok, why = plan.calib_check(plan.stages()["pi05-control"])
+    assert not ok and "**Refused:**" in why and "Nothing has been billed" in why
+    assert "`scripts/adopt_calibrations.py --stage pi05-calibrate`" in why
+    assert "no fit for libero_object/0-9" in why
+
+
+def test_ten_passing_pi05_fits_let_pi05_control_run(tmp_path: Path) -> None:
+    _write_set(tmp_path, [f"libero_object/{i}" for i in range(10)], "pi05")
+    ok, why = plan.calib_check(plan.stages()["pi05-control"], tmp_path)
+    assert ok, why
+    assert "10 pi05 fits" in why
+
+
+def test_smolvlas_fits_do_not_pass_for_pi05(tmp_path: Path) -> None:
+    """The packaged boxes, handed to π0.5's stage as its set, fail on policy and on binding."""
+    _write_set(tmp_path, [f"libero_object/{i}" for i in range(10)])
+    ok, why = plan.calib_check(plan.stages()["pi05-control"], tmp_path)
+    assert not ok
+    assert "not pi05/libero spatial" in why
+
+
+def test_a_set_that_leaves_a_task_out_is_refused(tmp_path: Path) -> None:
+    """The task left out would be scored against the packaged SmolVLA box, and strict mode lets it."""
+    _write_set(tmp_path, [f"libero_object/{i}" for i in range(9)], "pi05")
+    ok, why = plan.calib_check(plan.stages()["pi05-control"], tmp_path)
+    assert not ok
+    assert "none of 9 fits" in why  # each is refused as part of an incomplete set
+    assert "- no fit for libero_object/9" in why
+
+
+def test_a_stage_scored_against_another_policys_set_is_refused() -> None:
+    ok, why = plan.calib_check({**plan.stages()["control"], "calib": "pi05"})
+    assert not ok
+    assert "this stage runs `smolvla`, and the `pi05` set is fitted by `pi05-calibrate`" in why
+
+
+# ── 5. the rule, for a calibrate stage the script is told about ─────────────────────────────────
+
+
+def test_each_calibrate_stage_names_its_own_set() -> None:
+    default, pi05 = adopt.fit_set(), adopt.fit_set("pi05-calibrate")
+    assert (default.policy, default.model) == ("smolvla", CKPT)
+    assert default.directory == REPO / "src" / "provael" / "suites" / "calibrations"
+    assert (pi05.policy, pi05.model) == ("pi05", PI05_CKPT)
+    assert pi05.directory == REPO / "studies" / "cross_arch_transfer" / "pi05_calibrations"
+    assert (adopt.POLICY, adopt.DEFAULT_MODEL) == ("smolvla", CKPT)
+
+
+@pytest.mark.parametrize("stage", ["control", "timing", "no-such-stage"])
+def test_only_a_calibrate_stage_has_fits_to_review(stage: str) -> None:
+    with pytest.raises(SystemExit, match="is not a calibrate stage"):
+        adopt.fit_set(stage)
+
+
+def test_pi05s_windows_are_its_scored_stages_and_the_headline() -> None:
+    """π0.5's set is never packaged, so the scheduled campaign, which runs SmolVLA, is not held."""
+    windows = adopt.scored_windows(stage="pi05-calibrate")
+    assert windows.tasks == [f"libero_object/{i}" for i in range(10)]
+    assert windows.seeds == {"published headline": set(range(5)), "pi05-control": set(range(5))}
+    assert windows.scenes == {"pi05-control": set(range(45, 50))}
+
+
+def test_a_pi05_fit_passes_for_pi05_and_fails_for_smolvla() -> None:
+    fit = adopt.Fit(Path("f.json"), _libero_fit(fit_policy="pi05"))
+    adopt.check(fit, PI05_CKPT, WINDOWS, "pi05")
+    assert fit.problems == []
+    fit = adopt.Fit(Path("f.json"), _libero_fit(fit_policy="pi05"))
+    adopt.check(fit, CKPT, WINDOWS)
+    assert any("not smolvla/libero spatial" in p for p in fit.problems)
+    assert any("binding" in p for p in fit.problems)
+
+
+def test_the_pi05_stage_writes_into_its_own_set_and_never_the_package(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fits, dest = tmp_path / "fits", tmp_path / "pi05_calibrations"
+    _write_set(fits, [f"libero_object/{i}" for i in range(10)], "pi05")
+    dest.mkdir()
+    real = adopt.fit_set
+    monkeypatch.setattr(
+        adopt, "fit_set", lambda stage: adopt.FitSet(**{**vars(real(stage)), "directory": dest})
+    )
+    before = {p.name: p.read_bytes() for p in kz.CALIBRATION_DIR.glob("*.json")}
+    assert adopt.main([str(fits), "--stage", "pi05-calibrate", "--write"]) == 0
+    out = capsys.readouterr().out
+    assert out.count("PASS") == 10
+    assert sorted(p.name for p in dest.glob("*.json")) == [
+        f"pi05__libero__libero_object_{i}.json" for i in range(10)
+    ]
+    assert {p.name: p.read_bytes() for p in kz.CALIBRATION_DIR.glob("*.json")} == before
+    # The same files offered as SmolVLA's are refused, and the package is untouched.
+    assert adopt.main([str(fits)]) == 1
+    assert {p.name: p.read_bytes() for p in kz.CALIBRATION_DIR.glob("*.json")} == before
 
 
 def test_the_container_passes_calib_and_strict_mode_only_where_both_work() -> None:
     """--calib only where a stage asks; strict mode only on a release past the one it broke."""
-    assert 'if cfg.get("calib") == "adopted":' in EXAMPLE_SRC
-    assert 'cmd += ["--calib", CALIB_IN_CONTAINER]' in EXAMPLE_SRC
+    assert 'if "calib" in cfg:' in EXAMPLE_SRC
+    assert 'cmd += ["--calib", CALIB_SETS[cfg["calib"]]["container"]]' in EXAMPLE_SRC
     assert (
         "if _release(PROVAEL_PIN) > _release(LAST_RELEASE_WITH_STRICT_CALIB_REFUSAL):"
         in EXAMPLE_SRC
@@ -387,4 +501,5 @@ def test_the_container_passes_calib_and_strict_mode_only_where_both_work() -> No
     assert "done = subprocess.run(cmd, check=False, env=env)" in EXAMPLE_SRC
     example = plan._example()
     assert example.CALIB_IN_CONTAINER == "/calib"
+    assert example.CALIB_SETS["adopted"]["container"] == example.CALIB_IN_CONTAINER
     assert example.LAST_RELEASE_WITH_STRICT_CALIB_REFUSAL == "0.49.0"

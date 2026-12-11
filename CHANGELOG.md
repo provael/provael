@@ -220,6 +220,26 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   sha256 digests match. `docs/maintainers/scorecard.md` explains both, and corrects its claim that
   Scorecard does not count Python fuzzing (v5.7.0 looks for `import atheris`). Why: OpenSSF's
   Fuzzing check read 0, and nothing showed the wheel was a function of its source.
+- **GPU-arm stages for the π0.5 LIBERO-Object leg, under π0.5's own calibration (none has run).**
+  `examples/gpu-ci/modal_libero_suite.py` gains `pi05-timing` (one episode, ceiling ~$0.40),
+  `pi05-calibrate` (`calibrate`'s design on `lerobot/pi05_libero_finetuned_v044`, ceiling ~$35.96)
+  and `pi05-control` (`control`'s six arms on π0.5, ceiling ~$19.98), each offered by
+  `gpu-arm.yml`; the stage comments derive the expected cost of each from committed runs. A stage
+  now names its `kind` (`calibrate` or `attack`), and may name its `policy`, `model` and `horizon`
+  (SmolVLA, its checkpoint and 280 when it does not); the runner, the aggregate step and the plan
+  step read the kind instead of testing for the name `calibrate`. Every stage that existed before
+  starts the commands it did, byte for byte (`tests/test_gpu_stage_commands.py`, against a golden
+  captured from `main`). π0.5's fits go to `studies/cross_arch_transfer/pi05_calibrations/`, never
+  the package, whose fits are keyed by task and would replace SmolVLA's; `pi05-control` passes
+  them with `--calib`, which the 0.50.0 image already honours per policy, so nothing waits for a
+  release. `scripts/adopt_calibrations.py --stage pi05-calibrate` reviews and writes them, and
+  `scripts/gpu_arm_plan.py` refuses a stage scored against a set that does not cover every one of
+  its tasks with a passing fit (a task left out would be scored against SmolVLA's packaged box).
+  The π0.5 stages mount a Modal secret, `huggingface-secret`, holding `HF_TOKEN`, because π0.5's
+  tokenizer repository (`google/paligemma-3b-pt-224`) is gated. The plan step also refuses a run
+  that, kept, would change which policy the published measurement names: `pi05-control` would
+  replace the SmolVLA body under `provael.watch.displacement`, and that is a decision to record
+  first. Why: the paper's second architecture needs a run on the GPU arm, under fits of its own.
 
 ### Changed
 
@@ -369,6 +389,13 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **`gpu-arm.yml` labelled `calibrate` as `~$8  [~$12]`.** Its timeout makes the ceiling $19.98,
+  and its run of 8 December 2026 cost $16.46; the label says both now, and
+  `tests/test_gpu_arm_workflow.py` holds every bracketed ceiling in the dropdown to the plan step's.
+  The workflow's header said each stage cost $5-$12. The calibrate container's log line said 12
+  attacked rollouts where 40 seeds run 13 (it took 30% of the seeds, not the split's tuning
+  third), and the plan step's refusal of a calibration set printed the number of fits that failed
+  as the number that passed.
 - **The privacy page now lists `--policy remote` and `provael check-server`.** Both reach the
   network (a websocket to the policy server you run, plain `ws://` unless you give a `wss://`
   address), and `docs/privacy.md`, which says it lists every place the package can reach the

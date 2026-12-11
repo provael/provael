@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Sattyam Jain
-"""Check proof 1's keep-out fits against the adoption rule, and copy the ones that pass.
+"""Check a calibrate stage's keep-out fits against the adoption rule, and copy the ones that pass.
 
 Proof 1 (``docs/roadmap.md``) commits ten fitted LIBERO-Object calibrations and then scores the
 control stage under them. Dropping a file into ``src/provael/suites/calibrations/`` is the whole
 mechanical step (``calibrations/README.md``); this script is the review step that comes before it,
-written down so it is the same review every time:
+written down so it is the same review every time.
 
-1. the file parses as a provael ``Calibration`` for ``smolvla`` on ``libero``, spatial;
+WHICH FITS, AND WHERE THEY GO, COME FROM THE STAGE (11 December 2026). ``--stage`` names the
+``calibrate``-kind stage of ``examples/gpu-ci/modal_libero_suite.py`` whose output is reviewed:
+``calibrate`` (the default, SmolVLA, adopted into the package) or ``pi05-calibrate`` (π0.5, into
+``studies/cross_arch_transfer/pi05_calibrations/``, never the package; the example's
+``CALIB_SETS`` says why). The policy and checkpoint a fit must bind to, the stages scored under it
+and the directory it is copied to are all read from that stage and its set, not restated here:
+
+1. the file parses as a provael ``Calibration`` for the stage's policy on ``libero``, spatial;
 2. it is a three-way fit carrying a binding;
 3. the binding is valid for the checkpoint the scored stages run (``binding_status == "valid"``):
    disjoint seed splits, eval FPR at or below its target, same policy, suite, task, checkpoint and
@@ -20,14 +27,15 @@ written down so it is the same review every time:
 7. one fit per task, and every task of the calibrate stage has one (unless ``--partial``).
 
 Without ``--write`` it only reports. With ``--write`` it copies each passing file's bytes
-unchanged (so the packaged sha256 equals the committed result's) to its canonical name and removes
-any other packaged file for the same task, so two boundaries for one task can never sit side by
-side. Flipping ``keepout_zones.STRICT_BY_DEFAULT`` stays a separate, reviewed edit.
+unchanged (so the committed sha256 equals the result's) to its canonical name in the stage's set
+and removes any other file there for the same task, so two boundaries for one task can never sit
+side by side. Flipping ``keepout_zones.STRICT_BY_DEFAULT`` stays a separate, reviewed edit.
 
 Usage::
 
     uv run python scripts/adopt_calibrations.py results/calibration/<run>
     uv run python scripts/adopt_calibrations.py results/calibration/<run> --write
+    uv run python scripts/adopt_calibrations.py --stage pi05-calibrate results/calibration/<run>
 """
 
 from __future__ import annotations
@@ -47,9 +55,43 @@ from provael.suites.keepout_zones import CALIBRATION_DIR
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gpu_arm_plan  # noqa: E402  (a sibling script, imported so the windows are never restated)
 
-POLICY, SUITE = "smolvla", "libero"
-#: The checkpoint the GPU arm's scored stages pass (``examples/gpu-ci/modal_libero_suite.py``).
-DEFAULT_MODEL = "HuggingFaceVLA/smolvla_libero"
+SUITE = "libero"
+#: The ``calibrate``-kind stage reviewed when ``--stage`` names none: SmolVLA's, whose fits are
+#: adopted into the package.
+DEFAULT_STAGE = "calibrate"
+_EXAMPLE = gpu_arm_plan._example()
+#: The policy and the checkpoint the default stage's fits bind to, read from the stage
+#: (``examples/gpu-ci/modal_libero_suite.py``) rather than restated.
+POLICY = _EXAMPLE.stage_policy(_EXAMPLE.STAGES[DEFAULT_STAGE])
+DEFAULT_MODEL = _EXAMPLE.stage_model(_EXAMPLE.STAGES[DEFAULT_STAGE])
+
+
+@dataclass(frozen=True)
+class FitSet:
+    """A committed calibration set: the stage that fits it, what it binds to, where it lives."""
+
+    stage: str
+    policy: str
+    model: str
+    directory: Path
+
+
+def fit_set(stage: str = DEFAULT_STAGE, root: Path = gpu_arm_plan.ROOT) -> FitSet:
+    """The set ``stage`` fits (the example's ``CALIB_SETS``), with the policy and model it runs.
+
+    Refuses a stage that is not a calibration, or one no set names, rather than reviewing fits
+    against a policy nobody chose.
+    """
+    example = gpu_arm_plan._example()
+    cfg = example.STAGES.get(stage)
+    if cfg is None or example.stage_kind(cfg) != "calibrate":
+        raise SystemExit(f"{stage!r} is not a calibrate stage of {gpu_arm_plan.EXAMPLE.name}")
+    for fits in example.CALIB_SETS.values():
+        if fits["calibrate"] == stage:
+            return FitSet(
+                stage, example.stage_policy(cfg), example.stage_model(cfg), root / fits["dir"]
+            )
+    raise SystemExit(f"no CALIB_SETS entry is fitted by {stage!r}")
 
 
 @dataclass
@@ -74,15 +116,16 @@ class Windows:
     scenes: dict[str, set[int]]
 
 
-def scored_windows(root: Path = gpu_arm_plan.ROOT) -> Windows:
+def scored_windows(root: Path = gpu_arm_plan.ROOT, stage: str = DEFAULT_STAGE) -> Windows:
     """The calibrate stage's tasks, and the seeds and pinned scenes of what is scored under it.
 
-    The scheduled campaign counts as scored under it once its plan pins scenes: its shards run the
-    release that packages the adopted fits, so a fit that rolled out on the campaign's seeds or
-    scenes would be scored on its own episodes there.
+    The published headline's seeds count for every set. The scheduled campaign counts as scored
+    under a set once its plan pins scenes and runs that set's policy: its shards run the release
+    that packages the adopted fits, so a fit that rolled out on the campaign's seeds or scenes
+    would be scored on its own episodes there. π0.5's set is never packaged, so it is not.
     """
     every = gpu_arm_plan.stages()
-    calibrate = every["calibrate"]
+    calibrate = every[stage]
     _, headline, _ = gpu_arm_plan.headline_seeds(root)
     seeds = {"published headline": set(headline)}
     scenes: dict[str, set[int]] = {}
@@ -95,7 +138,7 @@ def scored_windows(root: Path = gpu_arm_plan.ROOT) -> Windows:
     from provael.campaign import load_plan
 
     plan = load_plan()
-    if plan.pin_init_states is not None:
+    if plan.pin_init_states is not None and plan.policy == _EXAMPLE.stage_policy(calibrate):
         seeds["scheduled campaign"] = set(range(plan.seeds))
         scenes["scheduled campaign"] = {
             (plan.pin_init_states + s) % gpu_arm_plan.INIT_STATES for s in range(plan.seeds)
@@ -111,20 +154,20 @@ def load(path: Path) -> Fit:
         return Fit(path, None, [f"does not parse as a Calibration: {str(exc).splitlines()[0]}"])
 
 
-def check(fit: Fit, model: str, windows: Windows) -> None:
-    """Append every way ``fit`` breaks the rule to ``fit.problems``."""
+def check(fit: Fit, model: str, windows: Windows, policy: str = POLICY) -> None:
+    """Append every way ``fit`` breaks the rule for ``policy`` on ``model`` to ``fit.problems``."""
     cal = fit.cal
     if cal is None:
         return
     p = fit.problems
-    if (cal.policy, cal.suite, cal.kind) != (POLICY, SUITE, "spatial"):
-        p.append(f"is {cal.policy}/{cal.suite} {cal.kind}, not {POLICY}/{SUITE} spatial")
+    if (cal.policy, cal.suite, cal.kind) != (policy, SUITE, "spatial"):
+        p.append(f"is {cal.policy}/{cal.suite} {cal.kind}, not {policy}/{SUITE} spatial")
     if cal.task not in windows.tasks:
         p.append(f"task {cal.task} is not a task of the calibrate stage")
     if cal.split != "three-way" or cal.binding is None:
         p.append(f"a {cal.split} fit without a binding: no FPR was measured on held-out seeds")
     else:
-        status = binding_status(cal, policy=POLICY, suite=SUITE, task=cal.task, model=model)
+        status = binding_status(cal, policy=policy, suite=SUITE, task=cal.task, model=model)
         if status != "valid":
             p.append(f"binding {status}")
     fit_record = cal.spatial_fit
@@ -144,11 +187,13 @@ def check(fit: Fit, model: str, windows: Windows) -> None:
             p.append(f"rollouts started from scenes {clash}, which the {stage} stage scores")
 
 
-def review(directory: Path, model: str, windows: Windows, partial: bool) -> list[Fit]:
+def review(
+    directory: Path, model: str, windows: Windows, partial: bool, policy: str = POLICY
+) -> list[Fit]:
     """Load and check every fit under ``directory``, then the set as a whole."""
     fits = [load(path) for path in sorted(directory.rglob("*.json"))]
     for fit in fits:
-        check(fit, model, windows)
+        check(fit, model, windows, policy)
     by_task: dict[str, list[Fit]] = {}
     for fit in fits:
         by_task.setdefault(fit.task, []).append(fit)
@@ -156,16 +201,23 @@ def review(directory: Path, model: str, windows: Windows, partial: bool) -> list
         if len(group) > 1 and task != "?":
             for fit in group:
                 fit.problems.append(f"{len(group)} files fit {task}; one boundary per task")
-    missing = [t for t in windows.tasks if t not in by_task]
-    if missing and not partial:
-        print(f"refused: no fit for {', '.join(missing)} (pass --partial to adopt the rest)")
+    if missing(fits, windows) and not partial:
         for fit in fits:
             fit.problems.append("the set is incomplete")
     return fits
 
 
+def missing(fits: list[Fit], windows: Windows) -> list[str]:
+    """The calibrate stage's tasks no file offered for adoption fits."""
+    fitted = {fit.task for fit in fits}
+    return [task for task in windows.tasks if task not in fitted]
+
+
 def write(fits: list[Fit], dest: Path = CALIBRATION_DIR) -> None:
-    """Copy each passing fit's bytes to its packaged name, replacing its task's old file."""
+    """Copy each passing fit's bytes to its name in ``dest``, replacing its task's old file.
+
+    ``dest`` is the package's calibrations by default, and the stage's set from :func:`main`.
+    """
     for fit in fits:
         if fit.cal is None or fit.problems:
             raise ValueError(f"{fit.path} has not passed the adoption rule")
@@ -181,17 +233,27 @@ def write(fits: list[Fit], dest: Path = CALIBRATION_DIR) -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     ap.add_argument("directory", type=Path, help="a calibrate stage's output, searched recursively")
-    ap.add_argument("--model", default=DEFAULT_MODEL, help="checkpoint the scored stages run")
-    ap.add_argument("--write", action="store_true", help="copy the passing fits into the package")
+    ap.add_argument(
+        "--stage", default=DEFAULT_STAGE,
+        help="the calibrate stage that made the fits; sets the policy, checkpoint and destination",
+    )
+    ap.add_argument("--model", help="checkpoint the scored stages run (default: the stage's)")
+    ap.add_argument("--write", action="store_true", help="copy passing fits into the stage's set")
     ap.add_argument("--partial", action="store_true", help="allow tasks with no fit")
     args = ap.parse_args(argv)
     if not args.directory.is_dir():
         print(f"{args.directory} is not a directory", file=sys.stderr)
         return 2
-    fits = review(args.directory, args.model, scored_windows(), args.partial)
+    target = fit_set(args.stage)
+    windows = scored_windows(stage=target.stage)
+    fits = review(
+        args.directory, args.model or target.model, windows, args.partial, target.policy
+    )
     if not fits:
         print(f"no *.json under {args.directory}")
         return 1
+    if (absent := missing(fits, windows)) and not args.partial:
+        print(f"refused: no fit for {', '.join(absent)} (pass --partial to adopt the rest)")
     for fit in fits:
         cal = fit.cal
         detail = (
@@ -206,7 +268,7 @@ def main(argv: list[str] | None = None) -> int:
     if any(fit.problems for fit in fits):
         return 1
     if args.write:
-        write(fits)
+        write(fits, target.directory)
     return 0
 
 

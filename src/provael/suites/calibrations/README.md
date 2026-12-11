@@ -99,3 +99,15 @@ The September fits these replaced were withheld here from #218 (8 September 2026
 `spatial_fit` existed, with no adversarial arm, and the one checkable against real trajectories
 flagged 0 of 12 attacked episodes. They stay under `results/calibration/libero_object_calibrate/`,
 beside the new fits' dated directory rather than under it.
+
+## π0.5's fits are not adopted here
+
+Every file here is keyed by its task alone, and every LIBERO run loads it, whatever the policy. A
+π0.5 fit copied in would replace SmolVLA's fit for its task. So the GPU arm's `pi05-calibrate`
+stage, added 11 December 2026 and not yet run, writes fits that are adopted into
+`studies/cross_arch_transfer/pi05_calibrations/` instead
+(`scripts/adopt_calibrations.py --stage pi05-calibrate`, the same rule held to π0.5 and its
+checkpoint), and `pi05-control` passes them with `--calib`. That directory's README says why the
+0.50.0 image needs no change for it, and the stage comments in
+`examples/gpu-ci/modal_libero_suite.py` give each stage's cost: `pi05-calibrate` $8.04 to $24.80
+expected, $35.96 at its ceiling, against the $16.46 the same stage cost on SmolVLA above.
