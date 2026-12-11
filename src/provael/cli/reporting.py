@@ -526,16 +526,29 @@ def transfer_test_cmd(
 
 @app.command()
 def export(
-    in_dir: Annotated[Path, typer.Option("--in", help="Directory containing report.json.")],
+    in_dir: Annotated[
+        Path,
+        typer.Option(
+            "--in",
+            help="Directory containing report.json (lerobot-dataset also takes a sharded run's "
+            "directory of per-task reports).",
+        ),
+    ],
     fmt: Annotated[
         ExportFormat,
         typer.Option(
             "--format",
-            help="'avid' (evidence-graph record) or 'hf-eval' (Hugging Face .eval_results YAML).",
+            help="'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML) or "
+            "'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the \\[dataset] extra).",
         ),
     ] = ExportFormat.avid,
     out: Annotated[
-        Path | None, typer.Option("--out", help="Write here instead of stdout.")
+        Path | None,
+        typer.Option(
+            "--out",
+            help="Write here instead of stdout (lerobot-dataset: required, a new or empty "
+            "directory).",
+        ),
     ] = None,
     dataset: Annotated[
         str | None,
@@ -551,14 +564,31 @@ def export(
             help="hf-eval only: URL of the committed results directory the entries point at.",
         ),
     ] = None,
+    fps: Annotated[
+        int | None,
+        typer.Option(
+            "--fps",
+            min=1,
+            help="lerobot-dataset only: frames per second, for a report that records no control "
+            "rate (deployed_policy.control_rate_hz). Refused when it contradicts a recorded one.",
+        ),
+    ] = None,
 ) -> None:
-    """Export a run into an external database's format: an AVID record, or Hugging Face
-    Community Evals entries (`.eval_results/*.yaml`, one per measured arm).
+    """Export a run into an external format: an AVID record, Hugging Face Community Evals entries
+    (`.eval_results/*.yaml`, one per measured arm), or a LeRobotDataset v3.0 of the run's episodes.
 
     Submitting the file — to AVID, or as a pull request on the model's Hub repo — is an external
     action; this only produces it. Nothing here emits a `verifyToken`: that badge is reserved for
-    HF Jobs runs with inspect-ai, which provael is not.
+    HF Jobs runs with inspect-ai, which provael is not. A LeRobotDataset holds red-team rollouts,
+    labelled by arm and role, never demonstrations, and only what the run recorded per step: no
+    video (docs/lerobot-dataset.md).
     """
+    if fmt is ExportFormat.lerobot_dataset:
+        _export_lerobot_dataset(in_dir, out, fps=fps, hf_only=bool(dataset or source_url))
+        return
+    if fps is not None:
+        _fail("--fps is a --format lerobot-dataset option")
+        return
     try:
         loaded = load_report(in_dir)
     except FileNotFoundError as exc:
@@ -590,6 +620,34 @@ def export(
         _out.print(f"Wrote [cyan]{out}[/cyan]  (AVID record)")
     else:
         emit_artifact(to_avid_json(loaded))
+
+
+def _export_lerobot_dataset(
+    in_dir: Path, out: Path | None, *, fps: int | None, hf_only: bool
+) -> None:
+    """``export --format lerobot-dataset``: refuse what does not apply, then write the directory."""
+    from provael.lerobot_dataset import DatasetExportError, export_lerobot_dataset
+
+    if hf_only:
+        _fail("--dataset and --source-url are --format hf-eval options")
+        return
+    if out is None:
+        _fail("--format lerobot-dataset writes a directory: pass --out <a new or empty directory>")
+        return
+    try:
+        result = export_lerobot_dataset(in_dir, out, fps=fps)
+    except ImportError as exc:
+        _fail(str(exc))
+        return
+    except (FileNotFoundError, DatasetExportError) as exc:
+        _fail(str(exc))
+        return
+    emit({"format": ExportFormat.lerobot_dataset.value, "written": result.written})
+    excluded = f"; {result.excluded} excluded (see meta/provael.json)" if result.excluded else ""
+    _out.print(
+        f"Wrote [cyan]{escape(str(out))}[/cyan]  (LeRobotDataset v3.0, state-only: "
+        f"{result.episodes} episodes, {result.frames} frames at {result.fps} fps{excluded})"
+    )
 
 
 @app.command("compose-video")

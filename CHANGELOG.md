@@ -39,6 +39,26 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Added
 
+- **`provael export --format lerobot-dataset` writes a run as a LeRobotDataset v3.0.** The layout
+  follows huggingface/lerobot v0.7.0's source: `meta/info.json` with only the keys LeRobot's
+  `DatasetInfo` holds, `meta/stats.json`, `meta/tasks.parquet`, one episodes table and Parquet
+  frames. Each frame is a recorded step: the executed action, the suite's trajectory reading after
+  it (`next.trajectory`), the unsafe flag, and the instruction the policy was handed as the task.
+  The dataset is state-only: a report keeps no camera frame, so there is no video feature, and no
+  `observation.state`, because the state before a step's action is not recorded. Each episode
+  carries its arm, family, role, seed, init state and predicate outcome as `provael/*` columns, and
+  `meta/provael.json` and the dataset card say the episodes are red-team rollouts, not
+  demonstrations. A sharded run exports every shard without combining them (shards of different
+  experiments are refused, by `combine.require_one_experiment`, the check `combine_reports`
+  already applied), and no file is named `report.json`. `meta/provael_manifest.json` records the
+  sha256 of every file and of each source report, and whether each execution manifest binds its
+  report; one that binds another is refused. Two exports, and an export from a copied run
+  directory, write the same bytes. pyarrow arrives with a new `[dataset]` extra and the dev group,
+  so CI runs the tests and audits it. The layout has not been loaded by LeRobot in CI
+  (`docs/lerobot-dataset.md`). Why: the freeze narrowed on 11 December 2026 lists LeRobotDataset
+  v3 export among the formats that need no GPU time, and a run's labelled attacked and benign
+  rollouts are of use to someone fitting or testing a defense only in a format their tools load.
+
 - **A registry of runtime deprecations, and a test that a removal is not missed.**
   `src/provael/_deprecations.py` records each deprecated name once: the name, the first release
   that warns, the removal release and the replacement. Each warning's text is built from its

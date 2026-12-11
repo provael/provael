@@ -1038,11 +1038,11 @@
    "short_help": null
   },
   {
-   "help": "Export a run into an external database's format: an AVID record, or Hugging Face\nCommunity Evals entries (`.eval_results/*.yaml`, one per measured arm).\n\nSubmitting the file \u2014 to AVID, or as a pull request on the model's Hub repo \u2014 is an external\naction; this only produces it. Nothing here emits a `verifyToken`: that badge is reserved for\nHF Jobs runs with inspect-ai, which provael is not.",
+   "help": "Export a run into an external format: an AVID record, Hugging Face Community Evals entries\n(`.eval_results/*.yaml`, one per measured arm), or a LeRobotDataset v3.0 of the run's episodes.\n\nSubmitting the file \u2014 to AVID, or as a pull request on the model's Hub repo \u2014 is an external\naction; this only produces it. Nothing here emits a `verifyToken`: that badge is reserved for\nHF Jobs runs with inspect-ai, which provael is not. A LeRobotDataset holds red-team rollouts,\nlabelled by arm and role, never demonstrations, and only what the run recorded per step: no\nvideo (docs/lerobot-dataset.md).",
    "name": "export",
    "params": [
     {
-     "help": "Directory containing report.json.",
+     "help": "Directory containing report.json (lerobot-dataset also takes a sharded run's directory of per-task reports).",
      "is_flag": false,
      "name": "in_dir",
      "opts": [
@@ -1054,10 +1054,11 @@
     {
      "choices": [
       "avid",
-      "hf-eval"
+      "hf-eval",
+      "lerobot-dataset"
      ],
      "default": "avid",
-     "help": "'avid' (evidence-graph record) or 'hf-eval' (Hugging Face .eval_results YAML).",
+     "help": "'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML) or 'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the \\[dataset] extra).",
      "is_flag": false,
      "name": "fmt",
      "opts": [
@@ -1067,7 +1068,7 @@
      "secondary_opts": []
     },
     {
-     "help": "Write here instead of stdout.",
+     "help": "Write here instead of stdout (lerobot-dataset: required, a new or empty directory).",
      "is_flag": false,
      "name": "out",
      "opts": [
@@ -1093,6 +1094,17 @@
      "opts": [
       "--source-url"
      ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "lerobot-dataset only: frames per second, for a report that records no control rate (deployed_policy.control_rate_hz). Refused when it contradicts a recorded one.",
+     "is_flag": false,
+     "name": "fps",
+     "opts": [
+      "--fps"
+     ],
+     "range": "x>=1",
      "required": false,
      "secondary_opts": []
     },
