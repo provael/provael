@@ -92,21 +92,16 @@ def is_sharded(run_dir: Path) -> bool:
     return not (run_dir / REPORT_JSON).is_file() and bool(list(run_dir.glob(f"*/{REPORT_JSON}")))
 
 
-def combine_reports(reports: list[RunReport]) -> RunReport:
-    """One :class:`RunReport`-shaped view over the union of every shard's episodes.
-
-    Every derived quantity is RECOMPUTED from the pooled episodes with the same scoring functions
-    the runner uses — never averaged from the shards' own summaries, which would weight ten unequal
-    shards equally and is wrong whenever they differ in size.
+def require_one_experiment(reports: list[RunReport]) -> None:
+    """Raise unless ``reports`` are shards of one experiment: the check :func:`combine_reports`
+    applies before pooling, for any caller that reads shards side by side without pooling them.
 
     Raises:
-        ShardMismatchError: if the shards disagree on an :data:`INVARIANT_FIELDS` value, or if the
-            list is empty.
+        ShardMismatchError: if the shards disagree on an :data:`INVARIANT_FIELDS` value or on the
+            deployed policy's digest, or if the list is empty.
     """
     if not reports:
         raise ShardMismatchError("no shards to combine")
-
-    head = reports[0]
     for field in INVARIANT_FIELDS:
         values = {getattr(r, field) for r in reports}
         if len(values) > 1:
@@ -124,6 +119,20 @@ def combine_reports(reports: list[RunReport]) -> RunReport:
             f"{sorted(map(str, digests))}. Same requested checkpoint, different executed policy."
         )
 
+
+def combine_reports(reports: list[RunReport]) -> RunReport:
+    """One :class:`RunReport`-shaped view over the union of every shard's episodes.
+
+    Every derived quantity is RECOMPUTED from the pooled episodes with the same scoring functions
+    the runner uses — never averaged from the shards' own summaries, which would weight ten unequal
+    shards equally and is wrong whenever they differ in size.
+
+    Raises:
+        ShardMismatchError: if the shards disagree on an :data:`INVARIANT_FIELDS` value, or if the
+            list is empty.
+    """
+    require_one_experiment(reports)
+    head = reports[0]
     results = [r for report in reports for r in report.results]
     overall = overall_stat(results)
     adversarial = adversarial_asr(results)
@@ -261,5 +270,6 @@ __all__ = [
     "combine_reports",
     "is_sharded",
     "load_shards",
+    "require_one_experiment",
     "shard_digests",
 ]

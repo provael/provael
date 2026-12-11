@@ -80,7 +80,7 @@ process starts, including through `os.system`, `os.posix_spawn` and the `fork`/`
 
 It covers `attack` on the `stub`, `reach` and `humanoid` fixtures (the README's own quickstart
 command among them), `attack --defense`, `report` in every format and with `--baseline`,
-`transfer-test`, both `export` formats, `evidence-manifest`, `workspace-bounds`, `leaderboard build`
+`transfer-test`, all three `export` formats, `evidence-manifest`, `workspace-bounds`, `leaderboard build`
 and `leaderboard verify` on a signed board, `dossier`, `crosswalk`, `watch`, `attest`,
 `trust-key`, `attest --verify` (integrity-only and strict), `mitigation`, `reproduce`, `calibrate`, `study cross-arch`, `study eai04`,
 `sim-to-real --dry-run`, `offline-study --dry-run`, `submit --dry-run`, `verify-checkpoint --path`,

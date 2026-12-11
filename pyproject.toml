@@ -166,6 +166,12 @@ hosted = ["fastapi>=0.110", "uvicorn>=0.27", "cryptography>=50"]
 # dev group also pulls it, so CI enumerates the tools the server actually registers rather than
 # skipping the read-only allow-list test.
 mcp = ["mcp>=2.3"]
+# `provael export --format lerobot-dataset` (docs/lerobot-dataset.md): a run written as a
+# LeRobotDataset v3.0, whose tables are Parquet. pyarrow (Apache-2.0) writes them, imported lazily;
+# the free core stays 6 light deps. The floor is the version the export was tested on (and the one
+# lerobot 0.7.0 resolves to in this lock), not a known minimum: the output's bytes are pinned per
+# pyarrow version, which meta/provael_manifest.json records.
+dataset = ["pyarrow>=24.0"]
 
 [dependency-groups]
 dev = [
@@ -192,6 +198,10 @@ dev = [
     # `provael[onnx]`; protobuf arrives with onnxruntime. The marker keeps `uv sync` working on an
     # Intel Mac, where onnxruntime has no wheel; the ONNX tests skip there.
     "onnxruntime>=1.32; sys_platform != 'darwin' or platform_machine == 'arm64'",
+    # The same arrangement for the `dataset` extra: CI writes a LeRobotDataset from stub runs and a
+    # committed run and reads the Parquet back, instead of skipping. End users get it via
+    # `provael[dataset]`.
+    "pyarrow>=24.0",
     # Coverage-guided fuzzing of the file parsers (fuzz/, CI's `fuzz` job). Atheris publishes wheels
     # for Linux x86_64 only and no sdist, so the marker keeps `uv sync` working everywhere else;
     # tests/test_fuzz_targets.py replays the same targets without the engine.
@@ -348,6 +358,9 @@ module = [
     # pyserial arrives with the [hardware] extra (lerobot's feetech and hardware extras); the
     # power-trace recorder (provael.power_trace) imports it lazily, and it ships no type stubs.
     "serial",
+    # The [dataset] extra, imported lazily by provael.lerobot_dataset; pyarrow ships no type
+    # information of its own.
+    "pyarrow", "pyarrow.*",
 ]
 ignore_missing_imports = true
 

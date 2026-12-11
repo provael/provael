@@ -91,6 +91,7 @@ nav:
   - Python API reference: api-reference.md
   - report.json field reference: report-json.md
   - Evidence schemas & validate: schemas.md
+  - Export a run as a LeRobotDataset: lerobot-dataset.md
   - Policy server protocol: policy-server-protocol.md
   - Provael from any stack: any-stack.md
   - Red-teaming a deployed artifact (ONNX): deployed-artifact.md
