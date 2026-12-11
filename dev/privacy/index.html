@@ -3933,7 +3933,8 @@ run on the stub fixtures opens no network connection at all, and a test holds it
 (<code>tests/test_no_network.py</code>, described at the end of this page).</p>
 <p>The table below lists every place the installed package can reach the network. It was built by
 reading the code (<code>urllib</code>, <code>requests</code>, <code>httpx</code>, <code>huggingface_hub</code>, <code>socket</code>, websocket clients,
-and every <code>subprocess</code> call under <code>src/provael/</code>) on 6 December 2026, on <code>main</code>. Each row is
+and every <code>subprocess</code> call under <code>src/provael/</code>) on 6 December 2026, on <code>main</code>, and read again
+for the <code>remote</code> policy and <code>check-server</code> on 11 December 2026. Each row is
 something you start yourself, and each names the way to avoid it.</p>
 <h2 id="every-network-touchpoint">Every network touchpoint</h2>
 <table>
@@ -3988,6 +3989,20 @@ something you start yourself, and each names the way to avoid it.</p>
 <td>Every step's observation (camera images, robot state, instruction text) goes to that server, and actions come back. The server is one you run</td>
 <td>Run the server on the same machine, or do not use this policy</td>
 <td><code>src/provael/policies/openpi_adapter.py</code>, <code>src/provael/policies/registry.py</code></td>
+</tr>
+<tr>
+<td><code>--policy remote</code> (the <code>[remote]</code> extra)</td>
+<td>A websocket to the policy server you name: <code>PROVAEL_REMOTE_URL</code>, else <code>ws://PROVAEL_REMOTE_HOST:PROVAEL_REMOTE_PORT</code> (default <code>ws://localhost:8000</code>). Plain <code>ws://</code> unless you give a <code>wss://</code> address</td>
+<td>Every step's declared camera frames, state vector and instruction go to that server, and actions come back. The server is one you run</td>
+<td>Run the server on the same machine, give a <code>wss://</code> address to encrypt the link, or do not use this policy</td>
+<td><code>src/provael/policies/remote.py</code></td>
+</tr>
+<tr>
+<td><code>provael check-server --url &lt;address&gt;</code> (the <code>[remote]</code> extra)</td>
+<td>Two websocket connections to the address you give, <code>ws://</code> or <code>wss://</code></td>
+<td>Fixed probe requests: each declared input at its declared shape, filled with a fixed pattern or zeros, and a fixed prompt. Nothing from your runs</td>
+<td>Do not run it</td>
+<td><code>src/provael/policies/remote_conformance.py</code>, <code>src/provael/cli/remote.py</code></td>
 </tr>
 <tr>
 <td><code>provael offline-study</code> on a Hub dataset (the <code>[lerobot]</code> extra)</td>
