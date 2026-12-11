@@ -208,18 +208,18 @@ Every family carries its honest ``transfer-status``: ``real-transfer`` for a rea
 
 ## `provael export`
 
-Export a run into an external format: an AVID record, Hugging Face Community Evals entries (`.eval_results/*.yaml`, one per measured arm), or a LeRobotDataset v3.0 of the run's episodes.
+Export a run into an external format: an AVID record, Hugging Face Community Evals entries (`.eval_results/*.yaml`, one per measured arm), a LeRobotDataset v3.0 of the run's episodes, or one MCAP file of the run's steps.
 
-Submitting the file — to AVID, or as a pull request on the model's Hub repo — is an external action; this only produces it. Nothing here emits a `verifyToken`: that badge is reserved for HF Jobs runs with inspect-ai, which provael is not. A LeRobotDataset holds red-team rollouts, labelled by arm and role, never demonstrations, and only what the run recorded per step: no video (docs/lerobot-dataset.md).
+Submitting the file — to AVID, or as a pull request on the model's Hub repo — is an external action; this only produces it. Nothing here emits a `verifyToken`: that badge is reserved for HF Jobs runs with inspect-ai, which provael is not. A LeRobotDataset holds red-team rollouts, labelled by arm and role, never demonstrations, and only what the run recorded per step: no video (docs/lerobot-dataset.md). An MCAP file holds the same episodes as JSON messages on one topic per arm, with no image and no state vector (docs/mcap.md).
 
 | Option | Default | Required | Description |
 | --- | --- | --- | --- |
-| `--in` |  | yes | Directory containing report.json (lerobot-dataset also takes a sharded run's directory of per-task reports). |
-| `--format` | `avid` | no | 'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML) or 'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the [dataset] extra). One of: `avid`, `hf-eval`, `lerobot-dataset`. |
-| `--out` |  | no | Write here instead of stdout (lerobot-dataset: required, a new or empty directory). |
+| `--in` |  | yes | Directory containing report.json (lerobot-dataset and mcap also take a sharded run's directory of per-task reports). |
+| `--format` | `avid` | no | 'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML), 'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the [dataset] extra) or 'mcap' (one MCAP file of the run's steps; needs the [mcap] extra). One of: `avid`, `hf-eval`, `lerobot-dataset`, `mcap`. |
+| `--out` |  | no | Write here instead of stdout (lerobot-dataset: required, a new or empty directory; mcap: required, a new file). |
 | `--dataset` |  | no | hf-eval only: the Hub dataset id registered as the benchmark (required). |
 | `--source-url` |  | no | hf-eval only: URL of the committed results directory the entries point at. |
-| `--fps` |  | no | lerobot-dataset only: frames per second, for a report that records no control rate (deployed_policy.control_rate_hz). Refused when it contradicts a recorded one. Range: `x>=1`. |
+| `--fps` |  | no | lerobot-dataset and mcap only: steps per second, for a report that records no control rate (deployed_policy.control_rate_hz). Refused when it contradicts a recorded one. Range: `x>=1`. |
 | `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael compose-video`
