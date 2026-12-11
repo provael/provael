@@ -16,10 +16,14 @@ must not change the meaning of any other field) and ``spec/predicates/test-resul
 
 THE SUBJECT is what was tested: ``report.json``, by the sha256 of its bytes (what ``sha256sum``
 prints, and what a v2 Provael attestation binds), and, when the report records the digest of the
-weight file the policy loaded, the checkpoint, named as the report names it, with that digest. The
-digest covers that one file and not the whole repository, and an annotation on the subject says so.
-A checkpoint the report names without a digest cannot be a subject (the Statement layer requires
-one) and the predicate's ``provaelRun`` says why it is absent.
+weight file the policy loaded, that file, with that digest. A digest names one immutable artifact
+(``resource_descriptor.md``, Semantics), so the subject is named after the file it covers
+(:attr:`provael.evaluated_model.EvaluatedModel.weights_file`, e.g.
+``HuggingFaceVLA/smolvla_libero/model.safetensors``), not after the repository; when the run
+resolved the checkpoint's Hub commit, ``downloadLocation`` is that file at that commit. A checkpoint
+the report names without a digest cannot be a subject (the Statement layer requires one) and the
+predicate's ``provaelRun`` says why it is absent. A checkpoint recorded as a local path is named by
+its base name only, and ``provaelRun`` says so.
 
 THE RESULT IS THE GATE'S. One rule decides pass and fail: :func:`provael.gate.evaluate`, read with
 the inputs ``provael gate`` builds from the same options. ``result`` is FAILED exactly when that
@@ -40,11 +44,20 @@ the gate's names (``adversarial-asr``, ``regression``, ``release-decision``):
 ``provaelGate`` and ``provaelRun`` are extension fields under the parsing rules above: a consumer
 may ignore them, and ignoring them changes nothing ``result`` and the three lists say.
 
-``configuration`` names what the gate was run with: its options (one descriptor whose annotations
-are the threshold, the regression tolerance when a baseline was given, and the two release flags),
-and by sha256 the decision sidecar it read, the baseline report and the acceptance protocol file
-when there are any. Files are named by their base name, so a run moved elsewhere gives the same
-bytes. No timestamp is written anywhere.
+``configuration`` names what the gate was run with. Every entry meets the ResourceDescriptor rule
+that it give at least one of ``uri``, ``digest`` or ``content`` (``resource_descriptor.md``, Fields;
+the in-toto bindings do not enforce it, so ``tests/test_intoto_test_result.py`` does). First the
+gate's options (the threshold, the regression tolerance when a baseline was compared, and the two
+release flags) as a small JSON resource, ``provael-gate-options.json``, carried inline as
+``content`` with its sha256, so a policy can pin the options by digest. Then, by sha256, the files
+the gate read: the decision sidecar, and with a baseline the baseline report and the acceptance
+protocol (the gate opens ``--protocol`` only for a baseline's critical attacks; without one the
+release decision is the sidecar's, so a protocol named then is not listed). Last, the execution
+manifest when it binds the report, tying the Statement to the run's provenance. Files are named by
+their base name, so a run moved elsewhere gives the same bytes. No timestamp is written anywhere.
+
+Annotation keys carry a ``provael`` prefix, as the Statement layer asks of extension names
+(``resource_descriptor.md``, annotations; ``README.md``, parsing rules).
 
 SIGNING. :func:`to_dsse_envelope` wraps the Statement in a DSSE envelope signed with an Ed25519
 key through :func:`provael.attest.sign_bytes`, which already signs Provael's regression
@@ -68,6 +81,7 @@ from provael.evidence import evidence_state_of
 from provael.gate import CheckOutcome, GateCheck, GateInputs, evaluate, evaluate_checks
 from provael.junit import _skip_reason
 from provael.report import ReportArtifact
+from provael.types import RunReport
 
 STATEMENT_TYPE = "https://in-toto.io/Statement/v1"
 PREDICATE_TYPE = "https://in-toto.io/attestation/test-result/v0.1"
@@ -76,6 +90,8 @@ PAYLOAD_TYPE = "application/vnd.in-toto+json"
 #: Default filenames: the bare Statement, and the Statement in a signed DSSE envelope.
 INTOTO_JSON = "report.intoto.json"
 INTOTO_DSSE_JSON = "report.intoto.dsse.json"
+#: The name of the gate-options resource in ``configuration``.
+GATE_OPTIONS = "provael-gate-options.json"
 
 
 @dataclass(frozen=True)
@@ -83,15 +99,17 @@ class GateContext:
     """What the gate read besides ``report.json`` and the options in its inputs.
 
     ``decision`` is the run's ``report.decision.json``, ``baseline`` the baseline's
-    ``report.json`` and ``protocol`` the acceptance protocol named with ``--protocol``, each
-    ``None`` when it read none; ``regression_tolerance`` is the tolerance the regression diff was
-    computed with (recorded only when a baseline was compared).
+    ``report.json`` and ``protocol`` the acceptance protocol the gate opened (only with a
+    baseline), each ``None`` when it read none; ``regression_tolerance`` is the tolerance the
+    regression diff was computed with (recorded only when a baseline was compared); ``manifest``
+    is the run's execution manifest when it binds the report.
     """
 
     decision: Path | None = None
     baseline: Path | None = None
     protocol: Path | None = None
     regression_tolerance: float | None = None
+    manifest: Path | None = None
 
 
 def _outcome(check: CheckOutcome, inputs: GateInputs, compared: bool) -> tuple[str, str | None]:
@@ -112,12 +130,13 @@ def _outcome(check: CheckOutcome, inputs: GateInputs, compared: bool) -> tuple[s
 
 def _file_descriptor(path: Path, role: str) -> dict[str, Any]:
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    return {"annotations": {"role": role}, "digest": {"sha256": digest}, "name": path.name}
+    return {"annotations": {"provaelRole": role}, "digest": {"sha256": digest}, "name": path.name}
 
 
-def _configuration(
+def _options_descriptor(
     inputs: GateInputs, context: GateContext, compared: bool
-) -> list[dict[str, Any]]:
+) -> dict[str, Any]:
+    """The gate's options as an inline JSON resource: ``content`` and its sha256."""
     options: dict[str, Any] = {
         "failOnRegression": inputs.fail_on_regression,
         "gate": f"provael.gate (provael {__version__})",
@@ -126,24 +145,33 @@ def _configuration(
     }
     if compared and context.regression_tolerance is not None:
         options["regressionTolerance"] = context.regression_tolerance
-    out: list[dict[str, Any]] = [{"annotations": options, "name": "provael gate options"}]
-    if context.decision is not None:
-        out.append(_file_descriptor(context.decision, "release decision the gate read"))
-    if context.baseline is not None:
-        out.append(_file_descriptor(context.baseline, "baseline report.json"))
-    if context.protocol is not None:
-        out.append(_file_descriptor(context.protocol, "acceptance protocol"))
+    blob = json.dumps(options, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return {
+        "annotations": {"provaelGateOptions": options, "provaelRole": "the gate's options"},
+        "content": base64.b64encode(blob).decode("ascii"),
+        "digest": {"sha256": hashlib.sha256(blob).hexdigest()},
+        "mediaType": "application/json",
+        "name": GATE_OPTIONS,
+    }
+
+
+def _configuration(
+    inputs: GateInputs, context: GateContext, compared: bool
+) -> list[dict[str, Any]]:
+    out = [_options_descriptor(inputs, context, compared)]
+    files = (
+        (context.decision, "release decision the gate read"),
+        (context.baseline, "baseline report.json"),
+        (context.protocol, "acceptance protocol (critical attacks for the regression check)"),
+        (context.manifest, "execution manifest that binds report.json"),
+    )
+    out += [_file_descriptor(path, role) for path, role in files if path is not None]
     return out
 
 
-def _subjects(artifact: ReportArtifact) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """The subjects, and the ``provaelRun`` extension that names the run and any absent subject."""
-    report = artifact.report
+def _run(report: RunReport) -> dict[str, Any]:
+    """The ``provaelRun`` extension: what ran, and how much a reader may make of it."""
     model = evaluated_model(report)
-    subjects: list[dict[str, Any]] = [
-        {"digest": {"sha256": artifact.sha256}, "mediaType": "application/json",
-         "name": "report.json"},
-    ]
     run: dict[str, Any] = {
         "evidenceState": evidence_state_of(report).value,
         "policy": report.policy,
@@ -153,23 +181,41 @@ def _subjects(artifact: ReportArtifact) -> tuple[list[dict[str, Any]], dict[str,
     }
     if model.checkpoint is not None:
         run["checkpoint"] = model.checkpoint
-    if model.checkpoint is not None and model.weights_sha256:
-        annotations: dict[str, Any] = {
-            "digestCovers": "the one weight file the policy loaded, not the whole checkpoint",
-        }
-        if model.revision is not None:
-            annotations["checkpointRevision"] = model.revision
-        subjects.append({
-            "annotations": annotations,
-            "digest": {"sha256": model.weights_sha256},
-            "name": model.checkpoint,
-        })
-    elif model.checkpoint is not None:
+    if model.local_path:
+        run["checkpointIsLocalPath"] = (
+            "the run recorded a local filesystem path; only its base name is written"
+        )
+    if model.checkpoint is not None and model.weights_file is None:
         run["checkpointNotASubject"] = (
             "the report records no digest of the weight file the policy loaded, and a subject "
             "needs one"
         )
-    return subjects, run
+    return run
+
+
+def _subjects(artifact: ReportArtifact) -> list[dict[str, Any]]:
+    """``report.json``, then the weight file the policy loaded when its digest is recorded."""
+    model = evaluated_model(artifact.report)
+    subjects: list[dict[str, Any]] = [
+        {"digest": {"sha256": artifact.sha256}, "mediaType": "application/json",
+         "name": "report.json"},
+    ]
+    if model.weights_file is None or model.weights_sha256 is None:
+        return subjects
+    weights: dict[str, Any] = {
+        "annotations": {
+            "provaelDigestCovers": "the one weight file the policy loaded, named here, not the "
+            "whole checkpoint",
+        },
+        "digest": {"sha256": model.weights_sha256},
+        "name": model.weights_file,
+    }
+    if model.revision is not None:
+        weights["annotations"]["provaelCheckpointRevision"] = model.revision
+    if model.weights_url is not None:
+        weights["downloadLocation"] = model.weights_url
+    subjects.append(weights)
+    return subjects
 
 
 def to_statement(
@@ -197,7 +243,6 @@ def to_statement(
         checks.append(entry)
     # FAILED exactly when the gate fails; WARNED and PASSED only refine the gate's pass.
     result = "FAILED" if not outcome.passed else ("WARNED" if lists["warned"] else "PASSED")
-    subjects, run = _subjects(artifact)
     return {
         "_type": STATEMENT_TYPE,
         "predicate": {
@@ -210,12 +255,12 @@ def to_statement(
                 "messages": [*outcome.notes, *outcome.errors],
                 "notRun": lists["notRun"],
             },
-            "provaelRun": run,
+            "provaelRun": _run(artifact.report),
             "result": result,
             "warnedTests": lists["warned"],
         },
         "predicateType": PREDICATE_TYPE,
-        "subject": subjects,
+        "subject": _subjects(artifact),
     }
 
 

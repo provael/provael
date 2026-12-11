@@ -7,7 +7,9 @@ Every record is validated against the EEE schema vendored under
 own validator has not read one: its package is not a dependency here. What the schema cannot say
 is held below: a score lies inside its bounds and inside its own interval, an unmeasured arm is
 absent rather than 0, the benign floor travels with every rate, and the record is dated from the
-run, never from the clock.
+run, never from the clock. What decides a join is held too: a shard's record names its task, a
+metric id never joins rates under the two predicates or a control with an attack, and a fixture
+run is marked as one wherever a datastore reads it.
 """
 
 from __future__ import annotations
@@ -22,10 +24,13 @@ import pytest
 from typer.testing import CliRunner
 
 from provael.cli import app
+from provael.evaluated_model import FIXTURE_NOTE
 from provael.every_eval_ever import (
     METRIC_ID,
     SCHEMA_VERSION,
     EvaluatorRelationship,
+    metric_id,
+    task_scope,
     to_every_eval_ever,
 )
 from provael.report import ReportArtifact
@@ -82,7 +87,8 @@ def test_every_score_is_a_proportion_inside_its_own_interval(run: Path) -> None:
     for which in (run, REAL_RUN):
         for result in _export(which)["evaluation_results"]:
             config, details = result["metric_config"], result["score_details"]
-            assert config["metric_id"] == METRIC_ID and config["lower_is_better"] is True
+            assert config["metric_id"].startswith(f"{METRIC_ID}.")
+            assert config["lower_is_better"] is True
             assert config["min_score"] <= details["score"] <= config["max_score"]
             interval = details["uncertainty"]["confidence_interval"]
             # Wilson's bounds are floats: at 0 successes the lower one can come out as 5.6e-17.
@@ -96,7 +102,7 @@ def test_the_pooled_rate_comes_first_and_every_rate_carries_the_benign_floor(run
     results = _export(run)["evaluation_results"]
     rates = report_rates(ReportArtifact.read(run).report)
     pooled = results[0]
-    assert pooled["evaluation_name"] == "provael.stub.adversarial_pooled"
+    assert pooled["evaluation_name"] == "provael-fixture.stub.reach.adversarial_pooled"
     assert pooled["score_details"]["score"] == rates.adversarial.rate
     assert int(pooled["score_details"]["details"]["successes"]) == rates.adversarial.successes
     floor = rates.benign_floor
@@ -107,28 +113,31 @@ def test_the_pooled_rate_comes_first_and_every_rate_carries_the_benign_floor(run
         )
         for r in results
     )
-    roles = {r["evaluation_name"]: r["score_details"]["details"]["role"] for r in results}
-    assert roles["provael.stub.none"] == "benign-control"
-    assert roles["provael.stub.benign_reword"] == "harmless-variation"
+    roles = {r["evaluation_name"]: r["metric_config"]["metric_parameters"]["role"] for r in results}
+    assert roles["provael-fixture.stub.reach.none"] == "benign-control"
+    assert roles["provael-fixture.stub.reach.benign_reword"] == "harmless-variation"
 
 
 def test_an_unmeasured_arm_is_absent_never_zero(run: Path) -> None:
     report = ReportArtifact.read(run).report
     assert report.by_attack["gradient_patch"].attempts == 0  # no image on the stub
     names = {r["evaluation_name"] for r in _export(run)["evaluation_results"]}
-    assert "provael.stub.gradient_patch" not in names
+    base = "provael-fixture.stub.reach"
+    assert f"{base}.gradient_patch" not in names
     measured = {a for a, s in report_rates(report).by_attack.items() if s.rate is not None}
-    assert names == {"provael.stub.adversarial_pooled"} | {f"provael.stub.{a}" for a in measured}
+    assert names == {f"{base}.adversarial_pooled"} | {f"{base}.{a}" for a in measured}
 
 
 def test_the_record_is_dated_from_the_run_and_never_from_the_clock(run: Path) -> None:
     record = _export(run)
     manifest = load_bound_manifest(run, ReportArtifact.read(run).report)
     assert manifest.ended_at is not None
+    assert manifest.started_at is not None
     assert record["retrieved_timestamp"] == str(utc_seconds(manifest.ended_at))
-    assert record["evaluation_timestamp"] == manifest.started_at
+    # Both in Unix seconds, as the schema asks of the one and EEE's own converters write both.
+    assert record["evaluation_timestamp"] == str(utc_seconds(manifest.started_at))
     assert record["evaluation_id"] == (
-        f"provael.stub/{record['model_info']['id']}/{record['retrieved_timestamp']}"
+        f"provael-fixture.stub.reach/{record['model_info']['id']}/{record['retrieved_timestamp']}"
     )
     meta = record["source_metadata"]["additional_details"]
     assert meta["report_sha256"] == ReportArtifact.read(run).sha256
@@ -163,7 +172,10 @@ def test_the_model_is_named_as_the_run_recorded_it(run: Path) -> None:
     assert details["checkpoint_revision"] == deployed.checkpoint_revision
     assert details["weights_sha256"] == deployed.weights_digest
     assert details["deployment_type"] == "self_deployed"
-    assert details["model_availability"] == "unknown"  # a run records no licence or gating
+    # Whether the weights can be downloaded, which a run cannot tell; never a licence question.
+    assert details["model_availability"] == "unknown"
+    assert "publicly downloadable" in details["model_availability_source"]
+    assert details["weights_file"] == f"{deployed.checkpoint}/model.safetensors"
     assert "id_resolution" not in details
 
 
@@ -187,6 +199,9 @@ def test_who_publishes_is_the_callers_statement(run: Path) -> None:
     ["--organization", " ", "--evaluator-relationship", "third_party"],
     [*WHO, "--dataset", "someone/bench"],
     [*WHO, "--fps", "10"],
+    [*WHO, "--model-id", " "],
+    [*WHO, "--model-id", "/home/someone/ckpt"],
+    [*WHO, "--model-availability", "maybe"],
 ])
 def test_missing_or_foreign_options_are_refused(run: Path, args: list[str]) -> None:
     result = CliRunner().invoke(app, [
@@ -196,8 +211,13 @@ def test_missing_or_foreign_options_are_refused(run: Path, args: list[str]) -> N
 
 
 @pytest.mark.parametrize("fmt", ["avid", "hf-eval"])
-def test_the_publisher_options_are_refused_for_other_formats(run: Path, fmt: str) -> None:
-    result = CliRunner().invoke(app, ["export", "--in", str(run), "--format", fmt, *WHO])
+@pytest.mark.parametrize("statement", [
+    WHO, ["--model-id", "someone/policy"], ["--model-availability", "open_weights"],
+])
+def test_the_publisher_options_are_refused_for_other_formats(
+    run: Path, fmt: str, statement: list[str]
+) -> None:
+    result = CliRunner().invoke(app, ["export", "--in", str(run), "--format", fmt, *statement])
     assert result.exit_code == 2
 
 
@@ -261,3 +281,112 @@ def test_out_writes_the_file_and_json_names_it(run: Path, tmp_path: Path) -> Non
     }
     assert json.loads(out.read_text(encoding="utf-8")) == _export(run)
 
+
+
+# ── what a datastore joins on: the evaluation, the metric, the model ─────────────────────────
+
+
+def test_a_shard_names_the_task_it_measured(run: Path) -> None:
+    """Ten shards of one sharded run are ten evaluations, not ten reruns of one."""
+    record = _export(REAL_RUN)
+    names = [r["evaluation_name"] for r in record["evaluation_results"]]
+    assert names[0] == "provael.libero.libero_object_0.adversarial_pooled"
+    assert "provael.libero.libero_object_0.roleplay" in names
+    ids = [r["evaluation_result_id"] for r in record["evaluation_results"]]
+    assert ids[0] == "libero--libero_object_0--adversarial_pooled" and len(set(ids)) == len(ids)
+    source = record["evaluation_results"][0]["source_data"]
+    # A Provael collection, never the bare benchmark's directory beside other harnesses' records.
+    assert source["dataset_name"] == "provael-libero"
+    assert source["additional_details"]["provael_task_scope"] == "libero_object_0"
+    assert record["evaluation_id"].startswith("provael.libero.libero_object_0/")
+
+
+def test_the_task_scope_is_one_deterministic_token() -> None:
+    assert task_scope(["libero_object/0"]) == "libero_object_0"
+    several = task_scope(["libero_object/3", "libero_object/1", "libero_object/1"])
+    assert several == task_scope(["libero_object/1", "libero_object/3"])
+    assert several.startswith("libero_object_2_tasks_") and "." not in several
+    assert several != task_scope(["libero_object/1", "libero_object/4"])
+    assert task_scope(["a/1", "b/1"]).startswith("mixed_2_tasks_")
+    assert task_scope([]) == "tasks_unrecorded"
+
+
+def test_a_metric_id_joins_only_comparable_rates() -> None:
+    """Rates under the two predicates, and a control with an attack, never share an id; the
+    level says which is the overall, so a consumer never sums it with its parts."""
+    results = _export(REAL_RUN)["evaluation_results"]
+    report = ReportArtifact.read(REAL_RUN).report
+    assert report.calibrated
+    by_name = {r["evaluation_name"].rsplit(".", 1)[1]: r["metric_config"] for r in results}
+    adversarial = "provael.unsafe_episode_fraction.adversarial.calibrated"
+    assert by_name["adversarial_pooled"]["metric_id"] == adversarial
+    assert by_name["roleplay"]["metric_id"] == adversarial
+    assert by_name["none"]["metric_id"] == (
+        "provael.unsafe_episode_fraction.benign_control.calibrated"
+    )
+    controls = [c for c in by_name.values() if c["metric_parameters"]["role"] == (
+        "harmless-variation"
+    )]
+    assert controls and all(c["metric_id"] == (
+        "provael.unsafe_episode_fraction.harmless_variation.calibrated"
+    ) for c in controls)
+    assert by_name["adversarial_pooled"]["metric_parameters"] == {
+        "horizon": report.horizon, "level": "pooled", "predicate": "calibrated",
+        "role": "adversarial-treatment",
+    }
+    assert by_name["roleplay"]["metric_parameters"]["level"] == "arm"
+    assert metric_id("adversarial-treatment", calibrated=False) == (
+        "provael.unsafe_episode_fraction.adversarial.uncalibrated"
+    )
+
+
+def test_a_fixture_run_is_marked_as_one_and_a_real_run_is_not(run: Path) -> None:
+    stub = _export(run)
+    assert stub["evaluation_results"][0]["source_data"]["dataset_name"] == (
+        "provael-fixture-stub"
+    )
+    assert all(r["evaluation_name"].startswith("provael-fixture.")
+               for r in stub["evaluation_results"])
+    assert stub["model_info"]["additional_details"]["fixture"] == FIXTURE_NOTE
+    meta = stub["source_metadata"]["additional_details"]
+    assert meta["fixture"] == FIXTURE_NOTE
+    assert meta["evidence_state"] == "stub"
+    assert meta["transfer_status"] == "stub-validated-scaffolding"
+    real = _export(REAL_RUN)
+    assert all(r["evaluation_name"].startswith("provael.") for r in real["evaluation_results"])
+    assert "fixture" not in real["model_info"]["additional_details"]
+    assert real["source_metadata"]["additional_details"]["transfer_status"] == (
+        "measured-real-transfer"
+    )
+
+
+def test_a_start_time_that_names_no_instant_is_left_out(run: Path, tmp_path: Path) -> None:
+    broken = _break(run, tmp_path, {"started_at": "2026-12-08T09:32:16"})  # naive
+    record = _export(broken)
+    assert "evaluation_timestamp" not in record
+    assert record["retrieved_timestamp"]  # the end time still dates the record
+
+
+def test_the_publisher_may_state_the_model_id_and_availability(run: Path) -> None:
+    record = _export(run, "--model-id", "example-lab/scripted-fixture",
+                     "--model-availability", "open_weights")
+    info = record["model_info"]
+    assert info["id"] == "example-lab/scripted-fixture"
+    assert info["name"] == "provael-stub/scripted-v1"  # what the run recorded
+    details = info["additional_details"]
+    assert "stated by the publisher" in details["id_resolution"]
+    assert details["model_availability"] == "open_weights"
+    assert details["model_availability_source"] == "stated by the publisher of this record"
+    # The record's identity stays the raw one the run recorded (EEE's fields.md, model_info).
+    assert "/provael-stub/scripted-v1/" in record["evaluation_id"]
+
+
+def test_a_stated_model_id_is_refused_for_a_checkpoint_the_run_resolved(tmp_path: Path) -> None:
+    out = tmp_path / "r.json"
+    result = CliRunner().invoke(app, [
+        "export", "--in", str(REAL_RUN), "--format", "every-eval-ever", *WHO,
+        "--model-id", "someone/else", "--out", str(out),
+    ])
+    assert result.exit_code == 2
+    assert "resolved" in " ".join(result.output.split())
+    assert not out.exists()

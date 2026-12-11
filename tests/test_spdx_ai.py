@@ -7,8 +7,9 @@ Every document is validated against the official SPDX 3.0.1 JSON schema, vendore
 by the SPDX project's generated Python bindings (`spdx-python-model`, the dev group), which also
 write it back: their serializer enforces the SHACL model's cardinalities. Neither is SHACL
 validation, which has not been run. What neither can say is held here too: only measured rates
-become metrics, the package claims no field the run cannot support, and the document is dated
-from the run with identifiers derived from the report.
+become metrics, the package claims no field the run cannot support and names every class
+restriction it leaves unmet, a fixture run says it is one, and the document is dated from the run
+with identifiers derived from the report.
 """
 
 from __future__ import annotations
@@ -23,10 +24,12 @@ import pytest
 import spdx_python_model
 from typer.testing import CliRunner
 
+import provael.spdx_ai
 from provael.cli import app
+from provael.evaluated_model import FIXTURE_NOTE, evaluated_model
 from provael.report import ReportArtifact
 from provael.scoring.asr import report_rates
-from provael.spdx_ai import CONTEXT, SPEC_VERSION, to_spdx_ai
+from provael.spdx_ai import CONTEXT, SPEC_VERSION, Statements, to_spdx_ai, unmet_restrictions
 from provael.test_report import EXECUTION_MANIFEST_JSON, load_bound_manifest
 
 REPO = Path(__file__).resolve().parents[1]
@@ -54,8 +57,8 @@ def run(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return out
 
 
-def _document(run: Path) -> Any:
-    result = CliRunner().invoke(app, ["report", "--in", str(run), "--format", "spdx-ai"])
+def _document(run: Path, *extra: str) -> Any:
+    result = CliRunner().invoke(app, ["report", "--in", str(run), "--format", "spdx-ai", *extra])
     assert result.exit_code == 0, result.output
     return json.loads(result.stdout)
 
@@ -133,7 +136,13 @@ def test_the_package_claims_nothing_the_run_cannot_support(run: Path) -> None:
             "ai_limitation", "ai_standardCompliance", "verifiedUsing",
         ):
             assert absent not in package, absent
-        assert "releaseTime and suppliedBy" in package["comment"]
+        unmet = unmet_restrictions(
+            evaluated_model(ReportArtifact.read(source).report), Statements()
+        )
+        assert f"does not carry, because the run does not record them: {', '.join(unmet)}." in (
+            package["comment"]
+        )
+        assert "no licence for the package" in package["comment"]
         (spdx_document,) = _of_type(document, "SpdxDocument")
         assert "ai" not in spdx_document["profileConformance"]
         assert spdx_document["rootElement"] == [package["spdxId"]]
@@ -150,12 +159,86 @@ def test_a_hub_checkpoint_gets_its_version_location_and_purl_and_a_stub_gets_non
     deployed = ReportArtifact.read(REAL_RUN).report.deployed_policy
     assert deployed is not None and deployed.checkpoint_revision is not None
     assert real["software_packageVersion"] == deployed.checkpoint_revision
-    assert real["software_downloadLocation"] == f"https://huggingface.co/{deployed.checkpoint}"
+    # Where the exact package is downloaded: the repository pinned at the resolved commit.
+    assert real["software_downloadLocation"] == (
+        f"https://huggingface.co/{deployed.checkpoint}/tree/{deployed.checkpoint_revision}"
+    )
     assert real["software_packageUrl"] == (
         f"pkg:huggingface/{deployed.checkpoint}@{deployed.checkpoint_revision.lower()}"
     )
     assert f"{deployed.weights_digest}" in real["comment"]
     assert "not of the whole package" in real["comment"]
+    assert f"{deployed.checkpoint}/model.safetensors" in real["comment"]
+
+
+def test_every_unmet_class_restriction_is_named_and_none_is_met_by_invention(run: Path) -> None:
+    """``AIPackage.md`` (3.0.1): minCount 1 on releaseTime, suppliedBy, downloadLocation,
+    packageVersion and primaryPurpose, whatever ``profileConformance`` claims."""
+    stub = evaluated_model(ReportArtifact.read(run).report)
+    assert unmet_restrictions(stub, Statements()) == [
+        "releaseTime", "suppliedBy", "software_downloadLocation", "software_packageVersion",
+    ]
+    real = evaluated_model(ReportArtifact.read(REAL_RUN).report)
+    assert unmet_restrictions(real, Statements()) == ["releaseTime", "suppliedBy"]
+    stated = Statements(supplier="HuggingFaceVLA", release_time="2026-01-01T00:00:00Z")
+    assert unmet_restrictions(real, stated) == []
+
+
+def test_a_fixture_run_says_it_is_one(run: Path) -> None:
+    stub = _package(_document(run))["comment"]
+    assert "Evidence state: stub; transfer status: stub-validated-scaffolding." in stub
+    assert FIXTURE_NOTE in stub
+    real = _package(_document(REAL_RUN))["comment"]
+    assert "transfer status: measured-real-transfer." in real
+    assert FIXTURE_NOTE not in real
+    for comment in (stub, real):  # one level of parentheses at most
+        depth = 0
+        for char in comment:
+            depth += {"(": 1, ")": -1}.get(char, 0)
+            assert depth <= 1, comment
+
+
+def test_a_stated_supplier_and_release_time_are_written_and_read_back(
+    validator: jsonschema.Draft202012Validator,
+) -> None:
+    document = _document(
+        REAL_RUN, "--supplier", "HuggingFaceVLA", "--release-time", "2026-03-04T05:06:07+01:00",
+    )
+    assert not list(validator.iter_errors(document))
+    package = _package(document)
+    (agent,) = _of_type(document, "Agent")
+    assert agent["name"] == "HuggingFaceVLA" and "Stated by the publisher" in agent["comment"]
+    assert package["suppliedBy"] == agent["spdxId"]
+    assert package["releaseTime"] == "2026-03-04T04:06:07Z"
+    assert "does not carry" not in package["comment"]  # every class restriction is now met
+    model, objects = spdx_python_model.load_data(document)
+    assert objects.link() == set()
+    model.JSONLDSerializer().serialize_data(objects)
+    other = _document(REAL_RUN, "--supplier", "Someone Else")
+    assert _of_type(other, "Agent")[0]["spdxId"] != agent["spdxId"]
+
+
+@pytest.mark.parametrize("args", [
+    ["--release-time", "2026-03-04T05:06:07"],  # naive: no instant
+    ["--release-time", "last spring"],
+    ["--supplier", " "],
+])
+def test_an_unusable_statement_is_refused_and_nothing_is_written(
+    tmp_path: Path, args: list[str]
+) -> None:
+    out = tmp_path / "r.spdx.json"
+    result = CliRunner().invoke(app, [
+        "report", "--in", str(REAL_RUN), "--format", "spdx-ai", *args, "--out", str(out),
+    ])
+    assert result.exit_code == 2, result.output
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("fmt", ["table", "sarif", "junit", "in-toto-test-result"])
+def test_the_statements_are_refused_for_other_formats(run: Path, fmt: str) -> None:
+    for args in (["--supplier", "x"], ["--release-time", "2026-01-01T00:00:00Z"]):
+        result = CliRunner().invoke(app, ["report", "--in", str(run), "--format", fmt, *args])
+        assert result.exit_code == 2, result.output
 
 
 def test_the_report_is_the_test_artifact_with_its_sha256(run: Path) -> None:
@@ -187,6 +270,21 @@ def test_created_is_the_runs_end_and_ids_derive_from_the_report(
         REAL_RUN, ReportArtifact.read(REAL_RUN).report
     ))
     assert not set(ids) & {n["spdxId"] for n in other["@graph"] if "spdxId" in n}
+
+
+def test_another_provael_version_writes_another_tool_id(
+    run: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Two versions' documents never give two different Tool elements one identifier."""
+    artifact = ReportArtifact.read(run)
+    manifest = load_bound_manifest(run, artifact.report)
+    before = {n["type"]: n["spdxId"] for n in to_spdx_ai(artifact, manifest)["@graph"][1:]}
+    monkeypatch.setattr(provael.spdx_ai, "__version__", "99.0.0")
+    after = {n["type"]: n["spdxId"] for n in to_spdx_ai(artifact, manifest)["@graph"][1:]}
+    assert before["Tool"] != after["Tool"]
+    assert {k: v for k, v in before.items() if k != "Tool"} == (
+        {k: v for k, v in after.items() if k != "Tool"}
+    )
 
 
 def test_the_same_run_gives_byte_identical_documents(run: Path, tmp_path: Path) -> None:

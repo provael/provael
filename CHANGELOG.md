@@ -96,22 +96,33 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   in-toto-test-result` and `report --format spdx-ai`.** Each writes an existing run in another
   project's shape and measures nothing. The Every Eval Ever record follows EEE schema 0.3.0: the
   pooled adversarial unsafe fraction, then one result per measured arm with its counts, its 95%
-  Wilson interval and the benign-control floor; an arm that did not apply is absent, never 0; the
-  publisher and its relationship to the model's developer are required options, never guessed. The
-  in-toto Statement v1 carries a Test Result predicate (v0.1) whose `result` is the release gate's,
-  read with `provael gate`'s own options, so it is FAILED exactly when `provael gate` exits 1; its
-  subject is `report.json` by sha256 and, when the run recorded it, the loaded weight file's digest.
-  `--key` wraps it in a DSSE envelope through the signing the regression attestation already uses,
-  with no environment fallback and no ephemeral key. The SPDX 3.0.1 document holds one AIPackage
-  for the evaluated policy (its Hub commit, URL and purl only when the run resolved the commit), the
-  measured rates as `ai_metric` entries and a `hasTest` relationship to `report.json`; it writes no
-  safety risk assessment and no decision threshold, and it claims the Core and Software profiles,
-  not the AI profile, because a run records no licence, release time or supplier. EEE and SPDX
-  are dated from the execution manifest that binds the report, and a run without one is refused;
-  the same run gives the same bytes. Tests validate every file against the EEE and SPDX JSON
-  schemas (vendored under `tests/fixtures/`, with their sources and licences) and read every
-  Statement and SPDX document with the in-toto and SPDX projects' Python bindings, which join the
-  dev group (`in-toto-attestation`, `spdx-python-model`; the lock adds those two and nothing else).
+  Wilson interval and the benign-control floor; an arm that did not apply is absent, never 0; each
+  `evaluation_name` names the task a shard measured, and each `metric_id` the arm's role and the
+  predicate, so rates under the calibrated and default predicates, or a control and an attack,
+  never join; the publisher and its relationship to the model's developer are required options,
+  never guessed, and `--model-id` and `--model-availability` are optional statements of the same
+  kind. The in-toto Statement v1 carries a Test Result predicate (v0.1) whose `result` is the
+  release gate's, read with `provael gate`'s own options, so it is FAILED exactly when `provael
+  gate` exits 1; its subject is `report.json` by sha256 and, when the run recorded its digest, the
+  weight file the policy loaded, named after that file; its `configuration` lists the gate's
+  options as an inline resource with its digest, and by digest the files the gate read (the
+  acceptance protocol only with a baseline, the one case the gate opens it). `--key` wraps it in a
+  DSSE envelope through the signing the regression attestation already uses, with no environment
+  fallback and no ephemeral key. The SPDX 3.0.1 document holds one AIPackage for the evaluated
+  policy (its Hub commit, pinned download location and purl only when the run resolved the
+  commit), the measured rates as `ai_metric` entries and a `hasTest` relationship to
+  `report.json`; it writes no safety risk assessment and no decision threshold. It claims the Core
+  and Software profiles, not the AI profile, because a run records no licence; the AIPackage
+  class's own required release time and supplier, which a run does not record either, are written
+  only when `--release-time` and `--supplier` state them, and the package's comment names every
+  required property the document does not carry. A fixture run is marked as one in every format,
+  as the ML-BOM marks it, and a checkpoint loaded from a local path is written by its base name
+  only. EEE and SPDX are dated from the execution manifest that binds the report, and a run
+  without one is refused; the same run and the same Provael version give the same bytes. Tests
+  validate every file against the EEE and SPDX JSON schemas (vendored under `tests/fixtures/`,
+  with their sources and licences) and read every Statement and SPDX document with the in-toto and
+  SPDX projects' Python bindings, which join the dev group (`in-toto-attestation`,
+  `spdx-python-model`; the lock adds those two and nothing else).
   No registry, verifier or SBOM tool has consumed one yet (`docs/eval-formats.md`). Why: the freeze
   narrowed on 11 December 2026 lists these formats among the integrations that need no GPU time,
   and a registry or a supply-chain tool should be able to take in Provael's evidence without

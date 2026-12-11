@@ -8,7 +8,7 @@ import json
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 import typer
 from pydantic import ValidationError
@@ -36,7 +36,7 @@ from provael.compliance import (
     write_compliance_json,
     write_compliance_markdown,
 )
-from provael.every_eval_ever import EvaluatorRelationship
+from provael.every_eval_ever import EvaluatorRelationship, ModelAvailability
 from provael.gate import DEFAULT_THRESHOLD, GateInputs, evaluate, inputs_from_run
 from provael.junit import to_junit_xml, write_junit
 from provael.mlbom import to_ml_bom_json, write_ml_bom
@@ -53,6 +53,9 @@ from provael.sarif import to_sarif_json, write_sarif
 from provael.scorecard import to_scorecard_markdown, write_scorecard
 from provael.types import RunReport
 from provael.verdict import DECISION_JSON, ReleaseDecision, load_decision, release_verdict
+
+if TYPE_CHECKING:
+    from provael.intoto_test_result import GateContext
 
 
 @app.command()
@@ -168,12 +171,31 @@ def report(
             "check instead of being skipped.",
         ),
     ] = False,
+    supplier: Annotated[
+        str | None,
+        typer.Option(
+            "--supplier",
+            help="--format spdx-ai only: who supplied the checkpoint, written as the package's "
+            "suppliedBy (an SPDX Agent). The run does not record it.",
+        ),
+    ] = None,
+    release_time: Annotated[
+        str | None,
+        typer.Option(
+            "--release-time",
+            help="--format spdx-ai only: when the checkpoint was released, an ISO-8601 time with "
+            "a UTC offset, written as the package's releaseTime. The run does not record it.",
+        ),
+    ] = None,
 ) -> None:
     """Print a run's summary, or emit it as SARIF, compliance, OSCAL, JUnit XML, HTML and more."""
     artifact = _read_artifact(in_dir)
     if artifact is None:
         return
     loaded = artifact.report
+    if fmt is not ReportFormat.spdx_ai and (supplier is not None or release_time is not None):
+        _fail("--supplier and --release-time are --format spdx-ai options")
+        return
     if fmt in _GATED_FORMATS:
         if sarif_out is not None or attest_out is not None:
             _fail(
@@ -205,7 +227,7 @@ def report(
         )
         return
     if fmt is ReportFormat.spdx_ai:
-        _report_spdx(in_dir, artifact, out)
+        _report_spdx(in_dir, artifact, out, supplier=supplier, release_time=release_time)
         return
     if fmt is ReportFormat.table:
         emit({"summary": _run_summary(loaded), "decision": _decision_summary(decision)})
@@ -323,13 +345,25 @@ def _gate_inputs_for(
         if base is None:
             return None
         diff = diff_reports(
-            loaded, base, regression_tolerance, critical_attacks=_critical_attacks(protocol)
+            loaded, base, regression_tolerance,
+            critical_attacks=_critical_attacks(_protocol_read(baseline, protocol)),
         )
     inputs = inputs_from_run(
         in_dir, loaded, threshold=threshold, diff=diff,
         fail_on_regression=fail_on_regression, release_mode=release_mode,
     )
     return inputs, diff, base
+
+
+def _protocol_read(baseline: Path | None, protocol: Path | None) -> Path | None:
+    """The acceptance protocol the gate opens: ``protocol`` with a baseline, else none.
+
+    The gate reads a protocol for one thing, the critical attacks its regression check gates on
+    their own slices; without a baseline the release decision is the run's sidecar, and a file
+    named by ``--protocol`` is never opened. :func:`_gate_inputs_for` and the in-toto Statement's
+    ``configuration`` both ask this, so the Statement lists the protocol exactly when it was read.
+    """
+    return protocol if baseline is not None else None
 
 
 def _gated_decision(in_dir: Path, loaded: RunReport) -> ReleaseDecision:
@@ -415,7 +449,6 @@ def _report_intoto(
     """
     from provael.attest import MissingAttestExtraError
     from provael.intoto_test_result import (
-        GateContext,
         to_dsse_envelope,
         to_intoto_json,
         to_statement,
@@ -425,16 +458,14 @@ def _report_intoto(
     read = _gate_read(in_dir, artifact.report, options)
     if read is None:
         return
-    base = in_dir if in_dir.is_dir() else in_dir.parent
-    decision = base / DECISION_JSON
     compared = options.baseline is not None
-    context = GateContext(
-        decision=decision if decision.is_file() else None,
-        baseline=report_json_path(options.baseline) if options.baseline is not None else None,
-        protocol=options.protocol,
-        regression_tolerance=options.regression_tolerance if compared else None,
-    )
-    document = to_statement(artifact, read[0], compared=compared, context=context)
+    try:
+        document = to_statement(
+            artifact, read[0], compared=compared, context=_gate_context(in_dir, artifact, options)
+        )
+    except OSError as exc:
+        _fail(f"cannot read a file the gate read: {exc.strerror or exc}")
+        return
     if key is not None:
         try:
             document = to_dsse_envelope(document, key.read_bytes())
@@ -454,25 +485,65 @@ def _report_intoto(
     emit_artifact(to_intoto_json(document))
 
 
-def _report_spdx(in_dir: Path, artifact: ReportArtifact, out: Path | None) -> None:
+def _gate_context(in_dir: Path, artifact: ReportArtifact, options: _GateOptions) -> GateContext:
+    """The files the gate read for ``options``, and the manifest that binds the report, if any."""
+    from provael.intoto_test_result import GateContext
+    from provael.test_report import (
+        EXECUTION_MANIFEST_JSON,
+        UnboundManifestError,
+        load_bound_manifest,
+    )
+
+    base = in_dir if in_dir.is_dir() else in_dir.parent
+    decision = base / DECISION_JSON
+    try:
+        load_bound_manifest(in_dir, artifact.report)
+        manifest: Path | None = base / EXECUTION_MANIFEST_JSON
+    except UnboundManifestError:
+        manifest = None
+    compared = options.baseline is not None
+    return GateContext(
+        decision=decision if decision.is_file() else None,
+        baseline=report_json_path(options.baseline) if options.baseline is not None else None,
+        protocol=_protocol_read(options.baseline, options.protocol),
+        regression_tolerance=options.regression_tolerance if compared else None,
+        manifest=manifest,
+    )
+
+
+def _report_spdx(
+    in_dir: Path,
+    artifact: ReportArtifact,
+    out: Path | None,
+    *,
+    supplier: str | None,
+    release_time: str | None,
+) -> None:
     """``report --format spdx-ai``: the evaluated policy as an SPDX 3.0.1 document.
 
     Dated from the execution manifest that binds the report, so a run without one is refused.
     """
-    from provael.spdx_ai import to_spdx_ai_json, write_spdx_ai
+    from provael.spdx_ai import Statements, to_spdx_ai_json, write_spdx_ai
     from provael.test_report import UnboundManifestError, load_bound_manifest
 
     try:
         manifest = load_bound_manifest(in_dir, artifact.report)
+        # Built once before anything is written, so a refused statement writes nothing.
+        text = to_spdx_ai_json(
+            artifact, manifest, Statements(supplier=supplier, release_time=release_time)
+        )
     except UnboundManifestError as exc:
         _fail(str(exc))
         return
+    except ValueError as exc:
+        _fail(f"--supplier/--release-time: {exc}")
+        return
     if out is not None:
         emit({"format": ReportFormat.spdx_ai.value, "written": [out]})
-        write_spdx_ai(artifact, manifest, out)
-        _out.print(f"Wrote [cyan]{escape(str(out))}[/cyan]  (SPDX 3.0.1, AI profile AIPackage)")
+        write_spdx_ai(text, out)
+        _out.print(f"Wrote [cyan]{escape(str(out))}[/cyan]  (SPDX 3.0.1, one ai_AIPackage)")
         return
-    emit_artifact(to_spdx_ai_json(artifact, manifest))
+    emit_artifact(text)
 
 
 @app.command()
@@ -712,6 +783,22 @@ def export(
             "model's developer.",
         ),
     ] = None,
+    model_id: Annotated[
+        str | None,
+        typer.Option(
+            "--model-id",
+            help="every-eval-ever only: the id to file the record under (model_info.id), for a "
+            "checkpoint the run did not resolve on the Hub. Refused for one it resolved.",
+        ),
+    ] = None,
+    model_availability: Annotated[
+        ModelAvailability | None,
+        typer.Option(
+            "--model-availability",
+            help="every-eval-ever only: whether the exact weights can be downloaded. The run "
+            "cannot tell, so without this the record says unknown.",
+        ),
+    ] = None,
 ) -> None:
     """Export a run into an external format: an AVID record, Hugging Face Community Evals entries
     (`.eval_results/*.yaml`, one per measured arm), a LeRobotDataset v3.0 of the run's episodes,
@@ -727,8 +814,12 @@ def export(
     (docs/mcap.md). An Inspect log describes the Provael run, one sample per episode; `inspect eval`
     did not produce it (docs/inspect.md).
     """
-    if fmt is not ExportFormat.every_eval_ever and (organization or relationship):
-        _fail("--organization and --evaluator-relationship are --format every-eval-ever options")
+    statements = _EeeStatements(organization, relationship, model_id, model_availability)
+    if fmt is not ExportFormat.every_eval_ever and statements.any_given:
+        _fail(
+            "--organization, --evaluator-relationship, --model-id and --model-availability are "
+            "--format every-eval-ever options"
+        )
         return
     if fmt is ExportFormat.lerobot_dataset:
         _export_lerobot_dataset(in_dir, out, fps=fps, hf_only=bool(dataset or source_url))
@@ -746,7 +837,7 @@ def export(
         if dataset or source_url:
             _fail("--dataset and --source-url are --format hf-eval options")
             return
-        _export_every_eval_ever(in_dir, out, organization, relationship)
+        _export_every_eval_ever(in_dir, out, statements)
         return
     try:
         loaded = load_report(in_dir)
@@ -781,16 +872,28 @@ def export(
         emit_artifact(to_avid_json(loaded))
 
 
-def _export_every_eval_ever(
-    in_dir: Path,
-    out: Path | None,
-    organization: str | None,
-    relationship: EvaluatorRelationship | None,
-) -> None:
+@dataclass(frozen=True)
+class _EeeStatements:
+    """What the publisher of an Every Eval Ever record states, because the run does not hold it."""
+
+    organization: str | None
+    relationship: EvaluatorRelationship | None
+    model_id: str | None
+    availability: ModelAvailability | None
+
+    @property
+    def any_given(self) -> bool:
+        return any(v is not None for v in (
+            self.organization, self.relationship, self.model_id, self.availability,
+        ))
+
+
+def _export_every_eval_ever(in_dir: Path, out: Path | None, statements: _EeeStatements) -> None:
     """``export --format every-eval-ever``: one EEE record, dated from the run's manifest."""
     from provael.every_eval_ever import to_every_eval_ever_json, write_every_eval_ever
     from provael.test_report import UnboundManifestError, load_bound_manifest
 
+    organization, relationship = statements.organization, statements.relationship
     if organization is None or not organization.strip() or relationship is None:
         _fail(
             "--format every-eval-ever needs --organization <the organization publishing the "
@@ -803,16 +906,21 @@ def _export_every_eval_ever(
         return
     try:
         manifest = load_bound_manifest(in_dir, artifact.report)
-    except UnboundManifestError as exc:
+        # Built once before anything is written, so a refused statement writes nothing.
+        text = to_every_eval_ever_json(
+            artifact, manifest, organization=organization, relationship=relationship,
+            model_id=statements.model_id,
+            model_availability=statements.availability or ModelAvailability.unknown,
+        )
+    except (UnboundManifestError, ValueError) as exc:
         _fail(str(exc))
         return
-    who = {"organization": organization, "relationship": relationship}
     if out is not None:
-        write_every_eval_ever(artifact, manifest, out, **who)
+        write_every_eval_ever(text, out)
         emit({"format": ExportFormat.every_eval_ever.value, "written": [out]})
         _out.print(f"Wrote [cyan]{escape(str(out))}[/cyan]  (Every Eval Ever record, schema 0.3.0)")
         return
-    emit_artifact(to_every_eval_ever_json(artifact, manifest, **who))
+    emit_artifact(text)
 
 
 def _export_lerobot_dataset(

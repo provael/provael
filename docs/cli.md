@@ -179,6 +179,8 @@ Print a run's summary, or emit it as SARIF, compliance, OSCAL, JUnit XML, HTML a
 | `--protocol` |  | no | Acceptance protocol (YAML/JSON) to decide the run against. Without it the run's own report.decision.json is used when present, else the run is rendered as not assessed. With --baseline, the protocol's critical attacks are gated on their own slices. With --format junit or in-toto-test-result, as `provael gate --protocol`: it names the critical attacks for --baseline, and the decision is the run's own report.decision.json. |
 | `--fail-on-regression` / `--no-fail-on-regression` | on | no | --format junit or in-toto-test-result only, as `provael gate`: whether a regression against --baseline fails the regression check or is reported as skipped (JUnit) or warned (in-toto). |
 | `--release-mode` | off | no | --format junit or in-toto-test-result only, as `provael gate --release-mode`: an 'incomplete' decision, or a run with no protocol, fails the release-decision check instead of being skipped. |
+| `--supplier` |  | no | --format spdx-ai only: who supplied the checkpoint, written as the package's suppliedBy (an SPDX Agent). The run does not record it. |
+| `--release-time` |  | no | --format spdx-ai only: when the checkpoint was released, an ISO-8601 time with a UTC offset, written as the package's releaseTime. The run does not record it. |
 | `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael gate`
@@ -226,6 +228,8 @@ Submitting the file — to AVID, as a pull request on the model's Hub repo, or t
 | `--fps` |  | no | lerobot-dataset and mcap only: steps per second, for a report that records no control rate (deployed_policy.control_rate_hz). Refused when it contradicts a recorded one. Range: `x>=1`. |
 | `--organization` |  | no | every-eval-ever only (required): the organization publishing the record, its source_metadata.source_organization_name. |
 | `--evaluator-relationship` |  | no | every-eval-ever only (required): who ran the evaluation, relative to the model's developer. One of: `first_party`, `third_party`, `collaborative`, `other`. |
+| `--model-id` |  | no | every-eval-ever only: the id to file the record under (model_info.id), for a checkpoint the run did not resolve on the Hub. Refused for one it resolved. |
+| `--model-availability` |  | no | every-eval-ever only: whether the exact weights can be downloaded. The run cannot tell, so without this the record says unknown. One of: `open_weights`, `closed_weights`, `unknown`. |
 | `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael compose-video`

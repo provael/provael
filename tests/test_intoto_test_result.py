@@ -8,7 +8,9 @@ Two things are held here. First, THE RESULT IS THE GATE'S: every case of `tests/
 gate's own messages. Second, A READER ACCEPTS IT: every Statement is parsed by the in-toto
 project's own Python bindings (`in-toto-attestation`, the dev group) and passes their
 `Statement.validate`, and its predicate parses as their Test Result message, with the two
-Provael extension fields the only fields that message does not know.
+Provael extension fields the only fields that message does not know. The bindings accept a
+ResourceDescriptor with only a `name`, which the spec does not (one of `uri`, `digest` or
+`content` is a MUST), so that rule is held here on every descriptor in every Statement.
 """
 
 from __future__ import annotations
@@ -78,8 +80,22 @@ def _report(args: list[str]) -> Any:
     return json.loads(result.stdout)
 
 
+def _assert_descriptors_name_a_resource(statement: dict[str, Any]) -> None:
+    """``resource_descriptor.md`` (v1.2.0), Fields: a ResourceDescriptor MUST specify at least one
+    of ``uri``, ``digest`` or ``content``. Neither binding checks it, so this does, on every
+    subject and every configuration entry; and every annotation key is Provael-namespaced."""
+    descriptors = [*statement["subject"], *statement["predicate"]["configuration"]]
+    for descriptor in descriptors:
+        assert {"uri", "digest", "content"} & set(descriptor), descriptor
+        assert all(key.startswith("provael") for key in descriptor.get("annotations", {}))
+        if "content" in descriptor and "digest" in descriptor:
+            blob = base64.b64decode(descriptor["content"])
+            assert hashlib.sha256(blob).hexdigest() == descriptor["digest"]["sha256"]
+
+
 def _assert_read_by_in_toto(statement: dict[str, Any]) -> None:
     """Parsed and validated by in-toto's own bindings; only Provael's extensions are unknown."""
+    _assert_descriptors_name_a_resource(statement)
     parsed = json_format.Parse(json.dumps(statement), statement_pb2.Statement())
     Statement.copy_from_pb(parsed).validate()
     assert parsed.type == STATEMENT_TYPE
@@ -184,6 +200,22 @@ def test_report_intoto_fails_exactly_when_provael_gate_fails(
     _assert_read_by_in_toto(statement)
 
 
+def _options(configuration: list[dict[str, Any]]) -> dict[str, Any]:
+    """The gate's options, decoded from the first configuration entry's ``content``."""
+    first = configuration[0]
+    assert first["name"] == "provael-gate-options.json"
+    assert first["mediaType"] == "application/json"
+    blob = base64.b64decode(first["content"])
+    options: dict[str, Any] = json.loads(blob)
+    assert blob == json.dumps(options, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    assert first["annotations"]["provaelGateOptions"] == options
+    return options
+
+
+def _roles(configuration: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    return {c["annotations"]["provaelRole"]: c for c in configuration[1:]}
+
+
 def test_the_configuration_names_what_the_gate_read(runs: dict[str, Path], tmp_path: Path) -> None:
     protocol = _protocol(tmp_path, 0.0)
     statement = _report([
@@ -191,14 +223,16 @@ def test_the_configuration_names_what_the_gate_read(runs: dict[str, Path], tmp_p
         "--protocol", str(protocol), "--release-mode", "--regression-tolerance", "0.2",
     ])
     config = statement["predicate"]["configuration"]
-    options = config[0]["annotations"]
+    options = _options(config)
     assert options["releaseMode"] is True and options["regressionTolerance"] == 0.2
-    roles = {c["annotations"]["role"]: c for c in config[1:]}
+    roles = _roles(config)
+    critical = "acceptance protocol (critical attacks for the regression check)"
+    manifest = "execution manifest that binds report.json"
     assert set(roles) == {
-        "release decision the gate read", "baseline report.json", "acceptance protocol",
+        "release decision the gate read", "baseline report.json", critical, manifest,
     }
-    assert roles["acceptance protocol"] == {
-        "annotations": {"role": "acceptance protocol"},
+    assert roles[critical] == {
+        "annotations": {"provaelRole": critical},
         "digest": {"sha256": hashlib.sha256(protocol.read_bytes()).hexdigest()},
         "name": protocol.name,
     }
@@ -209,13 +243,54 @@ def test_the_configuration_names_what_the_gate_read(runs: dict[str, Path], tmp_p
     assert roles["baseline report.json"]["digest"]["sha256"] == ReportArtifact.read(
         runs["plain"]
     ).sha256
+    assert roles[manifest]["digest"]["sha256"] == hashlib.sha256(
+        (runs["protocol-fail"] / "execution-manifest.json").read_bytes()
+    ).hexdigest()
+    _assert_read_by_in_toto(statement)
     # Without a baseline, no tolerance is recorded: it was never applied.
     plain = _report(["--in", str(runs["plain"])])["predicate"]["configuration"]
-    assert "regressionTolerance" not in plain[0]["annotations"]
-    assert len(plain) == 1  # the plain run has no decision sidecar, protocol or baseline
+    assert "regressionTolerance" not in _options(plain)
+    assert set(_roles(plain)) == {manifest}  # no decision sidecar, protocol or baseline
 
 
-def test_the_subject_is_the_report_and_the_checkpoint_when_its_digest_is_recorded(
+def test_a_run_whose_manifest_does_not_bind_it_lists_no_manifest(
+    runs: dict[str, Path], tmp_path: Path
+) -> None:
+    copy_dir = tmp_path / "unbound"
+    shutil.copytree(runs["plain"], copy_dir)
+    (copy_dir / "execution-manifest.json").unlink()
+    config = _report(["--in", str(copy_dir)])["predicate"]["configuration"]
+    assert _roles(config) == {}
+
+
+@pytest.mark.parametrize("exists", [True, False], ids=["protocol-exists", "protocol-missing"])
+@pytest.mark.parametrize("compared", [False, True], ids=["no-baseline", "baseline"])
+def test_the_protocol_is_listed_exactly_when_the_gate_reads_it(
+    runs: dict[str, Path], tmp_path: Path, exists: bool, compared: bool
+) -> None:
+    """The gate opens ``--protocol`` only for a baseline's critical attacks: without a baseline a
+    protocol, even a missing one, changes nothing, and the Statement neither lists it nor fails on
+    it; with one, a missing protocol is bad input to both (exit 2)."""
+    protocol = _protocol(tmp_path, 1.0) if exists else tmp_path / "no-such-protocol.yaml"
+    args = ["--in", str(runs["protocol-pass"]), "--protocol", str(protocol)]
+    if compared:
+        args += ["--baseline", str(runs["plain"])]
+    gate = CliRunner().invoke(app, ["gate", *args, "--json"])
+    report = CliRunner().invoke(app, ["report", *args, "--format", "in-toto-test-result"])
+    if not exists and compared:
+        assert gate.exit_code == report.exit_code == 2, (gate.output, report.output)
+        assert "no acceptance protocol" in report.output
+        return
+    assert gate.exit_code in (0, 1), gate.output
+    assert report.exit_code == 0, report.output
+    statement = json.loads(report.stdout)
+    assert (statement["predicate"]["result"] == "FAILED") is (gate.exit_code == 1)
+    listed = [r for r in _roles(statement["predicate"]["configuration"]) if "protocol" in r]
+    assert bool(listed) is (exists and compared)
+    _assert_read_by_in_toto(statement)
+
+
+def test_the_subject_is_the_report_and_the_weight_file_when_its_digest_is_recorded(
     runs: dict[str, Path],
 ) -> None:
     stub = _report(["--in", str(runs["plain"])])
@@ -223,14 +298,20 @@ def test_the_subject_is_the_report_and_the_checkpoint_when_its_digest_is_recorde
     assert stub["subject"][0]["digest"]["sha256"] == ReportArtifact.read(runs["plain"]).sha256
     assert "checkpointNotASubject" in stub["predicate"]["provaelRun"]
     real = _report(["--in", str(REAL_RUN)])
-    report_subject, checkpoint = real["subject"]
+    report_subject, weights = real["subject"]
     assert report_subject["digest"]["sha256"] == ReportArtifact.read(REAL_RUN).sha256
     deployed = ReportArtifact.read(REAL_RUN).report.deployed_policy
-    assert deployed is not None
-    assert checkpoint["name"] == deployed.checkpoint
-    assert checkpoint["digest"]["sha256"] == deployed.weights_digest
-    assert checkpoint["annotations"]["checkpointRevision"] == deployed.checkpoint_revision
-    assert "not the whole checkpoint" in checkpoint["annotations"]["digestCovers"]
+    assert deployed is not None and deployed.checkpoint_revision is not None
+    # A digest names one immutable artifact: the subject is the file it covers, not the repo.
+    assert weights["name"] == f"{deployed.checkpoint}/model.safetensors"
+    assert weights["digest"]["sha256"] == deployed.weights_digest
+    assert weights["downloadLocation"] == (
+        f"https://huggingface.co/{deployed.checkpoint}/resolve/"
+        f"{deployed.checkpoint_revision}/model.safetensors"
+    )
+    assert weights["annotations"]["provaelCheckpointRevision"] == deployed.checkpoint_revision
+    assert "not the whole checkpoint" in weights["annotations"]["provaelDigestCovers"]
+    assert real["predicate"]["provaelRun"]["checkpoint"] == deployed.checkpoint
     assert "checkpointNotASubject" not in real["predicate"]["provaelRun"]
     _assert_read_by_in_toto(real)
 
