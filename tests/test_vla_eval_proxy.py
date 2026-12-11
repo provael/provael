@@ -262,10 +262,19 @@ def events(out: Path, name: str | None = None) -> list[dict[str, Any]]:
 
 
 def settle(out: Path, name: str, count: int = 1) -> list[dict[str, Any]]:
-    """Wait for the proxy's thread to log ``count`` events named ``name``."""
+    """Wait for the proxy's thread to log ``count`` events named ``name``.
+
+    The proxy's thread writes while this polls, so a read can land between a line's first bytes
+    and its newline; that half-written line is not an error, only a reason to read again. CI's
+    Python 3.12 job failed on exactly that once (11 December 2026, a line cut at char 158).
+    """
     deadline = time.monotonic() + 5
     while time.monotonic() < deadline:
-        found = events(out, name)
+        try:
+            found = events(out, name)
+        except json.JSONDecodeError:
+            time.sleep(0.01)
+            continue
         if len(found) >= count:
             return found
         time.sleep(0.01)
