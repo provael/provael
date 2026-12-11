@@ -107,6 +107,16 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   predicate and a real-arm run. Proof 1 delivered the predicate on 8 December 2026, and proof 2 now
   waits for the arm to be funded rather than for work, so its date gave this list no end.
 
+- **The CLI snapshot records every option's default.** `scripts/gen_cli_surface.py` recorded a
+  default that is a plain value and dropped any other kind without a trace. It now records every
+  one: a callable as `<computed when the command runs>` (never called, since it may read the
+  environment), an absolute path as `<absolute path>`, a relative path with forward slashes on
+  every platform, and any other object by its type name, never its `repr`. No default today is of
+  those kinds, so `tests/fixtures/cli-surface.json` moves only in its note and `docs/cli.md` not at
+  all. `tests/test_cli_surface.py` now reads the live CLI and fails if any option's default is
+  missing from the snapshot. Why: a changed default must show as a surface diff (support policy,
+  rule 5).
+
 - **The `[lerobot]` and `[hardware]` extras pin lerobot 0.7.0, on main and not yet in a release.**
   lerobot 0.7.0 (5 November 2026) moved LIBERO into `lerobot.sim.integrations` and checks a
   checkpoint against the env with `validate_checkpoint`. The LIBERO suite builds its env through
