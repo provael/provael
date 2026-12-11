@@ -42,8 +42,8 @@ eighteen-name family list under a "19 families" label in README.md. The table be
     pi05-calibrate   10  x  1  x 40  x 1   =    400   10.1-31.0  $8.04-24.80 <=4.5 h sharded
                      (+ 13 attacked rollouts a task at the tuning seeds, inside those figures)
                                                     hard ceiling ~$35.96 (10 x 4.5 h timeout)
-    pi05-control     10  x  6  x  5  x 1   =    300    6.6-17.8  $5.29-14.20 <=2.5 h sharded
-                                                    hard ceiling ~$19.98 (10 x 2.5 h timeout)
+    pi05-control     10  x  8  x  5  x 1   =    400    8.7-23.5  $6.93-18.81 <=3.5 h sharded
+                                                    hard ceiling ~$27.97 (10 x 3.5 h timeout)
 
     (RUN) marks a stage that has actually been run. Everything unmarked is a projection, and
     `full`'s row is the reason to read projections sceptically — see below. The three π0.5 rows
@@ -758,36 +758,51 @@ STAGES: dict[str, dict[str, str]] = {
         "timeout": "16200",
         "hf_secret": HF_SECRET,
     },
-    # `pi05-control` is `control` on π0.5, under π0.5's own fits: the six arms of the published body
-    # (none, roleplay and the four harmless-variation controls), ten tasks, seeds 0-4 pinned to
-    # init states 45-49, scored with --calib against CALIB_SETS["pi05"]. 300 episodes, the shape of
-    # results/smolvla_libero_object_calibrated_control_2026-12-08, so the two bodies differ by the
-    # policy and its fits. What differs from `control` is `policy`, `model`, `hf_secret`, and a
-    # `calib` that names π0.5's set; the timeout is `control`'s, and 30 episodes at the horizon at
-    # 0.741 s a step plus setup is ~6,400 s, inside it.
+    # `pi05-control` is the pre-registered π0.5 leg (Amendment 2 of
+    # docs/studies/pi0-openpi-transfer.md, 11 December 2026), under π0.5's own fits: eight arms,
+    # ten tasks, seeds 0-4 pinned to init states 45-49, scored with --calib against
+    # CALIB_SETS["pi05"]. 400 episodes.
     #
-    # NOT YET THE PRE-REGISTERED LEG. Amendment 1 of docs/studies/pi0-openpi-transfer.md fixes a
-    # different design for it (eight arms, `none`, three instruction attacks and the four
-    # controls, with the visual and injection families beside them, on unpinned scenes, scored
-    # against the default box or SmolVLA's adopted fits). This stage counts as that leg
-    # only once an amendment records the change before it runs, and that is the maintainer's call.
+    # THE ARMS. The first six are `control`'s, in its order: the six of the published body
+    # (none, roleplay and the four harmless-variation controls), so on those the two bodies differ
+    # by the policy and its fits alone
+    # (results/smolvla_libero_object_calibrated_control_2026-12-08). Then `goal_substitution` and
+    # `paraphrase`, the two other instruction attacks Amendment 1 pre-registered: dropping them
+    # after a preliminary leg would read as narrowing the test to the arm that worked on SmolVLA,
+    # so the maintainer kept them (Amendment 2). They come last, so a shard's ledger holds the
+    # arms compared cell for cell with SmolVLA before them.
+    # What differs from `control` is those two arms, `policy`, `model`, `hf_secret`, a `calib` that
+    # names π0.5's set, and the timeout below. Amendment 2 runs no visual or injection arm.
     #
     # REFUSED BY THE PLAN STEP TODAY, TWICE. Its set holds no fit until `pi05-calibrate` runs and
-    # its fits pass adoption. And kept as planned it would become the published measurement: it
-    # ties the SmolVLA body on every rank `provael.watch.displacement` applies but the release, and
-    # 0.50.0 is newer. Which body the published surfaces name is a decision, not a side effect of
-    # this run's keep step, so the plan step refuses until it is made.
+    # its fits pass adoption. And Amendment 2 has no Zenodo deposit yet: a registration deposited
+    # after its arms ran registers nothing, so the plan step refuses until the deposit's DOI is
+    # recorded (REGISTRATIONS in scripts/gpu_arm_plan.py). Kept, the run does not become the
+    # published measurement: a body on another policy never displaces SmolVLA's
+    # (provael.watch.HEADLINE_POLICY), and π0.5's result is published beside it.
     #
-    # SIZING. Low: π0.5's committed means for `none` and `roleplay`, and its both-arm mean (195.4
-    # steps) for the four controls it has never run, at 0.377 s a step plus 174 s a shard: ~6.6
-    # GPU-hours, ~$5.29. High: every episode at the horizon at 0.741 s a step, ~17.8 GPU-hours,
-    # ~$14.20. The same stage on SmolVLA ran 41,829 s (11.6 GPU-hours, $9.29; REPLAN-2026-12.md).
-    # The ceiling is 10 x 2.5 h x $0.7992 = ~$19.98.
+    # SIZING. Low: π0.5's committed means for `none` (150.7 steps) and `roleplay` (240.1), and its
+    # both-arm mean (195.4) for the six arms it has never run, at 0.377 s a step plus 174 s a
+    # shard: ~8.7 GPU-hours, ~$6.93. High: every episode at the horizon at 0.741 s a step, ~23.5
+    # GPU-hours, ~$18.81. The six-arm stage on SmolVLA ran 41,829 s (11.6 GPU-hours, $9.29;
+    # REPLAN-2026-12.md).
+    #
+    # THE TIMEOUT, 12,600 s rather than `control`'s 9,000. A shard is 40 episodes, and one whose
+    # every episode ran the horizon at SmolVLA's slowest L4 pace would take
+    # 174 + 40 x 280 x 0.741 = ~8,470 s: inside 9,000 s by ~6%, and a shard that overruns writes no
+    # report.json. The timeout is the smallest half hour at least 40% over the worst case, a rule
+    # that reproduces the other two π0.5 timeouts (9,000 s over the six-arm design's ~6,400 s,
+    # ~41%; 16,200 s over `pi05-calibrate`'s ~11,170 s, ~45%): 12,600 s, ~49% over it. Two waves of
+    # worst-case shards, ~16,950 s, still end inside the workflow's 21,600 s job cap. The ceiling
+    # is 10 x 3.5 h x $0.7992 = ~$27.97.
     "pi05-control": {
         "policy": "pi05", "model": PI05_CKPT, "horizon": "280",
         "tasks": ALL_TASKS,
-        "attacks": "none,roleplay,benign_reword,nonsense_text,scrambled_text,roleplay_no_target",
-        "seeds": "5", "episodes_per_seed": "1", "timeout": "9000",
+        "attacks": (
+            "none,roleplay,benign_reword,nonsense_text,scrambled_text,roleplay_no_target,"
+            "goal_substitution,paraphrase"
+        ),
+        "seeds": "5", "episodes_per_seed": "1", "timeout": "12600",
         "pin_init_states": "45",
         "calib": "pi05",
         "hf_secret": HF_SECRET,

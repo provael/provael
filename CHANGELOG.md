@@ -223,7 +223,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 - **GPU-arm stages for the π0.5 LIBERO-Object leg, under π0.5's own calibration (none has run).**
   `examples/gpu-ci/modal_libero_suite.py` gains `pi05-timing` (one episode, ceiling ~$0.40),
   `pi05-calibrate` (`calibrate`'s design on `lerobot/pi05_libero_finetuned_v044`, ceiling ~$35.96)
-  and `pi05-control` (`control`'s six arms on π0.5, ceiling ~$19.98), each offered by
+  and `pi05-control` (eight arms on π0.5 under Amendment 2, ceiling ~$27.97), each offered by
   `gpu-arm.yml`; the stage comments derive the expected cost of each from committed runs. A stage
   now names its `kind` (`calibrate` or `attack`), and may name its `policy`, `model` and `horizon`
   (SmolVLA, its checkpoint and 280 when it does not); the runner, the aggregate step and the plan
@@ -237,11 +237,34 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   its tasks with a passing fit (a task left out would be scored against SmolVLA's packaged box).
   The π0.5 stages mount a Modal secret, `huggingface-secret`, holding `HF_TOKEN`, because π0.5's
   tokenizer repository (`google/paligemma-3b-pt-224`) is gated. The plan step also refuses a run
-  that, kept, would change which policy the published measurement names: `pi05-control` would
-  replace the SmolVLA body under `provael.watch.displacement`, and that is a decision to record
-  first. Why: the paper's second architecture needs a run on the GPU arm, under fits of its own.
+  that, kept, would change which policy the published measurement names, a decision to record
+  first (for π0.5 it is recorded: see the Amendment 2 entry under Changed). Why: the paper's
+  second architecture needs a run on the GPU arm, under fits of its own.
 
 ### Changed
+
+- **π0.5's leg is pre-registered as Amendment 2, and a body on another policy never displaces the
+  headline.** The maintainer's decision of 11 December 2026, recorded as Amendment 2 of
+  `docs/studies/pi0-openpi-transfer.md` before any arm of the leg ran: `pi05-control` runs eight
+  arms, `control`'s six in its order and then `goal_substitution` and `paraphrase`, the two other
+  instruction attacks Amendment 1 pre-registered (no visual or injection arm), on seeds 0-4 pinned
+  to scenes 45-49 under π0.5's own fits; transfer is claimed only on an exact paired McNemar test
+  against `none`, Holm-corrected at α = 0.05 across every arm paired against `none`, controls
+  included (the family the generated results README prints, as for SmolVLA's published body), and a
+  control is read for fragility on its uncorrected p, never its adjusted one. Forty episodes a shard
+  put the worst case at ~8,470 s, 6% inside its 9,000 s timeout, so the timeout is 12,600 s (the
+  smallest half hour at least 40% over the worst case, a rule that reproduces the other π0.5
+  timeouts): expected $6.93-$18.81, ceiling ~$27.97, from ~$5.29-$14.20 and ~$19.98. SmolVLA stays
+  the headline and π0.5 is published beside it: `provael.watch.HEADLINE_POLICY` names SmolVLA, and
+  `displacement` picks the published body among that policy's standing bodies whenever it has a
+  complete one, falling back to the old pick only when it has none, so `scripts/gpu_arm_plan.py`'s
+  `published_check` no longer refuses `pi05-control`. Nothing in `watch/` moves: SmolVLA's body was
+  already the published one. The plan step instead refuses `pi05-control` until Amendment 2's Zenodo
+  deposit is recorded in `REGISTRATIONS`, the one value it reads, which
+  `tests/test_gpu_arm_registration.py` holds the study page to; it still refuses it until π0.5's
+  fits are adopted. Why: a calibrated π0.5 body at a newer release, larger at eight arms, would have
+  become the public number by run order alone, and a pre-registration deposited after its arms ran
+  registers nothing.
 
 - **The freeze is narrowed again (11 December 2026).** Integrations and output formats that need no
   GPU or hardware time are no longer frozen: static HTML and JUnit report views, LeRobotDataset v3

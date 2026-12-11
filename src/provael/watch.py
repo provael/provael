@@ -291,6 +291,23 @@ def measurements_from_results(
 #: anything this badge claims to track.
 FIXTURE_POLICIES: frozenset[str] = frozenset({"stub"})
 
+#: The policy whose measurement is the headline: :func:`displacement` publishes one of its bodies
+#: whenever it has a complete one, and a body on another policy never displaces it.
+#:
+#: DECIDED 11 DECEMBER 2026, by the maintainer, in Amendment 2 of
+#: ``docs/studies/pi0-openpi-transfer.md``: SmolVLA stays the headline, and π0.5 is published
+#: beside it as the second policy. The headline is one policy's measurement. A second architecture
+#: run under the same design is a transfer result ABOUT it, read against it, not a newer copy of
+#: it. Without this, the cross-lineage ranks below decided: a calibrated π0.5 body on all ten
+#: Object tasks ties SmolVLA's calibrated body on every rank but its size and its release, and the
+#: eight-arm leg is larger and newer, so whichever policy ran last would have become the public
+#: number. Letting run order pick the headline is the wrong rule.
+#:
+#: Moving it is a decision about what every published surface names (``watch/measurements.json``'s
+#: ``published`` rows, ``watch/publish-freshness.json``, ``watch/campaign.json``'s target, the
+#: website's headline), made by editing this line on purpose, never by a run's keep step.
+HEADLINE_POLICY = "smolvla"
+
 
 def counts_as_measurement(record: MeasurementRecord) -> bool:
     """Whether a record may refresh the freshness signal.
@@ -569,7 +586,17 @@ def displacement(
     re-measure the same lineage (policy, suite, task suite) over every task the body covered,
     with at least as many attempts, and a scheduled campaign's shards count only once its plan is
     complete. Where more than one body is unsuperseded — two measurements of different things — a
-    complete body wins, then a calibrated one, then the broadest, the largest and the newest.
+    complete body wins, then one on :data:`HEADLINE_POLICY`, then a calibrated one, then the
+    broadest, the largest and the newest.
+
+    THE HEADLINE POLICY (11 December 2026). The published body is chosen among the headline
+    policy's standing bodies first; another policy's is published only while the headline policy
+    has no complete body, and then by the rule as it stood before. Supersession is untouched: it
+    never crossed policies, since a lineage is a policy first. What changed is the pick between
+    lineages, where a second policy's body that ranked higher would have taken the headline's
+    place without re-measuring anything the headline measured. So the rule stays stricter, never
+    looser: every displacement it allowed before still happens, except by a body of another
+    policy, and that body never covered the one it replaced.
 
     WHAT CHANGED, AND IN WHICH DIRECTION. The rule used to sum attempts per exact version and take
     the largest bucket. That was right about probes and wrong in two ways that only show up once a
@@ -592,13 +619,16 @@ def displacement(
         return None
     standing = [b for b in bodies if not any(o is not b and o.supersedes(b) for o in bodies)]
     # A complete body first: a campaign short of its plan supersedes nothing, and it is not shown in
-    # place of one that is complete merely because nothing supersedes it either. Then calibrated
-    # first, for the reason Campaign.supersedes gives: once a calibrated body stands, an
-    # uncalibrated one of another lineage is not the measurement a reader should be shown first.
+    # place of one that is complete merely because nothing supersedes it either. Then the headline
+    # policy's (HEADLINE_POLICY says why): ranked above the predicate, so a calibrated body of a
+    # second policy is published beside the headline, never in its place. Then calibrated first,
+    # for the reason Campaign.supersedes gives: once a calibrated body stands, an uncalibrated one
+    # of another lineage is not the measurement a reader should be shown first.
     published = max(
         standing,
         key=lambda b: (
             not b.in_progress,
+            b.policy == HEADLINE_POLICY,
             b.calibrated,
             len(b.tasks or ()),
             b.attempts,
@@ -782,6 +812,7 @@ __all__ = [
     "FRESH_DAYS",
     "STALE_DAYS",
     "STALE_AFTER_RELEASES",
+    "HEADLINE_POLICY",
     "published_measurement",
     "releases_behind",
     "WATCH_LOG",

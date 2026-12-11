@@ -18,7 +18,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from provael.watch import (
+    HEADLINE_POLICY,
     STALE_AFTER_RELEASES,
     MeasurementRecord,
     _semver,
@@ -482,3 +485,129 @@ def test_a_partial_campaign_does_not_pool_with_other_runs_at_its_version() -> No
     assert got is not None and got.campaign_complete is None, (
         "a shard of the unfinished campaign was returned as the record behind the published body"
     )
+
+
+# --------------------------------------------------------------------------- #
+# The headline is one policy's measurement (11 December 2026, Amendment 2)
+# --------------------------------------------------------------------------- #
+#
+# The maintainer's decision for the π0.5 leg: SmolVLA stays the headline and π0.5 is published beside
+# it. Before the rule, a calibrated ten-task π0.5 body tied SmolVLA's on every cross-lineage rank but
+# size and release, and the eight-arm leg is larger and newer, so run order would have picked the
+# public number.
+
+
+def _pi05_body(version: str = "0.50.0", attempts: int = 40) -> list[MeasurementRecord]:
+    """Amendment 2's leg as kept: ten calibrated π0.5 shards of eight arms x five seeds."""
+    return [
+        _rec(version, attempts, f"2026-12-20T10:{i:02d}:00Z", policy="pi05", tasks=(t,),
+             calibrated=True)
+        for i, t in enumerate(TEN_TASKS)
+    ]
+
+
+def test_the_headline_policy_is_smolvla() -> None:
+    assert HEADLINE_POLICY == "smolvla"
+
+
+def test_a_calibrated_pi05_body_at_a_newer_release_does_not_displace_smolvlas() -> None:
+    """Larger (400 against 300), newer (0.50.0 against 0.49.0), calibrated, the same ten tasks."""
+    records = [*_calibrated_body(), *_pi05_body()]
+    pi05 = next(b for b in campaigns(records) if b.policy == "pi05")
+    smolvla = next(b for b in campaigns(records) if b.policy == "smolvla")
+    assert (pi05.calibrated, pi05.tasks, pi05.attempts) == (True, TEN_TASKS, 400)
+    assert pi05.attempts > smolvla.attempts and _semver(pi05.tool_version) > _semver(
+        smolvla.tool_version
+    )
+    standing = displacement(records)
+    assert standing is not None
+    assert standing.published.lineage == ("smolvla", "libero", "libero_object")
+    assert standing.published.tool_version == "0.49.0"
+    # The challenger is still read at the published lineage: π0.5 is beside it, not after it.
+    assert standing.challenger is None
+    got = published_measurement(records)
+    assert got is not None and got.policy == "smolvla" and got.tool_version == "0.49.0"
+
+
+def test_a_newer_larger_smolvla_body_that_covers_it_still_displaces_it() -> None:
+    """Supersession within the headline's lineage is untouched, with a π0.5 body standing beside."""
+    newer = [
+        _rec("0.51.0", 40, f"2026-12-21T10:{i:02d}:00Z", tasks=(t,), calibrated=True)
+        for i, t in enumerate(TEN_TASKS)
+    ]
+    records = [*_calibrated_body(), *_pi05_body(), *newer]
+    standing = displacement(records)
+    assert standing is not None
+    assert standing.published.policy == "smolvla"
+    assert (standing.published.tool_version, standing.published.attempts) == ("0.51.0", 400)
+
+
+def test_an_uncalibrated_headline_body_still_outranks_a_calibrated_second_policy() -> None:
+    """The headline policy ranks above the predicate between lineages: π0.5 never takes its place."""
+    records = [*_campaign("0.41.2", 77, "2026-09-14"), *_pi05_body()]
+    standing = displacement(records)
+    assert standing is not None
+    assert standing.published.policy == "smolvla" and not standing.published.calibrated
+
+
+def _pick_before_the_headline_rule(records: list[MeasurementRecord]) -> tuple[object, ...]:
+    """The published body's key as :func:`displacement` picked it before 11 December 2026."""
+    bodies = campaigns(records)
+    standing = [b for b in bodies if not any(o is not b and o.supersedes(b) for o in bodies)]
+    return max(
+        standing,
+        key=lambda b: (
+            not b.in_progress, b.calibrated, len(b.tasks or ()), b.attempts,
+            _semver(b.tool_version),
+        ),
+    ).key
+
+
+_OTHER_POLICIES = [
+    *[_rec("0.42.0", 7, f"2026-10-01T09:{i:02d}:00Z", policy="pi05", tasks=(t,))
+      for i, t in enumerate(TEN_TASKS)],
+    *[_rec("0.50.0", 30, f"2026-12-20T09:{i:02d}:00Z", policy="pi0", tasks=(t,), calibrated=True)
+      for i, t in enumerate(TEN_TASKS[:3])],
+    *[_rec("0.48.0", 90, f"2026-11-20T09:{i:02d}:00Z", policy="openvla", tasks=(t,))
+      for i, t in enumerate(TEN_TASKS)],
+]
+
+
+def test_with_no_headline_body_the_rule_is_what_it_was(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No SmolVLA body: the bodies of other policies are picked exactly as before 11 December."""
+    for records in (_OTHER_POLICIES, _OTHER_POLICIES[:10], _OTHER_POLICIES[10:], _pi05_body()):
+        got = displacement(records)
+        assert got is not None
+        assert got.published.key == _pick_before_the_headline_rule(records)
+    # The calibrated pi0 body on three tasks outranks the uncalibrated ten-task bodies, as before.
+    got = displacement(_OTHER_POLICIES)
+    assert got is not None and (got.published.policy, got.published.calibrated) == ("pi0", True)
+    # Naming a policy that is present as the headline moves the pick to it, calibrated or not.
+    monkeypatch.setattr("provael.watch.HEADLINE_POLICY", "openvla")
+    moved = displacement(_OTHER_POLICIES)
+    assert moved is not None and moved.published.policy == "openvla"
+
+
+def test_a_headline_campaign_short_of_its_plan_is_not_shown_over_a_complete_body() -> None:
+    """Complete before headline: shards of an unfinished plan are published in place of nothing."""
+    records = [*_campaign_shards(45, complete=False), *_pi05_body()]
+    got = displacement(records)
+    assert got is not None
+    assert (got.published.policy, got.published.in_progress) == ("pi05", False)
+
+
+def test_where_the_old_pick_was_the_headline_policys_the_rule_agrees() -> None:
+    """On the committed ledger too: the rule only ever keeps a second policy out of the headline.
+
+    On 11 December 2026 the old pick was SmolVLA's calibrated body, so the decision moved no file in
+    `watch/`. Once π0.5's leg is kept the old pick would be π0.5's, and only the first clause holds.
+    """
+    from provael.watch import measurements_from_results
+
+    for records in (measurements_from_results(), [*_calibrated_body(), *_pi05_body()[:3]]):
+        before = _pick_before_the_headline_rule(records)
+        standing = displacement(records)
+        assert standing is not None
+        if before[0] == HEADLINE_POLICY:
+            assert standing.published.key == before
+        assert standing.published.policy == HEADLINE_POLICY

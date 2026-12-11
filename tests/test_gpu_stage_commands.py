@@ -246,6 +246,9 @@ def test_the_golden_names_every_stage_but_the_pi05_ones() -> None:
 
 PI05 = ("pi05-timing", "pi05-calibrate", "pi05-control")
 SIX_ARMS = "none,roleplay,benign_reword,nonsense_text,scrambled_text,roleplay_no_target"
+#: Amendment 2 of docs/studies/pi0-openpi-transfer.md (11 December 2026): `control`'s six arms, in
+#: its order, then the two other instruction attacks Amendment 1 pre-registered.
+EIGHT_ARMS = f"{SIX_ARMS},goal_substitution,paraphrase"
 
 
 def _flag(argv: list[str], flag: str) -> str | None:
@@ -304,14 +307,16 @@ def test_pi05_calibrate_is_a_calibration_by_its_kind_not_its_name() -> None:
     assert "attacked_rollouts=13 (paired, at the tuning seeds)" in printed
 
 
-def test_pi05_control_is_control_on_pi05_under_its_own_fits() -> None:
+def test_pi05_control_is_control_on_pi05_under_its_own_fits_with_two_more_arms() -> None:
+    """`control`'s arms first, in its order, so those six pair cell for cell with SmolVLA's body."""
     runs = run_stages(EXAMPLE, ["control", "pi05-control"])
     (smolvla, _), (pi05, _) = runs["control"], runs["pi05-control"]
     assert len(pi05) == 10
     for theirs, ours in zip(smolvla, pi05, strict=True):
         assert _flag(ours["argv"], "--policy") == "pi05"
         assert _flag(ours["argv"], "--model") == "lerobot/pi05_libero_finetuned_v044"
-        assert _flag(ours["argv"], "--attacks") == SIX_ARMS == _flag(theirs["argv"], "--attacks")
+        assert _flag(theirs["argv"], "--attacks") == SIX_ARMS
+        assert _flag(ours["argv"], "--attacks") == EIGHT_ARMS
         for flag in ("--tasks", "--seeds", "--episodes-per-seed", "--horizon", "--seed",
                      "--pin-init-states"):
             assert _flag(ours["argv"], flag) == _flag(theirs["argv"], flag), flag
@@ -320,6 +325,34 @@ def test_pi05_control_is_control_on_pi05_under_its_own_fits() -> None:
         assert _flag(ours["argv"], "--calib") == "/calib-pi05"
         assert _flag(theirs["argv"], "--calib") == "/calib"
         assert ours["env"] == theirs["env"] == {"PROVAEL_REQUIRE_CALIBRATED": "1"}
+
+
+#: Container setup, from `timing` (`SETUP_SECONDS` in modal_provael_gpu.py), and SmolVLA's slowest L4
+#: shard's pace, 0.741 s a step (studies/scheduled_campaign/REPLAN-2026-12.md): the worst case every
+#: π0.5 stage comment sizes its timeout against, since π0.5 has never run on an L4.
+SETUP_S, SLOWEST_L4_S_PER_STEP = 174, 0.741
+
+
+@pytest.mark.parametrize("stage", ["pi05-timing", "pi05-control"])
+def test_a_pi05_attack_stage_keeps_its_margin_over_a_worst_case_shard(stage: str) -> None:
+    """The smallest half hour at least 40% over every episode at the horizon at the slowest pace.
+
+    WHY. Amendment 2 (11 December 2026) took `pi05-control` from six arms to eight, 40 episodes a
+    shard, ~8,470 s at the worst case: inside the 9,000 s it had by 6%, and an overrun writes
+    nothing. An arm added without its timeout would pass every other test here and lose whole
+    shards on the GPU; a timeout raised past the rule raises the ceiling for nothing.
+    """
+    from provael.attacks.registry import resolve_attacks
+
+    cfg = plan_module.stages()[stage]
+    episodes = (
+        len(resolve_attacks(cfg["attacks"].split(","))) * int(cfg["seeds"])
+        * int(cfg["episodes_per_seed"])
+    )
+    worst = SETUP_S + episodes * int(cfg["horizon"]) * SLOWEST_L4_S_PER_STEP
+    timeout = int(cfg["timeout"])
+    assert timeout % 1800 == 0, (stage, timeout)
+    assert timeout >= 1.4 * worst > timeout - 1800, (stage, timeout, round(worst))
 
 
 @pytest.mark.parametrize("stage", ["timing", "calibrate", "control", *PI05])
