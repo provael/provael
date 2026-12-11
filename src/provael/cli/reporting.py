@@ -530,8 +530,8 @@ def export(
         Path,
         typer.Option(
             "--in",
-            help="Directory containing report.json (lerobot-dataset and mcap also take a sharded "
-            "run's directory of per-task reports).",
+            help="Directory containing report.json (lerobot-dataset, mcap and inspect-eval also "
+            "take a sharded run's directory of per-task reports).",
         ),
     ],
     fmt: Annotated[
@@ -539,8 +539,9 @@ def export(
         typer.Option(
             "--format",
             help="'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML), "
-            "'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the \\[dataset] extra) or "
-            "'mcap' (one MCAP file of the run's steps; needs the \\[mcap] extra).",
+            "'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the \\[dataset] extra), "
+            "'mcap' (one MCAP file of the run's steps; needs the \\[mcap] extra) or "
+            "'inspect-eval' (an Inspect AI .eval log; needs the \\[inspect] extra).",
         ),
     ] = ExportFormat.avid,
     out: Annotated[
@@ -548,7 +549,7 @@ def export(
         typer.Option(
             "--out",
             help="Write here instead of stdout (lerobot-dataset: required, a new or empty "
-            "directory; mcap: required, a new file).",
+            "directory; mcap: required, a new file; inspect-eval: required, a .eval file).",
         ),
     ] = None,
     dataset: Annotated[
@@ -578,20 +579,24 @@ def export(
 ) -> None:
     """Export a run into an external format: an AVID record, Hugging Face Community Evals entries
     (`.eval_results/*.yaml`, one per measured arm), a LeRobotDataset v3.0 of the run's episodes, or
-    one MCAP file of the run's steps.
+    one MCAP file of the run's steps, or an Inspect AI `.eval` log of its episodes.
 
     Submitting the file — to AVID, or as a pull request on the model's Hub repo — is an external
     action; this only produces it. Nothing here emits a `verifyToken`: that badge is reserved for
-    HF Jobs runs with inspect-ai, which provael is not. A LeRobotDataset holds red-team rollouts,
+    HF Jobs runs with inspect-ai, and no export is one. A LeRobotDataset holds red-team rollouts,
     labelled by arm and role, never demonstrations, and only what the run recorded per step: no
     video (docs/lerobot-dataset.md). An MCAP file holds the same episodes as JSON messages on one
-    topic per arm, with no image and no state vector (docs/mcap.md).
+    topic per arm, with no image and no state vector (docs/mcap.md). An Inspect log describes the
+    Provael run, one sample per episode; `inspect eval` did not produce it (docs/inspect.md).
     """
     if fmt is ExportFormat.lerobot_dataset:
         _export_lerobot_dataset(in_dir, out, fps=fps, hf_only=bool(dataset or source_url))
         return
     if fmt is ExportFormat.mcap:
         _export_mcap(in_dir, out, fps=fps, hf_only=bool(dataset or source_url))
+        return
+    if fmt is ExportFormat.inspect_eval:
+        _export_inspect_eval(in_dir, out, refused=_inspect_refusal(fps, dataset, source_url))
         return
     if fps is not None:
         _fail("--fps is a --format lerobot-dataset option (and a --format mcap one)")
@@ -681,6 +686,43 @@ def _export_mcap(in_dir: Path, out: Path | None, *, fps: int | None, hf_only: bo
     _out.print(
         f"Wrote [cyan]{escape(str(out))}[/cyan]  (MCAP: {result.episodes} episodes, "
         f"{result.steps} steps at {result.rate_hz} steps/s{excluded})"
+    )
+
+
+def _inspect_refusal(fps: int | None, dataset: str | None, source_url: str | None) -> str | None:
+    """The option ``--format inspect-eval`` does not take, when one was passed."""
+    if fps is not None:
+        return "--fps is a --format lerobot-dataset option (and a --format mcap one)"
+    if dataset or source_url:
+        return "--dataset and --source-url are --format hf-eval options"
+    return None
+
+
+def _export_inspect_eval(in_dir: Path, out: Path | None, *, refused: str | None) -> None:
+    """``export --format inspect-eval``: refuse what does not apply, then write the log."""
+    from provael.inspect_eval import require_inspect_ai
+
+    if refused is not None:
+        _fail(refused)
+        return
+    if out is None:
+        _fail("--format inspect-eval writes a file: pass --out <path ending in .eval>")
+        return
+    try:
+        require_inspect_ai()
+        from provael.inspect_eval.export import InspectExportError, export_inspect_eval
+    except ImportError as exc:  # absent, or installed and failing to import
+        _fail(str(exc))
+        return
+    try:
+        result = export_inspect_eval(in_dir, out)
+    except (FileNotFoundError, InspectExportError) as exc:
+        _fail(str(exc))
+        return
+    emit({"format": ExportFormat.inspect_eval.value, "written": [result.written]})
+    _out.print(
+        f"Wrote [cyan]{escape(str(out))}[/cyan]  (Inspect AI .eval log: {result.samples} samples "
+        f"from {result.reports} report(s); describes the Provael run, not an inspect eval)"
     )
 
 

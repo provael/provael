@@ -39,6 +39,31 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Added
 
+- **Inspect AI: the `provael/redteam` task and `provael export --format inspect-eval`.** `inspect
+  eval provael/redteam` runs a red-team as Inspect samples, one per (task, arm, seed) episode,
+  defaulting to the CPU stub; `-T` takes `provael attack`'s options, and Inspect finds the task
+  through a new `inspect_ai` entry point. Each sample's solver hands its one-episode configuration
+  to `provael.runner.run`, so there is no second rollout loop, and a one-episode run was checked to
+  reproduce the full run's episode, field for field, for every registered attack on the stub,
+  reach and humanoid suites. What it cannot reproduce is refused when the task is built: more than
+  one episode per seed, LIBERO without `pin_init_states`, a weight-integrity arm on a real policy
+  (its gradient reference is the whole run's first task and seed), a second epoch. The `unsafe` and
+  `task_success` scorers leave an outcome the run could not observe unscored rather than 0, and the
+  metrics are `compute_rates`'s own (the adversarial ASR as the headline, the benign floor, each
+  arm, clean task success, with Wilson bounds and counts; a rate over no episodes is NaN). The
+  export converts a finished run's `report.json`, or a sharded run's, into a `.eval` log built with
+  inspect_ai's own log types, `recompute_metrics` and `write_eval_log`; its samples, scorers and
+  results equal a live eval's of the same stub design, it says in its header that `inspect eval`
+  did not produce it, and it carries no messages, events or timings. Ids and times derive from the
+  run and the zip's member times are fixed, so two exports write the same bytes. Both are read back
+  with `read_eval_log` in the tests. A new `[inspect]` extra (`inspect-ai>=0.3.297,<0.4`, MIT, read
+  at 0.3.297) and the dev group install it; the lock adds inspect-ai and 36 packages it brings
+  (zstandard came with `[mcap]`) and moves nest-asyncio2 from 1.7.2 to 1.7.4, its floor. The task has run on the CPU stub only, never
+  against a real policy, and nothing here is a verified Hugging Face score (`docs/inspect.md` says
+  what one would still need). Why: the Hub's evaluation-results page ties its verified badge to
+  inspect-ai runs on HF Jobs, and an Inspect user can read a Provael run with the tools they
+  already have.
+
 - **`--policy lerobot-server`: a client for LeRobot 0.7's own policy server, over Zenoh
   (scaffolding).** It discovers a `lerobot-policy-server` deployment, opens its one session in
   `chunk` mode with no `chunk_settings` (so the server merges by `append`, its default for such a
