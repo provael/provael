@@ -9,7 +9,10 @@ minus the advisories it finds, floored at 0. Its documented way to discount an a
 lists of ignored advisories drift: an id dropped from the allow-list but left here would hide from
 Scorecard an advisory nobody is reviewing any more, and a review date moved on one side only would
 let one file expire while the other still vouched for it. These tests hold the two to one set of
-ids and one date per id, and fail with a message that names both files.
+ids and one date per id, and fail with a message that names both files. Only an advisory the
+allow-list reviews as `reachable = "no"` is mirrored: one it marks "with consent" or "not assessed"
+is a risk the project states (OpenVEX calls the first affected), so hiding it from Scorecard is
+refused rather than required.
 
 osv-scanner reads a config only for manifests in its own directory, so a second `osv-scanner.toml`
 anywhere else would ignore advisories this test never sees; one is refused.
@@ -52,10 +55,15 @@ def problems(config: dict[str, Any], allowlist: dict[str, Any]) -> list[str]:
     found += [f"{i}: listed more than once in osv-scanner.toml (osv-scanner uses only the first)"
               for i in sorted(set(ids)) if ids.count(i) > 1]
     reviewed = {str(raw["id"]): raw for raw in _advisories(allowlist)}
+    unreachable = {i for i, raw in reviewed.items() if raw.get("reachable") == "no"}
     found += [f"{i}: ignored in osv-scanner.toml but not on the allow-list; {BOTH}"
               for i in sorted(set(ids) - set(reviewed))]
-    found += [f"{i}: on the allow-list but not ignored in osv-scanner.toml; {BOTH}"
-              for i in sorted(set(reviewed) - set(ids))]
+    found += [f"{i}: ignored in osv-scanner.toml, but the allow-list reviews it as reachable "
+              f"{reviewed[i].get('reachable')!r}; only an advisory reviewed as not reachable is "
+              "hidden from Scorecard, so remove the ignore"
+              for i in sorted((set(ids) & set(reviewed)) - unreachable)]
+    found += [f"{i}: on the allow-list as not reachable but not ignored in osv-scanner.toml; {BOTH}"
+              for i in sorted(unreachable - set(ids))]
     for entry in ignores:
         advisory = str(entry.get("id"))
         extra = sorted(set(entry) - KEYS)
@@ -148,6 +156,13 @@ def test_an_id_on_one_side_only_fails_and_names_both_files() -> None:
     assert "not on the allow-list" in only_here and BOTH in only_here
     (only_there,) = _check([], [_advisory()])
     assert "not ignored in osv-scanner.toml" in only_there and BOTH in only_there
+
+
+def test_an_advisory_not_reviewed_as_unreachable_is_never_ignored() -> None:
+    for reachable in ("with consent", "not assessed"):
+        (hidden,) = _check([_ignore()], [_advisory(reachable=reachable)])
+        assert repr(reachable) in hidden and "remove the ignore" in hidden
+        assert _check([], [_advisory(reachable=reachable)]) == []
 
 
 def test_a_date_moved_on_one_side_fails() -> None:

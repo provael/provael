@@ -209,7 +209,8 @@ still installs them. Each ignore expires on its entry's review date, 5 January 2
 today. osv-scanner reads a bare date as the start of that day, so the ignore lapses a day before
 CI's allow-list check fails, and an overdue review puts the advisory back in Scorecard's count
 rather than hiding it. An advisory nobody has reviewed is not in the file and counts from the
-first run that sees it.
+first run that sees it, and so does an allow-list entry reviewed as reachable "with consent" or
+"not assessed": the test refuses an ignore for either.
 
 ## What the December change does not touch
 

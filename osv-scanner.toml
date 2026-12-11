@@ -4,7 +4,8 @@
 #
 # Every entry mirrors one entry of .github/pip-audit-extras-allowlist.toml, the reviewed allow-list
 # CI's extras audit reads, which holds the full reason, the reachability finding and the version it
-# was written against. Each ignore expires on that entry's review_by. osv-scanner reads the date as
+# was written against. Only an entry reviewed as reachable = "no" is mirrored; one marked "with
+# consent" or "not assessed" stays counted. Each ignore expires on that entry's review_by. osv-scanner reads the date as
 # the start of that day, so an ignore lapses a day before the allow-list's own check fails, and an
 # overdue review shows up in Scorecard again. tests/test_osv_scanner_config.py holds the two files
 # to the same ids and dates: change one, change the other.

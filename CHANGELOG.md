@@ -337,7 +337,8 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   three advisories still on the allow-list, each until its review date and with a summary of its
   reason: two in torch 2.10.0, which stays because a different torch is a different measured
   stack, and lerobot's, which OSV does not map to lerobot and Scorecard never counted.
-  `tests/test_osv_scanner_config.py` holds the two files to the same ids and dates. Scorecard's
+  `tests/test_osv_scanner_config.py` holds the two files to the same ids and dates, and refuses
+  an ignore for an entry the allow-list does not review as unreachable. Scorecard's
   Vulnerabilities check read 0 on 11 December 2026 from 17 advisories, 13 in gradio from the two
   lower bounds and 4 on the allow-list; osv-scanner 2.7.1, the version Scorecard pins, finds none
   on this change, so the check should read 10 at Scorecard's next run.
