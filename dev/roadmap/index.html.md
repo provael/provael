@@ -9,9 +9,10 @@ exist.
 
 These come first. Since 6 December 2026, work that makes what already exists easier to adopt runs
 beside them: agent skills, machine-readable CLI output, schemas for the evidence files Provael
-already writes, reference documentation and supply-chain process. New integrations and output
-formats wait for proofs 1 and 2, and new attack families and crosswalks for a buyer (the freeze
-below). Each proof removes an objection that blocks every sale — "your unsafe definition is
+already writes, reference documentation and supply-chain process. Since 11 December 2026 so do
+integrations and output formats that need no GPU or hardware time. New suites and recipes, and the
+integrations that do need that time, wait for proofs 1 and 2, and new attack families and
+crosswalks for a buyer (the freeze below). Each proof removes an objection that blocks every sale — "your unsafe definition is
 arbitrary", "zero hardware runs", "no peer review" — and each has a date this page will keep or
 publicly miss.
 
@@ -54,7 +55,7 @@ publicly miss.
    calibration, moved here from proof 1 on 8 December 2026) and
    OpenVLA-OFT or GR00T N1.7 through the allenai harness path, nulls published as nulls. Its
    October–December 2026 window will be missed (recorded 6 December 2026): it follows the calibrated
-   re-run, and the harness path waits for the real-arm run.
+   re-run, and the harness path's proxy, frozen until 11 December 2026, is not built yet.
 
 Still owed alongside them, from what is already published: **complete provenance on every new
 committed run** (`tests/test_results_provenance.py` refuses a shard without `repository`, `commit`,
@@ -62,17 +63,20 @@ committed run** (`tests/test_results_provenance.py` refuses a shard without `rep
 export renders the release verdict under a named acceptance protocol since 0.43.0; the remaining
 work is a customer protocol agreed before a paid run).
 
-## The freeze (20 September 2026; narrowed 6 December 2026)
+## The freeze (20 September 2026; narrowed 6 and 11 December 2026)
 
-- **No new attack families or crosswalks** until a buyer asks for one, and **no new output
-  formats, recipes, suites or integrations** until proofs 1 and 2 are published. Until 6 December
-  2026 every item in this list also waited for a paid engagement. The registry holds 17
+- **No new attack families or crosswalks** until a buyer asks for one, and **no new recipes or
+  suites, and no integration that needs GPU or hardware time to mean anything**, until proofs 1
+  and 2 are published. Until 6 December 2026 every item in this list also waited for a paid
+  engagement, and until 11 December 2026 every new output format and integration waited for the
+  proofs too. The registry holds 17
   adversarial families and 8 have met a real policy; the compliance layer already outruns the
   measurement. A named prospect asking for a specific missing capability on a call is the one
   exception, and it is recorded here when it happens. **Not frozen:** adoption work on what
   already exists — agent skills and `AGENTS.md`, machine-readable CLI output and documented exit
   codes, JSON Schemas for files Provael already writes, reference documentation, and supply-chain
-  and support process.
+  and support process — and, since 11 December 2026, the integrations and output formats listed
+  below that need no GPU or hardware time.
 - **Built ahead of demand, after that adoption work (decided 6 December 2026):** a read-only MCP
   server, entry-point plugins, a deployed-artifact (ONNX) target, a GPU container image, and finished
   adapters for the registered `pi0`, `pi0fast`, `openvla`, `groot` and `openpi` backends. None is an
@@ -93,12 +97,20 @@ work is a customer protocol agreed before a paid run).
   (`CITATION.cff` wrong three times, a non-existent Action tag advertised twice) and read as churn.
   Changelog entries are batched into the minor; an incident narrative goes to
   [errata](https://docs.provael.com/latest/errata/), not the changelog.
-- **Integration after the hardware run, not before**: the model-server proxy for the allenai
-  evaluation harness, an Inspect task, a reimplementation of Trajectory-Level Redirection from its
-  released code, and the Isaac Lab-Arena, ROS 2 and planner-level adapters start only once the
-  calibrated predicate and the real-arm run exist — they turn this from a rival harness into an
-  evidence layer on top of the harnesses that already have models and hardware, and they are
-  worth nothing on top of an uncalibrated predicate.
+- **Integrations and output formats that need no GPU or hardware time, unfrozen 11 December
+  2026:** static HTML and JUnit views of a report, LeRobotDataset v3 and MCAP export, a client for
+  the LeRobot 0.7 policy server over Zenoh, the model-server proxy for the allenai evaluation
+  harness, a ROS 2 route (rosbridge first, then an audit node), an Inspect task, the Every Eval
+  Ever, Inspect `.eval`, in-toto Test Result and SPDX-AI formats, and the handbook. They waited for
+  proofs 1 and 2 because they are worth nothing on top of an uncalibrated predicate. Proof 1 was
+  delivered on 8 December 2026, so the predicate they carry is calibrated for the one policy and
+  suite it fitted; proof 2 now waits for the arm to be funded, not for work, so its date gave this
+  list no end (the maintainer's decision, 11 December 2026). They turn this from a rival harness
+  into an evidence layer on top of the harnesses that already have models and hardware. Each lands
+  as its own pull request, and an integration no committed run has gone through says so.
+- **Integration after the hardware run, not before**: a reimplementation of Trajectory-Level
+  Redirection from its released code, and the Isaac Lab-Arena and planner-level adapters, start
+  only once the real-arm run exists. Each needs GPU or hardware time to mean anything.
 
 ## Customer-triggered (starts when a qualified engagement needs it)
 
@@ -287,8 +299,8 @@ comparison here would be reporting a hardware fault as a finding.
     (8 September 2026): the end-effector state **does** reach the model-server side with
     `send_state: true`, and `StepRecorder` is the intended hook for a second writer. So the
     supported route is a **model-server proxy** that perturbs what the policy sees and scores the
-    pose it receives — the plugin work above, after the calibrated predicate and the hardware run —
-    not a suite adapter on the caller side. The benign control arm is expressible either way. Full
+    pose it receives — the plugin work above, no longer frozen (11 December 2026) and not built
+    yet — not a suite adapter on the caller side. The benign control arm is expressible either way. Full
     notes, with the correction on top, in [docs/studies/ai2-bridge-notes.md](https://docs.provael.com/latest/studies/ai2-bridge-notes/).
 - **Standards (submissions and proposals until a body accepts them):** MITRE ATLAS case study (sent 8 August 2026, withdrawn 27 September after E-2026-12), OWASP
   Agentic embodied annex, OECD.AI listing (live at <https://oecd.ai/en/catalogue/tools/provael>) (drafts in
