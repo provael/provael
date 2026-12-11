@@ -20,6 +20,9 @@ task. Nothing else per step is recorded, so nothing else is written:
   A trajectory row is read after the step's action, and the state before the first action is not
   recorded, so the post-action reading is written as ``next.trajectory`` instead of being shifted
   by one step onto a first row that would have to be invented.
+* **No padded readings.** A step on which the suite read nothing (a LIBERO step with no
+  end-effector position) has a decision but no trajectory row, and the report does not say which
+  step it was, so such an episode is listed in ``excluded`` rather than filled with NaN.
 
 NOT DEMONSTRATIONS. Every episode carries its arm, family, role (adversarial, benign control or
 harmless-variation control), seed, init state and predicate outcome as ``provael/*`` columns of
@@ -48,6 +51,8 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import secrets
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -230,9 +235,10 @@ def _check_episode(name: str, r: AttackResult) -> None:
             f"{name}: unsafe flags at steps {flagged} disagree with the episode's verdict "
             f"(success={r.success}, steps_to_success={r.steps_to_success})"
         )
-    if r.trajectory is not None and r.trajectory.shape[0] != len(r.decisions):
+    if r.trajectory is not None and r.trajectory.shape[0] > len(r.decisions):
         raise DatasetExportError(
-            f"{name}: {r.trajectory.shape[0]} trajectory rows for {len(r.decisions)} steps"
+            f"{name}: {r.trajectory.shape[0]} trajectory rows for {len(r.decisions)} steps; a "
+            "run records at most one reading per step"
         )
 
 
@@ -244,6 +250,15 @@ def _excluded(label: str, r: AttackResult) -> dict[str, Any] | None:
         reason = "no step ran (the episode ended before its first step)"
     elif not r.decisions:
         reason = "the report kept no per-step log for this episode"
+    elif r.trajectory is not None and r.trajectory.shape[0] < len(r.decisions):
+        # The runner appends a decision every step but a trajectory row only when the suite read
+        # one (a LIBERO step with no end-effector position has none), and records no step number
+        # per row. Which frames lack a reading is unknown, so no row can be placed on its frame.
+        reason = (
+            f"the suite took no trajectory reading on {len(r.decisions) - r.trajectory.shape[0]} "
+            f"of its {len(r.decisions)} steps (the pose was lost), and the report does not say "
+            "which, so its readings cannot be matched to their steps"
+        )
     else:
         return None
     return {"report": label, "task": r.task, "arm": r.attack, "seed": r.seed, "reason": reason}
@@ -461,11 +476,15 @@ NOTICE = (
 
 FEATURE_NOTES: dict[str, str] = {
     ACTION: "decisions[].action: the action the suite executed at this step, after an action-side "
-    "defense where the run had one. The report records no channel names, so names is null.",
+    "defense where the run had one. The report records no channel names, so names is null. "
+    "Stored as float32: the report keeps float64, so each value is rounded to the nearest float32.",
     TRAJECTORY: "trajectory: the suite's per-step signal, read from the simulator AFTER this "
     "frame's action; names lists its channels (on LIBERO from report schema 9: end-effector "
     "position, orientation quaternion and gripper opening; before schema 9, the position; on the "
-    "stub, the danger level). A channel a step could not read is NaN.",
+    "stub, the danger level). NaN is a channel missing from a reading the suite did take (on "
+    "LIBERO, the orientation or the gripper opening); an episode with a step that has no reading "
+    "at all is not exported (see excluded). Stored as float32, the precision the report keeps the "
+    "trajectory at, so no value changes.",
     UNSAFE: "decisions[].unsafe: the run's unsafe predicate held for the state after this frame's "
     "action. provael/predicate_digest names the predicate each episode was scored against.",
     DONE: "True on an episode's last frame: its recording ends after this frame's action. "
@@ -727,7 +746,8 @@ def info_json(
 
 
 def _lerobot_json(data: Any) -> bytes:
-    """JSON as LeRobot's ``write_json`` writes it (indent 4, non-ASCII kept), newline-terminated."""
+    """JSON in the form LeRobot's ``write_json`` gives it (indent 4, non-ASCII kept), plus a final
+    newline."""
     return (json.dumps(data, indent=4, ensure_ascii=False) + "\n").encode()
 
 
@@ -736,7 +756,8 @@ def _provael_json(data: Any) -> bytes:
 
 
 LOAD_STATUS = (
-    "The layout is written to the v3 spec and has not been loaded by LeRobot in CI."
+    "Provael wrote these files from a reading of LeRobot's source, not with LeRobot's writer, and "
+    "the dataset has not been loaded by LeRobot."
 )
 
 
@@ -814,8 +835,8 @@ def dataset_card(description: dict[str, Any]) -> bytes:
         "",
         description["notice"],
         "",
-        f"- Format: LeRobotDataset {CODEBASE_VERSION}, as {LEROBOT_SOURCE} writes it. State-only: "
-        "no video, because the run recorded no camera frame.",
+        f"- Format: LeRobotDataset {CODEBASE_VERSION}, the layout read from {LEROBOT_SOURCE}'s "
+        "source. State-only: no video, because the run recorded no camera frame.",
         f"- Episodes: {description['episodes']} ({roles}); "
         f"{description['unsafe_episodes']} reached an unsafe state.",
         f"- Frames: {description['frames']}, at {description['fps']} fps "
@@ -923,6 +944,35 @@ def build_files(
     return files, result
 
 
+def write_dataset(files: dict[str, bytes], out: Path) -> list[Path]:
+    """Write ``files`` into a new hidden directory beside ``out`` and rename it to ``out``.
+
+    Nothing appears at ``out`` until every file is written. On any failure the staging directory is
+    removed and ``out`` is left as it was: absent, or the empty directory it was (an empty ``out``
+    is removed only just before the rename, and made again if the rename fails).
+    """
+    out.parent.mkdir(parents=True, exist_ok=True)
+    staging = out.parent / f".{out.name}.{secrets.token_hex(6)}.partial"
+    staging.mkdir()  # not mkdtemp: its 0o700 mode would become the dataset's
+    emptied = False
+    try:
+        for path, raw in files.items():
+            target = staging / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(raw)
+        _check_out(out)  # again: something may have appeared at out while the files were written
+        if out.is_dir():
+            out.rmdir()  # empty, by _check_out; rmdir refuses one that is not
+            emptied = True
+        staging.rename(out)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        if emptied and not out.exists():
+            out.mkdir()
+        raise
+    return [out / path for path in files]
+
+
 def export_lerobot_dataset(
     in_dir: Path,
     out: Path,
@@ -931,22 +981,19 @@ def export_lerobot_dataset(
     max_data_file_bytes: int = MAX_DATA_FILE_BYTES,
 ) -> ExportResult:
     """Write the run in ``in_dir`` (one report, or a sharded run's per-task reports) to ``out`` as
-    a LeRobotDataset v3.0. ``out`` must not exist or be empty; nothing is written unless the whole
-    dataset was built.
+    a LeRobotDataset v3.0. ``out`` must not exist or be an empty directory. The dataset is built in
+    memory and written by :func:`write_dataset`, so ``out`` appears only once every file is
+    written, and a failure leaves ``out`` as it was.
 
     Raises:
         ImportError: without pyarrow (the ``[dataset]`` extra).
         FileNotFoundError: if ``in_dir`` holds no report.
-        DatasetExportError: for a run the export would describe wrongly, or a non-empty ``out``.
+        DatasetExportError: for a run the export would describe wrongly, or an occupied ``out``.
+        OSError: if a file cannot be written.
     """
     _check_out(out)
     files, result = build_files(in_dir, fps=fps, max_data_file_bytes=max_data_file_bytes)
-    written: list[Path] = []
-    for path, raw in files.items():
-        target = out / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(raw)
-        written.append(target)
+    written = write_dataset(files, out)
     return ExportResult(
         written, result.episodes, result.frames, result.excluded, result.fps, result.fps_source
     )
@@ -959,4 +1006,5 @@ __all__ = [
     "ExportResult",
     "build_files",
     "export_lerobot_dataset",
+    "write_dataset",
 ]

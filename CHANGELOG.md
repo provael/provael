@@ -54,8 +54,11 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   sha256 of every file and of each source report, and whether each execution manifest binds its
   report; one that binds another is refused. Two exports, and an export from a copied run
   directory, write the same bytes. pyarrow arrives with a new `[dataset]` extra and the dev group,
-  so CI runs the tests and audits it. The layout has not been loaded by LeRobot in CI
-  (`docs/lerobot-dataset.md`). Why: the freeze narrowed on 11 December 2026 lists LeRobotDataset
+  so CI runs the tests and audits it. An episode on which the suite lost the pose (a step with a
+  decision but no trajectory row) is listed with its reason in `meta/provael.json` rather than
+  padded with NaN, and the files are written into a hidden directory beside `--out` and renamed
+  only once all are written. Provael writes the files from a reading of LeRobot's source, and the
+  dataset has not been loaded by LeRobot (`docs/lerobot-dataset.md`). Why: the freeze narrowed on 11 December 2026 lists LeRobotDataset
   v3 export among the formats that need no GPU time, and a run's labelled attacked and benign
   rollouts are of use to someone fitting or testing a defense only in a format their tools load.
 

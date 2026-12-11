@@ -10,14 +10,18 @@ description: "provael export --format lerobot-dataset: a finished red-team run w
     `uv sync --extra dataset` from a checkout.
 
 !!! warning "Not loaded by LeRobot"
-    The layout is written to the v3 spec and has not been loaded by LeRobot in CI. CI reads every
-    file back with pyarrow and checks it against the format. The reading path `LeRobotDataset` uses
-    for a local root (`datasets.Dataset.from_parquet` for the data and episode files,
-    `pandas.read_parquet` for the tasks, a task looked up by row) was exercised once outside CI, on
-    11 December 2026, with `datasets` 5.2.0 and `pandas` 2.3.3, the versions lerobot 0.7.0 resolves
-    to in this repository's lock. `tests/test_lerobot_dataset_export.py` holds a test that loads the
-    output with `LeRobotDataset` itself; it skips unless lerobot is importable, so it has not run
-    in CI or anywhere else yet.
+    The dataset has not been loaded by LeRobot. Provael writes the files itself, from a reading of
+    LeRobot's source; LeRobot's writer is not used. CI reads every file back with pyarrow and checks
+    it against that reading. `tests/test_lerobot_dataset_export.py` holds a test that loads the
+    output with `LeRobotDataset`; it skips unless lerobot is importable, and it has not run
+    anywhere yet.
+
+    One check went past pyarrow, by hand and without LeRobot. On 11 December 2026 the same file's
+    `datasets`/`pandas` test was run on one machine against an export of a stub run, with `datasets`
+    5.2.0 and `pandas` 2.3.3 (the versions lerobot 0.7.0 resolves to in this repository's lock). The
+    test repeats the calls `LeRobotDataset` makes for a local root: `datasets.Dataset.from_parquet`
+    for the data and episode files, `pandas.read_parquet` for the tasks, and a task looked up by
+    row. It passed. CI does not run it, because neither package is in the dev group.
 
 The export writes a finished run in the format the LeRobot ecosystem trains and evaluates on. Its
 use is labelled rollouts: the attacked and the benign episodes of one run side by side, for fitting
@@ -40,7 +44,9 @@ uv run provael export --in results/smolvla_libero_object_calibrated_control_2026
 `--in` takes a run directory holding `report.json`, or a sharded run's directory whose
 subdirectories each hold one (a LIBERO suite runs one task per container). `--out` is required and
 must not exist or must be an empty directory: the export never overwrites or merges into a dataset.
-Nothing is written until the whole dataset has been built in memory.
+The dataset is built in memory, written into a new hidden directory beside `--out`, and renamed to
+`--out` only once every file is written. If a write fails, the hidden directory is removed and
+`--out` is left as it was.
 
 A report from schema 9 on records the policy's control rate (`deployed_policy.control_rate_hz`),
 and that is the dataset's fps. An older report, and a stub run, records none: pass `--fps`. A
@@ -62,8 +68,8 @@ Frame `t` of an episode is step `t + 1`:
 
 | Feature | Shape | From the report |
 | --- | --- | --- |
-| `action` | the action width (7 on LIBERO) | `decisions[].action`. `names` is null: the report records no channel names. |
-| `next.trajectory` | the trajectory width | `trajectory`, read after this frame's action; `names` lists the channels. Absent when the run recorded no trajectory. |
+| `action` | the action width (7 on LIBERO) | `decisions[].action`. `names` is null: the report records no channel names. Stored as float32: the report keeps float64, so each value is rounded to the nearest float32. |
+| `next.trajectory` | the trajectory width | `trajectory`, read after this frame's action; `names` lists the channels. Absent when the run recorded no trajectory. Stored as float32, the precision the report keeps the trajectory at, so no value changes. |
 | `next.unsafe` | 1 (bool) | `decisions[].unsafe`: the run's unsafe predicate held after this frame's action. |
 | `next.done` | 1 (bool) | True on the episode's last frame. |
 | `timestamp` | 1 | `frame_index / fps`. The run records steps, not times. |
@@ -88,9 +94,14 @@ Frame `t` of an episode is step `t + 1`:
   sha256 digests (`delivered_inputs`).
 
 An episode with no step log is not exported: one the suite does not apply to, one that ended before
-its first step, and every episode of a report written before the step log was recorded.
-`meta/provael.json` lists each excluded episode with its reason. A run in which no episode has a
-step log is refused.
+its first step, and every episode of a report written before the step log was recorded. Nor is an
+episode on which the suite lost the pose: a LIBERO step with no end-effector position gets a
+decision but no trajectory row, and the report does not say which step that was, so the readings
+cannot be matched to their frames without inventing the gap. `meta/provael.json` lists each
+excluded episode with its reason. A run in which no episode has a step log is refused.
+
+A NaN in `next.trajectory` is a channel missing from a reading the suite did take: on LIBERO, the
+orientation or the gripper opening beside a position it read. It never stands for a whole step.
 
 ## Each episode's labels
 
@@ -114,9 +125,10 @@ LeRobot keeps these columns when it loads the episodes (it drops only `stats/`).
 
 ## The format, and where it was read
 
-The layout follows LeRobotDataset `v3.0` as huggingface/lerobot v0.7.0 writes it, the release
-Provael's `[lerobot]` extra pins, read from its source (`src/lerobot/datasets/` and
-`src/lerobot/utils/constants.py`) on 11 December 2026:
+The layout follows LeRobotDataset `v3.0` as read from the source of huggingface/lerobot v0.7.0, the
+release Provael's `[lerobot]` extra pins (`src/lerobot/datasets/` and
+`src/lerobot/utils/constants.py`, read on 11 December 2026). Provael writes the files; LeRobot's
+writer is not used:
 
 ```text
 README.md                                   dataset card

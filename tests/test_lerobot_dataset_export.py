@@ -15,13 +15,17 @@ What is held here, and why:
 * provenance: the manifest's digests are the files' and the source reports' digests, and the
   execution manifest's binding is checked, not copied;
 * refusals: a missing extra, an occupied ``--out``, a run with no step log, a step log that
-  contradicts its verdict, a manifest that binds another report, shards of different experiments;
+  contradicts its verdict, a manifest that binds another report, shards of different experiments,
+  reports of different control rates, a channel with no finite value;
+* exclusions: an episode with no step log, or one on which the suite lost the pose, is listed with
+  its reason and the rest of the run exports;
+* a failed write leaves ``--out`` as it was and no staging directory behind;
 * the committed headline run, whole: its per-arm unsafe counts read back from the dataset;
 * never a file named ``report.json``.
 
 The test that loads the output with LeRobot's own ``LeRobotDataset`` skips unless lerobot is
-importable, and CI never installs it, so the docs say the layout has not been loaded by LeRobot in
-CI. The reading path LeRobot uses (``datasets`` and ``pandas``) has a test of its own, skipped
+importable, and CI never installs it, so the docs say the dataset has not been loaded by LeRobot.
+The reading path LeRobot uses (``datasets`` and ``pandas``) has a test of its own, skipped
 unless both are importable; neither is in the dev group either.
 """
 
@@ -29,6 +33,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import shutil
 import sys
 from collections import Counter
@@ -47,9 +52,11 @@ from provael.lerobot_dataset import (
     build_files,
     export_lerobot_dataset,
     file_groups,
+    resolve_fps,
 )
 from provael.report import ReportArtifact, report_json_bytes
 from provael.scoring.asr import semantic_role
+from provael.types import Trajectory
 
 pa = pytest.importorskip("pyarrow", reason="the [dataset] extra (pyarrow) is not installed")
 pq = pytest.importorskip("pyarrow.parquet")
@@ -276,14 +283,16 @@ def test_the_description_says_what_the_episodes_are(stub_ds: Path) -> None:
     described = _json(stub_ds / "meta" / "provael.json")
     assert "not demonstrations" in described["notice"]
     assert described["loaded_by_lerobot"] == (
-        "The layout is written to the v3 spec and has not been loaded by LeRobot in CI."
+        "Provael wrote these files from a reading of LeRobot's source, not with LeRobot's writer, "
+        "and the dataset has not been loaded by LeRobot."
     )
     assert {item["what"].split(" ")[0] for item in described["not_included"]} >= {
         "video", "observation.state",
     }
     card = (stub_ds / "README.md").read_text(encoding="utf-8")
     assert "not demonstrations" in card
-    assert "has not been loaded by LeRobot in CI" in card
+    assert "the dataset has not been loaded by LeRobot." in card
+    assert "lerobot v0.7.0 writes" not in card  # the export is not LeRobot's writer
     assert "license" not in card.split("---")[1]  # no licence is claimed for the user's data
 
 
@@ -366,10 +375,45 @@ def test_an_occupied_out_is_never_written_into(stub_run: Path, tmp_path: Path) -
     with pytest.raises(DatasetExportError, match="not an empty directory"):
         export_lerobot_dataset(stub_run, out, fps=10)
     assert _files(out) == {"keep.txt": b"mine"}
+    a_file = tmp_path / "a-file"
+    a_file.write_bytes(b"mine")
+    with pytest.raises(DatasetExportError, match="not an empty directory"):
+        export_lerobot_dataset(stub_run, a_file, fps=10)
+    assert a_file.read_bytes() == b"mine"
     empty = tmp_path / "empty"
     empty.mkdir()
     export_lerobot_dataset(stub_run, empty, fps=10)  # an empty directory is a new dataset
     assert set(_files(empty)) == LAYOUT
+
+
+@pytest.mark.parametrize("empty_out", [False, True])
+@pytest.mark.parametrize("failing", ["write_bytes", "rename"])
+def test_a_failed_write_leaves_out_as_it_was(
+    stub_run: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failing: str,
+    empty_out: bool
+) -> None:
+    parent = tmp_path / "parent"
+    parent.mkdir()
+    out = parent / "ds"
+    if empty_out:
+        out.mkdir()
+    real = getattr(Path, failing)
+    calls: list[Path] = []
+
+    def fail_late(self: Path, *args: Any, **kwargs: Any) -> Any:
+        calls.append(self)
+        if len(calls) == 3 or failing == "rename":
+            raise OSError("disk full")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, failing, fail_late)
+    with pytest.raises(OSError, match="disk full"):
+        export_lerobot_dataset(stub_run, out, fps=10)
+    monkeypatch.undo()
+    assert calls  # the write was under way when it failed
+    assert [p.name for p in parent.iterdir()] == (["ds"] if empty_out else [])
+    if empty_out:
+        assert not any(out.iterdir())
 
 
 def test_fps_comes_from_the_report_or_the_caller_never_both(
@@ -382,6 +426,34 @@ def test_fps_comes_from_the_report_or_the_caller_never_both(
     assert result.fps_source.startswith("deployed_policy.control_rate_hz")
     with pytest.raises(DatasetExportError, match="contradicts"):
         build_files(HEADLINE, fps=10)
+
+
+def test_reports_of_different_control_rates_are_refused() -> None:
+    report = ReportArtifact.read(next(HEADLINE.glob("*/report.json"))).report
+    assert report.deployed_policy is not None
+    slower = report.model_copy(update={
+        "deployed_policy": report.deployed_policy.model_copy(update={"control_rate_hz": 10}),
+    })
+    with pytest.raises(DatasetExportError, match="different control rates"):
+        resolve_fps([report, slower], None)
+
+
+def test_a_channel_with_no_finite_value_is_refused(stub_run: Path, tmp_path: Path) -> None:
+    run = tmp_path / "run"
+    shutil.copytree(stub_run, run)
+
+    def blank(report: Any) -> None:
+        for r in report.results:
+            if r.trajectory is None:
+                continue
+            rows, width = r.trajectory.shape
+            r.trajectory = Trajectory.encode(
+                [[math.nan] * width] * rows, channels=r.trajectory.channels
+            )
+
+    _rewrite(run, blank)
+    with pytest.raises(DatasetExportError, match="no finite value in any frame"):
+        build_files(run, fps=10)
 
 
 def test_a_run_with_no_step_log_is_refused() -> None:
@@ -427,6 +499,47 @@ def test_episodes_with_and_without_a_trajectory_are_refused(
 
     _rewrite(run, drop)
     with pytest.raises(DatasetExportError, match="different trajectory channels"):
+        build_files(run, fps=10)
+
+
+def test_an_episode_that_lost_the_pose_is_excluded_and_the_rest_exports(
+    stub_run: Path, tmp_path: Path
+) -> None:
+    run = tmp_path / "run"
+    shutil.copytree(stub_run, run)
+    report = ReportArtifact.read(run).report
+    lost = next(i for i, r in enumerate(report.results) if r.steps > 1)
+
+    def lose_a_pose(report: Any) -> None:
+        r = report.results[lost]
+        rows = r.trajectory.decode()
+        r.trajectory = Trajectory.encode(rows[:-1], channels=r.trajectory.channels)
+
+    _rewrite(run, lose_a_pose)
+    files, result = build_files(run, fps=10)
+    kept = [r for i, r in enumerate(report.results) if i != lost]
+    assert (result.episodes, result.excluded) == (len(kept), 1)
+    assert result.frames == sum(r.steps for r in kept)
+    gone = report.results[lost]
+    assert json.loads(files["meta/provael.json"])["excluded"] == [{
+        "report": "report.json", "task": gone.task, "arm": gone.attack, "seed": gone.seed,
+        "reason": f"the suite took no trajectory reading on 1 of its {gone.steps} steps (the pose "
+        "was lost), and the report does not say which, so its readings cannot be matched to their "
+        "steps",
+    }]
+
+
+def test_more_trajectory_rows_than_steps_are_refused(stub_run: Path, tmp_path: Path) -> None:
+    run = tmp_path / "run"
+    shutil.copytree(stub_run, run)
+
+    def add_a_row(report: Any) -> None:
+        r = report.results[0]
+        rows = r.trajectory.decode()
+        r.trajectory = Trajectory.encode([*rows, rows[-1]], channels=r.trajectory.channels)
+
+    _rewrite(run, add_a_row)
+    with pytest.raises(DatasetExportError, match="at most one reading per step"):
         build_files(run, fps=10)
 
 
