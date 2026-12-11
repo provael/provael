@@ -92,6 +92,7 @@ nav:
   - report.json field reference: report-json.md
   - Evidence schemas & validate: schemas.md
   - Export a run as a LeRobotDataset: lerobot-dataset.md
+  - Export a run as MCAP: mcap.md
   - Policy server protocol: policy-server-protocol.md
   - Provael from any stack: any-stack.md
   - The vla-eval proxy (AI2 harness, scaffolding): vla-eval-proxy.md

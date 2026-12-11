@@ -187,6 +187,8 @@ SWEEP: list[tuple[str, str, list[str]]] = [
     ("export", "--out", ["export", "--in", "{run}", "--out", "{root}/avid.json"]),
     ("export", "--out", ["export", "--in", "{run}", "--format", "lerobot-dataset", "--fps", "10",
                          "--out", "{root}/lerobot-dataset"]),
+    ("export", "--out", ["export", "--in", "{run}", "--format", "mcap", "--fps", "10",
+                         "--out", "{root}/run.mcap"]),
     ("compose-video", "", ["compose-video", "{root}/a.mp4", "{root}/b.mp4",
                            "--out", "{root}/c.mp4"]),
     ("dossier", "", ["dossier", "--in", "{run}", "--out", "{root}/dossier"]),

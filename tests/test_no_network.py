@@ -221,6 +221,8 @@ _READ_COMMANDS: dict[str, Callable[[Path, Path], list[str]]] = {
     "export lerobot-dataset": lambda run, tmp: ["export", "--in", str(run), "--format",
                                                 "lerobot-dataset", "--fps", "10",
                                                 "--out", str(tmp / "dataset")],
+    "export mcap": lambda run, tmp: ["export", "--in", str(run), "--format", "mcap", "--fps", "10",
+                                     "--out", str(tmp / "run.mcap")],
     "evidence-manifest": lambda run, tmp: ["evidence-manifest", "--in", str(run),
                                            "--commit", "0123abc", "--out", str(tmp / "m.json")],
     "workspace-bounds": lambda run, _: ["workspace-bounds", "--runs", str(run)],

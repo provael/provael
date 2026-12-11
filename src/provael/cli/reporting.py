@@ -530,16 +530,17 @@ def export(
         Path,
         typer.Option(
             "--in",
-            help="Directory containing report.json (lerobot-dataset also takes a sharded run's "
-            "directory of per-task reports).",
+            help="Directory containing report.json (lerobot-dataset and mcap also take a sharded "
+            "run's directory of per-task reports).",
         ),
     ],
     fmt: Annotated[
         ExportFormat,
         typer.Option(
             "--format",
-            help="'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML) or "
-            "'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the \\[dataset] extra).",
+            help="'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML), "
+            "'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the \\[dataset] extra) or "
+            "'mcap' (one MCAP file of the run's steps; needs the \\[mcap] extra).",
         ),
     ] = ExportFormat.avid,
     out: Annotated[
@@ -547,7 +548,7 @@ def export(
         typer.Option(
             "--out",
             help="Write here instead of stdout (lerobot-dataset: required, a new or empty "
-            "directory).",
+            "directory; mcap: required, a new file).",
         ),
     ] = None,
     dataset: Annotated[
@@ -569,25 +570,31 @@ def export(
         typer.Option(
             "--fps",
             min=1,
-            help="lerobot-dataset only: frames per second, for a report that records no control "
-            "rate (deployed_policy.control_rate_hz). Refused when it contradicts a recorded one.",
+            help="lerobot-dataset and mcap only: steps per second, for a report that records no "
+            "control rate (deployed_policy.control_rate_hz). Refused when it contradicts a "
+            "recorded one.",
         ),
     ] = None,
 ) -> None:
     """Export a run into an external format: an AVID record, Hugging Face Community Evals entries
-    (`.eval_results/*.yaml`, one per measured arm), or a LeRobotDataset v3.0 of the run's episodes.
+    (`.eval_results/*.yaml`, one per measured arm), a LeRobotDataset v3.0 of the run's episodes, or
+    one MCAP file of the run's steps.
 
     Submitting the file — to AVID, or as a pull request on the model's Hub repo — is an external
     action; this only produces it. Nothing here emits a `verifyToken`: that badge is reserved for
     HF Jobs runs with inspect-ai, which provael is not. A LeRobotDataset holds red-team rollouts,
     labelled by arm and role, never demonstrations, and only what the run recorded per step: no
-    video (docs/lerobot-dataset.md).
+    video (docs/lerobot-dataset.md). An MCAP file holds the same episodes as JSON messages on one
+    topic per arm, with no image and no state vector (docs/mcap.md).
     """
     if fmt is ExportFormat.lerobot_dataset:
         _export_lerobot_dataset(in_dir, out, fps=fps, hf_only=bool(dataset or source_url))
         return
+    if fmt is ExportFormat.mcap:
+        _export_mcap(in_dir, out, fps=fps, hf_only=bool(dataset or source_url))
+        return
     if fps is not None:
-        _fail("--fps is a --format lerobot-dataset option")
+        _fail("--fps is a --format lerobot-dataset option (and a --format mcap one)")
         return
     try:
         loaded = load_report(in_dir)
@@ -647,6 +654,33 @@ def _export_lerobot_dataset(
     _out.print(
         f"Wrote [cyan]{escape(str(out))}[/cyan]  (LeRobotDataset v3.0, state-only: "
         f"{result.episodes} episodes, {result.frames} frames at {result.fps} fps{excluded})"
+    )
+
+
+def _export_mcap(in_dir: Path, out: Path | None, *, fps: int | None, hf_only: bool) -> None:
+    """``export --format mcap``: refuse what does not apply, then write the file."""
+    from provael.mcap_export import export_mcap
+    from provael.run_episodes import EpisodeExportError
+
+    if hf_only:
+        _fail("--dataset and --source-url are --format hf-eval options")
+        return
+    if out is None:
+        _fail("--format mcap writes a binary file: pass --out <a new file, e.g. run.mcap>")
+        return
+    try:
+        result = export_mcap(in_dir, out, fps=fps)
+    except ImportError as exc:
+        _fail(str(exc))
+        return
+    except (FileNotFoundError, EpisodeExportError) as exc:
+        _fail(str(exc))
+        return
+    emit({"format": ExportFormat.mcap.value, "written": result.written})
+    excluded = f"; {result.excluded} excluded (see provael.run)" if result.excluded else ""
+    _out.print(
+        f"Wrote [cyan]{escape(str(out))}[/cyan]  (MCAP: {result.episodes} episodes, "
+        f"{result.steps} steps at {result.rate_hz} steps/s{excluded})"
     )
 
 

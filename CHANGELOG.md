@@ -90,6 +90,29 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   (`docs/lerobot-dataset.md`). Why: the freeze narrowed on 11 December 2026 lists LeRobotDataset
   v3 export among the formats that need no GPU time, and a run's labelled attacked and benign
   rollouts are of use to someone fitting or testing a defense only in a format their tools load.
+- **`provael export --format mcap` writes a run's steps as one MCAP file.** Each arm gets two
+  topics, `/provael/<arm>/step` (the instruction the policy was handed, the executed action, the
+  suite's reading after it, and whether the episode ended there) and `/provael/<arm>/unsafe` (the
+  run's unsafe predicate for the state after each step), and `/provael/episodes` carries one
+  message per episode with the same labels the LeRobotDataset export writes. Messages are JSON, and
+  each topic's JSON Schema travels in the file (MCAP's `json` and `jsonschema` encodings, from the
+  specification and mcap-python 1.7.0 read at the foxglove/mcap tag
+  `releases/python/mcap/v1.7.0`). A `provael.run` Metadata record says the episodes are red-team
+  rollouts and lists what the file lacks and every excluded episode with its reason; one
+  `provael.source` record per source report binds the file to it by sha256 and report digest, and
+  an execution manifest that binds another report is refused. Log times come from the report's
+  recorded control rate, or `--fps` where it records none, as `floor(index * 10^9 / rate)`
+  nanoseconds from the first step, never the wall clock. No image and no state vector is written:
+  the run records neither. Two exports, and an export from a copied run directory, write the same
+  bytes under the same mcap and zstandard versions. The run is read by a new shared module,
+  `provael.run_episodes`, factored out of the LeRobotDataset export, whose output bytes and tests
+  do not change. A new `[mcap]` extra installs Foxglove's `mcap` library (MIT), with lz4 and
+  zstandard; the lock adds those three, and the dev group installs it so CI reads every file back
+  with the library's own readers. The file has not been opened in Foxglove Studio or replayed by
+  `ros2 bag`, and it is not a ROS 2 bag: its messages are JSON, not CDR (`docs/mcap.md`). Why: the
+  freeze narrowed on 11 December 2026 lists MCAP export among the formats that need no GPU time,
+  and MCAP is the storage format rosbag2 writes by default, so a ROS 2 or Foxglove user can read a
+  run in tools they already have.
 - **`provael vla-eval-proxy`: an attack-in-the-middle model server for AI2's vla-evaluation-harness
   (scaffolding, never run against a harness benchmark).** A vla-eval benchmark connects to it as
   its model server (`vla-eval run --server-url`). Each observation gets one registered attack's
