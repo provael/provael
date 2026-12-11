@@ -33,6 +33,7 @@ minor release.
 | `provael report --baseline` | The candidate regressed, overall or (with `--protocol`) on a critical attack's own slice: the delta beyond the tolerance and the two 95% Wilson intervals disjoint | 1 |
 | `provael report --threshold` | Never: the threshold is printed, not enforced. Use `provael gate` | 0 |
 | `provael report --format junit` | Never on the gate's checks: a check that fails is a `<failure>` in the file, for the CI system's test view. `provael gate` with the same options exits 1 on exactly those | 0 |
+| `provael report --format in-toto-test-result` | Never on the gate's checks: a gate that fails is `"result": "FAILED"` in the Statement. `provael gate` with the same options exits 1 on exactly those runs | 0 |
 | `provael leaderboard verify` | The board is unsigned, or its signature is invalid | 1 |
 | `provael submit` | A step after signing failed (the submission is kept; finish the remaining steps by hand) | 1 |
 | `provael submit` | The report does not validate | 2 |

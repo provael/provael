@@ -355,10 +355,12 @@ def test_xml_safe_makes_only_what_xml_cannot_carry_visible() -> None:
 # ── the command line ─────────────────────────────────────────────────────────────────────────
 
 
-def test_report_formats_are_output_formats_plus_the_two_views() -> None:
+def test_report_formats_are_output_formats_plus_the_report_only_documents() -> None:
     every = {f.value for f in OutputFormat}
     assert every <= {f.value for f in ReportFormat}
-    assert {f.value for f in ReportFormat} - every == {"junit", "html"}
+    assert {f.value for f in ReportFormat} - every == {
+        "junit", "html", "in-toto-test-result", "spdx-ai",
+    }
 
 
 def test_junit_refuses_the_regression_diffs_outputs(runs: dict[str, Path], tmp_path: Path) -> None:

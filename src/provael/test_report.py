@@ -30,11 +30,12 @@ establish". Nothing is mapped here that is not mapped there.
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 
 from provael.calibration import wilson_ci
 from provael.compliance import to_compliance
-from provael.execution import ExecutionManifest
+from provael.execution import ExecutionManifest, report_digest
 from provael.scoring.asr import benign_control, semantic_role
 from provael.types import RunReport
 from provael.verdict import ReleaseDecision, acceptance_line, release_verdict
@@ -95,6 +96,61 @@ def load_manifest(in_dir: Path) -> ExecutionManifest | None:
     if not path.exists():
         return None
     return ExecutionManifest.model_validate(json.loads(path.read_text(encoding="utf-8")))
+
+
+class UnboundManifestError(ValueError):
+    """There is no execution manifest beside a report that binds it and records when it ended."""
+
+
+def utc_seconds(stamp: str) -> int:
+    """``stamp``, an ISO-8601 time with a UTC offset, as whole seconds since the Unix epoch.
+
+    Raises:
+        ValueError: if ``stamp`` does not parse or names no offset (a naive time is no instant).
+    """
+    moment = datetime.fromisoformat(stamp)
+    if moment.tzinfo is None:
+        raise ValueError(f"{stamp!r} names no UTC offset")
+    return int(moment.timestamp())
+
+
+def load_bound_manifest(in_dir: Path, report: RunReport) -> ExecutionManifest:
+    """The execution manifest beside ``report``, refused unless it binds it and records its end.
+
+    For an emitter that dates its output from the run rather than the clock (the Every Eval Ever
+    record, the SPDX document): the date is the run's own, so it is taken only from a manifest
+    whose ``report_digest`` is this report's, with an ``ended_at`` that names an instant.
+
+    Raises:
+        UnboundManifestError: no manifest, one that does not parse, one that binds another report,
+            or one with no parseable ``ended_at``. The message says which.
+    """
+    base = in_dir if in_dir.is_dir() else in_dir.parent
+    path = base / EXECUTION_MANIFEST_JSON
+    try:
+        manifest = load_manifest(in_dir)
+    except ValueError as exc:
+        raise UnboundManifestError(f"{path} is not a valid execution manifest") from exc
+    if manifest is None:
+        raise UnboundManifestError(
+            f"no {EXECUTION_MANIFEST_JSON} beside the report in {base}: this format is dated "
+            "from the run's own end time, never from the clock"
+        )
+    digest = report_digest(report)
+    if manifest.report_digest != digest:
+        raise UnboundManifestError(
+            f"the {EXECUTION_MANIFEST_JSON} in {base} binds report digest "
+            f"{manifest.report_digest}, and this report digests to {digest}: they do not "
+            "describe the same run"
+        )
+    try:
+        utc_seconds(manifest.ended_at or "")
+    except ValueError as exc:
+        raise UnboundManifestError(
+            f"the {EXECUTION_MANIFEST_JSON} in {base} records no end time this format can be "
+            f"dated from (ended_at: {manifest.ended_at!r})"
+        ) from exc
+    return manifest
 
 
 def _item_under_test(report: RunReport, manifest: ExecutionManifest | None) -> list[str]:
