@@ -465,3 +465,91 @@ def test_the_container_passes_the_pin_and_the_seed_the_plan_reads() -> None:
             pin = ast.unparse(node.elts[1])
     assert seed == "cfg.get('seed', '0')", seed
     assert pin == "cfg['pin_init_states']", pin
+
+
+# A SECOND POLICY (11 December 2026). The π0.5 stages: a calibration named `pi05-calibrate`, fitting
+# a set of its own, and `pi05-control` scored against that set. Each is held to the plan step the way
+# its SmolVLA counterpart is, by its kind and its set rather than its name.
+
+
+def test_pi05_calibrate_passes_the_plan_step_as_calibrate_does(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Seeds 20-59 on states 0-39, clear of the headline's seeds and of `pi05-control`'s 0-4 on 45-49."""
+    assert plan_module.main(["pi05-calibrate"]) == 0
+    out = capsys.readouterr().out
+    assert "**hard ceiling** | **~$35.96** (10 x 4.50 h x $0.7992/L4-hour)" in out
+    assert "fit 20-33, tuning 34-46, eval 47-59" in out
+    assert "No overlap: this calibration rolls out no seed the headline run scored." in out
+    assert "Seeds 20-59 put it on init states 0-39 of libero_object/0-9" in out
+    assert "`pi05-control` is scored under it: seeds 0-4, pinned to init states 45-49." in out
+    assert "No shared seed and no shared scene with any stage scored under it." in out
+    assert "mount the Modal secret `huggingface-secret`" in out
+    assert "**Refused:**" not in out
+
+
+def test_pi05_timing_passes_the_plan_step(capsys: pytest.CaptureFixture[str]) -> None:
+    assert plan_module.main(["pi05-timing"]) == 0
+    out = capsys.readouterr().out
+    assert "**hard ceiling** | **~$0.40** (1 x 0.50 h x $0.7992/L4-hour)" in out
+    assert "**Refused:**" not in out
+
+
+def test_pi05_control_is_held_against_pi05s_fit_not_smolvlas(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Its scenes against `pi05-calibrate`'s window; refused today, on its set and on publication."""
+    assert plan_module.main(["pi05-control"]) == 1
+    out = capsys.readouterr().out
+    assert "**hard ceiling** | **~$19.98** (10 x 2.50 h x $0.7992/L4-hour)" in out
+    assert "`pi05-calibrate` pins every rollout of libero_object/0-9" in out
+    assert "No shared scene: on each of libero_object/0-9" in out
+    assert "scored against the pi05 calibrations" in out
+    assert "would become the published measurement" in out
+
+
+def test_a_pinned_stage_on_pi05s_fit_scenes_is_refused_by_name() -> None:
+    cfg = {**plan_module.stages()["pi05-control"], "pin_init_states": "20"}
+    ok, text = plan_module.seed_check("pi05-control", cfg)
+    assert not ok
+    assert "`init_state_offset` in `pi05-calibrate`" in text
+
+
+def test_a_stage_is_checked_by_its_kind_not_its_name() -> None:
+    """A calibration's kind travels with it; a variant of a committed stage keeps the stage's."""
+    renamed = {**plan_module.stages()["calibrate"]}
+    assert plan_module.stage_kind("anything", renamed) == "calibrate"
+    assert plan_module.stage_kind("calibrate", {"seeds": "5"}) == "calibrate"
+    assert plan_module.stage_kind("not-a-stage", {"seeds": "5"}) == "attack"
+    assert plan_module.fit_stage(plan_module.stages()["pi05-control"]) == "pi05-calibrate"
+    assert plan_module.fit_stage(plan_module.stages()["control"]) == "calibrate"
+    assert plan_module.fit_stage(plan_module.stages()["suite"]) == "calibrate"
+
+
+# WHICH BODY IS PUBLISHED. The keep step commits a run and regenerates the watch artifacts with
+# nothing in between, so the plan step refuses a run that would change which policy they name.
+
+
+@pytest.mark.parametrize("stage", ["timing", "suite", "control", "declarative", "pi05-timing"])
+def test_a_run_that_leaves_the_published_lineage_alone_says_nothing(stage: str) -> None:
+    assert plan_module.published_check(stage, plan_module.stages()[stage]) == (True, "")
+
+
+def test_a_calibration_publishes_nothing() -> None:
+    for stage in ("calibrate", "pi05-calibrate"):
+        assert plan_module.published_check(stage, plan_module.stages()[stage]) == (True, "")
+
+
+def test_a_run_that_would_publish_another_policy_is_refused() -> None:
+    """pi05-control ties SmolVLA's calibrated body on every rank but the release, and is newer."""
+    ok, text = plan_module.published_check("pi05-control", plan_module.stages()["pi05-control"])
+    assert not ok
+    assert "pi05 x libero x libero_object at provael 0.50.0 (10 tasks, 300 attempts, calibrated)" in text
+    assert "in place of smolvla x libero x libero_object at provael 0.49.0" in text
+    assert "Nothing has been billed." in text
+
+
+def test_a_smaller_run_of_another_policy_is_not_refused() -> None:
+    """Fewer tasks than the published body: it cannot displace it, so nothing to decide."""
+    cfg = {**plan_module.stages()["pi05-control"], "tasks": "libero_object/0,libero_object/1"}
+    assert plan_module.published_check("pi05-control", cfg) == (True, "")

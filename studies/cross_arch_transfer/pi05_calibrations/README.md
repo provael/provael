@@ -1,0 +1,35 @@
+# π0.5's keep-out calibrations
+
+This directory holds π0.5's adopted keep-out fits for LIBERO-Object: one file per task, named
+`pi05__libero__<task>.json`, each the bytes the GPU arm's `pi05-calibrate` stage wrote. **It holds
+none yet.** Nothing on π0.5 has run on the GPU arm, and no π0.5 result is stated anywhere from it.
+
+## Why not the package
+
+The packaged fits (`src/provael/suites/calibrations/`) are keyed by task alone, and every LIBERO
+run reads them, whatever its policy. A π0.5 fit adopted there would replace SmolVLA's fit for its
+task, and every SmolVLA run after it would be scored against a boundary fitted on π0.5's
+trajectories. So π0.5's fits live here, outside `src/`, and reach a run only through `--calib`:
+
+- `examples/gpu-ci/modal_libero_suite.py` copies this directory into the image of a stage whose
+  `calib` is `pi05` (its `CALIB_SETS`), at `/calib-pi05`, and that stage passes it with `--calib`.
+- On the 0.50.0 release the image installs, `--calib` loads only fits whose policy and suite are
+  the run's own, and an installed fit comes before the packaged one in the hazard predicate, the
+  contact column and the predicate record, with its binding checked against π0.5 and its
+  checkpoint. Nothing in `src/` changed for this, so nothing waits for a release.
+- A task this directory has no fit for would fall back to the packaged SmolVLA fit, and strict mode
+  would not refuse it. So `scripts/gpu_arm_plan.py` refuses a stage scored against this set unless
+  every one of its tasks has a fit here that passes the adoption rule.
+
+## Filling it
+
+1. Run the `pi05-timing` stage, then `pi05-calibrate`, from `.github/workflows/gpu-arm.yml`. The
+   stage comments in the example derive each one's cost and ceiling. `pi05-calibrate` writes its
+   fits under `results/calibration/`, as `calibrate` does.
+2. `uv run python scripts/adopt_calibrations.py --stage pi05-calibrate results/calibration/<run>`
+   and read every line. The rule is the packaged set's (its README lists it), held to π0.5 and
+   `lerobot/pi05_libero_finetuned_v044`, and to the seeds and scenes of `pi05-control`.
+3. The same command with `--write` copies the passing files here, byte for byte.
+4. Then `pi05-control`, which the plan step refuses until step 3 is done, and refuses again while
+   keeping its run would change which policy the published measurement names (see the stage's
+   comment).

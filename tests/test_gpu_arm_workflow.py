@@ -70,6 +70,39 @@ def test_the_expensive_stages_are_reachable() -> None:
         )
 
 
+def test_the_pi05_stages_are_offered() -> None:
+    offered = _offered_stages()
+    assert {"pi05-timing", "pi05-calibrate", "pi05-control"} <= set(offered)
+
+
+#: An option's label: "calibrate       # ~$16.46 [~$19.98] ...", the expected spend then, in
+#: brackets, the ceiling.
+_LABEL = re.compile(r"^\s+- ([a-z0-9-]+)\s+#.*?\[~\$(\d+(?:\.\d+)?)\]")
+
+
+def test_every_bracketed_ceiling_in_the_dropdown_is_the_plans() -> None:
+    """The label is the last thing read before the spend, so it is held to the plan step's figure.
+
+    WHY. The `calibrate` option said `~$8  [~$12]` from the stage's first design until 11 December
+    2026, while its timeout made the ceiling $19.98 and its one run cost $16.46.
+    """
+    labels = [
+        match.groups()
+        for line in WORKFLOW.read_text(encoding="utf-8").splitlines()
+        if (match := _LABEL.match(line))
+    ]
+    assert len(labels) >= 8, "the option labels no longer parse; _LABEL needs updating"
+    for stage, dollars in labels:
+        cfg = plan_module.stages()[stage]
+        ceiling = (
+            len(cfg["tasks"].split(",")) * int(cfg["timeout"]) / 3600 * plan_module.L4_USD_PER_HOUR
+        )
+        places = len(dollars.partition(".")[2])
+        assert round(ceiling, places) == float(dollars), (
+            f"gpu-arm.yml labels `{stage}` [~${dollars}]; the plan step prints ~${ceiling:,.2f}"
+        )
+
+
 @pytest.mark.parametrize("stage", _offered_stages())
 def test_the_cost_estimate_renders_for_every_offered_stage(stage: str) -> None:
     """The estimator must not raise on the one path that runs before anything is billed."""

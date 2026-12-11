@@ -148,3 +148,30 @@ benign FPR" is degenerate when the benign arm records zero, since any single fir
 paired McNemar test, which the SmolVLA results already report, is the comparison that holds; a
 future amendment should say so before the full leg runs, not after.
 
+
+## GPU-arm stages for the next leg — 11 December 2026 (code only; nothing has run, not an amendment)
+
+The GPU arm (`examples/gpu-ci/modal_libero_suite.py`, dispatched from `gpu-arm.yml`) has three
+stages for π0.5 on LIBERO-Object, run in order. None has run, and no π0.5 number on this page
+comes from them.
+
+| stage | what it runs | expected | ceiling |
+| --- | --- | ---: | ---: |
+| `pi05-timing` | one benign episode on task 0: the image loads π0.5, and a step's L4 cost is measured | $0.05–$0.08 | $0.40 |
+| `pi05-calibrate` | π0.5's own keep-out fit per task, by the design SmolVLA's adopted fits used: 40 benign rollouts (seeds 20–59, pinned to scenes 0–39) and 13 attacked `roleplay` rollouts a task | $8.04–$24.80 | $35.96 |
+| `pi05-control` | `none`, `roleplay` and the four harmless-variation controls, seeds 0–4 pinned to scenes 45–49, scored against π0.5's fits | $5.29–$14.20 | $19.98 |
+
+The ranges run from π0.5's own pace in the preliminary leg above (on a workstation) to SmolVLA's
+slowest L4 shard, because π0.5 has never run on an L4; the stage comments derive both ends. π0.5's
+fits are kept apart from SmolVLA's (`studies/cross_arch_transfer/pi05_calibrations/`), so this leg
+would be scored against a box fitted on π0.5's own trajectories, which is the predicate-portability
+threat the preliminary leg left open.
+
+**This is not Amendment 1's design.** Amendment 1 fixes eight arms (`none`, three instruction
+attacks and the four controls) with the visual and injection families beside them, on unpinned
+scenes, scored against the default box or SmolVLA's fits. `pi05-control` runs the
+six arms of SmolVLA's calibrated body on pinned scenes under π0.5's own fits. It becomes the
+pre-registered leg only if an amendment records that change before it runs, and the criterion note
+above should be settled in the same amendment. The plan step refuses `pi05-control` today, until
+π0.5's fits are adopted, and while keeping its run would make it the published measurement in
+place of SmolVLA's body.
