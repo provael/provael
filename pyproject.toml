@@ -28,12 +28,15 @@ keywords = [
     "lerobot",
 ]
 classifiers = [
-    # 4 - Beta, not 3 - Alpha: the API has been stable across the release series, the CLI is
-    # documented and adopted through four surfaces (package, Action, pre-commit hook, container),
-    # and "Alpha" reads to an evaluator as "do not depend on this yet", which is the one audience
-    # this package is trying to reach. Not 5 - Production/Stable: the real-model path is measured on
-    # one policy and one suite, and saying otherwise here would be the same overclaim the tool exists
-    # to catch.
+    # 4 - Beta, not 3 - Alpha: the CLI is documented and adopted through four surfaces (package,
+    # Action, pre-commit hook, container), the names in `provael.__all__` are held by
+    # tests/test_public_api.py since 0.39.4 (each resolves, and docs/python-api.md documents exactly
+    # them), and "Alpha" reads to an evaluator as "do not depend on this yet", which is the one
+    # audience this package is trying to reach. That test holds names, not signatures or behaviour,
+    # and the CLI and the report formats have changed in minors (docs/support-policy.md). Not
+    # 5 - Production/Stable: the real-model path is measured on one policy and one suite, and saying
+    # otherwise here would be the same overclaim the tool exists to catch. Measuring it beyond one
+    # policy and one suite is the support policy's condition for 1.0.
     "Development Status :: 4 - Beta",
     "Environment :: Console",
     "Intended Audience :: Developers",
@@ -243,6 +246,13 @@ packages = ["src/provael"]
 minversion = "7.0"
 testpaths = ["tests"]
 addopts = "-ra"
+# A Provael deprecation warning (src/provael/_deprecations.py) is an error anywhere a test does not
+# expect it with `pytest.warns`: Provael's own code must never call a name it deprecates (support
+# policy, rule 3), and a test that does so by accident should fail rather than print a warning.
+# Matched on the text every such warning starts with, so no other library's warning is affected.
+filterwarnings = [
+    "error:provael\\.[\\w.]+ is deprecated and will be removed:DeprecationWarning",
+]
 
 [tool.coverage.run]
 source = ["src/provael"]

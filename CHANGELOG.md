@@ -39,6 +39,30 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Added
 
+- **A registry of runtime deprecations, and a test that a removal is not missed.**
+  `src/provael/_deprecations.py` records each deprecated name once: the name, the first release
+  that warns, the removal release and the replacement. Each warning's text is built from its
+  record. `tests/test_deprecations.py` fails once `provael.__version__` reaches a recorded removal
+  version while the name still resolves (a Python name, or a CLI command or option written as
+  typed), when a record keeps a name for fewer than two minor releases, when its replacement does
+  not exist, when a Python record's warning does not fire with the record's text from the
+  caller's line, when no changelog entry in the section of the release that first warns names the
+  removal release beside the name, and when a removal release appears only in another entry that
+  does not say the first was missed. The release that reaches a removal version then fails until
+  the name is removed, or the record gets a new removal version and a changelog entry says the
+  first was missed. Why:
+  `provael certify` was announced for removal in 0.46.0 and shipped in three more releases before
+  a changelog said so; the support policy now calls a missed removal missed (rule 2).
+
+- **`tests/test_published_schemas.py` holds every superseded schema to a recorded sha256.** The
+  seven superseded files (`report.v4` to `report.v8`, `leaderboard.v5` and `leaderboard.v6`) are
+  pinned by digest. The test fails when one of them changes or is deleted, and when a schema is
+  superseded with no digest recorded, so retiring a schema is a deliberate record. The superseded
+  set is read from the file names in `schemas/`, not from a list kept by hand. `.gitattributes`
+  turns line-ending conversion off for `schemas/*.schema.json`, as it already does for the other
+  byte-bound files. No schema's bytes or `$id` change. Why: each `$id` is a URL on `main`, and
+  nothing stopped the file behind a pinned one from changing (support policy, rule 6).
+
 - **Example policy servers in Go and Rust, checked in CI.** `examples/remote-policy/go/` and
   `examples/remote-policy/rust/` port `stub_server.py`, one source file each: Go on
   `coder/websocket` and `tinylib/msgp`, pinned by `go.mod` and `go.sum`, and Rust on `tungstenite`
@@ -94,6 +118,36 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   a buyer. `docs/roadmap.md` and `CONTRIBUTING.md` say so. Why: they waited for a calibrated
   predicate and a real-arm run. Proof 1 delivered the predicate on 8 December 2026, and proof 2 now
   waits for the arm to be funded rather than for work, so its date gave this list no end.
+
+- **The support policy is adopted.** `docs/support-policy.md` drops its draft notice and its ten
+  proposals for a Policy section, adopted 11 December 2026: a deprecated CLI command or option, or
+  a deprecated public Python name, keeps working with a warning for at least two minor releases (the
+  experimental reference server excluded), and the deprecating changelog entry names the removal
+  release; a missed removal is removed or called missed; Python deprecations warn at runtime; a
+  patch adds or removes no CLI command or option, changes no default, moves no schema version,
+  changes no name in `provael.__all__` and no output a consumer parses; the CLI snapshot records
+  defaults; a superseded schema is held to its digest; only the latest release gets fixes,
+  security fixes included, with no maintenance branch; 1.0 ships when the real-model path is
+  measured beyond one policy and one suite, with no date, and holds the surfaces the page lists
+  within its major version; and a Python version is dropped only in a minor, announced in the
+  minor before. Each rule names the test that enforces it where one exists. The record sections
+  stay, with the sentences the policy made stale rewritten; one of them, that the CLI snapshot did
+  not record defaults, was wrong when written, since plain defaults have been in it since 0.49.0.
+  The docs nav no longer calls the page a draft, and `docs/migration-v2.md` gives the two removal
+  versions. `pyproject.toml`'s classifier comment no longer says the API "has been stable across
+  the release series"; it says what `tests/test_public_api.py` holds, and the classifier stays
+  `4 - Beta`. Why: an adopter had no page saying what a minor or a patch may change, and the
+  draft's proposals were waiting on the maintainer's decision.
+
+- **The CLI snapshot records every option's default.** `scripts/gen_cli_surface.py` recorded a
+  default that is a plain value and dropped any other kind without a trace. It now records every
+  one: a callable as `<computed when the command runs>` (never called, since it may read the
+  environment), an absolute path as `<absolute path>`, a relative path with forward slashes on
+  every platform, and any other object by its type name, never its `repr`. No default today is of
+  those kinds, so `tests/fixtures/cli-surface.json` moves only in its note and `docs/cli.md` not at
+  all. `tests/test_cli_surface.py` now reads the live CLI and fails if any option's default is
+  missing from the snapshot. Why: a changed default must show as a surface diff (support policy,
+  rule 5).
 
 - **The `[lerobot]` and `[hardware]` extras pin lerobot 0.7.0, on main and not yet in a release.**
   lerobot 0.7.0 (5 November 2026) moved LIBERO into `lerobot.sim.integrations` and checks a
@@ -184,6 +238,20 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   checkpoint name may now break at its slash and underscore, which clears the two overfull lines
   the PDF build reported; the PDF builds with tectonic and stays uncommitted. Why: the draft's
   README required both papers in the register before the draft could cite them.
+
+### Deprecated
+
+- **`VerifyResult.ok` and `provael.evidence.transfer_status_of` warn, and are removed in 0.53.0.**
+  Since 0.25.0 `ok` has been called a deprecated alias, and `transfer_status` a deprecated derived
+  view of `evidence_state`, in docstrings and the migration guide only, with no warning and no
+  removal version. Each now raises a `DeprecationWarning` naming the removal release and the
+  replacement: `VerifyResult.overall_strict_ok` (or `integrity_only_ok` for the digest layer alone)
+  and `provael.evidence.evidence_state_of`. Provael's own emitters stop calling `transfer_status_of`
+  and call a private helper that does not warn, so the `transfer_status` fields in compliance
+  output, assurance reports, attestations, OSCAL, the ML-BOM, the dossier and the reference server's
+  report are unchanged. The test suite turns either warning into an error wherever a test does not
+  expect it (`filterwarnings` in `pyproject.toml`). Why: support policy, rule 3; a docstring is not
+  read by the code that calls the name.
 
 ### Fixed
 

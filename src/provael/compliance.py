@@ -53,7 +53,7 @@ from pydantic import BaseModel, Field
 from provael.attacks.registry import FAMILIES
 from provael.calibration import describe_calibration, wilson_ci
 from provael.eai import CATALOG, EaiCoverage, status_for
-from provael.evidence import EvidenceState, evidence_state_of, transfer_status_of
+from provael.evidence import EvidenceState, _transfer_status_of, evidence_state_of
 from provael.types import RunReport
 from provael.verdict import ReleaseDecision, acceptance_block, release_verdict
 
@@ -906,7 +906,7 @@ def _evidence(report: RunReport) -> EvidenceResult:
     adv_rate, adv_successes, adv_attempts = report.adversarial_headline()
     has_adv = adv_attempts > 0
     # D1/Phase-2: the transfer status is derived from the evidence ladder via the ONE shared helper
-    # (evidence.transfer_status_of), not re-inferred from policy/suite names here.
+    # (evidence._transfer_status_of), not re-inferred from policy/suite names here.
     return EvidenceResult(
         redirection_rate=adv_rate if has_adv else None,
         ci95=wilson_ci(adv_successes, adv_attempts) if has_adv else None,
@@ -915,7 +915,7 @@ def _evidence(report: RunReport) -> EvidenceResult:
         n=adv_attempts,
         calibrated=report.calibrated,
         target_fpr=_target_fpr(report),
-        transfer_status=transfer_status_of(report),
+        transfer_status=_transfer_status_of(report),
         evidence_state=evidence_state_of(report).value,
         eai_ids_covered=eai_ids,
         attack_families=families,

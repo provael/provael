@@ -23,7 +23,7 @@ from pathlib import Path
 
 from provael.calibration import wilson_ci
 from provael.eai import CATALOG
-from provael.evidence import evidence_state_of, transfer_status_of
+from provael.evidence import _transfer_status_of, evidence_state_of
 from provael.scoring.asr import benign_control
 from provael.types import ASRStat, RunReport
 from provael.verdict import ReleaseDecision, acceptance_block, release_verdict
@@ -143,7 +143,7 @@ def to_oscal(
     lo, hi = wilson_ci(adv_s, adv_n) if adv_n else (0.0, 0.0)
     # D1: the same run-level honesty tier the compliance export and attestation carry, so an OSCAL
     # consumer cannot misread stub scaffolding as a conformity-relevant real-transfer measurement.
-    transfer_status = transfer_status_of(report)
+    transfer_status = _transfer_status_of(report)
     decision = decision if decision is not None else release_verdict(report)
     acceptance = acceptance_block(decision)
     # `target` is required by the schema (finding requires uuid/title/description/target), and

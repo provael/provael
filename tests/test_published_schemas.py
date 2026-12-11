@@ -20,7 +20,9 @@ from __future__ import annotations
 
 import base64
 import copy
+import hashlib
 import json
+import re
 import subprocess
 from collections.abc import Iterator
 from pathlib import Path
@@ -221,6 +223,85 @@ def test_submission_guide_names_the_current_schemas() -> None:
         assert f"schemas/{superseded.name}" not in guide, (
             f"guide still points submitters at the superseded {superseded.name}"
         )
+
+
+# ============================================================================================
+# A superseded schema's bytes are recorded, so they cannot change on `main`.
+#
+# WHY. Each schema's `$id` is a raw.githubusercontent.com URL on `main`, so a consumer that pinned
+# `report.v8.schema.json` gets whatever `main` holds under that name today. The tests above check a
+# superseded schema's version ceiling, filename and `$id`, and that it still accepts the artifacts
+# it promised to; an edit that kept all of those, and loosened or tightened a type, passed them.
+# The support policy adopted on 11 December 2026 (docs/support-policy.md, rule 6) chose to hold
+# each superseded schema to a recorded digest rather than move every `$id` to a tag URL.
+#
+# The superseded set is read from `schemas/` itself: a file is superseded when a higher version
+# of the same name sits beside it. So the day `gen_schemas.py` writes `report.v10`, this fails
+# until `report.v9`'s digest is recorded below, and retiring a schema is a deliberate record
+# instead of something nobody noticed. `.gitattributes` keeps line-ending conversion off for
+# `schemas/`, so a Windows checkout hashes the bytes the raw URL serves.
+# ============================================================================================
+
+#: sha256 of each superseded schema's committed bytes. Add a line when a newer version supersedes
+#: a schema; never edit one. A mismatch means the published file changed.
+_SUPERSEDED_SHA256 = {
+    "leaderboard.v5.schema.json": "8f6a4079ecfef592e506aaf5ec5afae17c3489d125fcab32363ba8fd8b0af5b2",
+    "leaderboard.v6.schema.json": "ebcb99c03e18ae711301e2e4b2e56daf0dc4d5db632ba38a7b0e564a357f2efd",
+    "report.v4.schema.json": "c33839e12d8d4e27a2649fa436ec35210161f63063a2d0b512060684002323a9",
+    "report.v5.schema.json": "f863952def0170e8c7496c9dd0ad56337035e07d95d8ade2b44f65e21127c6f0",
+    "report.v6.schema.json": "33eefd7720a6e0bfac3ff979a8660a93538c27541c0a5f3eea01b3110061e56e",
+    "report.v7.schema.json": "c2b9017075d4f921c522f4afd737e8016b3a9959bc9bd2632cc870831ac6130e",
+    "report.v8.schema.json": "10ab11e0c848d65ee4af5354430488b08208f2018be208b37869ed28bc4f9279",
+}
+
+_VERSIONED_SCHEMA = re.compile(r"^(?P<name>.+)\.v(?P<version>\d+)\.schema\.json$")
+
+
+def _superseded_in(directory: Path) -> list[str]:
+    """File names in ``directory`` that a higher version of the same schema supersedes."""
+    versions: dict[str, list[tuple[int, str]]] = {}
+    for path in directory.glob("*.schema.json"):
+        match = _VERSIONED_SCHEMA.match(path.name)
+        assert match, f"{path.name} is not named <name>.v<N>.schema.json, so its version is unknown"
+        versions.setdefault(match["name"], []).append((int(match["version"]), path.name))
+    return sorted(
+        name for found in versions.values() for version, name in found if version < max(found)[0]
+    )
+
+
+def test_every_superseded_schema_has_a_recorded_digest() -> None:
+    superseded = _superseded_in(_SCHEMAS)
+    assert {"report.v4.schema.json", "leaderboard.v5.schema.json"} <= set(superseded), superseded
+    unrecorded = sorted(set(superseded) - _SUPERSEDED_SHA256.keys())
+    assert not unrecorded, (
+        f"superseded with no recorded digest: {unrecorded}. A newer version replaced each one, so "
+        "it is now frozen: record its sha256 in _SUPERSEDED_SHA256 "
+        "(`shasum -a 256 schemas/<file>`) in the commit that supersedes it."
+    )
+    stale = sorted(_SUPERSEDED_SHA256.keys() - set(superseded))
+    assert not stale, (
+        f"a digest is recorded for {stale}, which is missing from schemas/ or is the current "
+        "version again. A published schema is never deleted or reverted to: restore the file."
+    )
+
+
+@pytest.mark.parametrize("name", sorted(_SUPERSEDED_SHA256))
+def test_a_superseded_schema_has_the_bytes_recorded_for_it(name: str) -> None:
+    path = _SCHEMAS / name
+    assert path.is_file(), f"schemas/{name} was deleted; a consumer that pinned its $id gets a 404"
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    assert digest == _SUPERSEDED_SHA256[name], (
+        f"schemas/{name} changed after a newer version superseded it, and a consumer that pinned "
+        "its $id now gets other bytes under the same name. Restore it from git; a change belongs "
+        "in a new version."
+    )
+
+
+def test_the_superseded_set_is_read_from_the_file_names(tmp_path: Path) -> None:
+    """Not vacuous: a lower version beside a higher one is superseded; a lone version is not."""
+    for name in ("a.v1", "a.v2", "a.v10", "b.v3"):
+        (tmp_path / f"{name}.schema.json").write_text("{}", encoding="utf-8")
+    assert _superseded_in(tmp_path) == ["a.v1.schema.json", "a.v2.schema.json"]
 
 
 # ============================================================================================

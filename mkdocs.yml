@@ -146,7 +146,7 @@ nav:
   - Troubleshooting: troubleshooting.md
   - Privacy and network use: privacy.md
   - Open-core promise: open-core-promise.md
-  - Versioning and support (draft): support-policy.md
+  - Versioning and support: support-policy.md
   - Roadmap: roadmap.md
 
 # Docs-site versioning. `extra.version.provider: mike` is what renders the selector; mike itself

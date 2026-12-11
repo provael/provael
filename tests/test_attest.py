@@ -147,7 +147,8 @@ def test_digest_only_bundle_verifies_and_detects_tampering() -> None:
     assert result.signature_present is False
     assert result.integrity_only_ok is True    # digest layer intact
     assert result.overall_strict_ok is False   # unsigned is NEVER strict-OK (fail-closed)
-    assert result.ok is False                  # deprecated alias == overall_strict_ok
+    with pytest.warns(DeprecationWarning, match="removed in 0.53.0"):
+        assert result.ok is False              # deprecated alias == overall_strict_ok
 
     # flip a byte of the payload -> the recomputed digest no longer matches
     raw = base64.b64decode(bundle.payload)
@@ -186,7 +187,9 @@ def test_sign_and_verify_roundtrip() -> None:
     )])
     trusted = verify_bundle(bundle, trust_store=store)
     assert trusted.signature_ok is True and trusted.signer_trusted is True
-    assert trusted.overall_strict_ok is True and trusted.ok is True
+    assert trusted.overall_strict_ok is True
+    with pytest.warns(DeprecationWarning, match="removed in 0.53.0"):
+        assert trusted.ok is True              # deprecated alias == overall_strict_ok
 
     # a different key must not verify
     other_pub = public_key_pem(generate_private_key_pem())
@@ -225,7 +228,9 @@ def test_unsigned_bundle_is_integrity_only_never_strict() -> None:
     r = verify_bundle(bundle)
     assert r.digest_ok is True and r.signature_present is False
     assert r.integrity_only_ok is True
-    assert r.overall_strict_ok is False and r.ok is False
+    assert r.overall_strict_ok is False
+    with pytest.warns(DeprecationWarning, match="removed in 0.53.0"):
+        assert r.ok is False                   # deprecated alias == overall_strict_ok
     assert verify_exit_code(r) == EXIT_UNSIGNED
     assert verify_exit_code(r, integrity_only=True) == EXIT_OK  # only the digest layer is graded
 

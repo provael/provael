@@ -25,7 +25,7 @@ from typing import Any
 from provael.attest import REGULATORY_CLOCK, build_statement
 from provael.calibration import anytime_ci, wilson_ci
 from provael.compliance import to_compliance_dict
-from provael.evidence import transfer_status_of
+from provael.evidence import _transfer_status_of
 from provael.report import ReportArtifact
 from provael.types import RunReport
 
@@ -139,7 +139,7 @@ def build_insurer_report(
     report = artifact.report
     statement = build_statement(artifact, issued_at=issued_at, commit=commit)
     stmt_dict: dict[str, Any] = json.loads(statement.model_dump_json())
-    transfer_status = transfer_status_of(report)
+    transfer_status = _transfer_status_of(report)
     adv_rate, adv_s, adv_n = report.adversarial_headline()
     return {
         "format": "provael-assurance-report-draft/v1",

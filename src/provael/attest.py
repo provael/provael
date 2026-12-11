@@ -58,10 +58,11 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
+from provael import _deprecations
 from provael.attacks.optimized import FAMILY as OPTIMIZED_FAMILY
 from provael.attacks.registry import FAMILIES
 from provael.compliance import to_compliance_dict
-from provael.evidence import EvidenceState, evidence_state_of, transfer_status_of
+from provael.evidence import EvidenceState, _transfer_status_of, evidence_state_of
 from provael.report import ReportArtifact
 from provael.types import MEASURED_REAL_TRANSFER, STUB_VALIDATED_SCAFFOLDING, RunReport
 from provael.verdict import ReleaseDecision, ReleaseVerdict, release_verdict
@@ -451,7 +452,11 @@ class VerifyResult(BaseModel):
         Before v0.23 ``ok`` returned ``digest_ok and signature_ok is not False``, so an *unsigned*
         or unchecked bundle passed as "ok". It no longer does. Call :attr:`overall_strict_ok` or
         :attr:`integrity_only_ok` explicitly for the property you actually mean.
+
+        Raises :class:`DeprecationWarning`; removed in 0.53.0 (:mod:`provael._deprecations`).
+        Nothing in Provael reads it.
         """
+        _deprecations.warn("provael.attest.VerifyResult.ok")
         return self.overall_strict_ok
 
 
@@ -880,7 +885,7 @@ def _transfer_status(report: RunReport) -> list[TransferStatus]:
     """One honesty row per real attack: measured real transfer vs stub scaffolding."""
     # Phase 2: the run-level status comes from the ONE shared evidence-derived helper; the optimized
     # family keeps its per-family override below (GPU-gated, not yet measured).
-    real = transfer_status_of(report) == MEASURED_REAL_TRANSFER
+    real = _transfer_status_of(report) == MEASURED_REAL_TRANSFER
     rows: list[TransferStatus] = []
     for attack in report.attacks:
         if attack == "none":
