@@ -116,6 +116,26 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   predicate and a real-arm run. Proof 1 delivered the predicate on 8 December 2026, and proof 2 now
   waits for the arm to be funded rather than for work, so its date gave this list no end.
 
+- **The support policy is adopted.** `docs/support-policy.md` drops its draft notice and its ten
+  proposals for a Policy section, adopted 11 December 2026: a deprecated CLI command or option, or
+  a deprecated public Python name, keeps working with a warning for at least two minor releases (the
+  experimental reference server excluded), and the deprecating changelog entry names the removal
+  release; a missed removal is removed or called missed; Python deprecations warn at runtime; a
+  patch adds or removes no CLI command or option, changes no default, moves no schema version,
+  changes no name in `provael.__all__` and no output a consumer parses; the CLI snapshot records
+  defaults; a superseded schema is held to its digest; only the latest release gets fixes,
+  security fixes included, with no maintenance branch; 1.0 ships when the real-model path is
+  measured beyond one policy and one suite, with no date, and holds the surfaces the page lists
+  within its major version; and a Python version is dropped only in a minor, announced in the
+  minor before. Each rule names the test that enforces it where one exists. The record sections
+  stay, with the sentences the policy made stale rewritten; one of them, that the CLI snapshot did
+  not record defaults, was wrong when written, since plain defaults have been in it since 0.49.0.
+  The docs nav no longer calls the page a draft, and `docs/migration-v2.md` gives the two removal
+  versions. `pyproject.toml`'s classifier comment no longer says the API "has been stable across
+  the release series"; it says what `tests/test_public_api.py` holds, and the classifier stays
+  `4 - Beta`. Why: an adopter had no page saying what a minor or a patch may change, and the
+  draft's proposals were waiting on the maintainer's decision.
+
 - **The CLI snapshot records every option's default.** `scripts/gen_cli_surface.py` recorded a
   default that is a plain value and dropped any other kind without a trace. It now records every
   one: a callable as `<computed when the command runs>` (never called, since it may read the
