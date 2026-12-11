@@ -36,7 +36,8 @@ they are listed here because a Provael run that uses them produces results the p
 
   msgpack                               Apache License 2.0
     https://github.com/msgpack/msgpack-python
-    Installed by the [remote] extra. The policy server protocol's wire encoding.
+    Installed by the [remote] extra. The policy server protocol's wire encoding. Installed by the
+    [lerobot-server] extra too, as LeRobot's remote-inference wire encoding.
 
   websockets                            BSD 3-Clause License
     https://github.com/python-websockets/websockets
@@ -52,6 +53,14 @@ they are listed here because a Provael run that uses them produces results the p
   protobuf (Google)                     BSD 3-Clause License
     https://github.com/protocolbuffers/protobuf
     Installed by the [onnx] extra (an onnxruntime dependency). Parses the graph before it runs.
+
+  eclipse-zenoh (Eclipse Foundation)    Eclipse Public License 2.0 OR Apache License 2.0
+    https://github.com/eclipse-zenoh/zenoh-python
+    Installed by the [lerobot-server] extra. The transport to LeRobot's policy server
+    (`--policy lerobot-server`). src/provael/policies/lerobot_server_protocol.py restates the key
+    layout, message envelope and typed-record encoding of LeRobot's remote inference
+    (huggingface/lerobot at v0.7.1, Apache License 2.0), and tests/test_lerobot_server.py
+    transcribes that encoding again as a test reference; no LeRobot code is copied or imported.
 
 One third-party file is checked into this repository outside the Python package:
 

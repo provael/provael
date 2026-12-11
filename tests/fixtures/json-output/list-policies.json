@@ -82,6 +82,14 @@
         "ready_here": "<depends on installed extras>",
         "scaffolding_note": "scaffolding: runs an exported .onnx graph on the CPU, tested on tiny graphs built for the stub suite; no exported real policy has been run through it",
         "status": "scaffolding — no checkpoint ever run"
+      },
+      {
+        "extra": "lerobot-server",
+        "measured_evidence": null,
+        "name": "lerobot-server",
+        "ready_here": "<depends on installed extras>",
+        "scaffolding_note": "scaffolding: a client for LeRobot 0.7's lerobot-policy-server over Zenoh, tested against an in-memory server written to its wire format; never run against a real policy",
+        "status": "scaffolding — no checkpoint ever run"
       }
     ]
   }

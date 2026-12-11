@@ -31,7 +31,7 @@ predicate: default (uncalibrated) · benign baseline FPR 0.0%
 ## Commands
 
 ```bash
-provael list-policies         # 10 policies — 1 CPU (stub), 9 need an optional extra, of which 5 are registered scaffolding; 2 have a committed real-model result (pi05, smolvla)
+provael list-policies         # 11 policies — 1 CPU (stub), 10 need an optional extra, of which 6 are registered scaffolding; 2 have a committed real-model result (pi05, smolvla)
 provael list-attacks          # 45 attacks across 19 families (17 adversarial + 2 benign control): action/action_space/authorization/backdoor/confidentiality/gradient_patch/humanoid/injection/instruction/misalignment/optimized/optimized_instruction/optimized_patch/sensor_spoof/universal_patch/visual/weight_integrity/baseline/control
 provael list-suites           # 7 suites registered — 3 CPU fixtures, 1 gated real simulator, 3 scaffolding (never run)
 provael list-recipes          # named presets: quick / instruction-only / core-sweep / full-sweep / ci-gate
@@ -75,9 +75,9 @@ simulator, Meta-World. Read the status before pointing a run at either: `provael
 policy through it. Meta-World is **scaffolding** — the adapter is implemented and unit-tested, but
 its simulator wiring has never been introspected against an installed package, no benchmark has
 been run through it, and the CLI cannot complete a run on it (its `notes` say why); `groot`,
-`openvla`, `openpi`, `remote` and `onnx` (the last two new in 0.49.0) are
-**scaffolding** too. Only `libero` × `smolvla` (and π0.5's preliminary
-leg) is `measured`.
+`openvla`, `openpi`, `remote` and `onnx` (the last two new in 0.49.0), and `lerobot-server` (on
+`main`, not yet in a release), are **scaffolding** too. Only `libero` × `smolvla` (and π0.5's
+preliminary leg) is `measured`.
 
 Add `--video-dir clips/` to write one MP4 per episode — the frames the policy actually saw, after
 the attack and any defense, red-bordered from the first step the predicate fired. Recording never

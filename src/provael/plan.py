@@ -223,7 +223,8 @@ def build_plan(config: RunConfig, flags: PlanFlags) -> RunPlan:
     arms = plan_arms(config.attacks, flags.controls_added, config.query_budget)
     model = _attr_text(adapter, "model_id")
     host, port = _attr_text(adapter, "host"), _attr_text(adapter, "port")
-    endpoint = f"{host}:{port}" if host is not None and port is not None else None
+    endpoint = (f"{host}:{port}" if host is not None and port is not None
+                else _attr_text(adapter, "endpoint"))
     hub = _uses_hub(config, model)
     return RunPlan(
         config=config,
@@ -284,9 +285,13 @@ def _check_suite(config: RunConfig) -> None:
         suite_and_ids_from_tasks(config.tasks)
 
 
+#: Extras whose policy runs in a server: the run loads no checkpoint and needs no GPU here.
+_SERVED_EXTRAS = frozenset({"openpi", "lerobot-server"})
+
+
 def _uses_hub(config: RunConfig, model: str | None) -> bool:
     """Whether the run's policy loads a checkpoint from the Hugging Face Hub."""
-    if config.policy in FIXTURE_POLICIES or policy_extra(config.policy) == "openpi":
+    if config.policy in FIXTURE_POLICIES or policy_extra(config.policy) in _SERVED_EXTRAS:
         return False
     return model is not None and not Path(model).is_dir()
 
@@ -297,6 +302,8 @@ def _gpu(config: RunConfig, device: str | None) -> str:
         return f"no: policy {config.policy} is a CPU fixture"
     if policy_extra(config.policy) == "openpi":
         return "not in this process: the model runs on the openpi policy server"
+    if policy_extra(config.policy) == "lerobot-server":
+        return "not in this process: the model runs on the LeRobot policy server"
     if device is None:
         return f"not stated: the {config.policy} adapter names no device"
     if config.accelerator is not None:
@@ -358,6 +365,11 @@ def _policy_network(config: RunConfig, model: str | None, endpoint: str | None) 
     extra = policy_extra(config.policy)
     if extra == "openpi":
         return [f"a websocket to the openpi policy server at {endpoint} (OPENPI_HOST, OPENPI_PORT)"]
+    if extra == "lerobot-server":
+        return [
+            f"Zenoh to the LeRobot policy server at {endpoint} (PROVAEL_LEROBOT_ENDPOINT), the "
+            "deployment PROVAEL_LEROBOT_DEPLOYMENT names"
+        ]
     if extra == "openvla":
         return [
             f"Hugging Face Hub: {model}, its processor and weights through transformers' "
@@ -507,7 +519,9 @@ def _identity_lines(plan: RunPlan) -> list[tuple[str, str]]:
 def _model_text(plan: RunPlan) -> str:
     if plan.model is None:
         if plan.endpoint is not None:
-            return f"whatever the openpi policy server at {plan.endpoint} serves"
+            server = ("the LeRobot policy server" if policy_extra(plan.config.policy)
+                      == "lerobot-server" else "the openpi policy server")
+            return f"whatever {server} at {plan.endpoint} serves"
         return f"none: policy {plan.config.policy} loads no checkpoint"
     if plan.model_is_default:
         return f"{plan.model} (the adapter's default; --model overrides it)"

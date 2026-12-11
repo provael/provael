@@ -56,7 +56,7 @@ def test_suite_factory_rejects_unknown() -> None:
 def test_policy_factory_and_readiness() -> None:
     assert set(available_policies()) == {
         "stub", "smolvla", "pi0", "pi05", "pi0fast", "groot", "openvla", "openpi", "remote",
-        "onnx",
+        "onnx", "lerobot-server",
     }
     assert policy_is_ready("stub") is True
     # The LeRobot-native policies need the [lerobot] extra, absent on the CPU build.
@@ -77,6 +77,10 @@ def test_policy_factory_and_readiness() -> None:
     # which has no wheel), so readiness here follows what is installed.
     assert policy_extra("onnx") == "onnx"
     assert policy_is_ready("onnx") is (importlib.util.find_spec("onnxruntime") is not None)
+    # lerobot-server needs the CPU-only [lerobot-server] extra; the dev group installs its Zenoh
+    # binding so CI runs it over real Zenoh, so readiness here follows what is installed.
+    assert policy_extra("lerobot-server") == "lerobot-server"
+    assert policy_is_ready("lerobot-server") is (importlib.util.find_spec("zenoh") is not None)
     assert policy_extra("stub") is None
     assert make_policy("stub").name == "stub"
 
@@ -91,6 +95,8 @@ def test_real_policy_construction_is_cheap_and_imports_nothing() -> None:
     # onnx reads no file and imports no onnxruntime until load(), with or without a model path.
     assert make_policy("onnx").name == "onnx"
     assert make_policy("onnx", model="no/such/policy.onnx", device="cuda").name == "onnx"
+    # lerobot-server opens no Zenoh session and imports neither zenoh nor msgpack until load().
+    assert make_policy("lerobot-server").name == "lerobot-server"
 
 
 def test_policy_factory_rejects_unknown() -> None:

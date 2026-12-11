@@ -39,6 +39,34 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Added
 
+- **`--policy lerobot-server`: a client for LeRobot 0.7's own policy server, over Zenoh
+  (scaffolding).** It discovers a `lerobot-policy-server` deployment, opens its one session in
+  `chunk` mode with no `chunk_settings` (so the server merges by `append`, its default for such a
+  client; LeRobot's own client asks for `aligned`), sends each observation the server declares and
+  executes the action slice it returns, row by row, asking again when the rows are spent. The wire
+  format and call sequence are transcribed from LeRobot's source at tag v0.7.1
+  (`remote_inference/{protocol,server,client}.py`, `transport/protocol/{envelope,codec}.py`,
+  `transport/zenoh.py`); no LeRobot code is imported, and the `[lerobot]` pin does not move.
+  Features are fed as `--policy remote` feeds a declared input, frames travel raw, and a frame or
+  vector of another shape is refused rather than resized. The run also stops on a server with no
+  `chunk` mode, an action of another width, a `semantics` other than `PROVAEL_LEROBOT_SEMANTICS`, a
+  control rate the suite does not step at, a busy deployment, a server that withdraws its presence
+  token, a timeout or a malformed reply. Every message is held to LeRobot's codec limits
+  (`CodecLimits`), with nodes counted and nesting checked as MessagePack parses and each tensor's or
+  frame's size checked before it is allocated, and a query that gets more than 16 replies or 32 MiB
+  of them fails. `seed()` returns `None` (the protocol carries no seed), `deployed_policy` stays
+  `null`, and no session or request identifier reaches `report.json`. A new `[lerobot-server]` extra
+  installs eclipse-zenoh 1.10.2 (EPL-2.0 OR Apache-2.0) and msgpack, in LeRobot's own ranges; the
+  lock adds eclipse-zenoh and nothing else. The dev group installs it too, so CI runs the client
+  over real Zenoh and the gating audit sees it. Registered scaffolding: `watch/registry.json` goes
+  from 10 policies and 5 scaffolding to 11 and 6, and the runnable count does not move. It is tested
+  against an in-memory server written to LeRobot's wire format, with its codec transcribed
+  separately, and CI also runs that server behind a real Zenoh session on loopback; no server
+  serving a real policy has been run through the client (`docs/lerobot-policy-server.md`). Why: the
+  freeze narrowed on 11 December 2026 lists this client among the integrations that need no GPU
+  time, and a team that already serves its checkpoint with LeRobot can point Provael at that server
+  rather than re-wrap the policy in another protocol.
+
 - **`provael export --format lerobot-dataset` writes a run as a LeRobotDataset v3.0.** The layout
   follows huggingface/lerobot v0.7.0's source: `meta/info.json` with only the keys LeRobot's
   `DatasetInfo` holds, `meta/stats.json`, `meta/tasks.parquet`, one episodes table and Parquet

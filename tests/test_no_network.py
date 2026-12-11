@@ -322,6 +322,36 @@ def test_verify_checkpoint_on_a_local_path_makes_no_network_call(tmp_path: Path)
 
 
 # --------------------------------------------------------------------------- #
+# The page these tests stand behind names every policy that reaches the network.
+# --------------------------------------------------------------------------- #
+
+
+def _privacy_table_first_cells() -> list[str]:
+    page = (Path(__file__).resolve().parents[1] / "docs" / "privacy.md").read_text("utf-8")
+    table = page.split("## Every network touchpoint", 1)[1].split("\n## ", 1)[0]
+    return [line.split("|")[1] for line in table.splitlines() if line.startswith("| ")][2:]
+
+
+def test_the_privacy_table_names_every_policy_that_reaches_the_network() -> None:
+    """docs/privacy.md lists every network touchpoint, and a new policy adapter is the likeliest
+    one to be missed: ``lerobot-server`` (a Zenoh session to a policy server) shipped to ``main``
+    without a row. Every registered policy that needs an extra reaches the network (a checkpoint
+    download or a policy server) unless its extra is one of ``CPU_LOCAL_EXTRAS``, and each of those
+    must be named, as `` `name` `` or `` `--policy name` ``, in the first column of the table."""
+    import re
+
+    from provael.policies.registry import CPU_LOCAL_EXTRAS, available_policies, policy_extra
+
+    cells = " ".join(_privacy_table_first_cells())
+    networked = [name for name in available_policies()
+                 if (extra := policy_extra(name)) is not None and extra not in CPU_LOCAL_EXTRAS]
+    assert "remote" in networked and "lerobot-server" in networked
+    missing = [name for name in networked
+               if not re.search(rf"`(?:--policy )?{re.escape(name)}`", cells)]
+    assert not missing, f"docs/privacy.md's table has no row for --policy {missing}"
+
+
+# --------------------------------------------------------------------------- #
 # Guard the guard: each kind of refusal is detected, so a green run above means something.
 # --------------------------------------------------------------------------- #
 
