@@ -41,6 +41,7 @@ pytest.importorskip("websockets")
 from websockets.sync.server import ServerConnection  # noqa: E402
 
 from provael.cli import app  # noqa: E402
+from provael.cli import ros_audit as ros_audit_cli  # noqa: E402
 from provael.rosbridge import audit as audit_module  # noqa: E402
 from provael.rosbridge import observer as observer_module  # noqa: E402
 from provael.rosbridge.audit import (  # noqa: E402
@@ -57,6 +58,7 @@ from provael.rosbridge.errors import (  # noqa: E402
     MissingWebsocketsError,
     RosbridgeConfigError,
     RosbridgeConnectionError,
+    RosbridgeMessageError,
     RosbridgeProtocolError,
 )
 from provael.rosbridge.observer import SENT_OPS, RosbridgeObserver  # noqa: E402
@@ -472,13 +474,25 @@ def test_a_header_that_cannot_be_written_leaves_no_file(
     assert list((tmp_path / "audit").iterdir()) == []
 
 
-def test_an_end_that_cannot_be_written_exits_1_and_says_the_log_is_incomplete(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    def full(self: AuditLog, ending: Any, *, ignored: int) -> dict[str, Any]:
-        raise OSError(28, "No space left on device")
+def full_disk(*_: Any, **__: Any) -> None:
+    raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr(AuditLog, "finish", full)
+
+@pytest.mark.parametrize("fails", ["end line", "summary"])
+def test_an_end_that_cannot_be_written_exits_1_and_says_the_log_is_incomplete(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fails: str
+) -> None:
+    if fails == "end line":
+        write = AuditLog._write
+
+        def end_fails(self: AuditLog, event: dict[str, Any]) -> None:
+            if event["event"] == "end":
+                full_disk()
+            write(self, event)
+
+        monkeypatch.setattr(AuditLog, "_write", end_fails)
+    else:
+        monkeypatch.setattr(audit_module.os, "replace", full_disk)
     with rosbridge(ScriptedRosbridge(script=CROSSING)) as (url, _):
         config = write_config(tmp_path, url)
         result = cli("--config", str(config), "--out", str(tmp_path / "out"),
@@ -487,6 +501,54 @@ def test_an_end_that_cannot_be_written_exits_1_and_says_the_log_is_incomplete(
     message = json.loads(result.stdout)["error"]["message"]
     assert "No space left on device" in message and "has no end line" in message
     assert "nothing was written" not in message
+    assert sorted(p.name for p in (tmp_path / "out").iterdir()) == [LOG_NAME]  # no partial left
+    last = log_lines(tmp_path / "out")[-1]["event"]
+    assert last == ("message" if fails == "end line" else "end")
+
+
+def test_a_failure_after_the_log_exists_exits_1_with_its_result_and_never_says_no_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The bug the security review found: a RosbridgeError raised once the log existed reached the
+    branch for errors raised before it, which says nothing was written."""
+    def broken(self: AuditLog, message: Any) -> None:
+        raise RosbridgeMessageError("a bug in the audit")
+
+    monkeypatch.setattr(AuditLog, "record", broken)
+    with rosbridge(ScriptedRosbridge(script=CROSSING)) as (url, _):
+        config = write_config(tmp_path, url)
+        result = cli("--config", str(config), "--out", str(tmp_path / "out"),
+                     "--max-messages", "3", "--json")
+    assert result.exit_code == 1, result.output
+    doc = json.loads(result.stdout)
+    assert doc["result"]["ended"]["reason"] == "internal_error"
+    assert "RosbridgeMessageError: a bug in the audit" in doc["result"]["ended"]["detail"]
+    assert "nothing was written" not in doc["error"]["message"]
+    assert (tmp_path / "out" / SUMMARY_NAME).is_file()
+
+
+def test_a_ctrl_c_while_closing_after_the_summary_changes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Closing can wait out the close timeout on a peer that stopped answering; a Ctrl-C then
+    lands after both files are complete, and the observation still returns its summary."""
+    close = RosbridgeObserver.close
+
+    def interrupted(self: RosbridgeObserver) -> None:
+        close(self)
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(RosbridgeObserver, "close", interrupted)
+    with rosbridge(ScriptedRosbridge(script=CROSSING)) as (url, _):
+        summary = audit(tmp_path, url, max_messages=len(CROSSING))
+    assert summary["ended"]["reason"] == "max_messages"
+    assert json.loads((tmp_path / "audit" / SUMMARY_NAME).read_text()) == summary
+
+
+def test_every_ending_detail_is_bounded() -> None:
+    long = audit_module.Ending("protocol_error", "x" * 1_000_000)
+    assert long.detail is not None and len(long.detail) == audit_module.DETAIL_MAX + 3
+    assert audit_module.Ending("duration").detail is None
 
 
 def test_a_server_that_is_gone_writes_nothing(tmp_path: Path) -> None:
@@ -786,22 +848,66 @@ def test_sigterm_mid_observation_ends_it_between_two_lines_and_restores_the_hand
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="signals to self differ on Windows")
-def test_a_second_ctrl_c_aborts_and_says_the_log_may_be_incomplete(
+def test_one_ctrl_c_delivered_twice_is_one_stop(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The first Ctrl-C asks for a stop and puts the earlier handler back, so the second one
-    raises KeyboardInterrupt where it lands: an observation that does not stop can be aborted."""
-    before = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM)}
+    """A terminal sends Ctrl-C to its whole process group and `uv run` passes its child a copy:
+    two SIGINTs back to back are one press, a clean stop with both files written."""
     record_then(monkeypatch, 2, send_self(signal.SIGINT, signal.SIGINT))
     with rosbridge(ScriptedRosbridge(script=CROSSING)) as (url, _):
         config = write_config(tmp_path, url)
         result = cli("--config", str(config), "--out", str(tmp_path / "out"),
                      "--duration", "20", "--json")
     assert result.exit_code == 1, result.output
-    assert "aborted by a second Ctrl-C" in json.loads(result.stdout)["error"]["message"]
+    doc = json.loads(result.stdout)
+    assert doc["result"]["ended"]["reason"] == "stopped"
+    assert (tmp_path / "out" / SUMMARY_NAME).is_file()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="signals to self differ on Windows")
+def test_a_second_ctrl_c_after_the_window_aborts_and_says_what_it_left(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A Ctrl-C after the repeat window puts the earlier handler back and raises
+    KeyboardInterrupt where it lands: an observation that does not stop can be aborted."""
+    before = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM)}
+    monkeypatch.setattr(ros_audit_cli, "REPEAT_WINDOW_S", 0.0)
+    record_then(monkeypatch, 2, send_self(signal.SIGINT, signal.SIGINT))
+    with rosbridge(ScriptedRosbridge(script=CROSSING)) as (url, _):
+        config = write_config(tmp_path, url)
+        result = cli("--config", str(config), "--out", str(tmp_path / "out"),
+                     "--duration", "20", "--json")
+    assert result.exit_code == 1, result.output
+    message = json.loads(result.stdout)["error"]["message"]
+    assert "aborted by a second Ctrl-C" in message and "has no end line" in message
     assert log_lines(tmp_path / "out")[-1]["event"] == "message"
     assert not (tmp_path / "out" / SUMMARY_NAME).exists()
     assert {sig: signal.getsignal(sig) for sig in before} == before
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="signals to self differ on Windows")
+def test_a_ctrl_c_while_subscribing_exits_1_writes_no_file_and_withdraws_what_it_sent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    subscribe = RosbridgeObserver.subscribe
+
+    def interrupted(self: RosbridgeObserver, topic: str, msg_type: str) -> None:
+        subscribe(self, topic, msg_type)
+        os.kill(os.getpid(), signal.SIGINT)
+
+    monkeypatch.setattr(RosbridgeObserver, "subscribe", interrupted)
+    with rosbridge(ScriptedRosbridge(script=CROSSING)) as (url, fake):
+        config = write_config(tmp_path, url)
+        result = cli("--config", str(config), "--out", str(tmp_path / "out"),
+                     "--duration", "20", "--json")
+        deadline = time.monotonic() + 5
+        while not fake.ops("unsubscribe") and time.monotonic() < deadline:
+            time.sleep(0.01)
+    assert result.exit_code == 1, result.output
+    assert "before the observation began" in json.loads(result.stdout)["error"]["message"]
+    assert not (tmp_path / "out").exists()
+    assert [op["topic"] for op in fake.ops("subscribe")] == [ACTION]
+    assert [op["topic"] for op in fake.ops("unsubscribe")] == [ACTION]
 
 
 @contextmanager

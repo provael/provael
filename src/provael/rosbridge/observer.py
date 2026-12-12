@@ -3,15 +3,15 @@
 """The audit node's connection: a rosbridge v2 client that can only subscribe.
 
 READ-ONLY BY CONSTRUCTION. :class:`RosbridgeObserver` has no method that publishes, advertises or
-calls a service, and every frame it sends is made by :meth:`RosbridgeObserver._checked`, which
-refuses every operation but the two in :data:`SENT_OPS`, ``subscribe`` and ``unsubscribe``,
-before anything is encoded. The suite's :class:`~provael.rosbridge.client.RosbridgeClient` is
-not reused as the object, for two reasons: it publishes, advertises and calls services, so being
-read-only would rest on its caller; and it keeps only each topic's latest message, which is right
-for a step and wrong for an audit, which must see every message in the order it arrived. What is
-reused is the protocol (:mod:`provael.rosbridge.protocol`: the frames, their parsing and the
-fragment reassembly, so both sides read a server one way) and the client's lazy ``websockets``
-import.
+calls a service, and every rosbridge operation it sends is made by
+:meth:`RosbridgeObserver._checked`, which refuses every operation but the two in :data:`SENT_OPS`,
+``subscribe`` and ``unsubscribe``, before anything is encoded. The suite's
+:class:`~provael.rosbridge.client.RosbridgeClient` is not reused as the object, for two reasons:
+it publishes, advertises and calls services, so being read-only would rest on its caller; and it
+keeps only each topic's latest message, which is right for a step and wrong for an audit, which
+must see every message in the order it arrived. What is reused is the protocol
+(:mod:`provael.rosbridge.protocol`: the frames, their parsing and the fragment reassembly, so
+both sides read a server one way) and the client's lazy ``websockets`` import.
 
 EVERY MESSAGE, IN RECEIVE ORDER. :meth:`RosbridgeObserver.next_message` returns each message on
 a subscribed topic once, in the order its frame (or its last fragment) arrived. Subscriptions ask

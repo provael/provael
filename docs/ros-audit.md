@@ -35,8 +35,8 @@ boundary inclusive, the same `KeepOutZone` the suites score against).
 
 The observer sends two operations and no others: `subscribe` when it starts and, when it stops,
 it tries to send `unsubscribe` (a connection already gone gets none). It has no code path that
-publishes, advertises or calls a service: every frame it sends is built by one check that refuses
-any other operation before it is encoded, and a test holds it to that against the fake server. So
+publishes, advertises or calls a service: every rosbridge operation it sends is built by one
+check that refuses any other operation before it is encoded, and a test holds it to that against the fake server. So
 it puts no input into the run it watches. Below the rosbridge protocol it also sends a WebSocket
 ping every 20 seconds, to notice a connection that died without closing (below). A ping is a
 control frame, not an operation: rosbridge's server runs on Tornado, which answers a ping itself
@@ -124,8 +124,11 @@ uv run provael ros-audit --config ros-audit.yaml --out runs/ros-audit/first --du
 ```
 
 Ctrl-C (or SIGTERM) ends it early, between two log lines, and the summary is still written. A
-second Ctrl-C aborts it where it is: the log keeps the lines it has, with no end line, and there
-is no summary. An `--out` that already holds an audit log or a summary (a dangling link included)
+second Ctrl-C, a second or more after the first, aborts it where it is, and the message says what
+it left: no file, a log cut short with no end line and no summary, or both files complete if they
+were already written. One press can arrive twice (a terminal sends Ctrl-C to its whole process
+group, and `uv run` passes its child a copy of its own), so a repeat within a second is the same
+press. An `--out` that already holds an audit log or a summary (a dangling link included)
 is refused, so one observation never overwrites another.
 `--config` names the file below, `--out` defaults to `runs/ros-audit`, `--max-messages` counts
 messages on the configured topics, and `--duration` is in seconds; one of the two is required.
@@ -199,8 +202,8 @@ out byte for byte the same: nothing in them reads the wall clock.
 | `internal_error`: the audit itself failed; the end line and the summary carry the error as `detail` | yes | 1 |
 
 The log and the summary are written in every case above. Three more ways out exit 1 without
-both: a second Ctrl-C aborts (a log with no end line, no summary); a stop that comes before the
-log is created writes no file; and an end line or summary that cannot be written (a full disk)
+both: a second Ctrl-C aborts (the message says what it left); a stop that comes before the log
+is created writes no file; and an end line or summary that cannot be written (a full disk)
 says so, naming the directory. A config it refuses, a `--duration` that is not finite, a server
 that does not answer, or an `--out` that already holds a log or a summary, or that it cannot
 create or write, exits 2 and writes no file. An unsafe observation exits 0: this is a record, not

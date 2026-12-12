@@ -141,12 +141,21 @@ class Bound:
         return {"max_messages": self.max_messages, "duration_s": self.duration_s}
 
 
+#: The longest ``ended.detail`` written: an error's text can quote what a server sent.
+DETAIL_MAX = 500
+
+
 @dataclass(frozen=True)
 class Ending:
-    """Why an observation stopped. ``early`` unless it reached its bound."""
+    """Why an observation stopped. ``early`` unless it reached its bound. ``detail`` is cut to
+    :data:`DETAIL_MAX` characters, whatever produced it."""
 
     reason: str
     detail: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.detail is not None and len(self.detail) > DETAIL_MAX:
+            object.__setattr__(self, "detail", self.detail[:DETAIL_MAX] + "...")
 
     @property
     def early(self) -> bool:
@@ -295,8 +304,13 @@ class AuditLog:
         summary = self.summary(ending)
         text = json.dumps(summary, sort_keys=True, indent=2, allow_nan=False) + "\n"
         partial = self.out / f".{SUMMARY_NAME}.partial"
-        partial.write_text(text, encoding="ascii")
-        os.replace(partial, self.out / SUMMARY_NAME)
+        try:
+            partial.write_text(text, encoding="ascii")
+            os.replace(partial, self.out / SUMMARY_NAME)
+        except OSError:
+            with suppress(OSError):
+                partial.unlink()
+            raise
         return summary
 
     def summary(self, ending: Ending) -> dict[str, Any]:
@@ -461,20 +475,26 @@ def run_audit(
         try:
             ending = observe(observer, log, bound, stop)
         except Exception as exc:  # written down as the ending, so the files say how it ended
-            ending = Ending("internal_error", f"{type(exc).__name__}: {exc}"[:500])
+            ending = Ending("internal_error", f"{type(exc).__name__}: {exc}")
         try:
-            return log.finish(ending, ignored=observer.ignored)
+            summary = log.finish(ending, ignored=observer.ignored)
         except OSError as exc:
             raise AuditIncompleteError(
                 f"the observation ended ({ending.reason}), but its end could not be written in "
                 f"{out}: {exc}. {LOG_NAME} has no end line, or {SUMMARY_NAME} is missing"
             ) from exc
-    finally:
+    except BaseException:
         observer.close()
+        raise
+    # Both files are complete. Closing can wait out the close timeout on a peer that has stopped
+    # answering, and a Ctrl-C then only hurries it: the record no longer depends on it.
+    with suppress(KeyboardInterrupt):
+        observer.close()
+    return summary
 
 
 __all__ = [
-    "FIXED_GAPS", "LOG_NAME", "LOG_SCHEMA", "POLL_S", "REASONS", "SUMMARY_NAME",
+    "DETAIL_MAX", "FIXED_GAPS", "LOG_NAME", "LOG_SCHEMA", "POLL_S", "REASONS", "SUMMARY_NAME",
     "SUMMARY_SCHEMA", "VANTAGE", "WHAT_THIS_IS", "AuditIncompleteError", "AuditLog",
     "AuditNotStartedError", "AuditOutError", "Bound", "Ending",
     "canonical", "check_out", "gaps", "header_stamp", "message_digest", "observe",

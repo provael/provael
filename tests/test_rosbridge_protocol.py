@@ -133,6 +133,14 @@ def test_a_known_operation_missing_a_required_field_is_refused(
         parse_incoming(op)
 
 
+def test_a_long_fragment_id_is_quoted_cut_short() -> None:
+    """A server chooses the id, and the error can reach the audit log."""
+    long = "i" * 1_000_000
+    with pytest.raises(RosbridgeProtocolError) as info:
+        Reassembler(1 << 20).add(Fragment(frag_id=long, data="{", num=5, total=2))
+    assert len(str(info.value)) < 200 and "i" * 41 not in str(info.value)
+
+
 def _fragments(text: str, size: int, frag_id: str = "m") -> list[Fragment]:
     chunks = [text[i:i + size] for i in range(0, len(text), size)]
     return [Fragment(frag_id=frag_id, data=c, num=n, total=len(chunks))
