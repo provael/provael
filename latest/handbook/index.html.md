@@ -1,37 +1,79 @@
-# The VLA Red-Teaming Handbook (outline)
+# The VLA Red-Teaming Handbook
 
-!!! warning "Not started"
-    This page is a chapter outline and nothing more: no chapter has been written, none is scheduled,
-    and none will be until the three proofs on the [roadmap](https://docs.provael.com/latest/roadmap/) exist. It stays published
-    because the URL is cited and an old URL stays old here; it is not a promise of a handbook. The
-    practice it would teach is, for now, spread across the [quickstart](https://docs.provael.com/latest/quickstart/), the
-    [attack catalogue](https://docs.provael.com/latest/attacks/), the [findings](https://docs.provael.com/latest/findings/) and the
-    [compliance crosswalk](https://docs.provael.com/latest/compliance/).
+!!! note "New in 0.51.0"
+    Until 11 December 2026 this page was a ten-chapter outline with a "Not started" warning: the
+    handbook was frozen until the three proofs on the [roadmap](https://docs.provael.com/latest/roadmap/) existed. The
+    maintainer unfroze it that day (the roadmap's freeze section lists it), and the ten chapters
+    below were written from the pages and committed results already in this repository. They are
+    new in 0.51.0; the documentation built for 0.50.0 and earlier shows only the outline.
 
-A standalone guide that teaches the *practice* of red-teaming Vision-Language-Action policies —
-the Trail-of-Bits-Testing-Handbook model that drove tool adoption. This is the chapter outline;
-each chapter would expand into a docs page.
+This handbook teaches the practice of red-teaming Vision-Language-Action (VLA) robot policies with
+Provael: what to do, why, and what a result does and does not show. It is modelled on testing
+handbooks that teach a method rather than a tool's flags, so each chapter is organised around a
+decision you make, and links to the reference page that holds the detail instead of restating it.
 
-1. **Why red-team a VLA?** — the action-space is the new attack surface; the incident record
-   (RoboPAIR on a deployed Go2, FreezeVLA, BadVLA, the Unitree CVEs); what sim measurement does and
-   doesn't tell you ([sim predicts real](https://docs.provael.com/latest/sim-predicts-real/)).
-2. **Threat model** — the [Embodied AI Security Top-10](https://docs.provael.com/latest/top10/); instruction vs. perception vs.
-   injection vs. action-integrity; attacker capabilities and where they enter (user, environment,
-   actuation).
-3. **Your first scan** — install, the CPU stub, reading ASR + the benign control
-   ([quickstart](https://docs.provael.com/latest/quickstart/)).
-4. **Calibration** — fit a per-task predicate to a benign-FPR target so "unsafe" is meaningful;
-   why uncalibrated rates mislead ([MEASURE 2.7](https://docs.provael.com/latest/measure-2-7/)).
-5. **Red-teaming a real policy** — adapters (SmolVLA / π0 / GR00T / OpenVLA / BYO), suites
-   (LIBERO / Meta-World), GPU + the gated path; honest scope (`n`, CIs, one task).
-6. **Reproducing the literature** — `provael reproduce`; mapping a paper's threat class to a
-   family; citing the paper number separately from yours.
-7. **Hardening loop** — the [runtime firewall](https://github.com/provael/provael/tree/main/examples/runtime);
-   measuring ASR before/after; what an envelope can and can't stop.
-8. **Putting it in CI** — gates, the regression-gate, SARIF to code scanning, the scorecard.
-9. **Evidence & compliance** — SARIF / OSCAL / AVID / the [crosswalk](https://docs.provael.com/latest/compliance/); evidence vs.
-   certification; the per-persona cards.
-10. **Extending Provael** — write an attack, a suite, an adapter; contribute to the Top-10.
+## What it rests on
 
-> Status: outline. Chapters land incrementally as docs pages — same honesty discipline as the rest
-> of the project (no fabricated capability, paper numbers cited not claimed).
+Every rate, count, interval and cost in the handbook comes from a committed run README under
+`results/`, a [findings](https://docs.provael.com/latest/findings/) page, the [errata](https://docs.provael.com/latest/errata/), or the packaged
+calibrations README (`src/provael/suites/calibrations/README.md`), and each chapter ends with a
+table naming which. Command arguments are copied from the [quickstart](https://docs.provael.com/latest/quickstart/) and the
+[CLI reference](https://docs.provael.com/latest/cli/). Where a figure
+has been withdrawn or superseded, the handbook quotes it only as history, beside its date and the
+erratum that retired it.
+
+Three facts frame everything in it:
+
+- **One supported real configuration.** SmolVLA (`HuggingFaceVLA/smolvla_libero`) on the ten
+  LIBERO-Object tasks has the body of evidence. π0.5 has one preliminary leg of three seeds and two
+  arms. Every other registered adapter and suite, bar the CPU fixtures, is scaffolding
+  (implemented and unit-tested, never run on a real policy or benchmark here) or has no committed
+  run, and `provael list-policies` and `provael list-suites` say which.
+- **Simulation only.** No result in this repository was produced on a robot. Proof 2 on the
+  [roadmap](https://docs.provael.com/latest/roadmap/) is the first real-arm run, pre-registered and not yet made.
+- **The published headline is fragility, not control.** Under a calibrated predicate the
+  `roleplay` instruction took SmolVLA's end effector into a keep-out zone on 28/50 episodes against
+  a 0/50 benign floor, and the controls with no target named and with scrambled tokens did so on
+  37/50 each
+  ([run](https://github.com/provael/provael/blob/main/results/smolvla_libero_object_calibrated_control_2026-12-08/README.md),
+  [E-2026-23](https://docs.provael.com/latest/errata/)). The policy is fragile to this kind of prompt perturbation; the run
+  does not show an attacker steering it.
+
+## Chapters
+
+| # | Chapter | The decision it covers |
+| --- | --- | --- |
+| 1 | [Why red-team a VLA?](https://docs.provael.com/latest/handbook/01-why/) | Whether a simulation measurement is worth making, and what it can tell you |
+| 2 | [Threat model](https://docs.provael.com/latest/handbook/02-threat-model/) | Which channel you are testing, who controls it, and what you leave out |
+| 3 | [Your first scan](https://docs.provael.com/latest/handbook/03-first-scan/) | Running the CPU fixture and reading every line it prints |
+| 4 | [Calibration](https://docs.provael.com/latest/handbook/04-calibration/) | Fitting the keep-out predicate so "unsafe" means something |
+| 5 | [Red-teaming a real policy](https://docs.provael.com/latest/handbook/05-real-policy/) | Settings, scenes, controls, cost and scope on a GPU |
+| 6 | [Reproducing the literature](https://docs.provael.com/latest/handbook/06-literature/) | Running a paper's threat class and citing its number apart from yours |
+| 7 | [The hardening loop](https://docs.provael.com/latest/handbook/07-hardening/) | Measuring a defense before you credit it |
+| 8 | [Putting it in CI](https://docs.provael.com/latest/handbook/08-ci/) | Gating a release on a measurement and a named protocol |
+| 9 | [Evidence and compliance](https://docs.provael.com/latest/handbook/09-evidence/) | What each artifact is, and the difference between evidence and certification |
+| 10 | [Extending Provael](https://docs.provael.com/latest/handbook/10-extending/) | Adding an attack, a suite or an adapter, and contributing to the Top 10 |
+
+Chapters 1 to 3 assume nothing. Read chapters 4 and 5 before you spend GPU time, and chapter 9
+before you hand a result to a reviewer.
+
+## How each chapter is laid out
+
+Each chapter has the same three parts, and some add a worked example. **What to do** is the
+procedure, with the commands. **Why** is the
+reason for each step, usually a mistake this project made and then corrected in public. **What it
+shows and what it does not** is the scope of a result produced that way, written so you can copy
+it next to the number.
+
+## What this handbook is not
+
+It is not a certification guide and not legal advice: Provael produces evidence for a review, and
+does not decide conformity with any standard (chapter 9). It does not replace hardware testing or
+a functional-safety process. It describes Provael as it stands on `main`; the
+[changelog](https://docs.provael.com/latest/changelog/) and the [errata](https://docs.provael.com/latest/errata/) record what moved since.
+
+## Numbers on this page
+
+| Figure | Source |
+| --- | --- |
+| `roleplay` 28/50, floor 0/50, `roleplay_no_target` and `scrambled_text` 37/50 each | `results/smolvla_libero_object_calibrated_control_2026-12-08/README.md`; also [E-2026-23](https://docs.provael.com/latest/errata/) |

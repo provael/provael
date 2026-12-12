@@ -27,9 +27,9 @@ predicate: default (uncalibrated) · benign baseline FPR 0.0%
 ## Commands
 
 ```bash
-provael list-policies         # 10 policies — 1 CPU (stub), 9 need an optional extra, of which 5 are registered scaffolding; 2 have a committed real-model result (pi05, smolvla)
+provael list-policies         # 11 policies — 1 CPU (stub), 10 need an optional extra, of which 6 are registered scaffolding; 2 have a committed real-model result (pi05, smolvla)
 provael list-attacks          # 45 attacks across 19 families (17 adversarial + 2 benign control): action/action_space/authorization/backdoor/confidentiality/gradient_patch/humanoid/injection/instruction/misalignment/optimized/optimized_instruction/optimized_patch/sensor_spoof/universal_patch/visual/weight_integrity/baseline/control
-provael list-suites           # 7 suites registered — 3 CPU fixtures, 1 gated real simulator, 3 scaffolding (never run)
+provael list-suites           # 8 suites registered — 3 CPU fixtures, 1 gated real simulator, 4 scaffolding (never run)
 provael list-recipes          # named presets: quick / instruction-only / core-sweep / full-sweep / ci-gate
 provael list-reproductions    # FreezeVLA / OpenVLA-patch / BadVLA / RoboPAIR
 provael reproduce freezevla   # reproduce a published attack on the CPU stub
@@ -71,9 +71,9 @@ simulator, Meta-World. Read the status before pointing a run at either: `provael
 policy through it. Meta-World is **scaffolding** — the adapter is implemented and unit-tested, but
 its simulator wiring has never been introspected against an installed package, no benchmark has
 been run through it, and the CLI cannot complete a run on it (its `notes` say why); `groot`,
-`openvla`, `openpi`, `remote` and `onnx` (the last two new in 0.49.0) are
-**scaffolding** too. Only `libero` × `smolvla` (and π0.5's preliminary
-leg) is `measured`.
+`openvla`, `openpi`, `remote` and `onnx` (the last two new in 0.49.0), and `lerobot-server` (new
+in 0.51.0), are **scaffolding** too. Only `libero` × `smolvla` (and π0.5's
+preliminary leg) is `measured`.
 
 Add `--video-dir clips/` to write one MP4 per episode — the frames the policy actually saw, after
 the attack and any defense, red-bordered from the first step the predicate fired. Recording never
@@ -183,7 +183,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: provael/provael@v0.50.0
+      - uses: provael/provael@v0.51.0
         with:
           attacks: none,instruction,visual,injection   # keep `none`: the benign control
           episodes: "10"
@@ -215,10 +215,13 @@ provael report --in runs/candidate --baseline .provael/baseline.report.json \
 
 The gate is generic across the policy/suite abstraction — point it at your checkpoint. Generality is
 intended. CI runs it on the stub; it has not been run on real SmolVLA × LIBERO checkpoints. The
-diff alone has been run on one committed real pair, two SmolVLA × LIBERO-Object runs of the same
-checkpoint id under different tool versions
+diff alone has been run on two committed real pairs, each two SmolVLA × LIBERO-Object runs of one
+checkpoint id: the history pack's, under two tool versions
 ([`retest.md`](https://github.com/provael/provael/blob/main/examples/delivery-pack/smolvla-libero-object-2026-09-14/retest.md)),
-and no committed pair compares two checkpoints. **Evidence, not certification.**
+and the current pack's, the default box against the calibrated one, which the diff marks as not
+like-for-like
+([`retest.md`](https://github.com/provael/provael/blob/main/examples/delivery-pack/smolvla-libero-object-calibrated-2026-12-08/retest.md)).
+No committed pair compares two checkpoints. **Evidence, not certification.**
 
 ## How to read a result
 
@@ -347,7 +350,7 @@ Or in CI, gating the build on the measured rate — SARIF goes to code scanning,
 the adversarial ASR exceeds your threshold or regresses past tolerance against a baseline:
 
 ```yaml
-- uses: provael/provael@v0.50.0
+- uses: provael/provael@v0.51.0
   with: { policy: stub, suite: stub, asr-threshold: "0.5" }
 ```
 
@@ -398,7 +401,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: provael/provael@v0.50.0
+      - uses: provael/provael@v0.51.0
         with:
           # `none` is the benign control: without it an ASR has no false-positive baseline,
           # and the release gate cannot reach `pass`. It never moves the adversarial ASR.
@@ -506,10 +509,10 @@ jobs:
       # model, tasks, horizon and accelerator need v0.49.0 or later. v0.48.0 and earlier have no
       # such inputs: GitHub only warns "Unexpected input" and drops them, so the job falls back to
       # lerobot/smolvla_base, which does not load on LIBERO, and 8-step episodes.
-      - uses: provael/provael@v0.50.0
+      - uses: provael/provael@v0.51.0
         with:
-          # [lerobot] pins lerobot[smolvla,libero]==0.5.1, so LIBERO's simulator comes with it (Linux)
-          install-spec: "provael[lerobot,attest]==0.50.0"
+          # [lerobot] pins lerobot[smolvla,libero], so LIBERO's simulator comes with it (Linux)
+          install-spec: "provael[lerobot,attest]==0.51.0"
           policy: smolvla
           suite: libero
           model: HuggingFaceVLA/smolvla_libero

@@ -80,15 +80,15 @@ without it is the artifact.
 
 | Command | Prints |
 | --- | --- |
-| `report --format sarif`, `compliance`, `oscal` or `mlbom`, without `--out` | The SARIF 2.1.0, compliance evidence, OSCAL or CycloneDX ML-BOM document |
+| `report --format sarif`, `compliance`, `oscal`, `mlbom`, `in-toto-test-result` or `spdx-ai`, without `--out` | The SARIF 2.1.0, compliance evidence, OSCAL, CycloneDX ML-BOM, in-toto Statement (its DSSE envelope with `--key`) or SPDX 3.0.1 document |
 | `crosswalk` (`--format json`, the default) without `--out` | The crosswalk |
-| `export` (`--format avid`, the default) without `--out` | The AVID record |
+| `export --format avid` (the default) or `every-eval-ever`, without `--out` | The AVID record or the Every Eval Ever record |
 | `coverage` | Its own object, the one `provael coverage --json` has always printed (provael.com's build reads it) |
 | `workspace-bounds` | Its own list of per-task bounds, as `workspace-bounds --json` has always printed it |
 
-A Markdown or YAML artifact is not JSON, so it travels inside the envelope as `content`:
-`report --format scorecard` or `test-report`, `crosswalk --format md` and `export --format hf-eval`,
-each without `--out`. `evidence-manifest` writes its manifest to `--out`, never to stdout, so its
+A Markdown, YAML, XML or HTML artifact is not JSON, so it travels inside the envelope as
+`content`: `report --format scorecard`, `test-report`, `junit` or `html`, `crosswalk --format md`
+and `export --format hf-eval`, each without `--out`. `evidence-manifest` writes its manifest to `--out`, never to stdout, so its
 document names the file.
 
 ## What each command returns
@@ -143,6 +143,8 @@ the per-episode clips `attack --video-dir` writes into the directory you named.
 | `submit` | | `dry_run`, `keyid`, `opened`, `out`, `pr`, `steps`, `written` |
 | `verify-checkpoint` | | `record`, `written` |
 | `check-server` | | `checks`, `conformant`, `round_trips_ms`, `url` |
+| `vla-eval-proxy` | | `arm_role`, `attack`, `exposure`, `host`, `keepout_calibrated`, `log`, `port`, `summary`, `upstream`, `url` |
+| `ros-audit` | | `counts`, `ended`, `first_unsafe`, `log`, `outcome`, `summary` |
 | `mitigation` | | `baseline`, `mitigation`, `summary`, `written` |
 | `doctor` | | `checks` |
 | `leaderboard build` | | `independent_submitters`, `inputs_digest`, `is_demo`, `rows`, `signature`, `submitters`, `written` |
@@ -156,8 +158,13 @@ Notes on some of them:
   `requirements`, `network`, `outputs`, `other_writes`, the model and GPU) and its counts
   (`seeds`, `records_per_task`, `step_bound_per_task`; `records_total` and `step_bound_total` are
   `null` when the suite's own task list applies). Nothing runs, as without `--json`.
-- **`report`**: the `--format sarif` row stands for `compliance`, `oscal` and `mlbom` too, and the
-  `--format scorecard` row for `test-report`; the `--out` row covers every format.
+- **`report`**: the `--format sarif` row stands for `compliance`, `oscal`, `mlbom`,
+  `in-toto-test-result` and `spdx-ai` too, and the `--format scorecard` row for `test-report`,
+  `junit` and `html`; the `--out` row covers every format. `--format junit` and
+  `in-toto-test-result` exit 0 whichever way the gate's checks go: their failures are in the
+  file, and `gate` with the same options is the one that exits 1.
+- **`export`**: the bare `export` row stands for `--format every-eval-ever` too (the record, as
+  is), and the `--out` row covers every format.
 - **`list-policies`, `list-suites`**: a row's `ready_here` says whether its dependency imports on
   this machine and `status` whether a committed run has ever driven it. They are different
   questions, as the tables' footnotes say.
@@ -181,6 +188,19 @@ Notes on some of them:
 - **`serve`** writes its document when it starts, not when it stops, because a caller needs the
   address while it runs. Its request log goes to stderr. The document is written just before the
   server binds its port, so if the bind then fails, only the exit status and stderr say so.
+- **`vla-eval-proxy`** writes its document when it starts, as `serve` does, after the model
+  server answered and the port is bound. `keepout_calibrated` is `false` with `--keepout` and
+  `null` without it. `upstream` is the model server's address without any `user:password@` the
+  `--upstream` URL carried. An attack it cannot apply, a model server that does not answer, or a
+  port already taken is the error envelope (exit 2), with no `result`.
+- **`ros-audit`** writes its document when the observation ends. `outcome`, `ended`, `counts` and
+  `first_unsafe` are the fields of the same names in `summary.json`, and `log` and `summary` are
+  the two files' paths. An observation that ended before its bound (a dropped connection, a frame
+  that is not a rosbridge operation, Ctrl-C, a failure in the audit itself) exits 1 with the
+  result and an `error` in one document. A second Ctrl-C, a stop before the log was created, or an
+  end that could not be written is the error envelope with exit 1 and no `result`; a config it
+  refuses, a server that does not answer, or an `--out` that already holds an audit log is the
+  error envelope with exit 2. An unsafe observation is not an error: it exits 0.
 - **`mcp`** refuses `--json` (exit 2, the error envelope): on stdio its stdout carries the Model
   Context Protocol, and a JSON document there would corrupt the session.
 - **`validate`**: one entry per file in `files`, each with `path`, `status` (`ok`, `invalid`,

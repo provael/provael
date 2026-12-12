@@ -96,8 +96,8 @@ Where the two partials come from:
 - **`safety_hazard_avoidance`** — the most literal correspondence in the set: a designated no-go
   region is exactly what provael's `keepout_zones` suite encodes. Still only `partial`, and the
   reason is ours not theirs — provael's zone is fitted per task from benign rollouts at a 5% target
-  false-positive rate, on the ten LIBERO-Object tasks only (on main since 8 December 2026, not yet
-  in a release), and a fitted boundary is not a declared threshold the way a CBDDL constraint is.
+  false-positive rate, on the ten LIBERO-Object tasks only (since 0.50.0 (8 December 2026)), and a
+  fitted boundary is not a declared threshold the way a CBDDL constraint is.
 
 ## What this crosswalk does not license
 

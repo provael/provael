@@ -16,7 +16,9 @@ that is safe to load, and will loading the checkpoint run code nobody reviewed?*
 Provael's [SECURITY.md](https://github.com/provael/provael/blob/main/SECURITY.md) documents
 [**CVE-2026-25874**](https://nvd.nist.gov/vuln/detail/CVE-2026-25874) — LeRobot unauthenticated
 pickle-deserialization RCE (CVSS 9.8), affecting `lerobot` through `0.6.1` (OSV, record updated
-11 November 2026; NVD's CPE range still ends at `0.5.1`). The flaw is in LeRobot's
+8 December 2026; NVD's CPE range still ends at `0.5.1`). From 0.51.0 the `[lerobot]` extra pins
+`0.7.1`, outside that range, and 0.7.1, like 0.7.0, ships no async-inference server (0.50.0 and
+earlier pin `0.5.1`). The flaw is in LeRobot's
 **async-inference `PolicyServer`**, which `pickle.loads` untrusted payloads over an unauthenticated
 gRPC endpoint (TCP/50051).
 
@@ -62,12 +64,15 @@ silent.
 
 ## What loading would run
 
-Before it loads any weights, lerobot 0.5.1 reads `config.json`, `policy_preprocessor.json` and
-`policy_postprocessor.json` from the checkpoint, then loads what they name: the backbone
-in `vlm_model_name`, each tokenizer step's `tokenizer_name`, the policy class its `type` picks
+Before it loads any weights, lerobot 0.7.1, like 0.7.0 and 0.5.1 before it, reads `config.json`,
+`policy_preprocessor.json` and `policy_postprocessor.json` from the checkpoint, then loads what they
+name: the backbone in `vlm_model_name` (and, for pi0 and pi0.5 since 0.7.0, the tokenizer in
+`text_tokenizer_name`), each tokenizer step's `tokenizer_name`, the policy class its `type` picks
 (several load further models named in their own config), and, for a step with no registered name,
-whatever its `class` path imports. transformers 5.3.0, which lerobot 0.5.1 pins exactly, adds
-**PYSEC-2026-2290**: a repo loaded that way can turn remote code on for itself. Releases up to
+whatever its `class` path imports. transformers 5.3.0, which lerobot 0.5.1 pinned exactly, added
+**PYSEC-2026-2290**: a repo loaded that way can turn remote code on for itself. The 0.7.0 and
+0.7.1 pins resolve transformers 5.22.2, past the 5.5.0 fix, and the checkpoint still names what
+lerobot loads. Releases up to
 0.47.0 do not check any of this, so there, naming a checkpoint with `provael attack --model` can
 run code its author chose.
 
@@ -78,10 +83,10 @@ anything from lerobot, and refuses the checkpoint if they:
 | --- | --- |
 | turn `trust_remote_code` on anywhere, or carry `auto_map` in `config.json` | both ask transformers to run code shipped in a repo |
 | name a `vlm_model_name` or tokenizer repo outside the three below | lerobot loads it with `from_pretrained` |
-| use a policy `type` other than `smolvla`, `pi0` or `pi05` | other types load models their own config names, and for `pi0_fast` and `groot` lerobot passes `trust_remote_code=True` itself |
-| use a processor step this project has not read in lerobot 0.5.1, or a step with no registered name | lerobot builds an unknown step from its config, and imports a nameless step's `class` and calls it |
+| use a policy `type` other than `smolvla`, `pi0` or `pi05` | other types load models their own config names, and for `pi0_fast` and `groot` lerobot 0.5.1 and 0.7.0 pass `trust_remote_code=True` themselves (0.7.1 passes the caller's consent) |
+| use a processor step this project has not read in lerobot 0.7.1, the version 0.51.0 pins, or a step with no registered name | lerobot builds an unknown step from its config, and imports a nameless step's `class` and calls it |
 | name a step `class` outside lerobot | the same import, of code from anywhere |
-| build `action_tokenizer_processor` without `trust_remote_code: false` | lerobot 0.5.1 defaults it to true |
+| build `action_tokenizer_processor` without `trust_remote_code: false` | lerobot 0.5.1 and 0.7.0 default it to true; 0.7.1 defaults it to false, but this check reads the files the same way whatever lerobot is installed |
 | set `use_peft` | lerobot then loads a second checkpoint, named in `adapter_config.json`, that this check never reads |
 
 The three repos were read off known-good checkpoints on the Hub on 10 November 2026:
@@ -102,6 +107,18 @@ the command that loads it. `provael attack` then warns, naming every problem, an
 `verify-checkpoint` passes and records each problem as accepted. The execution manifest records
 the variable. Setting it accepts code the checkpoint's author chose, so set it only for a
 checkpoint you trust, on a machine with no secrets to lose.
+
+### lerobot's own consent (lerobot 0.7.1, from 0.51.0)
+
+lerobot 0.7.1 adds a second lock that does not depend on this one. `PreTrainedConfig.from_pretrained`
+and `make_pre_post_processors` take a `trust_remote_code` argument that defaults to `False` and that
+no saved file can turn on: lerobot overwrites whatever `config.json` says with the argument, and
+without it refuses a step `class` outside lerobot and a step whose saved config asks for remote
+code (`src/lerobot/processor/pipeline.py`, `src/lerobot/configs/policies.py`,
+`src/lerobot/policies/factory.py` at tag `v0.7.1`). The adapter passes `True` only for a checkpoint
+this check refused and the operator loaded with `PROVAEL_TRUST_CHECKPOINT_CODE=1`, and `False` for
+every other load, the variable set or not. So the variable is one decision, taken once: it opens
+this check and lerobot's together, and nothing else does.
 
 ## Use it
 
@@ -127,9 +144,9 @@ the load:
 # model and horizon need v0.49.0 or later. v0.48.0 and earlier have no such inputs: GitHub only
 # warns "Unexpected input" and drops them, so the attack step falls back to lerobot/smolvla_base,
 # which is not the checkpoint the digest pins.
-- uses: provael/provael@v0.50.0
+- uses: provael/provael@v0.51.0
   with:
-    install-spec: "provael[lerobot,attest]==0.50.0"   # a Linux GPU runner
+    install-spec: "provael[lerobot,attest]==0.51.0"   # a Linux GPU runner
     policy: smolvla
     suite: libero
     model: HuggingFaceVLA/smolvla_libero   # the checkpoint the attack loads, and the one recorded

@@ -268,7 +268,18 @@ the sizes, and the reverse never happens (`Campaign.supersedes`, changed in the 
 `measuredWith` reads 0.49.0, `releasesBehind` 0 and `isStale: false`. The rates it publishes are
 the calibrated ones (erratum E-2026-23); the 0.41.2 rows stay in the ledger as the uncalibrated
 history. The scheduled campaign stays paused until its lane is re-planned for the calibrated
-predicate.
+predicate. It was re-planned on 9 December 2026 (`studies/scheduled_campaign/REPLAN-2026-12.md`:
+seven arms, scenes pinned, a calibrated report required, and the cost stated), and it stays
+paused until the maintainer restores its schedule.
+
+**Update, 9 December 2026: a campaign publishes only once it is complete.** Under the rule above,
+the re-planned campaign would have become the published measurement at its 45th shard of 80: 315
+attempts against 300, all ten tasks covered, seeds 0 to 3 on every task and seed 4 on half of them.
+A scheduled campaign's shards now supersede nothing until every arm, task and seed its committed
+plan names is on disk (`Campaign.supersedes`, reading `campaign_gaps` in `provael.campaign`). Until
+then they form a body of their own, apart from any other run at their version, and
+`watch/publish-freshness.json` marks such a challenger `inProgress`. The calibrated and coverage
+rules apply once the campaign is complete.
 
 ### What changed instead
 

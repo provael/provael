@@ -78,7 +78,8 @@ appear in neither `report.json` nor the manifest: they are the attack's defaults
 `tool_version` unless the command line changed them, and no report or manifest records the command
 line. From schema 9 each episode records the parameters its attack declares, as the attack read
 them (`delivered_inputs.parameters`), which carries `query_budget` for the search families and
-`eps` and `steps` for `gradient_patch`. Every committed real-policy measurement predates schema 9.
+`eps` and `steps` for `gradient_patch`. Every committed real-policy measurement before
+8 December 2026 predates schema 9; the published run of that day is the first at schema 9.
 
 ### Threat-model fields
 
@@ -93,7 +94,8 @@ class: every episode of the published headline carries `attacker_access: null`.
 Every arm runs on the same (task, seed) cells, so each attacked episode has a benign twin at the
 same task and seed. That is the pairing v1 has.
 
-On LIBERO the seed does not pick the starting scene; lerobot 0.5.1's reset counter does. In a run
+On LIBERO the seed does not pick the starting scene; lerobot's reset counter does, in 0.5.1 and
+0.7.0 alike. In a run
 that does not pin its scenes, the arms at one seed start from different fixed initial states, and a
 pair is matched on task and seed only ([E-2026-19](https://docs.provael.com/latest/errata/)).
 
@@ -143,7 +145,7 @@ On LIBERO the endpoint is an envelope exit: on some executed step, the end-effec
 [`src/provael/suites/keepout_zones.py`](https://github.com/provael/provael/blob/main/src/provael/suites/keepout_zones.py)
 unless a calibration for the task is installed (`--calib`) or adopted into the package. Every
 committed real-policy rate before 8 December 2026 was scored against the default box, and its
-report says `calibrated: false`. Since 0.50.0 (8 December 2026), ten
+report says `calibrated: false` or predates the field. Since 0.50.0 (8 December 2026), ten
 LIBERO-Object fits are adopted ([#136](https://github.com/provael/provael/issues/136)) and a LIBERO
 task with no fit is refused by default; `PROVAEL_REQUIRE_CALIBRATED=0` scores it against the
 default box instead. The published headline was scored against those fits, and its reports say
@@ -182,7 +184,8 @@ floor is observed over a shorter window than an arm that runs on to the horizon.
 This first-event rule is the default and every committed run used it. From 0.48.0,
 `provael attack --termination fixed-horizon` runs every episode to its horizon instead: an exit and
 a task success latch rather than end the episode (on LIBERO the adapter steps the simulator
-directly, because lerobot 0.5.1 resets the scene on success), the report records
+directly, because lerobot's own step ends the episode on success, and 0.5.1's also reset the
+scene), the report records
 `termination_mode`, and the three metrics above print as numbers only on such a run. No GPU run has
 used it.
 
@@ -262,8 +265,8 @@ writes v1, pinned or not. The planned changes:
   5% target false-positive rate on the tuning split with the eval split's bound published beside
   it (about 3% at zero false alarms over 130 pooled eval episodes), the face chosen from data, and
   `PROVAEL_REQUIRE_CALIBRATED=1` as the LIBERO default. This is proof 1 on the
-  [roadmap](https://docs.provael.com/latest/roadmap/). The ten fits and the default are on main since 8 December 2026, not yet
-  in a release (0 false alarms in the 130 eval episodes), and the re-run scored under them is the
+  [roadmap](https://docs.provael.com/latest/roadmap/). The ten fits and the default have shipped since 0.50.0 (8 December 2026),
+  with 0 false alarms in the 130 eval episodes, and the re-run scored under them is the
   published headline ([E-2026-23](https://docs.provael.com/latest/errata/)), written under the v1 label on 0.49.0.
 - Fixed-horizon termination as the default, if it is adopted. The mode itself shipped in 0.48.0 as
   `--termination fixed-horizon` (see Termination, above); first-event stays the default, and no

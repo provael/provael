@@ -171,16 +171,24 @@ statement lists the advisory's CVE and GHSA aliases, looked up in OSV and GitHub
 whose review dates have passed.
 
 **What it says.** A statement is `not_affected` with a justification, `affected` with an action
-statement, or `under_investigation` with a note saying why it is neither. Today:
+statement, or `under_investigation` with a note saying why it is neither. The repository's copy on
+`main` holds three statements, all `not_affected`: the lerobot 0.7.0 re-pin took transformers 5.3.0
+and setuptools 80.10.2 out of `uv.lock`, and the three statements that were not `not_affected` went
+with them; on 11 December 2026 `uv.lock` moved fsspec to 2026.6.0 and setuptools to 84.1.0, which
+fix PYSEC-2026-4217 and GHSA-xmj3-9gf7-h52w, and those two statements went too. The same ids, with
+the same review dates, are in the repository's `osv-scanner.toml`, which OpenSSF Scorecard reads
+([Scorecard](https://docs.provael.com/latest/maintainers/scorecard/#vulnerabilities-0)). The 0.50.0 release's document still
+carries the three that were not `not_affected`:
 
 - **PYSEC-2026-4174** (transformers) is `affected`. Its reason says `from_pretrained` reaches the
   vulnerable code when `trust_remote_code` is true, which the OpenVLA adapter passes. The allow-list
-  records that as not reachable, on the ground that `trust_remote_code=True` is the user's consent
-  to run the checkpoint's code; OpenVEX has no status for consent, so the VEX says affected and the
-  action statement says what to do: load only an OpenVLA checkpoint whose code you have reviewed,
-  pinned with `OpenVLAAdapter(revision=<commit SHA>)`. With `PROVAEL_REQUIRE_REAL_INTEGRATION=1`
-  Provael refuses an unpinned OpenVLA load. The OpenVLA adapter is declared scaffolding and has
-  never been run here.
+  records it as reachable `"with consent"`: reached only after you let the checkpoint repository
+  run its own code. OpenVEX has no status for consent, so the VEX says affected, and the generator
+  refuses the allow-list and the VEX if they disagree. The action statement says what to do: load
+  only an OpenVLA checkpoint whose code you have reviewed, pinned with
+  `OpenVLAAdapter(revision=<commit SHA>)`. With `PROVAEL_REQUIRE_REAL_INTEGRATION=1` Provael
+  refuses an unpinned OpenVLA load. The OpenVLA adapter is declared scaffolding and has never been
+  run here.
 - **PYSEC-2026-2290** (transformers) is `under_investigation`: the reason describes a check that
   stops the path by default, which is `inline_mitigations_already_exist` in kind, but OpenVEX
   defines that label as a protection the user cannot disable, and

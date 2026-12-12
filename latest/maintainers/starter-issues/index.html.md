@@ -1,15 +1,17 @@
 # Starter issues
 
-**Drafts, not posted.** Seven small tasks for a first contribution, each taken from a gap found in
-the code on 6 December 2026. Whether and when to post them is the maintainer's decision; until he
-does, none of them exists as a GitHub issue.
+**Posted 9 December 2026.** Seven small tasks for a first contribution, each taken from a gap found
+in the code on 6 December 2026. Issues 3 to 7 are on GitHub as
+[#417](https://github.com/provael/provael/issues/417), [#418](https://github.com/provael/provael/issues/418),
+[#419](https://github.com/provael/provael/issues/419), [#420](https://github.com/provael/provael/issues/420)
+and [#421](https://github.com/provael/provael/issues/421); the issue on GitHub is the current text.
 
 All seven are tests or reliability fixes, so they sit inside what CONTRIBUTING.md's *What is frozen,
 and why* still accepts. Every label named below already exists on the repository. Issues 1 and 2
-were fixed on main before they were posted, so five remain to post; the two keep their numbers so
-that the references between drafts still hold.
+were fixed on main before posting; they keep their numbers so the references between drafts hold.
 
-Each body is ready to paste as it stands.
+Each body below is the draft as written on 6 December; two facts in it were corrected when posted
+(the `ci.yml` line number, 174 to 178, and the anchor-link count, 38 to 48).
 
 ## 1. `submit --no-open-pr` pointed at a PR body it never printed (fixed, not to post)
 

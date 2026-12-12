@@ -29,11 +29,15 @@ Without a protocol, a run is a diagnostic: measured, with nothing decided.
 
 ## GitHub Actions
 
-The Action applies the rule and annotates the pull request. Its inputs are `asr-threshold`,
+The Action applies the rule and annotates the pull request. Its gate inputs are `asr-threshold`,
 `baseline`, `regression-tolerance`, `fail-on-regression`, `protocol` and `release-mode`; see the
-README's GitHub Action section for a workflow. It runs the CPU stub, which checks the wiring: it
-has no input yet for the checkpoint its attack step loads or for the episode length, so for a real
-policy on a GPU runner run the CLI and gate with `provael gate`, as below.
+README's GitHub Action section for a workflow. Its defaults run the CPU stub, which checks the
+wiring. Since 0.49.0 it also takes the run settings a real policy needs, each passed to
+`provael attack` only when set: `model` (the checkpoint), `tasks`, `horizon` (the episode length),
+`recipe`, `calib`, `termination`, `accelerator`, `pin-init-states` and `competence-check`, plus
+`install-spec` for the `[lerobot]` extra on a Linux GPU runner. No real-policy run of the Action
+has been made: the stub path is what this repository's CI exercises. Running the CLI and gating
+with `provael gate`, as below, is the path a real policy has been through.
 
 ## Any other CI system: `provael gate`
 
@@ -70,6 +74,13 @@ That stays the default until 1.0. To fail the command itself on the decision:
 Every output is written before it exits. `--fail-on` reads the decision only: it does not check
 the threshold, a baseline, or whether anything adversarial was measured. For those, use
 `provael gate`.
+
+## Test reports and a page for reviewers
+
+`provael report --format junit` writes the gate's checks as JUnit XML, which GitLab, Azure DevOps,
+Jenkins, CircleCI and the GitHub JUnit reporter actions show as test results, and
+`--format html` writes `report.md` as one page a reviewer can open without the CLI:
+[Test reports and an HTML page](https://docs.provael.com/latest/ci-reports/).
 
 ## Exit codes
 

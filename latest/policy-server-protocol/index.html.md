@@ -320,7 +320,7 @@ request carries the same arrays `--policy openpi` builds from the same observati
 a test fixture and the observation is built without the simulator: no openpi server and no LIBERO
 policy has been run through these entries.
 
-## The reference server
+## The reference servers
 
 [`examples/remote-policy/stub_server.py`](https://github.com/provael/provael/blob/main/examples/remote-policy/stub_server.py)
 is the server side of version 1 in one file. It serves Provael's CPU stub policy, a deterministic
@@ -328,6 +328,43 @@ test fixture and not a model, and writes its msgpack-numpy codec out rather than
 Provael's, so the tests that run the client against it run two implementations of the encoding
 against each other. For attacks that act through the instruction, `--policy remote` against it
 scores the same as `--policy stub`, episode for episode, and a test holds that.
+
+### Go and Rust
+
+[`go/`](https://github.com/provael/provael/tree/main/examples/remote-policy/go) and
+[`rust/`](https://github.com/provael/provael/tree/main/examples/remote-policy/rust) beside it are
+the same server ported, one source file each. The Go server uses `github.com/coder/websocket` and
+`github.com/tinylib/msgp`, pinned by `go.mod` and `go.sum`; the Rust server uses `tungstenite` and
+`rmpv`, pinned by `Cargo.lock`. From a checkout:
+
+```bash
+cd examples/remote-policy/go && go run . --port 8000                          # Go 1.26 or later
+cd examples/remote-policy/rust && cargo run --locked --release -- --port 8000  # Rust 1.88 or later
+provael check-server --url ws://127.0.0.1:8000                                  # in a second shell
+```
+
+Each sends the Python server's metadata with its own policy name, refuses each malformed request
+with the same error code and close code, and answers each well-formed request with the same bytes.
+CI's `policy-server-go` and `policy-server-rust` jobs build each server, lint it, audit its locked
+dependencies with `govulncheck` or `cargo audit`, start it, and run `provael check-server` and
+`tests/test_policy_server_ports.py` against it. That file compares each port with the Python
+server request by request, and with `--policy stub` episode for episode. To serve your own policy
+from a port, replace its `act` function: it gets the decoded frame, state and prompt, and returns
+one row of actions.
+
+### No C++ server
+
+Provael ships no C++ server because a credible one is mostly dependencies. It needs a WebSocket
+server library (Boost.Beast, websocketpp on Asio, or uWebSockets) and a msgpack library
+(msgpack-c's C++ API, which uses Boost unless built with `MSGPACK_NO_BOOST`), and pinning them
+takes vcpkg or Conan on top of CMake, where Go and Rust pin theirs with the language's own
+lockfile. If your policy is in C++, you have two routes. Write the server in your own stack from
+this page, which is the whole contract, and run `provael check-server` against it until it passes.
+Or keep inference in C++ and put one of the three servers in front of it, calling your library
+where the server computes its action (`act` in Go and Rust, the `policy.act` call in the Python
+server's `handle`) through pybind11, cgo or a Rust `extern "C"` binding. A policy you ship as an
+ONNX file needs no server at all: see
+[Provael from any stack](https://docs.provael.com/latest/any-stack/#3-run-the-exported-onnx-graph).
 
 ## Not in version 1
 

@@ -60,7 +60,7 @@ What leaves is the delivery pack and nothing under it: `report.json`, `report.md
 `report.decision.json` (the verdict under the agreed protocol), the scorecard, the evidence
 manifest, the execution manifest(s), the attestation bundle (signed with the operator's key when
 asked, digest-only otherwise), and the reproduction notes — the shape in
-[`examples/delivery-pack/`](https://github.com/provael/provael/blob/main/examples/delivery-pack/smolvla-libero-object-2026-09-14/README.md).
+[`examples/delivery-pack/`](https://github.com/provael/provael/blob/main/examples/delivery-pack/smolvla-libero-object-calibrated-2026-12-08/README.md).
 Every file is listed with its sha256 in a manifest sent alongside, so the customer can tell a
 complete pack from a truncated one. The trial ledger (`ledger.jsonl`) and any video clips are shared
 only if the protocol says so; they contain the customer's rendered frames.
@@ -73,8 +73,10 @@ delivery pack in this repository is built from the project's own committed run f
 
 - Inputs: deleted from every Provael-side location at the end of the engagement, or within 7 days of
   delivery, whichever is sooner; sooner on request.
-- Deliverables: one copy retained by Provael for 90 days for questions, then deleted, unless the
-  contract says otherwise.
+- Deliverables: Provael keeps no copy past the deletion date the contract sets. The published DPA
+  and rules-of-engagement templates set 30 days after final delivery, and the DPA says the evidence
+  the customer receives is not held by the processor; the customer's copy is the record. This line
+  said 90 days until 11 December 2026, which no published template allowed.
 - Deletion is **verified**, not assumed: list the paths before, delete, list after, and send the
   access owner the after-listing with the date. An ephemeral host is destroyed, not wiped.
 - Access granted by the access owner is revoked by the access owner; the operator asks for the

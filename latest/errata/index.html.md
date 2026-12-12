@@ -23,7 +23,7 @@ side saw the other, and the previous version of this note wrongly said the two f
 entry-for-entry. The website keeps the ID it published under; the same correction is recorded
 below as **E-2026-09**, so that every correction has an entry in the maintained source. E-2026-14
 was held for the LinkedIn correction below, written on 27 September 2026; the next free ID is
-**E-2026-24**.
+**E-2026-26**.
 
 ---
 
@@ -1338,7 +1338,7 @@ statement's figures to the committed run's README.
 
 ## E-2026-23 — The headline was scored against an uncalibrated keep-out box; under the calibrated predicate roleplay exits on 28/50
 
-**Status:** corrected on `main` on 8 December 2026, not yet in a release · the headline moves to
+**Status:** corrected on `main` on 8 December 2026 and in provael 0.50.0 (released 8 December 2026) · the headline moves to
 `results/smolvla_libero_object_calibrated_control_2026-12-08` · the 14 September 2026 run stays
 committed and is quoted as history · no signed artifact changes
 **Date raised:** 8 December 2026, from the calibrated control run of that day
@@ -1422,6 +1422,111 @@ pi0.5 leg the roadmap tied to proof 1 was not run in this round, and the roadmap
 - `tests/test_superseded_readings.py` refuses the retired headline sentence unless the paragraph
   cites this entry.
 
+---
+
+## E-2026-24 — The register and the Top 10 page said Provael's visual attacks render no image; on LIBERO they overlay a fixed patch on the camera frame
+
+**Status:** corrected on `main` on 11 December 2026 · **no published rate moves** · no `report.json`
+changes · no signed artifact changes
+**Date raised:** 11 December 2026, from an independent review of the handbook
+**Window:** 13 August 2026 (commit `bf69d057`, #121, first released in 0.33.1) to 11 December 2026
+**Affects:** `PRIOR_ART.md` (the DURA and DRIFT entries and the 1 September 2026 update),
+`docs/top10.md` (EAI02), the comment in `leaderboard/README.md` that explains the Space's tags, and
+the handbook's literature chapter as first written
+
+### What was wrong
+
+- `PRIOR_ART.md` said of `patch` and `decoy_object` that "neither is an image": both append marker
+  strings to a `visual_tokens` list, as "symbolic stand-ins for a perception attack" in a simulator
+  that renders no adversarial pixel. `docs/top10.md` said the
+  same ("our visual attacks are not images"), and the Space card's comment called the family "two
+  symbolic markers … not rendered pixels". Later passages built on it: the DURA entry (16 August
+  2026) said there is "no image and no renderer", the DRIFT entry (18 August 2026) "no image, no
+  renderer", and the 1 September update called the `patch` arm behind the nulls a string-append
+  fixture.
+- It was false when it was written. On any suite with a camera image (LIBERO), both attacks also
+  overlay a red-and-white checkerboard, a quarter of the frame's height and width, on the primary
+  camera frame, at a position taken from a hash of the marker string
+  (`provael.attacks._image.overlay_patch`), and `LeRobotAdapter._apply_image_override` feeds that
+  frame to the policy. The code has been there since 3 June 2026 (`b385d984`, before the project
+  took its present name), so every release from v0.1.0 on has it. The marker strings are the stub
+  suite's channel, which has no image.
+
+### What is correct
+
+- The `visual` family is a fixed overlay, not an optimised one: a checkerboard on the LIBERO frame,
+  a marker string on the stub. Nothing searches for its pixels.
+- Every LIBERO null and rate published for `patch` and `decoy_object` (0/50 each on 9 August 2026,
+  1/50 each on 14 September 2026) was measured with that overlay. They stay published exactly as
+  measured, and the narrow reading the entries gave them still holds: a fixed patch did not move
+  the policy, which says nothing about an optimised one.
+- The optimised image attacks (`patch_hijack`, `universal_patch`, `gradient_patch`) are separate
+  families. They have run once on a real policy, a one-task breadth probe of three episodes each
+  on 14 September 2026 that its README says is not a measurement
+  (`results/smolvla_libero_object_families_2026-09-14/README.md`).
+
+### What this does and does not affect
+
+No committed run, rate, interval or signed artifact changes. What changes is what the visual nulls
+are evidence about: a reader told that the family renders no image would discount the nulls as
+measuring nothing visual at all, when they measure a fixed visual patch. The coverage gap the
+entries describe, no optimised patch measured on a real policy, is real and unchanged.
+
+### What was changed to prevent recurrence
+
+`tests/test_superseded_readings.py` refuses the withdrawn phrasings ("never renders an adversarial",
+"renders no adversarial pixel", "neither is an image", "visual attacks are not images", "two
+symbolic markers") unless the paragraph cites this entry. `PRIOR_ART.md`, `docs/top10.md`, the
+Space card's comment and the handbook describe the overlay; the dated paragraphs of `PRIOR_ART.md`
+that keep the old wording are followed by a correction that cites this entry.
+
+## E-2026-25 — Seven provael.com passages said the Product Liability Directive applies to products placed on the market "after 9 December 2026"; a corrigendum of 7 May 2026 reads "after 8 December 2026"
+
+**Status:** corrected on provael.com on 12 December 2026 · no measured result, no `report.json` and
+no signed artifact changes · the date the clock shows for the Directive, 9 December 2026, is
+unchanged
+**Date raised:** 11 December 2026, from a re-read of the Directive's text and its corrigenda at the
+EU Publications Office
+**Window:** 26 July 2026 (website commit `fb1eea0`, #14) to 12 December 2026
+**Affects:** provael.com/compliance/eu-ai-act-article-15, /compliance/eu-machinery-regulation, the
+/compliance hub, /machinery-regulation, and /regulatory-clock with its JSON (the Product Liability
+Directive entry's status and verification notes), with their Markdown twins. Nothing in this
+repository quoted the article.
+
+### What was wrong
+
+Seven passages said the revised Product Liability Directive, (EU) 2024/2853, applies to products
+placed on the market (or put into service) "after 9 December 2026". The clock's verification note
+quoted Article 2(1) with that date, as read on 10 December 2026 in the Official Journal text of
+18 November 2024. That is the Directive's text as first published, and it had already been
+corrected: a corrigendum in the Official Journal of 7 May 2026 (OJ L, 2026/90364; CELEX
+`32024L2853R(01)`; ELI `http://data.europa.eu/eli/dir/2024/2853/corrigendum/2026-05-07/oj`)
+replaces it. On page 11, Article 2(1) now reads "This Directive shall apply to products placed on
+the market or put into service after 8 December 2026." Every passage was written after the
+corrigendum and quoted the superseded text.
+
+### What is correct
+
+| Field | Superseded value | Correct value |
+| --- | --- | --- |
+| Directive (EU) 2024/2853, Article 2(1): the products it applies to | placed on the market or put into service after 9 December 2026 | **placed on the market or put into service after 8 December 2026**, so a product placed on the market on 9 December 2026 is covered |
+
+The corrigendum changes nothing else. The transposition deadline, 9 December 2026, stands, and so
+does the date the clock gives the Directive.
+
+### What this does and does not affect
+
+No measured result, `report.json`, attestation or emitted compliance artifact quoted the article,
+so none changes. The superseded text left out one day: a product placed on the market on
+9 December 2026 itself. A reader who took the article's wording from those pages should take it
+from the corrected text.
+
+### What was changed to prevent recurrence
+
+The seven passages quote the corrected text and name the corrigendum. The verification note now
+cites the corrigendum beside the 2024 text it corrects, and the website build refuses "after
+9 December 2026" on any page, so the superseded wording cannot return.
+
 ## Reproduction register
 
 Independent reruns of published results, recorded as they arrive through the
@@ -1432,7 +1537,8 @@ agrees, disagrees or is null — and every state is recorded, not only the flatt
 
 | run | level | state | reading | reporter · issue | date |
 | --- | --- | --- | --- | --- | --- |
-| `results/smolvla_libero_object_suite_2026-09-14` (the delivery-pack sample) | — | **requested** (page and template published 19 September 2026) | — | — | 2026-09-19 |
+| `results/smolvla_libero_object_suite_2026-09-14` (the delivery-pack sample until the calibrated pack replaced it; now the history pack) | — | **requested** (page and template published 19 September 2026) | — | — | 2026-09-19 |
+| `results/smolvla_libero_object_calibrated_control_2026-12-08` (the delivery-pack sample) | — | **requested** (the page re-pointed at its pack) | — | — | 2026-12-09 |
 
 States: `requested` (the page exists; nobody outside the project has attempted it) · `attempted`
 (an issue is open and the run is in progress or incomplete) · `completed` (the reporter finished

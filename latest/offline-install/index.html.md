@@ -103,14 +103,14 @@ uv export --locked --no-dev --no-emit-project --extra lerobot --format requireme
   --output-file requirements-lerobot.txt
 ```
 
-`--only-binary=:all:` does not work for this one. Seven packages in the locked resolution publish
-only a source archive: `antlr4-python3-runtime`, `bddl`, `docopt`, `egl-probe`, `evdev`,
-`hf-egl-probe` and `robomimic`. Build their wheels with `pip wheel` on a connected machine that
-matches the target, and install `cmake` and a C++ compiler there first, because `egl-probe` and
-`hf-egl-probe` compile a probe in their build step (`examples/gpu-ci/modal_libero_suite.py`
-records the failure without them). The hashes in the export cover the archives pip downloads, not
-the wheels you build from them, so check them while downloading and carry the built wheels with a
-checksum of your own.
+`--only-binary=:all:` does not work for this one. Three packages in the export publish only a
+source archive: `antlr4-python3-runtime`, `bddl` and `docopt` (read from `uv.lock` on
+11 December 2026). Build their wheels with `pip wheel` on a connected machine that matches the
+target. Before the lerobot 0.7.1 pin, whose hf-libero 0.1.5 dropped them, the export also held
+`egl-probe`, `hf-egl-probe` and `robomimic`, and the first two compile a probe in their build step,
+which needs `cmake` and a C++ compiler (`examples/gpu-ci/modal_libero_suite.py` records the failure
+without them). The hashes in the export cover the archives pip downloads, not the wheels you build
+from them, so check them while downloading and carry the built wheels with a checksum of your own.
 
 ### 2. The checkpoint and the repos it names
 

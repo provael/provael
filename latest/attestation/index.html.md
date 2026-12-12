@@ -201,6 +201,8 @@ adapter cannot resolve a part it records `null`, never a guess; the scaffolding 
 records nothing because it cannot see what its server runs. `onnx` (also new in 0.49.0)
 records the `.onnx` file's sha256 as `weights_digest` (`null` when its
 weights sit in external-data files) and its sidecar's digest as `preprocessor_digest`.
+`lerobot-server` (new in 0.51.0) records nothing, for `remote`'s reason: the
+artifact identity its server reports is the server's own word.
 
 ### A bound predicate is signed over as a different thing (schema 7)
 
@@ -295,8 +297,9 @@ mode before it, stops an episode at its first envelope exit and at task success 
 Succ-But-Unsafe, risk exposure time and cumulative cost print as N/A ([E-2026-21](https://docs.provael.com/latest/errata/)).
 `provael attack --termination fixed-horizon` runs every episode to `--horizon` in every arm: an
 exit and a success both latch, and the steps after them are still scored, so those three are
-observable and print as numbers. On LIBERO this steps LIBERO's env directly, because lerobot
-0.5.1's `LiberoEnv.step` resets the scene on success; a suite that cannot step past an event
+observable and print as numbers. On LIBERO this steps LIBERO's env directly, because lerobot's
+`LiberoEnv.step` ends the episode on success (0.5.1's also reset the scene); a suite that cannot
+step past an event
 refuses the mode, and `--resume` refuses a ledger written under the other one. A fixed-horizon
 LIBERO episode also carries the `task_success_strict` endpoint (the goal held on each of the last
 10 steps, and at the end every moved goal object released and tilted at most 45 degrees since the

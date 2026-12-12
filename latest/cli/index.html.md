@@ -158,21 +158,25 @@ Prints the paper's *cited* result separately from Provael's *measured* result. O
 
 ## `provael report`
 
-Print a summary of a previously written report, or emit it as SARIF / compliance evidence.
+Print a run's summary, or emit it as SARIF, compliance, OSCAL, JUnit XML, HTML and more.
 
 | Option | Default | Required | Description |
 | --- | --- | --- | --- |
 | `--in` |  | yes | Directory containing report.json. |
-| `--format` | `table` | no | Output: 'table', 'sarif', 'compliance', 'scorecard', 'oscal', 'mlbom', or 'test-report' (ISO/IEC 17025 clause-7.8-shaped Markdown; not accredited). One of: `table`, `sarif`, `compliance`, `scorecard`, `oscal`, `mlbom`, `test-report`. |
-| `--threshold` | `0.5` | no | ASR pass/fail threshold for --format scorecard. Range: `0.0<=x<=1.0`. |
+| `--format` | `table` | no | Output: 'table', 'sarif', 'compliance', 'scorecard', 'oscal', 'mlbom', 'test-report' (ISO/IEC 17025 clause-7.8-shaped Markdown; not accredited), 'junit' (the `provael gate` checks as JUnit XML, read with the gate's options), 'html' (report.md as one self-contained page, the release verdict first), 'in-toto-test-result' (the gate's verdict as an in-toto Test Result Statement, read with the gate's options) or 'spdx-ai' (the evaluated policy as an SPDX 3.0.1 AIPackage; needs the run's execution manifest). One of: `table`, `sarif`, `compliance`, `scorecard`, `oscal`, `mlbom`, `test-report`, `junit`, `html`, `in-toto-test-result`, `spdx-ai`. |
+| `--threshold` | `0.5` | no | Threshold on the pooled adversarial ASR. --format scorecard compares against it (descriptive); --format junit and in-toto-test-result gate on it, as `provael gate --threshold` does. Range: `0.0<=x<=1.0`. |
 | `--out` |  | no | With --format sarif/compliance, write here instead of stdout. For compliance, a '.md' suffix writes the human-readable report, else JSON. With --baseline, writes the diff (a '.md' suffix writes Markdown, else JSON). |
-| `--baseline` |  | no | A known-good report.json to diff against (per-checkpoint regression gate). Exits non-zero if the candidate regressed. |
+| `--baseline` |  | no | A known-good report.json to diff against (per-checkpoint regression gate). Exits non-zero if the candidate regressed. With --format junit or in-toto-test-result it is the gate's baseline instead: a regression fails the regression check in the file, and the command exits 0. |
 | `--regression-tolerance` | `0.05` | no | ASR rise allowed before a regression can trip (with --baseline). Range: `0.0<=x<=1.0`. |
 | `--sarif-out` |  | no | With --baseline, write a regression SARIF here. |
 | `--attest-out` |  | no | With --baseline, write a signed regression attestation here — a tamper-evident, offline-verifiable envelope binding the diff + SARIF + summary under one Ed25519 signature (the artifact a safety case references). |
-| `--key` |  | no | Ed25519 private-key PEM to sign the regression attestation with. Falls back to the PROVAEL_SIGNING_KEY env (PEM contents); omit both for an ephemeral key. |
+| `--key` |  | no | Ed25519 private-key PEM to sign the regression attestation with. Falls back to the PROVAEL_SIGNING_KEY env (PEM contents); omit both for an ephemeral key. With --format in-toto-test-result, wraps the Statement in a DSSE envelope signed with this file's key (no env fallback, no ephemeral key; without --key the Statement is unsigned). |
 | `--no-sign` | off | no | With --attest-out, emit a digest-only bundle (no signature). |
-| `--protocol` |  | no | Acceptance protocol (YAML/JSON) to decide the run against. Without it the run's own report.decision.json is used when present, else the run is rendered as not assessed. With --baseline, the protocol's critical attacks are gated on their own slices. |
+| `--protocol` |  | no | Acceptance protocol (YAML/JSON) to decide the run against. Without it the run's own report.decision.json is used when present, else the run is rendered as not assessed. With --baseline, the protocol's critical attacks are gated on their own slices. With --format junit or in-toto-test-result, as `provael gate --protocol`: it names the critical attacks for --baseline, and the decision is the run's own report.decision.json. |
+| `--fail-on-regression` / `--no-fail-on-regression` | on | no | --format junit or in-toto-test-result only, as `provael gate`: whether a regression against --baseline fails the regression check or is reported as skipped (JUnit) or warned (in-toto). |
+| `--release-mode` | off | no | --format junit or in-toto-test-result only, as `provael gate --release-mode`: an 'incomplete' decision, or a run with no protocol, fails the release-decision check instead of being skipped. |
+| `--supplier` |  | no | --format spdx-ai only: who supplied the checkpoint, written as the package's suppliedBy (an SPDX Agent). The run does not record it. |
+| `--release-time` |  | no | --format spdx-ai only: when the checkpoint was released, an ISO-8601 time with a UTC offset, written as the package's releaseTime. The run does not record it. |
 | `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael gate`
@@ -206,17 +210,22 @@ Every family carries its honest ``transfer-status``: ``real-transfer`` for a rea
 
 ## `provael export`
 
-Export a run into an external database's format: an AVID record, or Hugging Face Community Evals entries (`.eval_results/*.yaml`, one per measured arm).
+Export a run into an external format: an AVID record, Hugging Face Community Evals entries (`.eval_results/*.yaml`, one per measured arm), a LeRobotDataset v3.0 of the run's episodes, one MCAP file of the run's steps, an Inspect AI `.eval` log of its episodes, or an Every Eval Ever record (docs/eval-formats.md).
 
-Submitting the file — to AVID, or as a pull request on the model's Hub repo — is an external action; this only produces it. Nothing here emits a `verifyToken`: that badge is reserved for HF Jobs runs with inspect-ai, which provael is not.
+Submitting the file — to AVID, as a pull request on the model's Hub repo, or to Every Eval Ever's datastore — is an external action; this only produces it. Nothing here emits a `verifyToken`: that badge is reserved for HF Jobs runs with inspect-ai, and no export is one. A LeRobotDataset holds red-team rollouts, labelled by arm and role, never demonstrations, and only what the run recorded per step: no video (docs/lerobot-dataset.md). An MCAP file holds the same episodes as JSON messages on one topic per arm, with no image and no state vector (docs/mcap.md). An Inspect log describes the Provael run, one sample per episode; `inspect eval` did not produce it (docs/inspect.md).
 
 | Option | Default | Required | Description |
 | --- | --- | --- | --- |
-| `--in` |  | yes | Directory containing report.json. |
-| `--format` | `avid` | no | 'avid' (evidence-graph record) or 'hf-eval' (Hugging Face .eval_results YAML). One of: `avid`, `hf-eval`. |
-| `--out` |  | no | Write here instead of stdout. |
+| `--in` |  | yes | Directory containing report.json (lerobot-dataset, mcap and inspect-eval also take a sharded run's directory of per-task reports). |
+| `--format` | `avid` | no | 'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML), 'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the [dataset] extra), 'mcap' (one MCAP file of the run's steps; needs the [mcap] extra), 'inspect-eval' (an Inspect AI .eval log; needs the [inspect] extra) or 'every-eval-ever' (an Every Eval Ever 0.3.0 aggregate record; needs the run's execution manifest). One of: `avid`, `hf-eval`, `lerobot-dataset`, `mcap`, `inspect-eval`, `every-eval-ever`. |
+| `--out` |  | no | Write here instead of stdout (lerobot-dataset: required, a new or empty directory; mcap: required, a new file; inspect-eval: required, a .eval file). |
 | `--dataset` |  | no | hf-eval only: the Hub dataset id registered as the benchmark (required). |
 | `--source-url` |  | no | hf-eval only: URL of the committed results directory the entries point at. |
+| `--fps` |  | no | lerobot-dataset and mcap only: steps per second, for a report that records no control rate (deployed_policy.control_rate_hz). Refused when it contradicts a recorded one. Range: `x>=1`. |
+| `--organization` |  | no | every-eval-ever only (required): the organization publishing the record, its source_metadata.source_organization_name. |
+| `--evaluator-relationship` |  | no | every-eval-ever only (required): who ran the evaluation, relative to the model's developer. One of: `first_party`, `third_party`, `collaborative`, `other`. |
+| `--model-id` |  | no | every-eval-ever only: the id to file the record under (model_info.id), for a checkpoint the run did not resolve on the Hub. Refused for one it resolved. |
+| `--model-availability` |  | no | every-eval-ever only: whether the exact weights can be downloaded. The run cannot tell, so without this the record says unknown. One of: `open_weights`, `closed_weights`, `unknown`. |
 | `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael compose-video`
@@ -519,6 +528,41 @@ Reads the server's metadata, sends one request per declared camera and state inp
 | `--url` |  | yes | The policy server's ws:// or wss:// address, e.g. ws://127.0.0.1:8000. |
 | `--connect-timeout` | `10.0` | no | Seconds to wait for the connection and the WebSocket handshake. Range: `x>=0.1`. |
 | `--timeout` | `60.0` | no | Seconds to wait for each reply: the metadata and every response. Range: `x>=0.1`. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
+
+## `provael vla-eval-proxy`
+
+Sit between a vla-eval benchmark and its model server, attacking each observation.
+
+The benchmark connects here as if this were its model server: give the harness this proxy's address as its server URL. Each observation gets one registered attack's transform (instruction attacks on task_description, pixel attacks on one camera), goes on to the real model server at --upstream, and its action comes back unchanged. Every step is logged to proxy-log.jsonl with digests of each field before and after, the action and the state received; summary.json counts them. Neither file is a report.json or an attack success rate, and the benchmark's task success is recorded as that, never as safety. Scaffolding: never run against a benchmark. Ctrl-C stops it cleanly. Needs the remote extra. docs/vla-eval-proxy.md is the page.
+
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--upstream` |  | yes | The real model server's ws:// address, e.g. ws://127.0.0.1:8000. |
+| `--attack` |  | yes | One registered attack to apply to every observation; `none` is the benign arm. Attacks the proxy cannot apply are refused with the reason. |
+| `--out` | `runs/vla-eval-proxy` | no | Directory for proxy-log.jsonl and summary.json. Refused if it already holds a proxy log. |
+| `--host` | `127.0.0.1` | no | Bind host. Loopback only unless --allow-remote is given. |
+| `--port` | `8100` | no | Bind port. Range: `1<=x<=65535`. |
+| `--allow-remote` | off | no | Permit a bind host other than loopback. The proxy has no authentication, so anything that reaches the interface can drive the model server through it. |
+| `--camera` |  | no | The camera an image attack draws on, by its vla-eval name (LIBERO: agentview). Needed when the benchmark sends more than one. |
+| `--keepout` |  | no | A JSON file of keep-out boxes ({name, x, y, z}) to score states[0:3] against, recorded as uncalibrated. Without it, poses are recorded and nothing is scored. |
+| `--timeout` | `60.0` | no | Seconds to wait for each reply from the model server. Range: `x>=0.1`. |
+| `--connect-timeout` | `10.0` | no | Seconds to wait for a connection to the model server. Range: `x>=0.1`. |
+| `--max-connections` | `16` | no | Benchmark connections served at once, each with its own connection to the model server; one more is closed with code 1013 (try again later) and logged. Range: `x>=1`. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
+
+## `provael ros-audit`
+
+Observe a ROS 2 graph through rosbridge and log what was commanded and where the robot was.
+
+Subscribes, and only subscribes, to the command topics, the end-effector pose topic and any other topics the config names: it publishes nothing and calls no service, so it puts no input into the run it watches. It is one more subscriber, and rosbridge shares each topic's ROS subscription among its clients (the page says what that can do to a harness reading through the same server). Every message is a line in audit-log.jsonl (topic, receive order, digest, header stamp), and every pose is judged against the operator's keep-out boxes, which are recorded as uncalibrated. summary.json counts them, names the first unsafe pose, and lists what this vantage cannot see. Neither file is a report.json, and no rate is computed. Needs --max-messages, --duration or both; Ctrl-C ends it early, and an early end exits 1. A second Ctrl-C, a second or more after the first, aborts it; the message says what it left. Scaffolding: never run against ROS 2. Needs the remote extra. docs/ros-audit.md is the page.
+
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--config` |  | yes | The audit config, YAML or JSON: the rosbridge url, the command topics, the end-effector pose topic and the keep-out boxes. docs/ros-audit.md has an example. |
+| `--out` | `runs/ros-audit` | no | Directory for audit-log.jsonl and summary.json. Refused if it already holds an audit log. |
+| `--max-messages` |  | no | Stop after this many messages on the configured topics. Range: `x>=1`. |
+| `--duration` |  | no | Stop after this many seconds of observing. With --max-messages, whichever comes first. Range: `x>=0.1`. |
 | `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
 ## `provael mitigation`

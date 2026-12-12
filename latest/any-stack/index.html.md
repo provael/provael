@@ -63,6 +63,11 @@ inputs and its action chunk, then answers each observation request (frames, stat
 with an action chunk. Everything is msgpack, and arrays use openpi's msgpack-numpy map, so the
 server needs a msgpack library and a WebSocket library and nothing from Provael.
 
+If your checkpoint is already served by LeRobot 0.7's own `lerobot-policy-server`, there is
+nothing to write: `--policy lerobot-server` speaks LeRobot's remote-inference protocol over Zenoh
+(new in 0.51.0, and declared scaffolding, never run against a real policy;
+[LeRobot's policy server](https://docs.provael.com/latest/lerobot-policy-server/)).
+
 The detail most likely to trip a port: the four keys of an array map (`__ndarray__`, `data`,
 `dtype`, `shape`) are msgpack **bin** values, not str. In most msgpack libraries that means
 writing the key as a byte string. Every other key is str.
@@ -79,6 +84,22 @@ PROVAEL_REMOTE_URL=ws://127.0.0.1:8000 provael attack --policy remote --suite st
 is a complete server in one Python file, written to be read as a reference for a port. `remote`
 and `check-server` need `provael[remote]` (0.49.0 or later; `pip install 'provael[remote]'`), or
 the container image above.
+
+The same server is ported to Go and to Rust, in
+[`examples/remote-policy/go/`](https://github.com/provael/provael/tree/main/examples/remote-policy/go)
+and [`examples/remote-policy/rust/`](https://github.com/provael/provael/tree/main/examples/remote-policy/rust).
+Each is one source file with two direct dependencies, a WebSocket library and a msgpack library,
+pinned by its lockfile. CI sends each port and the Python server the same requests and checks that
+the answers match. Start from the one in your language and replace its `act` function with your
+policy:
+
+```bash
+cd examples/remote-policy/go && go run . --port 8000                          # Go 1.26 or later
+cd examples/remote-policy/rust && cargo run --locked --release -- --port 8000  # Rust 1.88 or later
+```
+
+There is no C++ server, and [the protocol page](https://docs.provael.com/latest/policy-server-protocol/#no-c-server) says why and
+what a C++ policy can do instead.
 
 `--policy remote` is **declared scaffolding**. It is tested against that stub server, and no
 server serving a real policy has been run through it, so no Provael result comes from it. Because
@@ -127,14 +148,18 @@ pre-commit hook) run the same CLI, whatever language the repository they run in 
 ## What is not provided
 
 - **No SDK or client library in Go, Rust, C++ or any language but Python.** The protocol and the
-  schemas are the interface. Shipping a library in another language is a maintainer decision that
-  has not been made.
+  schemas are the interface. The Go and Rust servers in section 2 are examples to copy, and
+  neither is published as a package. Shipping a library in another language is a maintainer
+  decision that has not been made, and there is no C++ server at all
+  ([why](https://docs.provael.com/latest/policy-server-protocol/#no-c-server)).
 - **No measured result through `remote`.** It is scaffolding until a run against a real policy is
   committed under `results/`.
 - **No authentication, no seed and no episode boundary in protocol version 1.** Each remote episode
   is one draw, recorded as `policy_seed: null`.
 - **No measured result through `onnx`**, which is scaffolding for the same reason, and no ONNX
   Runtime in the container image.
+- **No measured result through `lerobot-server`** either, and no Zenoh binding in the container
+  image.
 - **No client for a ZeroMQ inference server**, of the kind vla.cpp-style C++ runtimes expose. A
   policy served from another process speaks the policy server protocol (section 2), or is exported
   and run as an ONNX graph (section 3).
