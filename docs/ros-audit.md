@@ -115,12 +115,11 @@ keep_out:                      # the operator's boxes, in the pose topic's frame
     z: [-0.2, 0.6]
 ```
 
-The command is on main and not yet in a release, so `pip install 'provael[remote]'` installs a
-Provael without it. Run it from a checkout of main:
+The command is new in 0.51.0, so an older Provael does not have it. Install 0.51.0 or later:
 
 ```bash
-uv sync --extra remote   # on main, not yet in a release: from a checkout of main
-uv run provael ros-audit --config ros-audit.yaml --out runs/ros-audit/first --duration 600
+pip install 'provael[remote]>=0.51.0'   # from a checkout: uv sync --extra remote, then uv run
+provael ros-audit --config ros-audit.yaml --out runs/ros-audit/first --duration 600
 ```
 
 Ctrl-C (or SIGTERM) ends it early, between two log lines, and the summary is still written. A

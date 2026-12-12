@@ -106,9 +106,9 @@ control_hz: 10
 ```
 
 ```bash
-uv sync --extra remote   # on main, not yet in a release: from a checkout of main
+pip install 'provael[remote]>=0.51.0'   # from a checkout: uv sync --extra remote, then uv run
 export PROVAEL_ROSBRIDGE_CONFIG=rosbridge.yaml
-uv run provael attack --policy <policy> --suite rosbridge --attacks instruction,visual --out runs/ros
+provael attack --policy <policy> --suite rosbridge --attacks instruction,visual --out runs/ros
 ```
 
 | field | meaning | default |
