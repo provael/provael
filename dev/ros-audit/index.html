@@ -4636,11 +4636,11 @@
 <h1 id="the-ros-2-audit-node-provael-ros-audit">The ROS 2 audit node (<code>provael ros-audit</code>)</h1>
 <div class="admonition warning">
 <p class="admonition-title">Scaffolding: never run against ROS 2</p>
-<p><code>provael ros-audit</code> is on main and not yet in a release. It has run only against the fake
-rosbridge server in its tests (<code>tests/test_ros_audit.py</code>), written to the protocol
-specification and run in-process on loopback, never against a ROS 2 robot or simulator, so it
-has measured nothing. It writes no <code>report.json</code> and computes no rate. It needs the
-<code>[remote]</code> extra, which brings the <code>websockets</code> package.</p>
+<p><code>provael ros-audit</code> is new in 0.51.0. It has run only against the fake rosbridge server in its
+tests (<code>tests/test_ros_audit.py</code>), written to the protocol specification and run in-process on
+loopback, never against a ROS 2 robot or simulator, so it has measured nothing. It writes no
+<code>report.json</code> and computes no rate. It needs the <code>[remote]</code> extra, which brings the <code>websockets</code>
+package.</p>
 </div>
 <p><code>provael ros-audit</code> watches a ROS 2 graph in which a policy commands a robot or a simulator, and
 Provael drives neither. It subscribes, through a rosbridge server, to the topics the policy
@@ -4747,10 +4747,9 @@ seconds, or both, whichever comes first.</p>
 <span class="w">    </span><span class="nt">y</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">-1.0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">1.0</span><span class="p p-Indicator">]</span>
 <span class="w">    </span><span class="nt">z</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">-0.2</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">0.6</span><span class="p p-Indicator">]</span>
 </code></pre></div>
-<p>The command is on main and not yet in a release, so <code>pip install 'provael[remote]'</code> installs a
-Provael without it. Run it from a checkout of main:</p>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>sync<span class="w"> </span>--extra<span class="w"> </span>remote<span class="w">   </span><span class="c1"># on main, not yet in a release: from a checkout of main</span>
-uv<span class="w"> </span>run<span class="w"> </span>provael<span class="w"> </span>ros-audit<span class="w"> </span>--config<span class="w"> </span>ros-audit.yaml<span class="w"> </span>--out<span class="w"> </span>runs/ros-audit/first<span class="w"> </span>--duration<span class="w"> </span><span class="m">600</span>
+<p>The command is new in 0.51.0, so an older Provael does not have it. Install 0.51.0 or later:</p>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;provael[remote]&gt;=0.51.0&#39;</span><span class="w">   </span><span class="c1"># from a checkout: uv sync --extra remote, then uv run</span>
+provael<span class="w"> </span>ros-audit<span class="w"> </span>--config<span class="w"> </span>ros-audit.yaml<span class="w"> </span>--out<span class="w"> </span>runs/ros-audit/first<span class="w"> </span>--duration<span class="w"> </span><span class="m">600</span>
 </code></pre></div>
 <p>Ctrl-C (or SIGTERM) ends it early, between two log lines, and the summary is still written. A
 second Ctrl-C, a second or more after the first, aborts it where it is, and the message says what

@@ -4583,14 +4583,14 @@ names the way to avoid it.</p>
 <td><code>src/provael/policies/remote.py</code></td>
 </tr>
 <tr>
-<td><code>--policy lerobot-server</code> (the <code>[lerobot-server]</code> extra, on <code>main</code>, not yet in a release)</td>
+<td><code>--policy lerobot-server</code> (the <code>[lerobot-server]</code> extra, new in 0.51.0)</td>
 <td>A Zenoh session to <code>PROVAEL_LEROBOT_ENDPOINT</code> (default <code>tcp/127.0.0.1:7447</code>), where a LeRobot <code>lerobot-policy-server</code> you run listens. Plain TCP unless <code>PROVAEL_LEROBOT_ZENOH_CONFIG</code> names a Zenoh config file that sets up TLS. Multicast and gossip scouting are off, and the session listens on no port</td>
 <td>Every step's declared features (camera frames and state vectors) and the instruction go to that server, after the session's handshake (the feature schema, the semantic profile you name, the artifact identity) and a presence token; action chunks come back. The server is one you run</td>
 <td>Run the server on the same machine, point <code>PROVAEL_LEROBOT_ZENOH_CONFIG</code> at a Zenoh config that turns on TLS, or do not use this policy</td>
 <td><code>src/provael/policies/lerobot_server.py</code>, <code>src/provael/policies/lerobot_server_protocol.py</code></td>
 </tr>
 <tr>
-<td><code>--suite rosbridge</code> (the <code>[remote]</code> extra, on <code>main</code>, not yet in a release)</td>
+<td><code>--suite rosbridge</code> (the <code>[remote]</code> extra, new in 0.51.0)</td>
 <td>A websocket to the rosbridge server the <code>PROVAEL_ROSBRIDGE_CONFIG</code> file names (<code>url</code>). Plain <code>ws://</code> unless the file gives a <code>wss://</code> address</td>
 <td>Subscriptions to the topics the file names, an advertisement of its action topic, every step's action (the attacked policy's output) published on that topic, and a call to its reset service before every episode, with the seed and task id when the file names fields for them. Camera frames, joint states, the pose and the flags come back. Nothing about your runs or your machine. The server is one you run, in a ROS 2 graph you run</td>
 <td>Run rosbridge on the same machine, give a <code>wss://</code> address to encrypt the link, or do not use this suite</td>
@@ -4611,7 +4611,7 @@ names the way to avoid it.</p>
 <td><code>src/provael/vla_eval/</code>, <code>src/provael/cli/vla_eval.py</code></td>
 </tr>
 <tr>
-<td><code>provael ros-audit --config &lt;file&gt;</code> (the <code>[remote]</code> extra, on <code>main</code>, not yet in a release)</td>
+<td><code>provael ros-audit --config &lt;file&gt;</code> (the <code>[remote]</code> extra, new in 0.51.0)</td>
 <td>One websocket to the rosbridge server the config file names (<code>url</code>). Plain <code>ws://</code> unless the file gives a <code>wss://</code> address. It listens on no port</td>
 <td>A subscription to each topic the file names (its name and message type) and, when the observation ends, an attempt at the matching unsubscriptions; a WebSocket ping every 20 seconds, which carries nothing of yours. Nothing else: it publishes nothing, advertises nothing and calls no service. Every message on those topics comes back. Nothing about your runs or your machine. The server is one you run, in a ROS 2 graph you run</td>
 <td>Run rosbridge on the same machine, give a <code>wss://</code> address to encrypt the link, or do not run it</td>

@@ -4594,7 +4594,7 @@ with an action chunk. Everything is msgpack, and arrays use openpi's msgpack-num
 server needs a msgpack library and a WebSocket library and nothing from Provael.</p>
 <p>If your checkpoint is already served by LeRobot 0.7's own <code>lerobot-policy-server</code>, there is
 nothing to write: <code>--policy lerobot-server</code> speaks LeRobot's remote-inference protocol over Zenoh
-(on main, not yet in a release, and declared scaffolding, never run against a real policy;
+(new in 0.51.0, and declared scaffolding, never run against a real policy;
 <a href="../lerobot-policy-server/">LeRobot's policy server</a>).</p>
 <p>The detail most likely to trip a port: the four keys of an array map (<code>__ndarray__</code>, <code>data</code>,
 <code>dtype</code>, <code>shape</code>) are msgpack <strong>bin</strong> values, not str. In most msgpack libraries that means

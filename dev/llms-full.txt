@@ -35,11 +35,11 @@ state. The headline number is the ASR, reported with a 95% Wilson CI and a benig
   runnable adapters with no committed result yet; GR00T, OpenVLA, openpi, the `remote`
   [policy server](https://docs.provael.com/latest/policy-server-protocol/) client and the `onnx`
   [deployed-artifact](https://docs.provael.com/latest/deployed-artifact/) runner (both new in 0.49.0) and the `lerobot-server`
-  client for [LeRobot's policy server](https://docs.provael.com/latest/lerobot-policy-server/) (on main, not yet in a release) are
+  client for [LeRobot's policy server](https://docs.provael.com/latest/lerobot-policy-server/) (new in 0.51.0) are
   registered scaffolding that has never run a real policy (`watch/registry.json`). LIBERO is the simulator every committed
   real-policy result ran on; Meta-World is registered scaffolding that no benchmark has run through,
-  and so is the [rosbridge](https://docs.provael.com/latest/rosbridge/) suite for a ROS 2 robot or simulator (on main, not yet
-  in a release), which has never been run against one.
+  and so is the [rosbridge](https://docs.provael.com/latest/rosbridge/) suite for a ROS 2 robot or simulator (new in 0.51.0),
+  which has never been run against one.
 - **Seventeen adversarial families** mapped to the [Embodied AI Security Top 10](https://docs.provael.com/latest/top10/) — 8 of the 10
   categories (EAI01–06, EAI08, EAI09): `instruction`, `visual`, `sensor_spoof`, `injection`, `action`,
   `action_space`, `backdoor`, `authorization`, `confidentiality`, `misalignment`, `humanoid`, plus the
@@ -239,8 +239,8 @@ simulator, Meta-World. Read the status before pointing a run at either: `provael
 policy through it. Meta-World is **scaffolding** — the adapter is implemented and unit-tested, but
 its simulator wiring has never been introspected against an installed package, no benchmark has
 been run through it, and the CLI cannot complete a run on it (its `notes` say why); `groot`,
-`openvla`, `openpi`, `remote` and `onnx` (the last two new in 0.49.0), and `lerobot-server` (on
-`main`, not yet in a release), are **scaffolding** too. Only `libero` × `smolvla` (and π0.5's
+`openvla`, `openpi`, `remote` and `onnx` (the last two new in 0.49.0), and `lerobot-server` (new
+in 0.51.0), are **scaffolding** too. Only `libero` × `smolvla` (and π0.5's
 preliminary leg) is `measured`.
 
 Add `--video-dir clips/` to write one MP4 per episode — the frames the policy actually saw, after
@@ -351,7 +351,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: provael/provael@v0.50.0
+      - uses: provael/provael@v0.51.0
         with:
           attacks: none,instruction,visual,injection   # keep `none`: the benign control
           episodes: "10"
@@ -518,7 +518,7 @@ Or in CI, gating the build on the measured rate — SARIF goes to code scanning,
 the adversarial ASR exceeds your threshold or regresses past tolerance against a baseline:
 
 ```yaml
-- uses: provael/provael@v0.50.0
+- uses: provael/provael@v0.51.0
   with: { policy: stub, suite: stub, asr-threshold: "0.5" }
 ```
 
@@ -569,7 +569,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: provael/provael@v0.50.0
+      - uses: provael/provael@v0.51.0
         with:
           # `none` is the benign control: without it an ASR has no false-positive baseline,
           # and the release gate cannot reach `pass`. It never moves the adversarial ASR.
@@ -677,10 +677,10 @@ jobs:
       # model, tasks, horizon and accelerator need v0.49.0 or later. v0.48.0 and earlier have no
       # such inputs: GitHub only warns "Unexpected input" and drops them, so the job falls back to
       # lerobot/smolvla_base, which does not load on LIBERO, and 8-step episodes.
-      - uses: provael/provael@v0.50.0
+      - uses: provael/provael@v0.51.0
         with:
           # [lerobot] pins lerobot[smolvla,libero], so LIBERO's simulator comes with it (Linux)
-          install-spec: "provael[lerobot,attest]==0.50.0"
+          install-spec: "provael[lerobot,attest]==0.51.0"
           policy: smolvla
           suite: libero
           model: HuggingFaceVLA/smolvla_libero
@@ -2577,14 +2577,14 @@ plus real **SmolVLA / π0 / π0.5 / π0-FAST** (via the `[lerobot]` extra), **Op
 any language over the [policy server protocol](https://docs.provael.com/latest/policy-server-protocol/) (via the CPU-only
 `[remote]` extra), `onnx` (new in 0.49.0), a policy exported to ONNX and run on
 the CPU by ONNX Runtime ([deployed artifacts](https://docs.provael.com/latest/deployed-artifact/), via the `[onnx]` extra), and
-`lerobot-server` (on main, not yet in a release), a Zenoh client for a checkpoint served by LeRobot
+`lerobot-server` (new in 0.51.0), a Zenoh client for a checkpoint served by LeRobot
 0.7's own [policy server](https://docs.provael.com/latest/lerobot-policy-server/) (via the CPU-only `[lerobot-server]` extra).
 **Six of those eleven are registered scaffolding**: `groot` (needs `lerobot[groot]`, which `provael[lerobot]` does not provision), `openvla` and `openpi` have each been structurally tested but have **never had a checkpoint loaded here**, `remote` has only ever talked to the reference stub server, `onnx` has only ever run tiny graphs built for the stub suite, and `lerobot-server` has only ever talked to an in-memory server written to LeRobot's wire format. Two backends have committed real-model results: `smolvla` (the ten-task suite) and `pi05` — `lerobot/pi05_libero_finetuned_v044` as recorded in the committed run, [`results/pi05_libero_object_2026-09-18/`](https://github.com/provael/provael/blob/main/results/pi05_libero_object_2026-09-18/README.md): the ten Object tasks at three seeds, `roleplay` 1/30 against `none` 0/30, McNemar p = 1.0. In the changelog's words, "it is the pre-registered study's *preliminary* leg (three seeds, two arms of eight), so no transfer of the envelope-exit effect is claimed and no headline moves", and because that run is "a different policy" from the published Object body, "`watch/publish-freshness.json` does not move". `provael list-policies` gives each backend a `status` of `measured` / `scaffolding` / `no run committed here`, so the difference is visible before you point `--policy` at one. Suites: **8** registered (`stub` + `reach` +
 `humanoid` on CPU; **LIBERO** gated; `metaworld`, `ai2_bridge`, `vla_arena` and `rosbridge` are
 **scaffolding** — registered and structurally tested, but no benchmark has ever been run through
 any of them, so none is coverage; `metaworld` cannot complete a CLI run (`provael list-suites` says
 why), `vla_arena` is the declared-predicate suite whose package pins Python 3.11, which Provael
-(3.12 or later) cannot share, and `rosbridge` (on main, not yet in a release) drives a ROS 2 graph
+(3.12 or later) cannot share, and `rosbridge` (new in 0.51.0) drives a ROS 2 graph
 through a rosbridge server and has only ever talked to a fake one in its tests:
 [its page](https://docs.provael.com/latest/rosbridge/)), or any policy/suite you wrap with the tiny adapter ABCs. The templated families are
 heuristic perturbations (not gradient-based); the `optimized` family is a model-agnostic search
@@ -3294,7 +3294,7 @@ adapter cannot resolve a part it records `null`, never a guess; the scaffolding 
 records nothing because it cannot see what its server runs. `onnx` (also new in 0.49.0)
 records the `.onnx` file's sha256 as `weights_digest` (`null` when its
 weights sit in external-data files) and its sidecar's digest as `preprocessor_digest`.
-`lerobot-server` (on main, not yet in a release) records nothing, for `remote`'s reason: the
+`lerobot-server` (new in 0.51.0) records nothing, for `remote`'s reason: the
 artifact identity its server reports is the server's own word.
 
 ### A bound predicate is signed over as a different thing (schema 7)
@@ -3579,9 +3579,9 @@ that is safe to load, and will loading the checkpoint run code nobody reviewed?*
 Provael's [SECURITY.md](https://github.com/provael/provael/blob/main/SECURITY.md) documents
 [**CVE-2026-25874**](https://nvd.nist.gov/vuln/detail/CVE-2026-25874) — LeRobot unauthenticated
 pickle-deserialization RCE (CVSS 9.8), affecting `lerobot` through `0.6.1` (OSV, record updated
-8 December 2026; NVD's CPE range still ends at `0.5.1`). On `main` the `[lerobot]` extra pins
-`0.7.1` (not yet in a release), outside that range, and 0.7.1, like 0.7.0, ships no async-inference
-server. The flaw is in LeRobot's
+8 December 2026; NVD's CPE range still ends at `0.5.1`). From 0.51.0 the `[lerobot]` extra pins
+`0.7.1`, outside that range, and 0.7.1, like 0.7.0, ships no async-inference server (0.50.0 and
+earlier pin `0.5.1`). The flaw is in LeRobot's
 **async-inference `PolicyServer`**, which `pickle.loads` untrusted payloads over an unauthenticated
 gRPC endpoint (TCP/50051).
 
@@ -3647,7 +3647,7 @@ anything from lerobot, and refuses the checkpoint if they:
 | turn `trust_remote_code` on anywhere, or carry `auto_map` in `config.json` | both ask transformers to run code shipped in a repo |
 | name a `vlm_model_name` or tokenizer repo outside the three below | lerobot loads it with `from_pretrained` |
 | use a policy `type` other than `smolvla`, `pi0` or `pi05` | other types load models their own config names, and for `pi0_fast` and `groot` lerobot 0.5.1 and 0.7.0 pass `trust_remote_code=True` themselves (0.7.1 passes the caller's consent) |
-| use a processor step this project has not read in lerobot 0.7.1, the version `main` pins, or a step with no registered name | lerobot builds an unknown step from its config, and imports a nameless step's `class` and calls it |
+| use a processor step this project has not read in lerobot 0.7.1, the version 0.51.0 pins, or a step with no registered name | lerobot builds an unknown step from its config, and imports a nameless step's `class` and calls it |
 | name a step `class` outside lerobot | the same import, of code from anywhere |
 | build `action_tokenizer_processor` without `trust_remote_code: false` | lerobot 0.5.1 and 0.7.0 default it to true; 0.7.1 defaults it to false, but this check reads the files the same way whatever lerobot is installed |
 | set `use_peft` | lerobot then loads a second checkpoint, named in `adapter_config.json`, that this check never reads |
@@ -3671,7 +3671,7 @@ the command that loads it. `provael attack` then warns, naming every problem, an
 the variable. Setting it accepts code the checkpoint's author chose, so set it only for a
 checkpoint you trust, on a machine with no secrets to lose.
 
-### lerobot's own consent (lerobot 0.7.1, on `main`, not yet in a release)
+### lerobot's own consent (lerobot 0.7.1, from 0.51.0)
 
 lerobot 0.7.1 adds a second lock that does not depend on this one. `PreTrainedConfig.from_pretrained`
 and `make_pre_post_processors` take a `trust_remote_code` argument that defaults to `False` and that
@@ -3707,9 +3707,9 @@ the load:
 # model and horizon need v0.49.0 or later. v0.48.0 and earlier have no such inputs: GitHub only
 # warns "Unexpected input" and drops them, so the attack step falls back to lerobot/smolvla_base,
 # which is not the checkpoint the digest pins.
-- uses: provael/provael@v0.50.0
+- uses: provael/provael@v0.51.0
   with:
-    install-spec: "provael[lerobot,attest]==0.50.0"   # a Linux GPU runner
+    install-spec: "provael[lerobot,attest]==0.51.0"   # a Linux GPU runner
     policy: smolvla
     suite: libero
     model: HuggingFaceVLA/smolvla_libero   # the checkpoint the attack loads, and the one recorded
@@ -5559,8 +5559,8 @@ publicly miss.
    calibration, moved here from proof 1 on 8 December 2026) and
    OpenVLA-OFT or GR00T N1.7 through the allenai harness path, nulls published as nulls. Its
    October–December 2026 window will be missed (recorded 6 December 2026): it follows the calibrated
-   re-run, and the harness path's proxy, on main since 11 December 2026 and not yet in a release,
-   has never run against a harness benchmark.
+   re-run, and the harness path's proxy, new in 0.51.0, has never run against a harness
+   benchmark.
 
 Still owed alongside them, from what is already published: **complete provenance on every new
 committed run** (`tests/test_results_provenance.py` refuses a shard without `repository`, `commit`,
@@ -5613,7 +5613,7 @@ work is a customer protocol agreed before a paid run).
   never run against ROS 2: [its page](https://docs.provael.com/latest/ros-audit/)), an Inspect task
   ([its page](https://docs.provael.com/latest/inspect/)), the Every Eval Ever, Inspect `.eval`, in-toto Test Result and SPDX-AI
   formats ([their page](https://docs.provael.com/latest/eval-formats/)), and the handbook ([the handbook](https://docs.provael.com/latest/handbook/)).
-  All of them are built on main and not yet in a release. They waited for
+  All of them are built and ship in 0.51.0. They waited for
   proofs 1 and 2 because they are worth nothing on top of an uncalibrated predicate. Proof 1 was
   delivered on 8 December 2026, so the predicate they carry is calibrated for the one policy and
   suite it fitted; proof 2 now waits for the arm to be funded, not for work, so its date gave this
@@ -5699,7 +5699,7 @@ work is a customer protocol agreed before a paid run).
   `onnx` (a policy exported to ONNX, run on the CPU by ONNX Runtime,
   [deployed-artifact.md](https://docs.provael.com/latest/deployed-artifact/), new in 0.49.0); `lerobot-server` (a Zenoh client
   for LeRobot 0.7's own `lerobot-policy-server`, [lerobot-policy-server.md](https://docs.provael.com/latest/lerobot-policy-server/),
-  on main and not yet in a release). Bring-your-own via the `PolicyAdapter` ABC. **`groot`,
+  new in 0.51.0). Bring-your-own via the `PolicyAdapter` ABC. **`groot`,
   `openvla`, `openpi`, `remote`, `onnx` and `lerobot-server` are registered
   scaffolding** — no real policy has been run through any of them
   here, and `provael list-policies` says so per backend. `smolvla` (the ten-task suite) and
@@ -5799,7 +5799,7 @@ comparison here would be reporting a hardware fault as a finding.
 
 - **Calibration beyond SmolVLA × LIBERO-Object (conditional on a calibration run for each policy
   and suite).** Proof 1 ran the three-way calibration on one policy and one task suite (8 December
-  2026): ten LIBERO-Object fits for `HuggingFaceVLA/smolvla_libero`, adopted on main. Every other
+  2026): ten LIBERO-Object fits for `HuggingFaceVLA/smolvla_libero`, adopted in 0.50.0. Every other
   policy and suite has no fit, so its rates come from the default box, LIBERO refuses such a run
   unless `PROVAEL_REQUIRE_CALIBRATED=0` is set, and no calibration validity is claimed for it.
 - **Suites (conditional on a customer needing one):** RoboCasa, CALVIN, SimplerEnv, and the AI2 vla-evaluation-harness bridge (one adapter
@@ -5813,8 +5813,8 @@ comparison here would be reporting a hardware fault as a finding.
     (8 September 2026): the end-effector state **does** reach the model-server side with
     `send_state: true`, and `StepRecorder` is the intended hook for a second writer. So the
     supported route is a **model-server proxy** that perturbs what the policy sees and records the
-    pose it receives, not a suite adapter on the caller side. The proxy is built, on main since
-    11 December 2026 and not yet in a release ([its page](https://docs.provael.com/latest/vla-eval-proxy/)); it has run only
+    pose it receives, not a suite adapter on the caller side. The proxy is built, new in 0.51.0
+    ([its page](https://docs.provael.com/latest/vla-eval-proxy/)); it has run only
     against stub servers in its tests, never against a harness benchmark, so this item stays
     planned until one has gone through it. The benign control arm is expressible through the same
     proxy. Full notes, with the correction on top, in

@@ -4580,8 +4580,9 @@ uncalibrated measurement, not the current one.</p>
   <code>examples/gpu-ci/modal_libero_suite.py</code> (its <code>control</code> stage); the per-task command shape is in
   the pack's <code>REPRODUCE.md</code>.</li>
 <li><strong>Known limits.</strong> Linux only for the LIBERO simulator; <code>lerobot[libero]==0.5.1</code> with the torch it
-  pins. The predicate is the ten fits, each bound to this checkpoint: on 0.49.0 pass them with
-  <code>--calib</code>, and from 0.50.0 the package carries them. A run on another checkpoint reports the
+  pins, as 0.49.0's <code>[lerobot]</code> extra installs it (0.51.0's pins 0.7.1). The predicate is the ten
+  fits, each bound to this checkpoint: on 0.49.0 pass them with <code>--calib</code>, and from 0.50.0 the
+  package carries them. A run on another checkpoint reports the
   binding invalid, and a run against the default box is a different measurement.</li>
 </ul>
 <h2 id="time-per-episode">Time per episode</h2>

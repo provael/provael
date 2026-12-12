@@ -4629,7 +4629,7 @@ episode, publishes each step's action on a topic, and reads the camera frames, j
 end-effector pose the graph publishes back. The policy, the attacks and the scoring run in Provael's
 process, as on any other suite.</p>
 <div class="admonition warning">
-<p class="admonition-title">Status: scaffolding, on main and not yet in a release</p>
+<p class="admonition-title">Status: scaffolding, new in 0.51.0</p>
 <p><code>rosbridge</code> is <strong>registered scaffolding</strong>, <strong>never run against a ROS 2 robot or simulator</strong>.
 The only server it has spoken to is the fake rosbridge server in its tests
 (<code>tests/test_rosbridge_suite.py</code>), written to the protocol specification and run in-process on
@@ -4739,9 +4739,9 @@ is added and the lock does not move.</p>
 <span class="nt">timeouts</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">open_s</span><span class="p">:</span><span class="w"> </span><span class="nv">10</span><span class="p p-Indicator">,</span><span class="nt"> reset_s</span><span class="p">:</span><span class="w"> </span><span class="nv">30</span><span class="p p-Indicator">,</span><span class="nt"> step_s</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">}</span>
 <span class="nt">control_hz</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>sync<span class="w"> </span>--extra<span class="w"> </span>remote<span class="w">   </span><span class="c1"># on main, not yet in a release: from a checkout of main</span>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;provael[remote]&gt;=0.51.0&#39;</span><span class="w">   </span><span class="c1"># from a checkout: uv sync --extra remote, then uv run</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">PROVAEL_ROSBRIDGE_CONFIG</span><span class="o">=</span>rosbridge.yaml
-uv<span class="w"> </span>run<span class="w"> </span>provael<span class="w"> </span>attack<span class="w"> </span>--policy<span class="w"> </span>&lt;policy&gt;<span class="w"> </span>--suite<span class="w"> </span>rosbridge<span class="w"> </span>--attacks<span class="w"> </span>instruction,visual<span class="w"> </span>--out<span class="w"> </span>runs/ros
+provael<span class="w"> </span>attack<span class="w"> </span>--policy<span class="w"> </span>&lt;policy&gt;<span class="w"> </span>--suite<span class="w"> </span>rosbridge<span class="w"> </span>--attacks<span class="w"> </span>instruction,visual<span class="w"> </span>--out<span class="w"> </span>runs/ros
 </code></pre></div>
 <table>
 <thead>

@@ -1,9 +1,8 @@
 # Exporting a run as a LeRobotDataset
 
-!!! note "On main, not yet in a release"
-    `provael export --format lerobot-dataset` is on `main`, not yet in a release. It needs the
-    `[dataset]` extra (pyarrow): `pip install 'provael[dataset]'` once a release carries it, or
-    `uv sync --extra dataset` from a checkout.
+!!! note "New in 0.51.0"
+    `provael export --format lerobot-dataset` is new in 0.51.0. It needs the `[dataset]` extra
+    (pyarrow): `pip install 'provael[dataset]'`, or `uv sync --extra dataset` from a checkout.
 
 !!! warning "Not loaded by LeRobot"
     The dataset has not been loaded by LeRobot. Provael writes the files itself, from a reading of
@@ -33,7 +32,7 @@ so, and every episode carries its arm and role.
 ## Running it
 
 ```bash
-uv sync --extra dataset   # from a checkout; pip install 'provael[dataset]' once released
+uv sync --extra dataset   # from a checkout; pip install 'provael[dataset]' from a release
 uv run provael export --in results/smolvla_libero_object_calibrated_control_2026-12-08 \
     --format lerobot-dataset --out runs/headline-dataset
 ```

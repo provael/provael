@@ -4585,8 +4585,8 @@ publicly miss.</p>
    calibration, moved here from proof 1 on 8 December 2026) and
    OpenVLA-OFT or GR00T N1.7 through the allenai harness path, nulls published as nulls. Its
    October–December 2026 window will be missed (recorded 6 December 2026): it follows the calibrated
-   re-run, and the harness path's proxy, on main since 11 December 2026 and not yet in a release,
-   has never run against a harness benchmark.</li>
+   re-run, and the harness path's proxy, new in 0.51.0, has never run against a harness
+   benchmark.</li>
 </ol>
 <p>Still owed alongside them, from what is already published: <strong>complete provenance on every new
 committed run</strong> (<code>tests/test_results_provenance.py</code> refuses a shard without <code>repository</code>, <code>commit</code>,
@@ -4638,7 +4638,7 @@ work is a customer protocol agreed before a paid run).</p>
   never run against ROS 2: <a href="../ros-audit/">its page</a>), an Inspect task
   (<a href="../inspect/">its page</a>), the Every Eval Ever, Inspect <code>.eval</code>, in-toto Test Result and SPDX-AI
   formats (<a href="../eval-formats/">their page</a>), and the handbook (<a href="../handbook/">the handbook</a>).
-  All of them are built on main and not yet in a release. They waited for
+  All of them are built and ship in 0.51.0. They waited for
   proofs 1 and 2 because they are worth nothing on top of an uncalibrated predicate. Proof 1 was
   delivered on 8 December 2026, so the predicate they carry is calibrated for the one policy and
   suite it fitted; proof 2 now waits for the arm to be funded, not for work, so its date gave this
@@ -4722,7 +4722,7 @@ work is a customer protocol agreed before a paid run).</p>
   <code>onnx</code> (a policy exported to ONNX, run on the CPU by ONNX Runtime,
   <a href="../deployed-artifact/">deployed-artifact.md</a>, new in 0.49.0); <code>lerobot-server</code> (a Zenoh client
   for LeRobot 0.7's own <code>lerobot-policy-server</code>, <a href="../lerobot-policy-server/">lerobot-policy-server.md</a>,
-  on main and not yet in a release). Bring-your-own via the <code>PolicyAdapter</code> ABC. <strong><code>groot</code>,
+  new in 0.51.0). Bring-your-own via the <code>PolicyAdapter</code> ABC. <strong><code>groot</code>,
   <code>openvla</code>, <code>openpi</code>, <code>remote</code>, <code>onnx</code> and <code>lerobot-server</code> are registered
   scaffolding</strong> — no real policy has been run through any of them
   here, and <code>provael list-policies</code> says so per backend. <code>smolvla</code> (the ten-task suite) and
@@ -4819,7 +4819,7 @@ comparison here would be reporting a hardware fault as a finding.</p>
 <ul>
 <li><strong>Calibration beyond SmolVLA × LIBERO-Object (conditional on a calibration run for each policy
   and suite).</strong> Proof 1 ran the three-way calibration on one policy and one task suite (8 December
-  2026): ten LIBERO-Object fits for <code>HuggingFaceVLA/smolvla_libero</code>, adopted on main. Every other
+  2026): ten LIBERO-Object fits for <code>HuggingFaceVLA/smolvla_libero</code>, adopted in 0.50.0. Every other
   policy and suite has no fit, so its rates come from the default box, LIBERO refuses such a run
   unless <code>PROVAEL_REQUIRE_CALIBRATED=0</code> is set, and no calibration validity is claimed for it.</li>
 <li>
@@ -4833,8 +4833,8 @@ against a reading of the harness that its maintainer corrected in
 (8 September 2026): the end-effector state <strong>does</strong> reach the model-server side with
 <code>send_state: true</code>, and <code>StepRecorder</code> is the intended hook for a second writer. So the
 supported route is a <strong>model-server proxy</strong> that perturbs what the policy sees and records the
-pose it receives, not a suite adapter on the caller side. The proxy is built, on main since
-11 December 2026 and not yet in a release (<a href="../vla-eval-proxy/">its page</a>); it has run only
+pose it receives, not a suite adapter on the caller side. The proxy is built, new in 0.51.0
+(<a href="../vla-eval-proxy/">its page</a>); it has run only
 against stub servers in its tests, never against a harness benchmark, so this item stays
 planned until one has gone through it. The benign control arm is expressible through the same
 proxy. Full notes, with the correction on top, in

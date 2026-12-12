@@ -4585,13 +4585,13 @@ opens its session, sends each observation the server declares, and executes the 
 server sends back. The policy runs where the operator serves it; Provael runs on the CPU and needs
 neither LeRobot nor torch.</p>
 <div class="admonition warning">
-<p class="admonition-title">Status: scaffolding, on main and not yet in a release</p>
+<p class="admonition-title">Status: scaffolding, new in 0.51.0</p>
 <p><code>lerobot-server</code> is <strong>registered scaffolding</strong>. It is implemented and tested end to end against
 a fake server written to LeRobot's wire format (<code>tests/test_lerobot_server.py</code>), both in memory
 and behind a real Zenoh session on loopback, and <strong>it has never been run against a
 <code>lerobot-policy-server</code> serving a real policy</strong>, so no Provael result comes from it. <code>provael
-list-policies</code> says so. It needs the <code>[lerobot-server]</code> extra, which is on main and not yet in
-a release (<code>uv sync --extra lerobot-server</code> from a checkout).</p>
+list-policies</code> says so. It needs the <code>[lerobot-server]</code> extra, new in 0.51.0
+(<code>uv sync --extra lerobot-server</code> from a checkout).</p>
 </div>
 <h2 id="what-it-was-written-from">What it was written from</h2>
 <p>The protocol is LeRobot's, and nothing on this page or in the client was taken from a description
@@ -4667,7 +4667,7 @@ TLS and access control in a Zenoh config file (LeRobot's
 <a href="https://github.com/huggingface/lerobot/blob/v0.7.1/docs/source/remote_inference.mdx">remote inference guide</a>
 covers both).</p>
 <h2 id="point-provael-at-it">Point Provael at it</h2>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;provael[lerobot-server]&#39;</span><span class="w">   </span><span class="c1"># on main, not yet in a release: uv sync --extra lerobot-server</span>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;provael[lerobot-server]&#39;</span><span class="w">   </span><span class="c1"># 0.51.0 or later; from a checkout: uv sync --extra lerobot-server</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">PROVAEL_LEROBOT_DEPLOYMENT</span><span class="o">=</span>manipulation
 <span class="nb">export</span><span class="w"> </span><span class="nv">PROVAEL_LEROBOT_SEMANTICS</span><span class="o">=</span>so101-degrees-gripper-percent-v1
 provael<span class="w"> </span>attack<span class="w"> </span>--policy<span class="w"> </span>lerobot-server<span class="w"> </span>--suite<span class="w"> </span>&lt;suite&gt;<span class="w"> </span>--attacks<span class="w"> </span>visual<span class="w"> </span>--out<span class="w"> </span>runs/lerobot-server

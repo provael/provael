@@ -4613,11 +4613,11 @@
 
 <h1 id="exporting-a-run-as-mcap">Exporting a run as MCAP</h1>
 <div class="admonition note">
-<p class="admonition-title">On main, not yet in a release</p>
-<p><code>provael export --format mcap</code> is on <code>main</code>, not yet in a release. It needs the <code>[mcap]</code> extra
-(Foxglove's <code>mcap</code> Python library): <code>pip install 'provael[mcap]'</code> once a release carries it, or
-<code>uv sync --extra mcap</code> from a checkout. The name is one letter away from the <code>[mcp]</code> extra,
-which installs the MCP server and nothing that writes MCAP.</p>
+<p class="admonition-title">New in 0.51.0</p>
+<p><code>provael export --format mcap</code> is new in 0.51.0. It needs the <code>[mcap]</code> extra (Foxglove's <code>mcap</code>
+Python library): <code>pip install 'provael[mcap]'</code>, or <code>uv sync --extra mcap</code> from a checkout. The
+name is one letter away from the <code>[mcp]</code> extra, which installs the MCP server and nothing that
+writes MCAP.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Not opened in Foxglove Studio, not replayed by ros2 bag</p>
@@ -4647,7 +4647,7 @@ attack, the benign control, or a harmless-variation control. An adversarial epis
 attack's instruction, and many end in an unsafe state on purpose. The file's <code>provael.run</code>
 metadata says so, and every episode and every topic carries its arm and role.</p>
 <h2 id="running-it">Running it</h2>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>sync<span class="w"> </span>--extra<span class="w"> </span>mcap<span class="w">   </span><span class="c1"># from a checkout; pip install &#39;provael[mcap]&#39; once released</span>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>sync<span class="w"> </span>--extra<span class="w"> </span>mcap<span class="w">   </span><span class="c1"># from a checkout; pip install &#39;provael[mcap]&#39; from a release</span>
 uv<span class="w"> </span>run<span class="w"> </span>provael<span class="w"> </span><span class="nb">export</span><span class="w"> </span>--in<span class="w"> </span>results/smolvla_libero_object_calibrated_control_2026-12-08<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--format<span class="w"> </span>mcap<span class="w"> </span>--out<span class="w"> </span>runs/headline.mcap
 </code></pre></div>

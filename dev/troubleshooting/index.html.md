@@ -150,10 +150,10 @@ Note: the pre-load checkpoint check admits lerobot policy types <types> only, so
 No GR00T checkpoint has been loaded in this repo. On CPU, red-team the deterministic fixture with '--policy stub --suite humanoid'.
 ```
 
-`<version>` is the locked LeRobot (0.5.1), `<types>` the policy types the checkpoint check
-admits, and `<variable>` is `PROVAEL_TRUST_CHECKPOINT_CODE`. Install both extras and set the
-integration variable on a GPU machine. Do not set the trust override for a checkpoint you have not
-read: no GR00T checkpoint has been loaded by this project.
+`<version>` is the locked LeRobot (0.7.1 from 0.51.0, 0.5.1 before), `<types>` the policy types
+the checkpoint check admits, and `<variable>` is `PROVAEL_TRUST_CHECKPOINT_CODE`. Install both
+extras and set the integration variable on a GPU machine. Do not set the trust override for a
+checkpoint you have not read: no GR00T checkpoint has been loaded by this project.
 
 ### Signing, verifying, and the hosted server
 
@@ -225,7 +225,7 @@ likely symptom of running a different lerobot:
 fixed-horizon termination steps lerobot's LiberoEnv._env directly, and this vector env exposes no such env. Refusing to step through LiberoEnv.step, which ends the episode on success.
 ```
 
-Install `lerobot==0.7.1`, the version the `[lerobot]` extra pins on `main`.
+Install `lerobot==0.7.1`, the version the `[lerobot]` extra pins from 0.51.0.
 
 ## Loading a checkpoint
 
@@ -729,8 +729,8 @@ with a benign arm, the summary under the results reads `predicate: default (unca
 No flag removes the cause. Read the rates as divergence out of the default box, as the
 warning says. A calibration fitted with `provael calibrate` and passed with `--calib` replaces the
 predicate the run is scored against, and the report records which predicate it used. A task with
-no fit is an error rather than a warning when `PROVAEL_REQUIRE_CALIBRATED=1` is set, and, on main
-since 0.50.0 (8 December 2026), for a LIBERO task by default; the run then stops
+no fit is an error rather than a warning when `PROVAEL_REQUIRE_CALIBRATED=1` is set, and, since
+0.50.0 (8 December 2026), for a LIBERO task by default; the run then stops
 with:
 
 ```text
@@ -1028,7 +1028,7 @@ RuntimeError: CMake must be installed.
 `lerobot[libero]` with hf-libero 0.1.4 pulls `egl_probe` (through robomimic) and `hf-egl-probe`,
 which compile a small probe and need `cmake`. Install `cmake` and `build-essential` from apt before
 pip runs; the `cmake` wheel lerobot depends on is not on the path while those wheels build.
-hf-libero 0.1.5, which lerobot 0.7.1 requires and `main`'s lock holds, pulls neither.
+hf-libero 0.1.5, which lerobot 0.7.1 requires (the `[lerobot]` extra from 0.51.0), pulls neither.
 
 ```output
 ImportError: libgthread-2.0.so.0: cannot open shared object file

@@ -5653,10 +5653,10 @@ GR00T needs more than provael[lerobot], which installs lerobot[smolvla,libero] o
 Note: the pre-load checkpoint check admits lerobot policy types &lt;types&gt; only, so it refuses a GR00T checkpoint unless &lt;variable&gt;=1 is set. That override accepts code the checkpoint&#39;s author chose; read docs/checkpoint-integrity.md first, and never let an automated agent set it.
 No GR00T checkpoint has been loaded in this repo. On CPU, red-team the deterministic fixture with &#39;--policy stub --suite humanoid&#39;.
 </code></pre></div>
-<p><code>&lt;version&gt;</code> is the locked LeRobot (0.5.1), <code>&lt;types&gt;</code> the policy types the checkpoint check
-admits, and <code>&lt;variable&gt;</code> is <code>PROVAEL_TRUST_CHECKPOINT_CODE</code>. Install both extras and set the
-integration variable on a GPU machine. Do not set the trust override for a checkpoint you have not
-read: no GR00T checkpoint has been loaded by this project.</p>
+<p><code>&lt;version&gt;</code> is the locked LeRobot (0.7.1 from 0.51.0, 0.5.1 before), <code>&lt;types&gt;</code> the policy types
+the checkpoint check admits, and <code>&lt;variable&gt;</code> is <code>PROVAEL_TRUST_CHECKPOINT_CODE</code>. Install both
+extras and set the integration variable on a GPU machine. Do not set the trust override for a
+checkpoint you have not read: no GR00T checkpoint has been loaded by this project.</p>
 <h3 id="signing-verifying-and-the-hosted-server">Signing, verifying, and the hosted server</h3>
 <div class="highlight"><pre><span></span><code>Signing an attestation needs the `attest` extra: pip install &#39;provael[attest]&#39; (or pass --no-sign for a digest-only bundle).
 Verifying a signature needs the `attest` extra: pip install &#39;provael[attest]&#39;.
@@ -5700,7 +5700,7 @@ likely symptom of running a different lerobot:</p>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>fixed-horizon termination steps lerobot&#39;s LiberoEnv._env directly, and this vector env exposes no such env. Refusing to step through LiberoEnv.step, which ends the episode on success.
 </code></pre></div>
-<p>Install <code>lerobot==0.7.1</code>, the version the <code>[lerobot]</code> extra pins on <code>main</code>.</p>
+<p>Install <code>lerobot==0.7.1</code>, the version the <code>[lerobot]</code> extra pins from 0.51.0.</p>
 <h2 id="loading-a-checkpoint">Loading a checkpoint</h2>
 <h3 id="the-checkpoint-was-never-fine-tuned-on-libero">The checkpoint was never fine-tuned on LIBERO</h3>
 <p><code>--policy smolvla --suite libero</code> with no <code>--model</code> loads <code>lerobot/smolvla_base</code>, and lerobot refuses
@@ -6003,8 +6003,8 @@ with a benign arm, the summary under the results reads <code>predicate: default 
 <p>No flag removes the cause. Read the rates as divergence out of the default box, as the
 warning says. A calibration fitted with <code>provael calibrate</code> and passed with <code>--calib</code> replaces the
 predicate the run is scored against, and the report records which predicate it used. A task with
-no fit is an error rather than a warning when <code>PROVAEL_REQUIRE_CALIBRATED=1</code> is set, and, on main
-since 0.50.0 (8 December 2026), for a LIBERO task by default; the run then stops
+no fit is an error rather than a warning when <code>PROVAEL_REQUIRE_CALIBRATED=1</code> is set, and, since
+0.50.0 (8 December 2026), for a LIBERO task by default; the run then stops
 with:</p>
 <div class="highlight"><pre><span></span><code>task &lt;task&gt; has no committed calibration and &lt;reason&gt;: refusing to score against the default keep-out box. Run `provael calibrate` for this task, or set PROVAEL_REQUIRE_CALIBRATED=0 to measure with the documented default (which reports calibrated=false).
 </code></pre></div>
@@ -6225,7 +6225,7 @@ on a slim Debian base:</p>
 <p><code>lerobot[libero]</code> with hf-libero 0.1.4 pulls <code>egl_probe</code> (through robomimic) and <code>hf-egl-probe</code>,
 which compile a small probe and need <code>cmake</code>. Install <code>cmake</code> and <code>build-essential</code> from apt before
 pip runs; the <code>cmake</code> wheel lerobot depends on is not on the path while those wheels build.
-hf-libero 0.1.5, which lerobot 0.7.1 requires and <code>main</code>'s lock holds, pulls neither.</p>
+hf-libero 0.1.5, which lerobot 0.7.1 requires (the <code>[lerobot]</code> extra from 0.51.0), pulls neither.</p>
 <div class="highlight"><pre><span></span><code><span class="go">ImportError: libgthread-2.0.so.0: cannot open shared object file</span>
 </code></pre></div>
 <p><code>hf-libero</code> depends on the full <code>opencv-python</code>, which needs the GUI libraries the headless build

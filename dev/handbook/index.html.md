@@ -1,12 +1,11 @@
 # The VLA Red-Teaming Handbook
 
-!!! note "Written on `main`, not yet in a release"
+!!! note "New in 0.51.0"
     Until 11 December 2026 this page was a ten-chapter outline with a "Not started" warning: the
     handbook was frozen until the three proofs on the [roadmap](https://docs.provael.com/latest/roadmap/) existed. The
     maintainer unfroze it that day (the roadmap's freeze section lists it), and the ten chapters
     below were written from the pages and committed results already in this repository. They are
-    on `main` and not yet in a release; the documentation built for 0.50.0 and earlier shows only
-    the outline.
+    new in 0.51.0; the documentation built for 0.50.0 and earlier shows only the outline.
 
 This handbook teaches the practice of red-teaming Vision-Language-Action (VLA) robot policies with
 Provael: what to do, why, and what a result does and does not show. It is modelled on testing

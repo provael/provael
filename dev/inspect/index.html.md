@@ -1,10 +1,10 @@
 # Inspect AI: the `provael/redteam` task and the `.eval` export
 
-!!! note "On main, not yet in a release"
-    The `provael/redteam` task and `provael export --format inspect-eval` are on `main`, not yet in
-    a release. Both need the `[inspect]` extra (UK AISI's `inspect-ai`, MIT licence):
-    `pip install 'provael[inspect]'` once a release carries it, or `uv sync --extra inspect` from a
-    checkout. The default install and the CPU core do not include it.
+!!! note "New in 0.51.0"
+    The `provael/redteam` task and `provael export --format inspect-eval` are new in 0.51.0. Both
+    need the `[inspect]` extra (UK AISI's `inspect-ai`, MIT licence):
+    `pip install 'provael[inspect]'`, or `uv sync --extra inspect` from a checkout. The default
+    install and the CPU core do not include it.
 
 !!! warning "Not a verified score"
     Nothing here produces a *verified* result on the Hugging Face Hub, and no Provael run has been

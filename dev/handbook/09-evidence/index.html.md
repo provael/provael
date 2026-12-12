@@ -23,7 +23,7 @@ evidence for a review, never a decision that a system conforms.
     | Risk and compliance | `--format compliance`, `--format oscal` | The evidence mapped to framework clauses; NIST OSCAL for a GRC tool |
     | Supply chain | `--format mlbom` | A CycloneDX ML-BOM of what was tested |
     | Assessor | `--format test-report` | A test report laid out as ISO/IEC 17025 clause 7.8, with the blanks a signatory fills; not an accredited report |
-    | Release reviewer | `--format scorecard`, `--format html` | One page led by the release verdict (`html` is on `main`, not yet in a release) |
+    | Release reviewer | `--format scorecard`, `--format html` | One page led by the release verdict (`html` is new in 0.51.0) |
     | Vulnerability databases | `provael export --in run --format avid` | An AVID record; `--format hf-eval` writes Hugging Face evaluation entries |
 
     `provael dossier` bundles a run into an evidence dossier for a machinery conformity file, and

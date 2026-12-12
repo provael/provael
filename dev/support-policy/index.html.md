@@ -37,7 +37,7 @@ Adopted 11 December 2026. A rule that names no test is kept by the maintainer, n
    changelog entry that says so. Whether that entry says it plainly is the maintainer's to keep.
 3. **Python deprecations warn at runtime.** A deprecated Python name raises a
    `DeprecationWarning` that names its removal release and its replacement. Two names do, and
-   0.51.0, the next release, is the first to ship the warnings:
+   0.51.0 is the first release to ship the warnings:
 
     | Deprecated | Use instead | Removed in |
     | --- | --- | --- |

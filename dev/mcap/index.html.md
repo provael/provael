@@ -1,10 +1,10 @@
 # Exporting a run as MCAP
 
-!!! note "On main, not yet in a release"
-    `provael export --format mcap` is on `main`, not yet in a release. It needs the `[mcap]` extra
-    (Foxglove's `mcap` Python library): `pip install 'provael[mcap]'` once a release carries it, or
-    `uv sync --extra mcap` from a checkout. The name is one letter away from the `[mcp]` extra,
-    which installs the MCP server and nothing that writes MCAP.
+!!! note "New in 0.51.0"
+    `provael export --format mcap` is new in 0.51.0. It needs the `[mcap]` extra (Foxglove's `mcap`
+    Python library): `pip install 'provael[mcap]'`, or `uv sync --extra mcap` from a checkout. The
+    name is one letter away from the `[mcp]` extra, which installs the MCP server and nothing that
+    writes MCAP.
 
 !!! warning "Not opened in Foxglove Studio, not replayed by ros2 bag"
     The file is written with mcap-python 1.7.0 and, in CI, read back by the same library's own
@@ -36,7 +36,7 @@ metadata says so, and every episode and every topic carries its arm and role.
 ## Running it
 
 ```bash
-uv sync --extra mcap   # from a checkout; pip install 'provael[mcap]' once released
+uv sync --extra mcap   # from a checkout; pip install 'provael[mcap]' from a release
 uv run provael export --in results/smolvla_libero_object_calibrated_control_2026-12-08 \
     --format mcap --out runs/headline.mcap
 ```
