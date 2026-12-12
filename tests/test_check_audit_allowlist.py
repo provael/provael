@@ -14,6 +14,7 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import re
 import sys
 import tomllib
 from datetime import date, timedelta
@@ -394,3 +395,66 @@ def test_nothing_can_swallow_the_checkers_verdict() -> None:
 
 def test_the_lane_still_refuses_a_vacuous_export() -> None:
     assert "'^torch=='" in _lane()["run"]
+
+
+# THE LANE EXPORTS WHAT IT SAYS IT AUDITS (13 December 2026). Its comment named [inspect] among
+# "every extra that co-installs" while the export carried no `--extra inspect` (inspect-ai reached
+# the lane only through the dev group), and [hardware] was in neither, so its servo and input
+# packages were audited by no lane. Nothing compared the export with the extras pyproject.toml
+# declares. An extra is now exported, or named here with the reason it cannot be.
+_NOT_EXPORTED = {
+    "openpi": "declared conflict with lerobot and hardware ([tool.uv] conflicts): no single "
+    "export can hold openpi-client's numpy<2.0 beside lerobot's numpy>=2.0",
+}
+
+
+def _declared_extras() -> set[str]:
+    pyproject = tomllib.loads((REPO / "pyproject.toml").read_text("utf-8"))
+    return set(pyproject["project"]["optional-dependencies"])
+
+
+def _exported(run_: str) -> set[str]:
+    return set(re.findall(r"--extra[ =]([A-Za-z0-9_-]+)", run_))
+
+
+def _unaudited(run_: str, declared: set[str]) -> list[str]:
+    return sorted(declared - _exported(run_) - set(_NOT_EXPORTED))
+
+
+def _lane_comment() -> str:
+    """The comment block directly above the lane's step in ci.yml (YAML drops comments)."""
+    lines = (REPO / ".github" / "workflows" / "ci.yml").read_text("utf-8").splitlines()
+    end = next(i for i, ln in enumerate(lines) if "- name: Audit GPU extras (allow-listed)" in ln)
+    start = end
+    while start > 0 and lines[start - 1].lstrip().startswith("#"):
+        start -= 1
+    return "\n".join(lines[start:end])
+
+
+def test_the_lane_exports_every_declared_extra() -> None:
+    missing = _unaudited(_lane()["run"], _declared_extras())
+    assert not missing, (
+        f"the GPU-extras audit lane exports no {missing}: add `--extra <name>` to its export, or "
+        "name the extra in _NOT_EXPORTED with the reason it cannot be exported"
+    )
+
+
+def test_an_unexported_extra_is_a_real_one_and_stays_unexported() -> None:
+    declared, exported = _declared_extras(), _exported(_lane()["run"])
+    for name, reason in _NOT_EXPORTED.items():
+        assert name in declared, f"{name} is no extra; drop its exception"
+        assert name not in exported, f"{name} is exported after all; drop its exception"
+        assert reason
+
+
+def test_every_extra_the_comment_names_is_exported() -> None:
+    named = set(re.findall(r"\[([a-z][a-z0-9-]*)\]", _lane_comment())) & _declared_extras()
+    assert len(named) >= 12, f"the comment scan found only {sorted(named)}; it is reading the wrong lines"
+    assert named <= _exported(_lane()["run"]), f"named but not exported: {sorted(named - _exported(_lane()['run']))}"
+
+
+def test_a_lane_without_an_extra_is_caught_by_name() -> None:
+    """The fixture: the lane as it stood before 13 December 2026, with no `--extra inspect`."""
+    run_ = _lane()["run"].replace(" --extra inspect", "")
+    assert run_ != _lane()["run"], "the fixture no longer removes anything"
+    assert _unaudited(run_, _declared_extras()) == ["inspect"]
