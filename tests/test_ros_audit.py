@@ -967,6 +967,36 @@ def test_the_observer_pings_by_default() -> None:
     assert observer.keepalive_s == observer_module.KEEPALIVE_S == 20.0
 
 
+#: Runs the CLI with pings every 0.2 s, in a process where nothing configures logging.
+_QUIET_PING_SCRIPT = """\
+import functools, sys
+from provael.cli import app
+from provael.rosbridge import audit, observer
+audit.RosbridgeObserver = functools.partial(observer.RosbridgeObserver, keepalive_s=0.2)
+observer.CLOSE_TIMEOUT_S = 0.2
+app(sys.argv[1:])
+"""
+
+
+def test_an_unanswered_ping_is_reported_once_with_no_traceback(tmp_path: Path) -> None:
+    """websockets' keepalive thread logs a traceback when a pong is late, and with no logging
+    configured Python prints it under the CLI's own error. A fresh interpreter, because pytest's
+    log capture keeps Python's last-resort handler from ever printing."""
+    env = {k: v for k, v in os.environ.items() if k not in ("FORCE_COLOR", "COLUMNS")}
+    with silent_server() as url:
+        config = write_config(tmp_path, url)
+        done = subprocess.run(
+            [sys.executable, "-c", _QUIET_PING_SCRIPT, "ros-audit", "--config", str(config),
+             "--out", str(tmp_path / "out"), "--max-messages", "10"],
+            capture_output=True, text=True, timeout=120, check=False, env=env)
+    stderr = " ".join(done.stderr.split())
+    assert done.returncode == 1, done.stderr
+    assert "(connection_lost)" in stderr and "keepalive ping timeout" in stderr, done.stderr
+    assert "Traceback" not in stderr and "keepalive ping failed" not in stderr, done.stderr
+    assert json.loads((tmp_path / "out" / SUMMARY_NAME).read_text())["ended"]["reason"] == (
+        "connection_lost")
+
+
 @pytest.mark.parametrize("module", [
     "provael.rosbridge.config", "provael.rosbridge.audit_config", "provael.rosbridge.audit",
     "provael.rosbridge.observer", "provael.suites.rosbridge", "provael.cli.ros_audit",
