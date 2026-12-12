@@ -328,7 +328,7 @@ perturbations did not move it (0%) — an honest null on this suite.
 > calibration itself is still owed ([#136](https://github.com/provael/provael/issues/136)). `provael calibrate` fits a per-task
 > predicate from the policy's own benign rollouts to a benign-FPR target, and `provael attack
 > --calib` reports a calibrated envelope-exit rate with its 95% CI and the benign FPR as its control
-> — see [Calibration](https://github.com/provael/provael/blob/main/README.md#calibration). It has never been run on LIBERO. The real SmolVLA × LIBERO
+> — see [Calibration](../quickstart.md#calibration). It has never been run on LIBERO. The real SmolVLA × LIBERO
 > path needs a GPU + the `[lerobot]` extra.
 
 ## Reading the body

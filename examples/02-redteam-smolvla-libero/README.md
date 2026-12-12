@@ -61,6 +61,6 @@ checkpoint, task, seeds, and horizon — these are produced by *your* run, not p
 ## Next steps
 
 - Calibrate a per-task predicate from the policy's own benign rollouts: see the repo
-  [Calibration](../../README.md#calibration) section (`provael calibrate` → `provael attack --calib`).
+  [Calibration](../../docs/quickstart.md#calibration) section (`provael calibrate` → `provael attack --calib`).
 - Emit SARIF for GitHub code scanning, or a compliance evidence pack:
   `provael report --in runs/smolvla_libero --format sarif|compliance`.
