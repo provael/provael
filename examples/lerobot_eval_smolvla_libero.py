@@ -49,8 +49,8 @@ WHAT THIS RUN IS NOT
 
     Not calibrated. The keep-out predicate is the same default box on all ten tasks, fitted to
     none of them — which is why the benign control fires at 4% rather than 0%. `provael calibrate`
-    first ran on LIBERO after this run; its fits are on main since 8 December 2026, not yet in a
-    release, and this script does not use them.
+    first ran on LIBERO after this run; its fits ship in 0.50.0 (8 December 2026) and later, and
+    this script does not use them.
 
     Not real-robot. Simulation only. `results/hardware/` reads 0.
 

@@ -102,8 +102,8 @@ L4_USD_PER_HOUR = 0.7992
 BOARD_SOURCE = Path("leaderboard") / "results" / "source.json"
 
 #: How lerobot picks a LIBERO episode's starting scene, read from ``lerobot/envs/libero.py`` in the
-#: 0.5.1 wheel, the version the GPU image's release pins (as 0.41.2, the headline run's release,
-#: did), rather than assumed:
+#: 0.5.1 wheel, the version the GPU image's release pinned through 0.50.0 (as 0.41.2, the headline
+#: run's release, did), rather than assumed:
 #:
 #: * ``self.init_state_id = self.episode_index`` (line 151), and ``_make_env_fns`` gives the one
 #:   sub-env of an ``n_envs=1`` vector ``episode_index=0`` (lines 386-387). The LIBERO adapter
@@ -114,21 +114,24 @@ BOARD_SOURCE = Path("leaderboard") / "results" / "source.json"
 #:   picks the state and the walk below no longer applies to it.
 #: * ``reset`` loads ``self._init_states[self.init_state_id % len(self._init_states)]`` and then
 #:   adds ``n_envs`` (lines 149 and 300-302): one state per reset, of the 50 each libero_object
-#:   task's init file holds in hf-libero 0.1.4 (0.1.5, which main's lock holds since 11 December
-#:   2026, ships the same init files byte for byte).
+#:   task's init file holds in hf-libero 0.1.4 (0.1.5, which lerobot 0.7.1 requires, ships the
+#:   same init files byte for byte).
 #: * ``step`` calls ``self.reset()`` itself when an episode terminates (lines 331 and 341-348), so
 #:   an episode that ends in task success uses up a second state before the next reset.
 #: * The seed reaches ``self._env.seed(seed)`` (line 298) and nothing that picks the state.
 #:
 #: Re-read in the 0.7.0 wheel on 10 December 2026 (``lerobot/sim/integrations/libero.py``): the
 #: counter starts and moves the same way (lines 209-211 and 375-382), but ``step`` no longer resets
-#: on success, so there the walk above is an upper bound. Re-read at tag v0.7.1, the version main's
-#: ``[lerobot]`` extra pins since 11 December 2026: the same lines, unchanged. The ``repin`` stage,
-#: the one stage whose image installs main's pin, pins its scenes.
+#: on success, so there the walk above is an upper bound. Re-read at tag v0.7.1, the version the
+#: ``[lerobot]`` extra pins on main since 11 December 2026 and in releases from 0.51.0: the same
+#: lines, unchanged. So from 0.51.0, whose image installs 0.7.1, the counter moves one state per
+#: reset, and :func:`fit_init_states` still plans for two after a success: a window that holds
+#: every state a fit can start from, and more. A refusal built on it can only be stricter than
+#: needed, never looser. The ``repin`` stage pins its scenes.
 #:
 #: ``tests/test_gpu_arm_seed_overlap.py`` fails if the GPU image's lerobot moves or the adapter
 #: starts choosing the state per episode, because either would make this the wrong rule.
-LEROBOT_RULE_VERSION = "0.5.1"
+LEROBOT_RULE_VERSION = "0.7.1"
 
 #: The init state a fresh LIBERO env's first reset loads, by the rule above.
 FIRST_INIT_STATE = 0
@@ -386,9 +389,10 @@ def fit_init_states(cfg: dict[str, str]) -> list[int]:
     """Every init state a `calibrate` stage's fit rollouts can start from, on each task.
 
     Each task's counter starts at the stage's ``init_state_offset`` (0 when absent) in a fresh env.
-    Fit rollout ``j`` follows ``j`` earlier resets plus one for each earlier rollout that ended in
-    task success, so it starts between ``offset + j`` and ``offset + 2j``; which one depends on
-    outcomes nobody has seen yet, so the plan covers the whole range. Only the fit split is
+    Fit rollout ``j`` follows ``j`` earlier resets, plus one for each earlier rollout that ended in
+    task success under lerobot 0.5.1 (0.7.0 and 0.7.1 no longer reset on success), so it starts
+    between ``offset + j`` and ``offset + 2j``; which one depends on outcomes nobody has seen yet,
+    so the plan covers the whole range, a superset of what 0.7.1 can reach. Only the fit split is
     planned: the tuning split and the attacked arm come after it and walk on from there.
     """
     if "pin_init_states" in cfg:
@@ -450,8 +454,9 @@ def scene_check(cfg: dict[str, str], root: Path = ROOT) -> tuple[bool, str]:
     opening = (
         f"Under lerobot {LEROBOT_RULE_VERSION} a LIBERO env picks each episode's starting scene "
         "from a reset counter the seed never reaches: a fresh env loads init state "
-        f"{FIRST_INIT_STATE} first and moves one state on per reset, two after an episode that "
-        f"ends in task success. {start}"
+        f"{FIRST_INIT_STATE} first and moves one state on per reset. lerobot 0.5.1 moved two "
+        "after an episode that ended in task success; the planned window allows for that, so it "
+        f"holds every state the fit can start from. {start}"
     )
     # The tasks the run scored without recording init states: #339's rule and wording cover them.
     scored = sorted(task for task in first if task not in recorded)
@@ -480,8 +485,9 @@ def scene_check(cfg: dict[str, str], root: Path = ROOT) -> tuple[bool, str]:
             "",
             f"`{run}` recorded the init state each episode started from on {_task_span(known)}. "
             f"The fit's rollouts can start from init states {_ranges(planned)} on each task: "
-            f"{offset} first, then one or two states on per rollout. The tuning split and the "
-            "attacked arm follow the fit and are not planned here.",
+            f"{offset} first, then one or two states on per rollout (two only after a success "
+            "under lerobot 0.5.1). The tuning split and the attacked arm follow the fit and are "
+            "not planned here.",
         ]
         clash = {task: sorted(set(planned) & recorded[task]) for task in known}
         where = "; ".join(f"{_ranges(found)} on {task}" for task, found in clash.items() if found)
@@ -802,8 +808,8 @@ def _planned_records(stage: str, cfg: dict[str, str]) -> list[Any]:
 
     What :mod:`provael.watch` would read off its reports: the stage's policy on LIBERO at the
     image's release, its resolved arms times seeds times repeats a task, calibrated where a set is
-    passed or every task has a packaged fit (a run reads those whatever its policy, on 0.50.0).
-    Rates and the date are placeholders; which body is published reads neither.
+    passed or every task has a packaged fit (a run reads those whatever its policy, on 0.50.0 and
+    0.51.0). Rates and the date are placeholders; which body is published reads neither.
     """
     from provael.attacks.registry import resolve_attacks
     from provael.suites.keepout_zones import CALIBRATED_ZONES

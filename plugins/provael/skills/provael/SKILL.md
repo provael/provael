@@ -12,7 +12,7 @@ compatibility: >-
   Python 3.12 or later. The CPU core needs no GPU and no model download. Real-policy runs need
   Linux, a GPU and the [lerobot] extra (see provael-attack).
 metadata:
-  provael-version: "0.50.0"
+  provael-version: "0.51.0"
   source: https://github.com/provael/provael
 ---
 

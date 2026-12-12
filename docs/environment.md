@@ -75,8 +75,8 @@ check-server` takes its address and timeouts as flags instead.
 
 ## The LeRobot policy server client
 
-Read by `--policy lerobot-server` (the `[lerobot-server]` extra, on main and not yet in a
-release); [LeRobot's policy server](lerobot-policy-server.md) says how each is used.
+Read by `--policy lerobot-server` (the `[lerobot-server]` extra, new in 0.51.0);
+[LeRobot's policy server](lerobot-policy-server.md) says how each is used.
 
 | Variable | What it does | Recorded |
 | --- | --- | --- |
@@ -91,8 +91,8 @@ release); [LeRobot's policy server](lerobot-policy-server.md) says how each is u
 
 ## The rosbridge suite
 
-Read by `--suite rosbridge` (the `[remote]` extra; the suite is on main and not yet in a
-release); [ROS 2 through rosbridge](rosbridge.md) shows the file.
+Read by `--suite rosbridge` (the `[remote]` extra; the suite is new in 0.51.0);
+[ROS 2 through rosbridge](rosbridge.md) shows the file.
 
 | Variable | What it does | Recorded |
 | --- | --- | --- |

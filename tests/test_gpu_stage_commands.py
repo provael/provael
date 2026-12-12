@@ -223,7 +223,9 @@ def test_every_stage_that_existed_before_pi05_builds_the_container_it_always_did
 
     ``tests/fixtures/gpu-stage-containers.json`` was captured from the example on `main` at
     04ecaea, as the commands golden was, so a layer one of these stages gains or loses (the π0.5
-    calibration set, say) fails here even when every command it starts is unchanged.
+    calibration set, say) fails here even when every command it starts is unchanged. One
+    deliberate change since: the 0.51.0 release moved every stage's install line to
+    ``provael[lerobot]==0.51.0`` and ``lerobot[libero]==0.7.1``, and nothing else.
     """
     golden = json.loads(CONTAINERS.read_text(encoding="utf-8"))
     assert set(golden) == set(json.loads(GOLDEN.read_text(encoding="utf-8")))

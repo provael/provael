@@ -303,8 +303,8 @@ def skipped_record(checkpoint: str, reason: str) -> CheckpointIntegrity:
 # the name a checkpoint gives it. So the check below is an allow-list, read from the JSON alone
 # before anything is imported, and it runs the same whatever lerobot or transformers is installed.
 # What it allows was read in lerobot 0.5.1, re-read in 0.7.0 on 9 December 2026 and in 0.7.1, the
-# version main pins, on 11 December 2026: re-read it when the pin moves. What it refuses loads only
-# when the operator sets PROVAEL_TRUST_CHECKPOINT_CODE=1, and may then run its author's code.
+# version 0.51.0 pins, on 11 December 2026: re-read it when the pin moves. What it refuses loads
+# only when the operator sets PROVAEL_TRUST_CHECKPOINT_CODE=1, and may then run its author's code.
 
 #: Set to ``1`` to load a checkpoint :func:`checkpoint_code_problems` objects to, accepting that its
 #: author's code may run. Read from the environment so that neither ``RunConfig`` nor

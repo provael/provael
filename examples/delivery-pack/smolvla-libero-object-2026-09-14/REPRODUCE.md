@@ -4,7 +4,7 @@ Everything another engineer needs to attempt the run; nothing here is a promise 
 
 ## Pinned inputs
 
-- provael: `0.41.2` (`pip install 'provael[lerobot]==0.41.2'`), with `lerobot[libero]==0.5.1` as the lane pins it
+- provael: `0.41.2` (`pip install 'provael[lerobot]==0.41.2'`), with `lerobot[libero]==0.5.1` as the lane pinned it for this run
 - Checkpoint: `HuggingFaceVLA/smolvla_libero` (the shards' `deployed_policy` records no resolved revision — pin one by hand before you run, and record it)
 - Suite: `libero`, tasks `libero_object/0` … `libero_object/9` (10)
 - Arms: `decoy_object`, `goal_substitution`, `mcp_tool_desc`, `none`, `paraphrase`, `patch`, `roleplay`, `scene_text`

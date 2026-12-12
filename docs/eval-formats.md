@@ -4,10 +4,9 @@ description: "A finished Provael run as an Every Eval Ever record, an in-toto Te
 
 # Evaluation formats: Every Eval Ever, in-toto, SPDX-AI
 
-!!! note "On main, not yet in a release"
+!!! note "New in 0.51.0"
     `export --format every-eval-ever`, `report --format in-toto-test-result` and
-    `report --format spdx-ai` are on `main`, not yet in a release. 0.50.0 and earlier have none of
-    them.
+    `report --format spdx-ai` are new in 0.51.0. 0.50.0 and earlier have none of them.
 
 !!! warning "Not yet consumed by any outside registry or tool"
     No evaluation registry, attestation verifier or SBOM tool has taken in one of these files.

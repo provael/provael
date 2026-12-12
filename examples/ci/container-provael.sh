@@ -27,7 +27,7 @@
 set -euo pipefail
 
 # Pin the release; `:latest` moves. PROVAEL_IMAGE overrides it, e.g. for a mirror.
-IMAGE="${PROVAEL_IMAGE:-ghcr.io/provael/provael:0.50.0}"
+IMAGE="${PROVAEL_IMAGE:-ghcr.io/provael/provael:0.51.0}"
 
 # The repository is mounted at /work and the container runs as the calling user, so what it writes
 # under runs/ belongs to the job and outlives `--rm`. HOME=/tmp: that user has no home in the image.

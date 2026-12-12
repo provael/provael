@@ -184,7 +184,7 @@ visual or injection arm, and it settles the criterion note above. The plan step 
 
 ## Amendment 2 — 11 December 2026 (recorded before any arm of this leg ran)
 
-**Deposit: pending.** This amendment is on main, not yet in a release, and not yet deposited. It
+**Deposit: pending.** This amendment is on main and in 0.51.0, and not yet deposited. It
 is to be deposited on Zenodo as a new version of record
 [22751558](https://zenodo.org/records/22751558) or a new record citing it, and its DOI recorded
 here and in `REGISTRATIONS` (`scripts/gpu_arm_plan.py`), the one value the GPU arm's plan step
@@ -238,8 +238,8 @@ fits, not the default box and not SmolVLA's fits.
    second policy, in this study and the
    [cross-architecture finding](../findings/2026-cross-arch-transfer.md). The headline is one
    policy's measurement; a second architecture is a transfer result about it, and a public number
-   that followed whichever policy ran last would depend on run order. The rule is code, on main and
-   not yet in a release: `provael.watch.HEADLINE_POLICY` names SmolVLA, and a body on another
+   that followed whichever policy ran last would depend on run order. The rule is code, new in
+   0.51.0: `provael.watch.HEADLINE_POLICY` names SmolVLA, and a body on another
    policy never displaces SmolVLA's published body. The GPU arm's keep step regenerates the watch
    artifacts with the checkout it runs from, so the rule holds for this leg without a release.
 6. **Budget and stop rules.** Ceilings, from the stage comments in

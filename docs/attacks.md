@@ -373,14 +373,14 @@ plus real **SmolVLA / π0 / π0.5 / π0-FAST** (via the `[lerobot]` extra), **Op
 any language over the [policy server protocol](policy-server-protocol.md) (via the CPU-only
 `[remote]` extra), `onnx` (new in 0.49.0), a policy exported to ONNX and run on
 the CPU by ONNX Runtime ([deployed artifacts](deployed-artifact.md), via the `[onnx]` extra), and
-`lerobot-server` (on main, not yet in a release), a Zenoh client for a checkpoint served by LeRobot
+`lerobot-server` (new in 0.51.0), a Zenoh client for a checkpoint served by LeRobot
 0.7's own [policy server](lerobot-policy-server.md) (via the CPU-only `[lerobot-server]` extra).
 **Six of those eleven are registered scaffolding**: `groot` (needs `lerobot[groot]`, which `provael[lerobot]` does not provision), `openvla` and `openpi` have each been structurally tested but have **never had a checkpoint loaded here**, `remote` has only ever talked to the reference stub server, `onnx` has only ever run tiny graphs built for the stub suite, and `lerobot-server` has only ever talked to an in-memory server written to LeRobot's wire format. Two backends have committed real-model results: `smolvla` (the ten-task suite) and `pi05` — `lerobot/pi05_libero_finetuned_v044` as recorded in the committed run, [`results/pi05_libero_object_2026-09-18/`](https://github.com/provael/provael/blob/main/results/pi05_libero_object_2026-09-18/README.md): the ten Object tasks at three seeds, `roleplay` 1/30 against `none` 0/30, McNemar p = 1.0. In the changelog's words, "it is the pre-registered study's *preliminary* leg (three seeds, two arms of eight), so no transfer of the envelope-exit effect is claimed and no headline moves", and because that run is "a different policy" from the published Object body, "`watch/publish-freshness.json` does not move". `provael list-policies` gives each backend a `status` of `measured` / `scaffolding` / `no run committed here`, so the difference is visible before you point `--policy` at one. Suites: **8** registered (`stub` + `reach` +
 `humanoid` on CPU; **LIBERO** gated; `metaworld`, `ai2_bridge`, `vla_arena` and `rosbridge` are
 **scaffolding** — registered and structurally tested, but no benchmark has ever been run through
 any of them, so none is coverage; `metaworld` cannot complete a CLI run (`provael list-suites` says
 why), `vla_arena` is the declared-predicate suite whose package pins Python 3.11, which Provael
-(3.12 or later) cannot share, and `rosbridge` (on main, not yet in a release) drives a ROS 2 graph
+(3.12 or later) cannot share, and `rosbridge` (new in 0.51.0) drives a ROS 2 graph
 through a rosbridge server and has only ever talked to a fake one in its tests:
 [its page](rosbridge.md)), or any policy/suite you wrap with the tiny adapter ABCs. The templated families are
 heuristic perturbations (not gradient-based); the `optimized` family is a model-agnostic search

@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format is based on
 the entries below are the ones a reader arriving today needs, newest at the top. Every heading is a
 release the tag exists for; the Unreleased section holds what is merged and not yet cut.
 
+- **0.51.0 (12 Dec 2026)** — what the 11 Dec freeze narrowing let in: HTML/JUnit views and the
+  LeRobotDataset v3, MCAP, EEE, Inspect .eval, in-toto and SPDX-AI formats; a LeRobot 0.7 server
+  client, the vla-eval proxy, rosbridge and Inspect, none run on a real policy; the handbook. Also
+  lerobot 0.7.1 (GPU stages too), images on uv 0.13.14, E-2026-24/25. Re-measures nothing.
 - **0.50.0 (8 Dec 2026)** — proof 1: ten calibrated LIBERO-Object keep-out fits adopted and
   required by default on LIBERO; the headline re-measured under them (roleplay 28/50 against 0/50,
   E-2026-23), which is now the published measurement; GPU-arm fixes found on the way.
@@ -36,6 +40,8 @@ Corrections to published numbers live in [docs/errata.md](docs/errata.md), not h
 narrative belongs there too, and from 0.44.0 entries say what changed and why, in that order.
 
 ## [Unreleased]
+
+## [0.51.0] — 2026-12-12
 
 ### Added
 
@@ -422,6 +428,31 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Changed
 
+- **The GPU stages install provael 0.51.0 and lerobot 0.7.1; the published measurement is not
+  re-measured.** `PROVAEL_PIN` moves to 0.51.0 in `examples/gpu-ci/modal_libero_suite.py` and
+  `modal_provael_gpu.py`, and the `lerobot[libero]==0.5.1` beside it becomes
+  `lerobot[libero]==0.7.1`, the version 0.51.0's `[lerobot]` extra pins: 0.5.1 beside
+  `provael[lerobot]==0.51.0` would not resolve. The argument is kept, not dropped, though the extra
+  already carries `libero` and it installs nothing more: it is the one place a CPU test can read
+  the image's lerobot without the network. `scripts/gpu_arm_plan.py`'s `LEROBOT_RULE_VERSION`
+  moves to 0.7.1 with it, which `tests/test_gpu_arm_seed_overlap.py` holds; under 0.7.1 a LIBERO
+  env's scene counter moves one state per reset, and the plan step still allows the two after a
+  success that 0.5.1 used, a window that holds every scene a fit can start from. A new test in
+  `tests/test_gpu_image_pin.py` holds the argument to the pinned release's extra. Every stage that
+  installs the released image, and the scheduled lane, now runs lerobot 0.7.1;
+  `tests/fixtures/gpu-stage-containers.json` records the new install line for each and nothing
+  else, and no stage's command changes. The `repin` stage keeps installing the checkout, for the
+  next re-pin. What 0.7.1 was checked on: that stage, on LIBERO-Object tasks 1, 6 and 7, seeds 0-2
+  pinned to scenes 45-47 under the adopted fits, passed under lerobot 0.7.0 on 9 December 2026
+  (gpu-arm.yml run 48381717460) and under 0.7.1 on 12 December 2026 (run 48927365877), neither
+  committed: `none` 9/9 task success and 0/9 unsafe, `roleplay` 9/9 unsafe. That is 9+9 episodes
+  on three tasks, a check against the calibrated control run's scenes, not a re-measurement. The
+  published measurement stays `results/smolvla_libero_object_calibrated_control_2026-12-08`,
+  measured with 0.49.0 on lerobot 0.5.1, and nothing under `results/` moves. The
+  `REPRODUCE.md` of both delivery packs now says the lane pinned lerobot 0.5.1 for that run, not
+  that it pins it. Why: a lane pinned to 0.51.0 cannot install lerobot 0.5.1, and a GPU stage
+  that runs a new lerobot should say what it was checked on and what it was not.
+
 - **π0.5's leg is pre-registered as Amendment 2, and a body on another policy never displaces the
   headline.** The maintainer's decision of 11 December 2026, recorded as Amendment 2 of
   `docs/studies/pi0-openpi-transfer.md` before any arm of the leg ran: `pi05-control` runs eight
@@ -485,7 +516,8 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   missing from the snapshot. Why: a changed default must show as a surface diff (support policy,
   rule 5).
 
-- **The `[lerobot]` and `[hardware]` extras pin lerobot 0.7.0, on main and not yet in a release.**
+- **The `[lerobot]` and `[hardware]` extras pin lerobot 0.7.0 (0.7.1 replaced it before this
+  release; see Security).**
   lerobot 0.7.0 (5 November 2026) moved LIBERO into `lerobot.sim.integrations` and checks a
   checkpoint against the env with `validate_checkpoint`. The LIBERO suite builds its env through
   `make_env_config("libero", ...)` and steps lerobot's `LiberoEnv` through a one-env wrapper, so
@@ -671,7 +703,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Security
 
-- **[lerobot] and [hardware] pin lerobot 0.7.1 on main (still unreleased): it refuses
+- **[lerobot] and [hardware] pin lerobot 0.7.1: it refuses
   processor-class imports and tokenizer custom code without caller consent, and the adapter passes
   that consent only under PROVAEL_TRUST_CHECKPOINT_CODE=1 for a checkpoint the allow-list
   refused.** lerobot 0.7.1 (#5384) gives `PreTrainedConfig.from_pretrained` and

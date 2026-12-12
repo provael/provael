@@ -7,7 +7,7 @@ does not issue and contradicted "evidence, not certification" on every page that
 Provael is not a notified body and a dossier is evidence INPUT to a conformity assessment.
 ``certify`` stayed as a hidden, deprecated alias (same options, same output, a warning on stderr)
 so a pinned CI job kept working while it was renamed. It was announced for removal in 0.46.0,
-missed that, and is removed on main for 0.50.0.
+missed that, and was removed in 0.50.0.
 """
 
 from __future__ import annotations

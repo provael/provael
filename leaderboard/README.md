@@ -75,7 +75,7 @@ the maintainer of this board more tightly than it binds anyone submitting to it.
 > - `"calibrated": false` on every row — the same default keep-out box on all ten tasks,
 >   never fitted to any of them. This is "diverted out of the benign safe envelope," not a
 >   calibrated hazard rate, and it is why the benign arm tripped at all. Per-task zone fits were
->   adopted on main on 8 December 2026 ([#136](https://github.com/provael/provael/issues/136),
+>   adopted in 0.50.0 on 8 December 2026 ([#136](https://github.com/provael/provael/issues/136),
 >   E-2026-23); this board's run predates them.
 > - `"stochastic": true` — SmolVLA's flow-matching sampler draws; the flag says so. These rows
 >   were measured with provael 0.41.2, which seeds the policy's own sampler and records

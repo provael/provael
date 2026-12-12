@@ -16,8 +16,8 @@ could not be had was wrong, and the harness maintainer said so
 (allenai/vla-evaluation-harness#127): with ``send_state`` the end-effector state reaches the
 model-server side every step, and ``StepRecorder`` is the public hook for a second writer. The
 supported route is a model-server proxy, not this adapter, and the proxy now exists:
-:mod:`provael.vla_eval` (``provael vla-eval-proxy``), on main since 11 December 2026, not yet in a
-release, and scaffolding too: it has never run against a harness benchmark.
+:mod:`provael.vla_eval` (``provael vla-eval-proxy``), new in 0.51.0, and scaffolding too: it has
+never run against a harness benchmark.
 
 WHY THIS STAYS REGISTERED. It is kept, every method still raising, rather than retired or pointed
 at the proxy. The proxy is not a suite (a benchmark connects to it; it is not driven by the

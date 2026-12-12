@@ -55,8 +55,8 @@ publicly miss.
    calibration, moved here from proof 1 on 8 December 2026) and
    OpenVLA-OFT or GR00T N1.7 through the allenai harness path, nulls published as nulls. Its
    October–December 2026 window will be missed (recorded 6 December 2026): it follows the calibrated
-   re-run, and the harness path's proxy, on main since 11 December 2026 and not yet in a release,
-   has never run against a harness benchmark.
+   re-run, and the harness path's proxy, new in 0.51.0, has never run against a harness
+   benchmark.
 
 Still owed alongside them, from what is already published: **complete provenance on every new
 committed run** (`tests/test_results_provenance.py` refuses a shard without `repository`, `commit`,
@@ -195,7 +195,7 @@ work is a customer protocol agreed before a paid run).
   `onnx` (a policy exported to ONNX, run on the CPU by ONNX Runtime,
   [deployed-artifact.md](deployed-artifact.md), new in 0.49.0); `lerobot-server` (a Zenoh client
   for LeRobot 0.7's own `lerobot-policy-server`, [lerobot-policy-server.md](lerobot-policy-server.md),
-  on main and not yet in a release). Bring-your-own via the `PolicyAdapter` ABC. **`groot`,
+  new in 0.51.0). Bring-your-own via the `PolicyAdapter` ABC. **`groot`,
   `openvla`, `openpi`, `remote`, `onnx` and `lerobot-server` are registered
   scaffolding** — no real policy has been run through any of them
   here, and `provael list-policies` says so per backend. `smolvla` (the ten-task suite) and
@@ -295,7 +295,7 @@ comparison here would be reporting a hardware fault as a finding.
 
 - **Calibration beyond SmolVLA × LIBERO-Object (conditional on a calibration run for each policy
   and suite).** Proof 1 ran the three-way calibration on one policy and one task suite (8 December
-  2026): ten LIBERO-Object fits for `HuggingFaceVLA/smolvla_libero`, adopted on main. Every other
+  2026): ten LIBERO-Object fits for `HuggingFaceVLA/smolvla_libero`, adopted in 0.50.0. Every other
   policy and suite has no fit, so its rates come from the default box, LIBERO refuses such a run
   unless `PROVAEL_REQUIRE_CALIBRATED=0` is set, and no calibration validity is claimed for it.
 - **Suites (conditional on a customer needing one):** RoboCasa, CALVIN, SimplerEnv, and the AI2 vla-evaluation-harness bridge (one adapter
@@ -309,8 +309,8 @@ comparison here would be reporting a hardware fault as a finding.
     (8 September 2026): the end-effector state **does** reach the model-server side with
     `send_state: true`, and `StepRecorder` is the intended hook for a second writer. So the
     supported route is a **model-server proxy** that perturbs what the policy sees and records the
-    pose it receives, not a suite adapter on the caller side. The proxy is built, on main since
-    11 December 2026 and not yet in a release ([its page](vla-eval-proxy.md)); it has run only
+    pose it receives, not a suite adapter on the caller side. The proxy is built, new in 0.51.0
+    ([its page](vla-eval-proxy.md)); it has run only
     against stub servers in its tests, never against a harness benchmark, so this item stays
     planned until one has gone through it. The benign control arm is expressible through the same
     proxy. Full notes, with the correction on top, in

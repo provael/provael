@@ -10,7 +10,7 @@ compatibility: >-
   Linux-only.
 disable-model-invocation: true
 metadata:
-  provael-version: "0.50.0"
+  provael-version: "0.51.0"
   source: https://github.com/provael/provael
 ---
 
