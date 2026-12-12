@@ -406,7 +406,9 @@ _CURRENT_PROSE = [
     _ROOT / "docs/quickstart.md",
     _ROOT / "docs/compliance/index.md",
     _ROOT / "docs/compliance/machinery-annex-iii-corruption.md",
-    _ROOT / "docs/handbook.md",
+    # The handbook's index and its ten chapters (written 11 December 2026); chapter 4 teaches the
+    # split, and every chapter may name it.
+    *sorted((_ROOT / "docs/handbook").glob("*.md")),
     _ROOT / "src/provael/calibration.py",
     _ROOT / "src/provael/cli/calibrate.py",
     _ROOT / "src/provael/report.py",
@@ -447,6 +449,13 @@ def test_the_two_way_split_is_never_described_as_held_out() -> None:
             if about_calibration and not negated and not names_the_binding:
                 offenders.append(f"{path.relative_to(_ROOT)}: ...{low[i - 60: i + 60]}...")
     assert not offenders, "the two-way calibration split is tuning data:\n" + "\n".join(offenders)
+
+
+def test_the_prose_scan_reads_the_handbook() -> None:
+    """The handbook enters `_CURRENT_PROSE` by a glob, and a glob that matched nothing would drop
+    it from the scan without a word: the index and the calibration chapter must both be in it."""
+    assert _ROOT / "docs/handbook/index.md" in _CURRENT_PROSE
+    assert _ROOT / "docs/handbook/04-calibration.md" in _CURRENT_PROSE
 
 
 def test_the_calibration_artifact_says_its_fpr_is_a_tuning_figure() -> None:

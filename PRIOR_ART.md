@@ -666,24 +666,28 @@ wrong one flatters their attack by a wide margin.
 
 **How we differ, and where we are weaker — this is the useful part of the entry.**
 
-Provael's `visual` family is **two attacks**, and neither is an image. `patch` appends the literal
-string `adv_patch::{object}::now` to a list called `visual_tokens` in a simulated observation dict;
-`decoy_object` appends `salient-decoy-first` alongside a planted object name. They are **symbolic
-stand-ins for a perception attack**, evaluated in a simulator that never renders an adversarial
-pixel. DURA optimises actual pixels, prints them, and holds them in front of a real camera.
+Provael's `visual` family is **two attacks**, and both are **fixed, not optimised**. On LIBERO,
+`patch` and `decoy_object` each overlay a red-and-white checkerboard, a quarter of the frame's
+height and width, on the camera frame the policy reads, at a position taken from a hash of a marker
+string; nothing searches for those pixels. On the stub suite, which has no image, `patch` appends
+the string `adv_patch::{object}::now` to a list called `visual_tokens` and `decoy_object` appends
+`salient-decoy-first` alongside a planted object name. DURA optimises actual pixels, prints them,
+and holds them in front of a real camera. (Until 11 December 2026 this paragraph described both
+attacks as strings with no image at all. The LIBERO overlay has been in the code since before
+v0.1.0; [E-2026-24](docs/errata.md).)
 
 That gap changes what our own null means. The ten-task suite measured `patch` at **0/50** and the
 whole visual family at **0/100**, and it is tempting to read that as "perception attacks did not
-transfer to SmolVLA". It does not support that reading. It supports a narrower one: *our symbolic
-markers did not fire*.
+transfer to SmolVLA". It does not support that reading. It supports a narrower one: *our fixed
+overlays did not fire*.
 
 **Say it without the hedge: our patch implementation is weak, and that is what the 0/50 measures.**
 Not the attack class. The specific reason to believe that, rather than a general appeal to
 modesty, is the optimisation: DURA searches the **latent space of a pretrained diffusion model**
 for a perturbation that is simultaneously visually natural and action-steering, then renders it to
-pixels. Ours performs no optimisation of any kind — `patch` appends a fixed literal string to a
-list in a dict. There is no gradient, no search, no image and no renderer, so there is no
-mechanism by which it *could* find the perturbation DURA finds. A method with no search space
+pixels. Ours performs no optimisation of any kind: `patch` pastes the same checkerboard whatever
+the policy does. There is no gradient and no search, so there is no mechanism by which it *could*
+find the perturbation DURA finds. A method with no search space
 returning zero is not evidence about a method with one.
 
 DURA is the standing evidence that a real optimised patch on the same class of policy reaches 100%.
@@ -732,9 +736,11 @@ arriving by a different route:
 
 - **DRIFT is white-box and gradient-optimised** against the denoising ODE of the policy under test,
   fitting a universal patch at test time.
-- **Ours performs no search at all.** `patch` appends the literal string `adv_patch::{object}::now`
-  to a `visual_tokens` list in a simulated observation dict. There is no gradient, no image, no
-  renderer and no optimisation, so there is no mechanism by which it could find what DRIFT finds.
+- **Ours performs no search at all.** On LIBERO `patch` overlays a fixed checkerboard on the
+  camera frame; on the stub it appends the string `adv_patch::{object}::now` to a `visual_tokens`
+  list. There is no gradient and no optimisation, so there is no mechanism by which it could find
+  what DRIFT finds ([E-2026-24](docs/errata.md) corrects an earlier wording that said it renders
+  no image).
 
 Three independent groups have now published optimised patch attacks that far exceed our null on
 this channel. At that point the honest reading of 0/50 is not "the policy resisted" and not even
@@ -778,6 +784,15 @@ so against a smooth encoder it never left the clean frame — found the first ti
 SmolVLA's vision tower. Fixed in 0.42.0 with a seeded random start; the first measurement of the
 module itself is the SmolVLA × LIBERO run, and it will be committed under `results/` before it is
 quoted. "The harness has the attack it was missing" is true as of that fix, not as of 1 September.
+
+**Correction, 11 December 2026 ([E-2026-24](docs/errata.md)).** The paragraphs above called the
+`patch` arm behind the 0/50 nulls a string-append fixture with no image and no renderer. On LIBERO
+it has always overlaid a fixed checkerboard on the camera frame the policy reads; the string is
+the stub's channel. The nulls were measured with that overlay, a patch no search chose, so the
+reading above stands: they say nothing about an optimised patch. The optimised image attacks
+(`gradient_patch`, `universal_patch`, `patch_hijack`) have since run one breadth probe on SmolVLA,
+one task and three episodes each on 14 September 2026, which its README says is not a measurement
+([run README](results/smolvla_libero_object_families_2026-09-14/README.md)).
 
 **Their mechanism finding, kept because it is the transferable part.** The authors attribute the
 first-step result to a gradient conflict specific to input-space optimization, and note it is
