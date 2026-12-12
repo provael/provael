@@ -42,6 +42,22 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ## [Unreleased]
 
+### Fixed
+
+- **`provael ros-audit` prints no traceback when a ping goes unanswered, and its page says what an
+  unanswered ping does.** When a ping went 20 seconds without an answer, the `websockets`
+  keepalive thread logged the failure at ERROR with its traceback, and since nothing configures
+  logging, Python's last-resort handler printed it under the CLI's own error. The observer now
+  gives `websockets` a logger with a `NullHandler`, so nothing prints unless a host configures
+  logging, and a test runs the CLI in a fresh interpreter and checks its stderr. The page now gives
+  the whole path, measured against a server that completes the handshake and then answers
+  nothing: a ping every 20 seconds, 20 seconds for the answer, close code 1011 with at most 2
+  seconds for the server's side, then `connection_lost` with `keepalive ping timeout` in the
+  detail, both files written, exit 1, no reconnect (42.4 seconds end to end). It also says that a
+  rosbridge server under heavy load, or an observer that has fallen behind reading, can delay the
+  answer past 20 seconds and end a healthy observation the same way. Why: the documented ending
+  looked like a crash, and the page said only that a dead connection ends the observation.
+
 ## [0.51.0] — 2026-12-12
 
 ### Added

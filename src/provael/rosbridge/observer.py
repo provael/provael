@@ -31,7 +31,11 @@ observation bounded only by a message count instead of leaving it waiting for ev
 WebSocket control frame, below the rosbridge protocol: not an operation, and rosbridge's server
 answers it without reading it as one. (The policy server client, :mod:`provael.policies.remote`,
 turns pings off because a server busy in a long inference may not answer; a rosbridge server does
-no such work between frames.)
+no such work between frames.) When a pong is late, ``websockets``' keepalive thread logs a
+traceback, which Python prints under the CLI's own error when no logging is configured. The
+observation's ending already reports it (``ended.detail`` names ``keepalive ping timeout``), so
+the library is given :data:`_WIRE_LOG`, which prints nothing itself: a host that configures
+logging still receives the record.
 
 FAILURE IS LOUD. A dropped connection raises
 :class:`~provael.rosbridge.errors.RosbridgeConnectionError`, a frame that is not a rosbridge
@@ -41,6 +45,7 @@ closed, and nothing is retried or reconnected.
 
 from __future__ import annotations
 
+import logging
 import time
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
@@ -74,6 +79,11 @@ SENT_OPS: frozenset[str] = frozenset({"subscribe", "unsubscribe"})
 
 #: Seconds between keepalive pings, and how long a pong may take before the connection is closed.
 KEEPALIVE_S = 20.0
+
+#: The log ``websockets`` writes for the observer's connection. Its handler prints nothing, so
+#: Python's last-resort handler stays quiet when nothing is configured; records still propagate.
+_WIRE_LOG = logging.getLogger(f"{__name__}.websocket")
+_WIRE_LOG.addHandler(logging.NullHandler())
 
 
 class RosbridgeObserver:
@@ -117,6 +127,7 @@ class RosbridgeObserver:
                 self.url, open_timeout=self.open_timeout_s, close_timeout=CLOSE_TIMEOUT_S,
                 max_size=self.max_message_bytes, compression=None,
                 ping_interval=self.keepalive_s, ping_timeout=self.keepalive_s,
+                logger=_WIRE_LOG,
             )
         except (OSError, TimeoutError, WebSocketException) as exc:
             self._closed = True

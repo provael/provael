@@ -131,9 +131,15 @@ press. An `--out` that already holds an audit log or a summary (a dangling link 
 is refused, so one observation never overwrites another.
 `--config` names the file below, `--out` defaults to `runs/ros-audit`, `--max-messages` counts
 messages on the configured topics, and `--duration` is in seconds; one of the two is required.
-The observer pings the server every 20 seconds and ends the observation (`connection_lost`) when
-no answer comes within 20 seconds more, so a connection that dies without closing does not leave a
-`--max-messages` observation waiting.
+The observer pings the server every 20 seconds. A ping with no answer within 20 seconds more ends
+the observation: the observer closes the connection (close code 1011, waiting at most 2 seconds for
+the server's side), records `connection_lost` with `keepalive ping timeout` in its `detail`, writes
+the end line and the summary, and exits 1. It does not reconnect. So a connection that dies
+without closing ends a `--max-messages` observation within about 42 seconds of the server's last
+answer (42.4 seconds measured against a server that never answers) instead of leaving it waiting.
+A rosbridge server under heavy load can be slow to answer a ping, and so can an observer that has
+fallen behind reading, since the answer waits behind the messages it has not read yet; an answer
+more than 20 seconds late ends a healthy observation the same way.
 `--json` prints one document in the shared envelope when the observation ends
 ([JSON output](json-output.md)).
 
