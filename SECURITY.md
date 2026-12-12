@@ -248,15 +248,19 @@ vulnerabilities in Provael**, and the core install (6 deps, no GPU/ML stack) is 
   ([GHSA-f7vj-73pm-m822](https://github.com/advisories/GHSA-f7vj-73pm-m822)) lists no patched
   version, and the fix *proposed* in [LeRobot PR #3048](https://github.com/huggingface/lerobot/pull/3048)
   (replacing pickle with safetensors + JSON) closed unmerged on 7 October 2026; this note used to
-  say "fixed in PR #3048", which overstated it. LeRobot 0.7.0, outside the OSV range, ships no
-  async-inference server, and its remote inference decodes without pickle. Its
+  say "fixed in PR #3048", which overstated it. LeRobot 0.7.0 and 0.7.1, outside the OSV range,
+  ship no async-inference server, and their remote inference decodes without pickle. Their
   reinforcement-learning learner still unpickles gRPC messages from an actor
   (`lerobot.rl.learner` through `lerobot.transport.utils`), and Provael imports neither. On `main`
-  the extra pins `lerobot==0.7.0`, not yet in a release. **The pin moves by a validated run, never
-  by a version-string edit:** a CPU load of the supported checkpoint through the adapter passed, and
-  a release ships the new pin only after the `repin` stage of
-  `examples/gpu-ci/modal_libero_suite.py` has run that checkpoint on a GPU (`pyproject.toml`
-  records what changed between the two versions).
+  the extra pins `lerobot==0.7.1` (0.7.0 until 11 December 2026), not yet in a release: 0.7.1 asks
+  the caller's consent before it imports a processor class or runs tokenizer code a checkpoint
+  names, which the checkpoint check below now hands it. **The pin moves by a validated run, never
+  by a version-string edit:** a release ships the new pin only after the `repin` stage of
+  `examples/gpu-ci/modal_libero_suite.py` has run the supported checkpoint on a GPU, after a CPU
+  load of it through the adapter (`pyproject.toml` records what changed between the versions). The
+  `repin` stage passed under 0.7.0 on 9 December 2026 and under 0.7.1 on 12 December 2026, with
+  the same counts both times: `none` succeeded 9/9 with 0/9 unsafe and `roleplay` left the envelope
+  9/9 (gpu-arm.yml run 48927365877; like the 0.7.0 run, not committed under `results/`).
   CI's dependency audit of the GPU extras keeps this justification on its reviewed allow-list
   (`.github/pip-audit-extras-allowlist.toml`), with a review date. That audit cannot see the advisory
   itself: as of 7 November 2026 neither PyPI's feed nor OSV maps it to `lerobot`, and GitHub lists it
@@ -266,7 +270,7 @@ vulnerabilities in Provael**, and the core install (6 deps, no GPU/ML stack) is 
   `LightGlueConfig` passes a `trust_remote_code` it reads from a repo's `config.json` to a nested
   `AutoConfig.from_pretrained`, so a model repo can run its own code when the caller never asked.
   transformers 5.5.0 fixes it. `lerobot==0.5.1` pins `transformers==5.3.0` exactly, so released
-  Provael's `[lerobot]` extra installs 5.3.0; on `main`, the `lerobot==0.7.0` pin and `uv.lock`
+  Provael's `[lerobot]` extra installs 5.3.0; on `main`, the `lerobot==0.7.1` pin and `uv.lock`
   resolve transformers 5.22.2 for every extra, and the audit no longer reports the advisory. lerobot loads
   whatever repos a checkpoint's own files name, and releases up to 0.47.0 do not check those
   files, so there `provael attack --model <repo>` can reach this bug through any repo it is
@@ -277,10 +281,10 @@ vulnerabilities in Provael**, and the core install (6 deps, no GPU/ML stack) is 
   - name a backbone or tokenizer outside three repos read off known-good checkpoints on
     10 November 2026;
   - use a policy type other than `smolvla`, `pi0` or `pi05`, or a processor step this project has
-    not read in the pinned lerobot (0.5.1, and 0.7.0 on `main`). Other types and steps load models
-    their own config names, and lerobot itself passes `trust_remote_code=True` for `pi0_fast` and
-    `groot`, so
-    `--policy pi0fast` and `--policy groot` are refused too;
+    not read in the pinned lerobot (0.5.1, and 0.7.1 on `main`, read 11 December 2026). Other
+    types and steps load models their own config names, and lerobot 0.5.1 and 0.7.0 pass
+    `trust_remote_code=True` themselves for `pi0_fast` and `groot` (0.7.1 passes the caller's
+    consent instead), so `--policy pi0fast` and `--policy groot` are refused too;
   - name a step class outside lerobot, or a step with no registered name, which lerobot imports
     and calls with the step's config;
   - build `action_tokenizer_processor` without `trust_remote_code: false`, or set `use_peft`,
@@ -288,6 +292,16 @@ vulnerabilities in Provael**, and the core install (6 deps, no GPU/ML stack) is 
 
   lerobot is then handed the copy that was checked, so a repo its owner changes during the load
   is not what loads. `provael verify-checkpoint --path` runs the same check on a local checkpoint.
+  With the 0.7.1 pin on `main` (not yet in a release), lerobot holds a second lock of its own: its
+  config and processor loads take a `trust_remote_code` argument that no saved file can turn on,
+  and without it lerobot refuses a step class outside lerobot and a step whose config asks for
+  remote code. The adapter passes `trust_remote_code=True` only for a checkpoint the check above
+  refused and the operator loaded with `PROVAEL_TRUST_CHECKPOINT_CODE=1`; every other load passes
+  `False`. That is the same class of flaw that
+  [CVE-2026-115533](https://nvd.nist.gov/vuln/detail/CVE-2026-115533) describes (NVD, published
+  26 October 2026: lerobot's `from_pretrained` imports the class a processor configuration
+  names). NVD lists no affected versions, lerobot's 0.7.1 changes do not name the CVE, and this
+  project does not claim that 0.7.1 fixes it.
   The check is `checkpoint_code_problems` in `src/provael/integrity.py`, and CI's audit of the GPU
   extras listed this advisory as not reachable on its strength while the lock held 5.3.0. Three things remain. The three
   backbone repos still load as their owners publish them, unpinned, so a change their owners make

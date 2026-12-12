@@ -629,6 +629,24 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Security
 
+- **[lerobot] and [hardware] pin lerobot 0.7.1 on main (still unreleased): it refuses
+  processor-class imports and tokenizer custom code without caller consent, and the adapter passes
+  that consent only under PROVAEL_TRUST_CHECKPOINT_CODE=1 for a checkpoint the allow-list
+  refused.** lerobot 0.7.1 (#5384) gives `PreTrainedConfig.from_pretrained` and
+  `make_pre_post_processors` a `trust_remote_code` that defaults to false and that no saved file can
+  turn on; `LeRobotAdapter.load()` decides it once, from the check `provael.integrity` already ran,
+  and hands the same value to both, so a clean checkpoint, or the variable set on one, gets
+  `False`. `provael.integrity`'s allow-list is unchanged, `action_tokenizer_processor` still needs
+  an explicit `trust_remote_code: false`, and a pinned `repo@<commit>` backbone name is refused like
+  any name off the list. `uv.lock` moves lerobot 0.7.0 to 0.7.1 and hf-libero 0.1.4 to 0.1.5
+  (lerobot's new floor; its package files are 0.1.4's byte for byte) and drops the nine packages
+  only hf-libero 0.1.4 pulled (robomimic, h5py, the tensorboard stack, egl-probe, hf-egl-probe);
+  numpy, mujoco and torch do not move. The extras audit reports the same two torch advisories; the
+  lerobot entry of the allow-list, `osv-scanner.toml` and `vex/provael.openvex.json` (version 6)
+  names 0.7.1 after a re-read. The LIBERO suite reads camera keys off the env descriptor, since
+  0.7.1's `make_env` no longer fills the env config's features. The `repin` GPU stage passed on it
+  on 12 December 2026 (gpu-arm.yml run 48927365877, not committed): `none` succeeded 9/9 with 0/9
+  unsafe and `roleplay` left the envelope 9/9, the counts 0.7.0 gave on 9 December.
 - **fsspec and setuptools take their fixed versions, and OpenSSF Scorecard can read the reviewed
   allow-list.** `uv.lock` moves fsspec from 2026.2.0 to 2026.6.0 (PYSEC-2026-4217) and setuptools
   from 83.0.0 to 84.1.0 (GHSA-xmj3-9gf7-h52w), and nothing else; both fit the caps the lock already

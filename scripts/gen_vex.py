@@ -127,7 +127,7 @@ class Aliases:
 
 #: (advisory id, package, version) -> the label, and the reason's words that carry it.
 MAPPING: dict[tuple[str, str, str], Basis] = {
-    ("GHSA-f7vj-73pm-m822", "lerobot", "0.7.0"): Basis(
+    ("GHSA-f7vj-73pm-m822", "lerobot", "0.7.1"): Basis(
         NOT_IN_PATH, "no gRPC/PolicyServer is ever started"),
     ("PYSEC-2026-139", "torch", "2.10.0"): Basis(
         NOT_IN_PATH, "never call torch.export.load or open a .pt2 file"),

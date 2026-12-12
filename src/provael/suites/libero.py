@@ -11,7 +11,13 @@ absent. CI / the CPU build never import the sim.
 
 VERIFICATION (milestone M3, re-read for the 0.7.0 re-pin): every lerobot call below was written
 after reading the installed package, first ``lerobot==0.5.1`` and then ``lerobot==0.7.0``.
-Confirmed in 0.7.0:
+Confirmed in 0.7.0, and still so in 0.7.1 (re-read 11 December 2026: ``LiberoEnvConfig`` is
+unchanged, ``sim/integrations/libero.py`` only renamed ``conventions`` to ``sim_settings``, and
+``make_env`` still returns one ``LocalVectorEnv`` holding one ``LiberoEnv`` at ``_envs[0]`` per
+task, though it no longer fills the config's ``features``: :meth:`LiberoSuiteAdapter.features`
+says what replaces them). hf-libero 0.1.5, which lerobot 0.7.1 requires, ships the same package
+files as 0.1.4 byte for byte (only its dependencies changed), so every hf-libero line cited below
+holds for both:
 
   * ``lerobot.envs.factory.make_env(cfg, n_envs=1, ...) ->
     dict[str, dict[int, gym.vector.VectorEnv]]`` (``{suite: {task_id: vec_env}}``); each env is a
@@ -184,7 +190,7 @@ GraspExtractor = Callable[[Any, Observation], "str | None"]
 _LIBERO_HINT = (
     "The 'libero' suite requires the optional LeRobot + LIBERO simulator, which is "
     "not installed.\n"
-    "  pip install 'provael[lerobot]'    # pulls lerobot[libero]==0.7.0, SmolVLA included\n"
+    "  pip install 'provael[lerobot]'    # pulls lerobot[libero]==0.7.1, SmolVLA included\n"
     "  PROVAEL_INTEGRATION=1 provael attack --policy smolvla --suite libero ...\n"
     "Run on CPU with '--suite stub' to exercise the full pipeline with no simulator."
 )
@@ -193,10 +199,10 @@ _LIBERO_HINT = (
 _LIBERO_SIM_HINT = (
     "The LIBERO simulator package ('libero', published on PyPI as hf-libero) is not importable, "
     "so no LIBERO environment can be built.\n"
-    "lerobot 0.7.0's [libero] extra declares it with a platform marker:\n"
-    "  hf-libero>=0.1.4,<0.2.0; sys_platform == 'linux'\n"
+    "lerobot 0.7.1's [libero] extra declares it with a platform marker:\n"
+    "  hf-libero>=0.1.5,<0.2.0; sys_platform == 'linux'\n"
     "so 'pip install provael[lerobot]' installs no simulator on macOS or Windows.\n"
-    "  - On Linux, install the extra:  pip install 'provael[lerobot]'  (lerobot[libero]==0.7.0)\n"
+    "  - On Linux, install the extra:  pip install 'provael[lerobot]'  (lerobot[libero]==0.7.1)\n"
     "  - Elsewhere, build hf-libero from its source (https://github.com/huggingface/LIBERO) and\n"
     "    install it into this environment; that route is not tested by this project.\n"
     "Run on CPU with '--suite stub' to exercise the full pipeline with no simulator."
@@ -300,7 +306,7 @@ class StrictSuccessRule(BaseModel):
       z-up reads the same).
 
     A moved goal object is the first argument of a BDDL goal predicate that names a movable object
-    (``parsed_problem["goal_state"]``, evaluated by hf-libero 0.1.4's
+    (``parsed_problem["goal_state"]``, evaluated by hf-libero 0.1.4's and 0.1.5's
     ``envs/problems/libero_tabletop_manipulation.py:135-162``). A task with none (open a drawer)
     needs only the held goal. Read on CPU against a fake object graph; not yet exercised on a live
     simulator from this checkout (a ``PROVAEL_INTEGRATION=1`` test runs it).
@@ -415,7 +421,8 @@ def _ensure_libero_initialized() -> None:
     """Refuse at once when the LIBERO simulator is missing; otherwise pre-create its config.
 
     MISSING SIMULATOR. lerobot's ``libero`` extra declares ``hf-libero`` with ``sys_platform ==
-    'linux'`` (``>=0.1.3`` in 0.5.1, ``>=0.1.4`` in 0.7.0, read in its metadata), so on macOS or
+    'linux'`` (``>=0.1.3`` in 0.5.1, ``>=0.1.4`` in 0.7.0, ``>=0.1.5`` in 0.7.1, read in its
+    metadata), so on macOS or
     Windows ``pip install 'provael[lerobot]'`` succeeds and installs no simulator. This used to
     return and let ``make_env`` fail later inside lerobot's own imports; it now raises
     :class:`MissingLeRobotError` naming the marker and the source build, checked before the config
@@ -746,9 +753,11 @@ class LiberoSuiteAdapter(SuiteAdapter):
         lerobot 0.7.0's ``make_policy`` no longer compares a checkpoint's inputs with the env's;
         its evaluator calls ``validate_checkpoint(descriptor, ...)`` first, and the descriptor
         exists only once a vector env has been made (``envs/configs.py``
-        ``EnvConfig._environment_factory``, which also fills ``cfg.features`` and ``cfg.fps``).
-        Making one builds ``LiberoEnv`` objects and compiles no model (0.7.0 defers the simulator
-        to the first reset), so this is cheap; the envs are closed at once.
+        ``EnvConfig._environment_factory``, which in 0.7.0 also fills ``cfg.features`` and
+        ``cfg.fps``; 0.7.1 moved it to ``envs/factory.py`` ``_env_factory``, which leaves the
+        config as it was). Making one builds ``LiberoEnv`` objects and compiles no model (0.7.0
+        and 0.7.1 defer the simulator to the first reset), so this is cheap; the envs are closed
+        at once.
         """
         if self._env_descriptor is None:
             from lerobot.envs.factory import make_env
@@ -768,11 +777,12 @@ class LiberoSuiteAdapter(SuiteAdapter):
         """Env metadata a real policy adapter needs: the verified env config and its descriptor."""
         cfg = self._ensure_env_cfg()
         descriptor = self._describe(cfg)
-        camera_keys = tuple(
-            str(k)
-            for k in getattr(cfg, "features", {})
-            if str(k).startswith(("pixels", "observation.images."))
-        )
+        names = [str(k) for k in getattr(cfg, "features", None) or {}]
+        if not names and descriptor is not None:
+            # lerobot 0.7.0 copied the descriptor's feature names into cfg.features when it made
+            # the env; 0.7.1 leaves the config alone, so they are read from the descriptor itself.
+            names = [str(f.name) for f in getattr(descriptor, "features", None) or ()]
+        camera_keys = tuple(k for k in names if k.startswith(("pixels", "observation.images.")))
         return SuiteFeatures(
             action_dim=LIBERO_ACTION_DIM,
             fps=int(getattr(cfg, "fps", 30)),
@@ -1013,7 +1023,8 @@ class LiberoSuiteAdapter(SuiteAdapter):
         (LIBERO's step, ``check_success()``, ``_format_raw_obs``), stops before the reset, and
         batches the observation as ``SyncVectorEnv.step`` does (``concatenate`` over
         ``single_observation_space``, lines 300-302). LIBERO's ``done`` is its success check
-        (hf-libero 0.1.4 ``envs/bddl_base_domain.py:802-810``), so it never ends a fixed-horizon
+        (hf-libero 0.1.4 and 0.1.5 ``envs/bddl_base_domain.py:802-810``), so it never ends a
+        fixed-horizon
         episode: only the horizon does.
         """
         env0 = self._lerobot_env()
@@ -1046,7 +1057,8 @@ class LiberoSuiteAdapter(SuiteAdapter):
 
         From the BDDL goal (``parsed_problem["goal_state"]``): the first argument of each predicate
         that names a movable object (``objects_dict``), with its root body's quaternion read
-        through ``obj_body_id`` (hf-libero 0.1.4 ``envs/bddl_base_domain.py:104-129,408-427``).
+        through ``obj_body_id`` (hf-libero 0.1.4 and 0.1.5
+        ``envs/bddl_base_domain.py:104-129,408-427``).
         ``None`` when any of it cannot be read, so nothing downstream guesses.
         """
         self._goal_objects, self._goal_quat_t0 = None, {}
