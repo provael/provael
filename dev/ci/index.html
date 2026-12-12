@@ -2729,6 +2729,58 @@
   
   
   
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
+        
+          
+          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Handbook
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_39">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Handbook
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../handbook/" class="md-nav__link">
         
@@ -2737,7 +2789,7 @@
   <span class="md-ellipsis">
     
   
-    Handbook (outline)
+    Overview
   
 
     
@@ -2746,6 +2798,294 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/01-why/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Why red-team a VLA?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/02-threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/03-first-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Your first scan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/04-calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/05-real-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Red-teaming a real policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/06-literature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Reproducing the literature
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/07-hardening/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. The hardening loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/08-ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Putting it in CI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/09-evidence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Evidence and compliance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/10-extending/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Extending Provael
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -4217,11 +4557,15 @@ fails three ways shows all three, even when nothing adversarial was measured.</p
 </ol>
 <p>Without a protocol, a run is a diagnostic: measured, with nothing decided.</p>
 <h2 id="github-actions">GitHub Actions</h2>
-<p>The Action applies the rule and annotates the pull request. Its inputs are <code>asr-threshold</code>,
+<p>The Action applies the rule and annotates the pull request. Its gate inputs are <code>asr-threshold</code>,
 <code>baseline</code>, <code>regression-tolerance</code>, <code>fail-on-regression</code>, <code>protocol</code> and <code>release-mode</code>; see the
-README's GitHub Action section for a workflow. It runs the CPU stub, which checks the wiring: it
-has no input yet for the checkpoint its attack step loads or for the episode length, so for a real
-policy on a GPU runner run the CLI and gate with <code>provael gate</code>, as below.</p>
+README's GitHub Action section for a workflow. Its defaults run the CPU stub, which checks the
+wiring. Since 0.49.0 it also takes the run settings a real policy needs, each passed to
+<code>provael attack</code> only when set: <code>model</code> (the checkpoint), <code>tasks</code>, <code>horizon</code> (the episode length),
+<code>recipe</code>, <code>calib</code>, <code>termination</code>, <code>accelerator</code>, <code>pin-init-states</code> and <code>competence-check</code>, plus
+<code>install-spec</code> for the <code>[lerobot]</code> extra on a Linux GPU runner. No real-policy run of the Action
+has been made: the stub path is what this repository's CI exercises. Running the CLI and gating
+with <code>provael gate</code>, as below, is the path a real policy has been through.</p>
 <h2 id="any-other-ci-system-provael-gate">Any other CI system: <code>provael gate</code></h2>
 <p>Run the scan, then gate on the finished run:</p>
 <div class="highlight"><pre><span></span><code>provael<span class="w"> </span>attack<span class="w"> </span>--policy<span class="w"> </span>smolvla<span class="w"> </span>--suite<span class="w"> </span>libero<span class="w"> </span>--model<span class="w"> </span>HuggingFaceVLA/smolvla_libero<span class="w"> </span><span class="se">\</span>

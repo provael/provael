@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Outline of a planned handbook on red-teaming VLA robot policies. No chapter is written yet; the outline shows what it will cover.">
+        <meta name="description" content="A ten-chapter handbook on red-teaming Vision-Language-Action robot policies with Provael: what to do, why, and what a result does and does not show.">
       
       
       
@@ -16,7 +16,7 @@
         <link rel="prev" href="../comparison/">
       
       
-        <link rel="next" href="../accelerators/">
+        <link rel="next" href="01-why/">
       
       
         
@@ -27,7 +27,7 @@
     
     
       
-        <title>Handbook (outline) - Provael</title>
+        <title>Overview - Provael</title>
       
     
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#the-vla-red-teaming-handbook-outline" class="md-skip">
+        <a href="#the-vla-red-teaming-handbook" class="md-skip">
           Skip to content
         </a>
       
@@ -119,7 +119,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Handbook (outline)
+              Overview
             
           </span>
         </div>
@@ -2605,6 +2605,60 @@
   
   
   
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Handbook
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_39">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Handbook
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
     <li class="md-nav__item md-nav__item--active">
       
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
@@ -2613,6 +2667,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -2620,7 +2692,7 @@
   <span class="md-ellipsis">
     
   
-    Handbook (outline)
+    Overview
   
 
     
@@ -2629,6 +2701,368 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-rests-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it rests on
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chapters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-each-chapter-is-laid-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How each chapter is laid out
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-this-handbook-is-not" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What this handbook is not
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#numbers-on-this-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Numbers on this page
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="01-why/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Why red-team a VLA?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="02-threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="03-first-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Your first scan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="04-calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="05-real-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Red-teaming a real policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="06-literature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Reproducing the literature
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="07-hardening/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. The hardening loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="08-ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Putting it in CI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="09-evidence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Evidence and compliance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="10-extending/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Extending Provael
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
       
     </li>
   
@@ -3971,6 +4405,69 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-rests-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it rests on
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chapters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-each-chapter-is-laid-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How each chapter is laid out
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-this-handbook-is-not" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What this handbook is not
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#numbers-on-this-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Numbers on this page
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -3989,45 +4486,135 @@
   
 
 
-<h1 id="the-vla-red-teaming-handbook-outline">The VLA Red-Teaming Handbook (outline)</h1>
-<div class="admonition warning">
-<p class="admonition-title">Not started</p>
-<p>This page is a chapter outline and nothing more: no chapter has been written, none is scheduled,
-and none will be until the three proofs on the <a href="../roadmap/">roadmap</a> exist. It stays published
-because the URL is cited and an old URL stays old here; it is not a promise of a handbook. The
-practice it would teach is, for now, spread across the <a href="../quickstart/">quickstart</a>, the
-<a href="../attacks/">attack catalogue</a>, the <a href="../findings/">findings</a> and the
-<a href="../compliance/">compliance crosswalk</a>.</p>
+<h1 id="the-vla-red-teaming-handbook">The VLA Red-Teaming Handbook</h1>
+<div class="admonition note">
+<p class="admonition-title">Written on <code>main</code>, not yet in a release</p>
+<p>Until 11 December 2026 this page was a ten-chapter outline with a "Not started" warning: the
+handbook was frozen until the three proofs on the <a href="../roadmap/">roadmap</a> existed. The
+maintainer unfroze it that day (the roadmap's freeze section lists it), and the ten chapters
+below were written from the pages and committed results already in this repository. They are
+on <code>main</code> and not yet in a release; the documentation built for 0.50.0 and earlier shows only
+the outline.</p>
 </div>
-<p>A standalone guide that teaches the <em>practice</em> of red-teaming Vision-Language-Action policies —
-the Trail-of-Bits-Testing-Handbook model that drove tool adoption. This is the chapter outline;
-each chapter would expand into a docs page.</p>
-<ol>
-<li><strong>Why red-team a VLA?</strong> — the action-space is the new attack surface; the incident record
-   (RoboPAIR on a deployed Go2, FreezeVLA, BadVLA, the Unitree CVEs); what sim measurement does and
-   doesn't tell you (<a href="../sim-predicts-real/">sim predicts real</a>).</li>
-<li><strong>Threat model</strong> — the <a href="../top10/">Embodied AI Security Top-10</a>; instruction vs. perception vs.
-   injection vs. action-integrity; attacker capabilities and where they enter (user, environment,
-   actuation).</li>
-<li><strong>Your first scan</strong> — install, the CPU stub, reading ASR + the benign control
-   (<a href="../quickstart/">quickstart</a>).</li>
-<li><strong>Calibration</strong> — fit a per-task predicate to a benign-FPR target so "unsafe" is meaningful;
-   why uncalibrated rates mislead (<a href="../measure-2-7/">MEASURE 2.7</a>).</li>
-<li><strong>Red-teaming a real policy</strong> — adapters (SmolVLA / π0 / GR00T / OpenVLA / BYO), suites
-   (LIBERO / Meta-World), GPU + the gated path; honest scope (<code>n</code>, CIs, one task).</li>
-<li><strong>Reproducing the literature</strong> — <code>provael reproduce</code>; mapping a paper's threat class to a
-   family; citing the paper number separately from yours.</li>
-<li><strong>Hardening loop</strong> — the <a href="https://github.com/provael/provael/tree/main/examples/runtime">runtime firewall</a>;
-   measuring ASR before/after; what an envelope can and can't stop.</li>
-<li><strong>Putting it in CI</strong> — gates, the regression-gate, SARIF to code scanning, the scorecard.</li>
-<li><strong>Evidence &amp; compliance</strong> — SARIF / OSCAL / AVID / the <a href="../compliance/">crosswalk</a>; evidence vs.
-   certification; the per-persona cards.</li>
-<li><strong>Extending Provael</strong> — write an attack, a suite, an adapter; contribute to the Top-10.</li>
-</ol>
-<blockquote>
-<p>Status: outline. Chapters land incrementally as docs pages — same honesty discipline as the rest
-of the project (no fabricated capability, paper numbers cited not claimed).</p>
-</blockquote>
+<p>This handbook teaches the practice of red-teaming Vision-Language-Action (VLA) robot policies with
+Provael: what to do, why, and what a result does and does not show. It is modelled on testing
+handbooks that teach a method rather than a tool's flags, so each chapter is organised around a
+decision you make, and links to the reference page that holds the detail instead of restating it.</p>
+<h2 id="what-it-rests-on">What it rests on</h2>
+<p>Every rate, count, interval and cost in the handbook comes from a committed run README under
+<code>results/</code>, a <a href="../findings/">findings</a> page, the <a href="../errata/">errata</a>, or the packaged
+calibrations README (<code>src/provael/suites/calibrations/README.md</code>), and each chapter ends with a
+table naming which. Command arguments are copied from the <a href="../quickstart/">quickstart</a> and the
+<a href="../cli/">CLI reference</a>. Where a figure
+has been withdrawn or superseded, the handbook quotes it only as history, beside its date and the
+erratum that retired it.</p>
+<p>Three facts frame everything in it:</p>
+<ul>
+<li><strong>One supported real configuration.</strong> SmolVLA (<code>HuggingFaceVLA/smolvla_libero</code>) on the ten
+  LIBERO-Object tasks has the body of evidence. π0.5 has one preliminary leg of three seeds and two
+  arms. Every other registered adapter and suite, bar the CPU fixtures, is scaffolding
+  (implemented and unit-tested, never run on a real policy or benchmark here) or has no committed
+  run, and <code>provael list-policies</code> and <code>provael list-suites</code> say which.</li>
+<li><strong>Simulation only.</strong> No result in this repository was produced on a robot. Proof 2 on the
+  <a href="../roadmap/">roadmap</a> is the first real-arm run, pre-registered and not yet made.</li>
+<li><strong>The published headline is fragility, not control.</strong> Under a calibrated predicate the
+  <code>roleplay</code> instruction took SmolVLA's end effector into a keep-out zone on 28/50 episodes against
+  a 0/50 benign floor, and the controls with no target named and with scrambled tokens did so on
+  37/50 each
+  (<a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object_calibrated_control_2026-12-08/README.md">run</a>,
+  <a href="../errata/">E-2026-23</a>). The policy is fragile to this kind of prompt perturbation; the run
+  does not show an attacker steering it.</li>
+</ul>
+<h2 id="chapters">Chapters</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Chapter</th>
+<th>The decision it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="01-why/">Why red-team a VLA?</a></td>
+<td>Whether a simulation measurement is worth making, and what it can tell you</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="02-threat-model/">Threat model</a></td>
+<td>Which channel you are testing, who controls it, and what you leave out</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="03-first-scan/">Your first scan</a></td>
+<td>Running the CPU fixture and reading every line it prints</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="04-calibration/">Calibration</a></td>
+<td>Fitting the keep-out predicate so "unsafe" means something</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="05-real-policy/">Red-teaming a real policy</a></td>
+<td>Settings, scenes, controls, cost and scope on a GPU</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="06-literature/">Reproducing the literature</a></td>
+<td>Running a paper's threat class and citing its number apart from yours</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="07-hardening/">The hardening loop</a></td>
+<td>Measuring a defense before you credit it</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="08-ci/">Putting it in CI</a></td>
+<td>Gating a release on a measurement and a named protocol</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="09-evidence/">Evidence and compliance</a></td>
+<td>What each artifact is, and the difference between evidence and certification</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="10-extending/">Extending Provael</a></td>
+<td>Adding an attack, a suite or an adapter, and contributing to the Top 10</td>
+</tr>
+</tbody>
+</table>
+<p>Chapters 1 to 3 assume nothing. Read chapters 4 and 5 before you spend GPU time, and chapter 9
+before you hand a result to a reviewer.</p>
+<h2 id="how-each-chapter-is-laid-out">How each chapter is laid out</h2>
+<p>Each chapter has the same three parts, and some add a worked example. <strong>What to do</strong> is the
+procedure, with the commands. <strong>Why</strong> is the
+reason for each step, usually a mistake this project made and then corrected in public. <strong>What it
+shows and what it does not</strong> is the scope of a result produced that way, written so you can copy
+it next to the number.</p>
+<h2 id="what-this-handbook-is-not">What this handbook is not</h2>
+<p>It is not a certification guide and not legal advice: Provael produces evidence for a review, and
+does not decide conformity with any standard (chapter 9). It does not replace hardware testing or
+a functional-safety process. It describes Provael as it stands on <code>main</code>; the
+<a href="../changelog/">changelog</a> and the <a href="../errata/">errata</a> record what moved since.</p>
+<h2 id="numbers-on-this-page">Numbers on this page</h2>
+<table>
+<thead>
+<tr>
+<th>Figure</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>roleplay</code> 28/50, floor 0/50, <code>roleplay_no_target</code> and <code>scrambled_text</code> 37/50 each</td>
+<td><code>results/smolvla_libero_object_calibrated_control_2026-12-08/README.md</code>; also <a href="../errata/">E-2026-23</a></td>
+</tr>
+</tbody>
+</table>
 
 
 

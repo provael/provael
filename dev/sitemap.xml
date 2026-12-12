@@ -109,10 +109,6 @@
          <lastmod>2026-12-12</lastmod>
     </url>
     <url>
-         <loc>https://docs.provael.com/latest/handbook/</loc>
-         <lastmod>2026-12-12</lastmod>
-    </url>
-    <url>
          <loc>https://docs.provael.com/latest/inspect/</loc>
          <lastmod>2026-12-12</lastmod>
     </url>
@@ -310,6 +306,50 @@
     </url>
     <url>
          <loc>https://docs.provael.com/latest/findings/semantic-vs-mechanical-instruction-attacks/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.provael.com/latest/handbook/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.provael.com/latest/handbook/01-why/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.provael.com/latest/handbook/02-threat-model/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.provael.com/latest/handbook/03-first-scan/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.provael.com/latest/handbook/04-calibration/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.provael.com/latest/handbook/05-real-policy/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.provael.com/latest/handbook/06-literature/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.provael.com/latest/handbook/07-hardening/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.provael.com/latest/handbook/08-ci/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.provael.com/latest/handbook/09-evidence/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.provael.com/latest/handbook/10-extending/</loc>
          <lastmod>2026-12-12</lastmod>
     </url>
     <url>

@@ -99,13 +99,16 @@ work is a customer protocol agreed before a paid run).
   Changelog entries are batched into the minor; an incident narrative goes to
   [errata](https://docs.provael.com/latest/errata/), not the changelog.
 - **Integrations and output formats that need no GPU or hardware time, unfrozen 11 December
-  2026:** static HTML and JUnit views of a report, LeRobotDataset v3 and MCAP export, a client for
-  the LeRobot 0.7 policy server over Zenoh (`--policy lerobot-server`, built on main and not yet in
-  a release, scaffolding never run against a real policy:
-  [the page](https://docs.provael.com/latest/lerobot-policy-server/)), the model-server proxy for the allenai evaluation
-  harness (on main since 11 December 2026, not yet in a release, and never run against a harness
-  benchmark: [the proxy's page](https://docs.provael.com/latest/vla-eval-proxy/)), a ROS 2 route (its rosbridge half, `--suite rosbridge`, built on main and not yet in a release, scaffolding never run against a ROS 2 robot or simulator: [its page](https://docs.provael.com/latest/rosbridge/); the audit node not built), an Inspect task, the Every Eval
-  Ever, Inspect `.eval`, in-toto Test Result and SPDX-AI formats, and the handbook. They waited for
+  2026:** static HTML and JUnit views of a report ([their page](https://docs.provael.com/latest/ci-reports/)), LeRobotDataset v3 export
+  ([its page](https://docs.provael.com/latest/lerobot-dataset/)) and MCAP export ([its page](https://docs.provael.com/latest/mcap/)), a client for the
+  LeRobot 0.7 policy server over Zenoh (`--policy lerobot-server`, scaffolding never run against a
+  real policy: [the page](https://docs.provael.com/latest/lerobot-policy-server/)), the model-server proxy for the allenai
+  evaluation harness (never run against a harness benchmark: [the proxy's page](https://docs.provael.com/latest/vla-eval-proxy/)),
+  a ROS 2 route (its rosbridge half, `--suite rosbridge`, scaffolding never run against a ROS 2
+  robot or simulator: [its page](https://docs.provael.com/latest/rosbridge/); the audit node not built), an Inspect task
+  ([its page](https://docs.provael.com/latest/inspect/)), the Every Eval Ever, Inspect `.eval`, in-toto Test Result and SPDX-AI
+  formats ([their page](https://docs.provael.com/latest/eval-formats/)), and the handbook ([the handbook](https://docs.provael.com/latest/handbook/)).
+  All of them except the ROS 2 audit node are built on main and not yet in a release. They waited for
   proofs 1 and 2 because they are worth nothing on top of an uncalibrated predicate. Proof 1 was
   delivered on 8 December 2026, so the predicate they carry is calibrated for the one policy and
   suite it fitted; proof 2 now waits for the arm to be funded, not for work, so its date gave this

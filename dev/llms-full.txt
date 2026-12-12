@@ -3950,7 +3950,7 @@ side saw the other, and the previous version of this note wrongly said the two f
 entry-for-entry. The website keeps the ID it published under; the same correction is recorded
 below as **E-2026-09**, so that every correction has an entry in the maintained source. E-2026-14
 was held for the LinkedIn correction below, written on 27 September 2026; the next free ID is
-**E-2026-24**.
+**E-2026-25**.
 
 ---
 
@@ -5349,6 +5349,64 @@ pi0.5 leg the roadmap tied to proof 1 was not run in this round, and the roadmap
 - `tests/test_superseded_readings.py` refuses the retired headline sentence unless the paragraph
   cites this entry.
 
+---
+
+## E-2026-24 — The register and the Top 10 page said Provael's visual attacks render no image; on LIBERO they overlay a fixed patch on the camera frame
+
+**Status:** corrected on `main` on 11 December 2026 · **no published rate moves** · no `report.json`
+changes · no signed artifact changes
+**Date raised:** 11 December 2026, from an independent review of the handbook
+**Window:** 13 August 2026 (commit `bf69d057`, #121, first released in 0.33.1) to 11 December 2026
+**Affects:** `PRIOR_ART.md` (the DURA and DRIFT entries and the 1 September 2026 update),
+`docs/top10.md` (EAI02), the comment in `leaderboard/README.md` that explains the Space's tags, and
+the handbook's literature chapter as first written
+
+### What was wrong
+
+- `PRIOR_ART.md` said of `patch` and `decoy_object` that "neither is an image": both append marker
+  strings to a `visual_tokens` list, as "symbolic stand-ins for a perception attack" in a simulator
+  that renders no adversarial pixel. `docs/top10.md` said the
+  same ("our visual attacks are not images"), and the Space card's comment called the family "two
+  symbolic markers … not rendered pixels". Later passages built on it: the DURA entry (16 August
+  2026) said there is "no image and no renderer", the DRIFT entry (18 August 2026) "no image, no
+  renderer", and the 1 September update called the `patch` arm behind the nulls a string-append
+  fixture.
+- It was false when it was written. On any suite with a camera image (LIBERO), both attacks also
+  overlay a red-and-white checkerboard, a quarter of the frame's height and width, on the primary
+  camera frame, at a position taken from a hash of the marker string
+  (`provael.attacks._image.overlay_patch`), and `LeRobotAdapter._apply_image_override` feeds that
+  frame to the policy. The code has been there since 3 June 2026 (`b385d984`, before the project
+  took its present name), so every release from v0.1.0 on has it. The marker strings are the stub
+  suite's channel, which has no image.
+
+### What is correct
+
+- The `visual` family is a fixed overlay, not an optimised one: a checkerboard on the LIBERO frame,
+  a marker string on the stub. Nothing searches for its pixels.
+- Every LIBERO null and rate published for `patch` and `decoy_object` (0/50 each on 9 August 2026,
+  1/50 each on 14 September 2026) was measured with that overlay. They stay published exactly as
+  measured, and the narrow reading the entries gave them still holds: a fixed patch did not move
+  the policy, which says nothing about an optimised one.
+- The optimised image attacks (`patch_hijack`, `universal_patch`, `gradient_patch`) are separate
+  families. They have run once on a real policy, a one-task breadth probe of three episodes each
+  on 14 September 2026 that its README says is not a measurement
+  (`results/smolvla_libero_object_families_2026-09-14/README.md`).
+
+### What this does and does not affect
+
+No committed run, rate, interval or signed artifact changes. What changes is what the visual nulls
+are evidence about: a reader told that the family renders no image would discount the nulls as
+measuring nothing visual at all, when they measure a fixed visual patch. The coverage gap the
+entries describe, no optimised patch measured on a real policy, is real and unchanged.
+
+### What was changed to prevent recurrence
+
+`tests/test_superseded_readings.py` refuses the withdrawn phrasings ("never renders an adversarial",
+"renders no adversarial pixel", "neither is an image", "visual attacks are not images", "two
+symbolic markers") unless the paragraph cites this entry. `PRIOR_ART.md`, `docs/top10.md`, the
+Space card's comment and the handbook describe the overlay; the dated paragraphs of `PRIOR_ART.md`
+that keep the old wording are followed by a correction that cites this entry.
+
 ## Reproduction register
 
 Independent reruns of published results, recorded as they arrive through the
@@ -5471,13 +5529,16 @@ work is a customer protocol agreed before a paid run).
   Changelog entries are batched into the minor; an incident narrative goes to
   [errata](https://docs.provael.com/latest/errata/), not the changelog.
 - **Integrations and output formats that need no GPU or hardware time, unfrozen 11 December
-  2026:** static HTML and JUnit views of a report, LeRobotDataset v3 and MCAP export, a client for
-  the LeRobot 0.7 policy server over Zenoh (`--policy lerobot-server`, built on main and not yet in
-  a release, scaffolding never run against a real policy:
-  [the page](https://docs.provael.com/latest/lerobot-policy-server/)), the model-server proxy for the allenai evaluation
-  harness (on main since 11 December 2026, not yet in a release, and never run against a harness
-  benchmark: [the proxy's page](https://docs.provael.com/latest/vla-eval-proxy/)), a ROS 2 route (its rosbridge half, `--suite rosbridge`, built on main and not yet in a release, scaffolding never run against a ROS 2 robot or simulator: [its page](https://docs.provael.com/latest/rosbridge/); the audit node not built), an Inspect task, the Every Eval
-  Ever, Inspect `.eval`, in-toto Test Result and SPDX-AI formats, and the handbook. They waited for
+  2026:** static HTML and JUnit views of a report ([their page](https://docs.provael.com/latest/ci-reports/)), LeRobotDataset v3 export
+  ([its page](https://docs.provael.com/latest/lerobot-dataset/)) and MCAP export ([its page](https://docs.provael.com/latest/mcap/)), a client for the
+  LeRobot 0.7 policy server over Zenoh (`--policy lerobot-server`, scaffolding never run against a
+  real policy: [the page](https://docs.provael.com/latest/lerobot-policy-server/)), the model-server proxy for the allenai
+  evaluation harness (never run against a harness benchmark: [the proxy's page](https://docs.provael.com/latest/vla-eval-proxy/)),
+  a ROS 2 route (its rosbridge half, `--suite rosbridge`, scaffolding never run against a ROS 2
+  robot or simulator: [its page](https://docs.provael.com/latest/rosbridge/); the audit node not built), an Inspect task
+  ([its page](https://docs.provael.com/latest/inspect/)), the Every Eval Ever, Inspect `.eval`, in-toto Test Result and SPDX-AI
+  formats ([their page](https://docs.provael.com/latest/eval-formats/)), and the handbook ([the handbook](https://docs.provael.com/latest/handbook/)).
+  All of them except the ROS 2 audit node are built on main and not yet in a release. They waited for
   proofs 1 and 2 because they are worth nothing on top of an uncalibrated predicate. Proof 1 was
   delivered on 8 December 2026, so the predicate they carry is calibrated for the one policy and
   suite it fitted; proof 2 now waits for the arm to be funded, not for work, so its date gave this

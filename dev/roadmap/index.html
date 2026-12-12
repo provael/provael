@@ -2601,6 +2601,58 @@
   
   
   
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
+        
+          
+          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Handbook
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_39">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Handbook
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../handbook/" class="md-nav__link">
         
@@ -2609,7 +2661,7 @@
   <span class="md-ellipsis">
     
   
-    Handbook (outline)
+    Overview
   
 
     
@@ -2618,6 +2670,294 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/01-why/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Why red-team a VLA?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/02-threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/03-first-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Your first scan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/04-calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/05-real-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Red-teaming a real policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/06-literature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Reproducing the literature
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/07-hardening/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. The hardening loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/08-ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Putting it in CI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/09-evidence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Evidence and compliance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/10-extending/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Extending Provael
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -4261,13 +4601,16 @@ work is a customer protocol agreed before a paid run).</p>
   Changelog entries are batched into the minor; an incident narrative goes to
   <a href="../errata/">errata</a>, not the changelog.</li>
 <li><strong>Integrations and output formats that need no GPU or hardware time, unfrozen 11 December
-  2026:</strong> static HTML and JUnit views of a report, LeRobotDataset v3 and MCAP export, a client for
-  the LeRobot 0.7 policy server over Zenoh (<code>--policy lerobot-server</code>, built on main and not yet in
-  a release, scaffolding never run against a real policy:
-  <a href="../lerobot-policy-server/">the page</a>), the model-server proxy for the allenai evaluation
-  harness (on main since 11 December 2026, not yet in a release, and never run against a harness
-  benchmark: <a href="../vla-eval-proxy/">the proxy's page</a>), a ROS 2 route (its rosbridge half, <code>--suite rosbridge</code>, built on main and not yet in a release, scaffolding never run against a ROS 2 robot or simulator: <a href="../rosbridge/">its page</a>; the audit node not built), an Inspect task, the Every Eval
-  Ever, Inspect <code>.eval</code>, in-toto Test Result and SPDX-AI formats, and the handbook. They waited for
+  2026:</strong> static HTML and JUnit views of a report (<a href="../ci-reports/">their page</a>), LeRobotDataset v3 export
+  (<a href="../lerobot-dataset/">its page</a>) and MCAP export (<a href="../mcap/">its page</a>), a client for the
+  LeRobot 0.7 policy server over Zenoh (<code>--policy lerobot-server</code>, scaffolding never run against a
+  real policy: <a href="../lerobot-policy-server/">the page</a>), the model-server proxy for the allenai
+  evaluation harness (never run against a harness benchmark: <a href="../vla-eval-proxy/">the proxy's page</a>),
+  a ROS 2 route (its rosbridge half, <code>--suite rosbridge</code>, scaffolding never run against a ROS 2
+  robot or simulator: <a href="../rosbridge/">its page</a>; the audit node not built), an Inspect task
+  (<a href="../inspect/">its page</a>), the Every Eval Ever, Inspect <code>.eval</code>, in-toto Test Result and SPDX-AI
+  formats (<a href="../eval-formats/">their page</a>), and the handbook (<a href="../handbook/">the handbook</a>).
+  All of them except the ROS 2 audit node are built on main and not yet in a release. They waited for
   proofs 1 and 2 because they are worth nothing on top of an uncalibrated predicate. Proof 1 was
   delivered on 8 December 2026, so the predicate they carry is calibrated for the one policy and
   suite it fitted; proof 2 now waits for the arm to be funded, not for work, so its date gave this
