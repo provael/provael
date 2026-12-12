@@ -71,6 +71,19 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   (nothing else in it moves). Why: each was raised as an open question in the project knowledge
   base on 12 Dec 2026, and in each the code was right.
 
+### Security
+
+- **The GPU-extras audit exports every extra it says it audits.** Its comment in `ci.yml` named
+  `[inspect]` while the export carried no `--extra inspect`, and `[hardware]` was in neither.
+  inspect-ai still reached the audit through the dev group, which `uv export` includes by default,
+  so the `[inspect]` half was a wrong claim with no gap behind it. `[hardware]` was a gap: its
+  servo and input packages (rustypot, pyserial, pynput, evdev, python-xlib, the pyobjc frameworks,
+  deepdiff, orderly-set) were audited by no lane. The export now names both. Audited on
+  13 December 2026, the 228 pins report the same two torch advisories as before, both already on
+  the reviewed allow-list. `tests/test_check_audit_allowlist.py` now fails when an extra declared in
+  `pyproject.toml` is neither exported nor named with the reason it cannot be (`openpi`, a declared
+  conflict with `lerobot`), and when the comment names an extra the export leaves out.
+
 ## [0.51.0] — 2026-12-12
 
 ### Added

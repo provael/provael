@@ -535,13 +535,18 @@ jobs:
           uvx pip-audit==2.10.1 --strict --progress-spinner off --no-deps --disable-pip --aliases on \
             -r audit-images.txt
 
-      # The GPU extras are not what `pip install provael` resolves, but [lerobot], [openvla],
+      # The GPU extras are not what `pip install provael` resolves, but [lerobot], [hardware], [openvla],
       # [attest], [hosted], [remote], [mcp], [onnx], [dataset], [lerobot-server], [mcap] and [inspect]
       # load in-process, so a new advisory in them has to stop a merge. ([remote]'s two packages,
       # [mcp]'s SDK, [onnx]'s onnxruntime, [dataset]'s pyarrow, [lerobot-server]'s eclipse-zenoh,
       # [mcap]'s writer and [inspect]'s inspect-ai are also in the dev group, so the gating lane
       # above already sees them; they are named here too so this lane audits every extra that
-      # co-installs.) Failing on every advisory would not do that: torch and transformers
+      # co-installs.) Until 13 December 2026 this list named [inspect] and the export below did not,
+      # and [hardware] was in neither: inspect-ai still reached the lane through the dev group, which
+      # `uv export` takes by default, but [hardware]'s servo and input packages (rustypot, pyserial,
+      # pynput, evdev, ...) were audited by no lane. tests/test_check_audit_allowlist.py now holds the
+      # export to [project.optional-dependencies] and to the extras named here.
+      # Failing on every advisory would not do that: torch and transformers
       # advisories routinely have no
       # fixed version, lerobot's pin holds some of the rest back, and a detector that is always
       # red reports nothing. So known ids sit in .github/pip-audit-extras-allowlist.toml, each with a
@@ -569,7 +574,7 @@ jobs:
       # holds (no async-inference server, the learner's one pickle.load), and the entry names 0.7.1.
       - name: Audit GPU extras (allow-listed)
         run: |
-          uv export --extra lerobot --extra openvla --extra attest --extra hosted --extra remote --extra mcp --extra onnx --extra dataset --extra lerobot-server --extra mcap \
+          uv export --extra lerobot --extra hardware --extra openvla --extra attest --extra hosted --extra remote --extra mcp --extra onnx --extra dataset --extra lerobot-server --extra mcap --extra inspect \
             --no-emit-project --no-hashes --no-annotate --quiet \
             --format requirements-txt -o audit-extras.txt
           grep -qE '^torch==' audit-extras.txt \
