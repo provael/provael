@@ -25,11 +25,13 @@
 #     shards x timeout x rate and is printed in the run summary BEFORE anything is billed.
 #   * MODAL_TOKEN_ID / MODAL_TOKEN_SECRET are required; without them nothing can spend.
 #
-# WHAT IT DELIBERATELY DOES NOT DO. It does not touch `watch/`, and it does not commit anything.
-# `gpu-scheduled.yml` records its canary into the freshness ledger because a canary's only job is
-# to be recent. A measurement is different: it gets read, checked against the question it was meant
-# to answer, and committed under `results/` by a person who looked at it. Auto-committing a
-# $12 measurement would be the fastest way to publish one nobody checked.
+# WHAT IT COMMITS. A successful stage is kept: "Keep the run" copies the retrieved artifacts under
+# `results/<stage>` (a dated sibling if that directory already holds a run; `results/calibration`
+# for fits), regenerates `watch/measurements.json`, `freshness.json`, `publish-freshness.json` and
+# `campaign.json`, and pushes one `[skip ci]` commit, because a run that exists only on the runner
+# was lost more than once. That commit runs no tests, so run the full suite on `main` after it, and
+# read the run before any page cites it: a kept run is not a checked one. (Until 13 December 2026
+# this header said the workflow touched nothing under `watch/` and committed nothing.)
 name: GPU arm (manual, Modal)
 
 on:
