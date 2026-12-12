@@ -4556,7 +4556,8 @@ output with <code>LeRobotDataset</code>; it skips unless lerobot is importable, 
 anywhere yet.</p>
 <p>One check went past pyarrow, by hand and without LeRobot. On 11 December 2026 the same file's
 <code>datasets</code>/<code>pandas</code> test was run on one machine against an export of a stub run, with <code>datasets</code>
-5.2.0 and <code>pandas</code> 2.3.3 (the versions lerobot 0.7.0 resolves to in this repository's lock). The
+5.2.0 and <code>pandas</code> 2.3.3 (the versions lerobot 0.7.0, and 0.7.1 after it, resolve to in this
+repository's lock). The
 test repeats the calls <code>LeRobotDataset</code> makes for a local root: <code>datasets.Dataset.from_parquet</code>
 for the data and episode files, <code>pandas.read_parquet</code> for the tasks, and a task looked up by
 row. It passed. CI does not run it, because neither package is in the dev group.</p>

@@ -4660,14 +4660,14 @@ code loads, and the last step tells you how to find a gap while you still have a
 <div class="highlight"><pre><span></span><code>uv<span class="w"> </span><span class="nb">export</span><span class="w"> </span>--locked<span class="w"> </span>--no-dev<span class="w"> </span>--no-emit-project<span class="w"> </span>--extra<span class="w"> </span>lerobot<span class="w"> </span>--format<span class="w"> </span>requirements.txt<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--output-file<span class="w"> </span>requirements-lerobot.txt
 </code></pre></div>
-<p><code>--only-binary=:all:</code> does not work for this one. Seven packages in the locked resolution publish
-only a source archive: <code>antlr4-python3-runtime</code>, <code>bddl</code>, <code>docopt</code>, <code>egl-probe</code>, <code>evdev</code>,
-<code>hf-egl-probe</code> and <code>robomimic</code>. Build their wheels with <code>pip wheel</code> on a connected machine that
-matches the target, and install <code>cmake</code> and a C++ compiler there first, because <code>egl-probe</code> and
-<code>hf-egl-probe</code> compile a probe in their build step (<code>examples/gpu-ci/modal_libero_suite.py</code>
-records the failure without them). The hashes in the export cover the archives pip downloads, not
-the wheels you build from them, so check them while downloading and carry the built wheels with a
-checksum of your own.</p>
+<p><code>--only-binary=:all:</code> does not work for this one. Three packages in the export publish only a
+source archive: <code>antlr4-python3-runtime</code>, <code>bddl</code> and <code>docopt</code> (read from <code>uv.lock</code> on
+11 December 2026). Build their wheels with <code>pip wheel</code> on a connected machine that matches the
+target. Before the lerobot 0.7.1 pin, whose hf-libero 0.1.5 dropped them, the export also held
+<code>egl-probe</code>, <code>hf-egl-probe</code> and <code>robomimic</code>, and the first two compile a probe in their build step,
+which needs <code>cmake</code> and a C++ compiler (<code>examples/gpu-ci/modal_libero_suite.py</code> records the failure
+without them). The hashes in the export cover the archives pip downloads, not the wheels you build
+from them, so check them while downloading and carry the built wheels with a checksum of your own.</p>
 <h3 id="2-the-checkpoint-and-the-repos-it-names">2. The checkpoint and the repos it names</h3>
 <p>Provael's code reads no <code>HF_*</code> variable itself;
 <code>huggingface_hub</code>, which lerobot uses, keeps its cache under <code>HF_HOME</code> (default

@@ -5561,14 +5561,14 @@ about whether a checkpoint is present.</p>
 LeRobot:</p>
 <div class="highlight"><pre><span></span><code>The &#39;&lt;policy&gt;&#39; policy requires the optional LeRobot dependency, which is not installed.
   1. Install the extra:  pip install &#39;provael[lerobot]&#39;
-     (pulls lerobot[smolvla,libero]==0.7.0; LeRobot&#39;s LIBERO simulator, hf-libero,
+     (pulls lerobot[smolvla,libero]==0.7.1; LeRobot&#39;s LIBERO simulator, hf-libero,
      installs on Linux only. Needs Python &gt;=3.12 and a GPU machine.)
   2. Enable the gated integration path:  PROVAEL_INTEGRATION=1
 Run on CPU with &#39;--policy stub&#39; to exercise the full pipeline with no model.
 </code></pre></div>
 <p>Provael raises <code>MissingLeRobotError</code> (in <code>src/provael/policies/lerobot_adapter.py</code>) when <code>lerobot</code>
 is not importable, because these policies load through LeRobot.</p>
-<p>Install the extra with <code>pip install 'provael[lerobot]'</code>. It pins <code>lerobot[smolvla,libero]==0.7.0</code>,
+<p>Install the extra with <code>pip install 'provael[lerobot]'</code>. It pins <code>lerobot[smolvla,libero]==0.7.1</code>,
 so it also brings LeRobot's LIBERO extra (on Linux; see the next entry). To exercise the pipeline
 with no model, pass <code>--policy stub</code>.</p>
 <p>The <code>libero</code> suite says the same for the simulator:</p>
@@ -5579,10 +5579,10 @@ Run on CPU with &#39;--suite stub&#39; to exercise the full pipeline with no sim
 </code></pre></div>
 <h3 id="lerobot-is-installed-the-libero-simulator-is-not-macos-windows">LeRobot is installed, the LIBERO simulator is not (macOS, Windows)</h3>
 <div class="highlight"><pre><span></span><code>The LIBERO simulator package (&#39;libero&#39;, published on PyPI as hf-libero) is not importable, so no LIBERO environment can be built.
-lerobot 0.7.0&#39;s [libero] extra declares it with a platform marker:
-  hf-libero&gt;=0.1.4,&lt;0.2.0; sys_platform == &#39;linux&#39;
+lerobot 0.7.1&#39;s [libero] extra declares it with a platform marker:
+  hf-libero&gt;=0.1.5,&lt;0.2.0; sys_platform == &#39;linux&#39;
 so &#39;pip install provael[lerobot]&#39; installs no simulator on macOS or Windows.
-  - On Linux, install the extra:  pip install &#39;provael[lerobot]&#39;  (lerobot[libero]==0.7.0)
+  - On Linux, install the extra:  pip install &#39;provael[lerobot]&#39;  (lerobot[libero]==0.7.1)
   - Elsewhere, build hf-libero from its source (https://github.com/huggingface/LIBERO) and
     install it into this environment; that route is not tested by this project.
 Run on CPU with &#39;--suite stub&#39; to exercise the full pipeline with no simulator.
@@ -5666,13 +5666,14 @@ mujoco 3.4.0 or newer. The report it cites is upstream, and Provael has not meas
 <code>libero_spatial</code> run prints this line. Compare <code>libero_spatial</code> results across machines only when
 their manifests show the same mujoco.</p>
 <h3 id="refusals-that-point-at-a-changed-lerobot-traceback">Refusals that point at a changed lerobot (traceback)</h3>
-<p>Two LIBERO refusals depend on lerobot's internals, read in 0.5.1 and again in 0.7.0, and are the
+<p>Two LIBERO refusals depend on lerobot's internals, read in 0.5.1, again in 0.7.0, and in 0.7.1 on
+11 December 2026 (unchanged there), and are the
 likely symptom of running a different lerobot:</p>
 <div class="highlight"><pre><span></span><code>&lt;task&gt; at seed &lt;seed&gt;: the pin asked lerobot to load init state &lt;state&gt;, and its reset loaded &lt;loaded&gt;. Its reset no longer loads _init_states[init_state_id % N], the rule lerobot 0.5.1 and 0.7.0 share and the pin relies on; refusing to record an episode on a scene nobody chose.
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>fixed-horizon termination steps lerobot&#39;s LiberoEnv._env directly, and this vector env exposes no such env. Refusing to step through LiberoEnv.step, which ends the episode on success.
 </code></pre></div>
-<p>Install <code>lerobot==0.7.0</code>, the version the <code>[lerobot]</code> extra pins.</p>
+<p>Install <code>lerobot==0.7.1</code>, the version the <code>[lerobot]</code> extra pins on <code>main</code>.</p>
 <h2 id="loading-a-checkpoint">Loading a checkpoint</h2>
 <h3 id="the-checkpoint-was-never-fine-tuned-on-libero">The checkpoint was never fine-tuned on LIBERO</h3>
 <p><code>--policy smolvla --suite libero</code> with no <code>--model</code> loads <code>lerobot/smolvla_base</code>, and lerobot refuses
@@ -5716,7 +5717,7 @@ use_peft is set, so lerobot would also load the policy adapter_config.json names
 &lt;step&gt; names class &lt;value&gt;, outside lerobot; lerobot imports a step&#39;s class and calls it with the step&#39;s config
 &lt;step&gt; is &lt;value&gt;, not a step this project has read
 &lt;step&gt; has no registry_name, so lerobot would import &lt;class&gt; and call it with the step&#39;s config
-&lt;step&gt; is &lt;step name&gt;, which lerobot builds with trust_remote_code=true unless its config sets it to false
+&lt;step&gt; is &lt;step name&gt;, which lerobot before 0.7.1 builds with trust_remote_code=true unless its config sets it to false
 </code></pre></div>
 <p><code>&lt;file&gt;</code> is <code>config.json</code>, <code>policy_preprocessor.json</code> or <code>policy_postprocessor.json</code>, <code>&lt;key&gt;</code> is
 the key's path in that file, <code>&lt;type&gt;</code> reads <code>type is &lt;value&gt;</code> (or <code>it names no type</code>), and <code>&lt;step&gt;</code>
@@ -6194,9 +6195,10 @@ libraries come from the OS package manager: <code>libegl1-mesa-dev libgl1-mesa-g
 on a slim Debian base:</p>
 <div class="highlight"><pre><span></span><code><span class="go">RuntimeError: CMake must be installed.</span>
 </code></pre></div>
-<p><code>lerobot[libero]</code> pulls <code>egl_probe</code> and <code>hf-egl-probe</code>, which compile a small probe and need
-<code>cmake</code>. Install <code>cmake</code> and <code>build-essential</code> from apt before pip runs; the <code>cmake</code> wheel lerobot
-depends on is not on the path while those wheels build.</p>
+<p><code>lerobot[libero]</code> with hf-libero 0.1.4 pulls <code>egl_probe</code> (through robomimic) and <code>hf-egl-probe</code>,
+which compile a small probe and need <code>cmake</code>. Install <code>cmake</code> and <code>build-essential</code> from apt before
+pip runs; the <code>cmake</code> wheel lerobot depends on is not on the path while those wheels build.
+hf-libero 0.1.5, which lerobot 0.7.1 requires and <code>main</code>'s lock holds, pulls neither.</p>
 <div class="highlight"><pre><span></span><code><span class="go">ImportError: libgthread-2.0.so.0: cannot open shared object file</span>
 </code></pre></div>
 <p><code>hf-libero</code> depends on the full <code>opencv-python</code>, which needs the GUI libraries the headless build
