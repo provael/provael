@@ -33,10 +33,11 @@ boundary inclusive, the same `KeepOutZone` the suites score against).
 
 ## It only subscribes
 
-The observer sends two operations and no others: `subscribe` when it starts and `unsubscribe` when
-it stops. It has no code path that publishes, advertises or calls a service: the one function a
-frame leaves through refuses any other operation before it is encoded, and a test holds it to that
-against the fake server. So it puts no input into the run it watches.
+The observer sends two operations and no others: `subscribe` when it starts and, when it stops,
+`unsubscribe` if the connection is still open. It has no code path that publishes, advertises or
+calls a service: every frame it sends is made by one function that refuses any other operation
+before it is encoded, and a test holds it to that against the fake server. So it puts no input
+into the run it watches.
 
 It is not invisible, though. It is one more subscriber, with the load that puts on rosbridge, and
 rosbridge_suite 4.3.0 keeps one ROS subscription per topic for all of its clients, made with the
@@ -120,6 +121,8 @@ Ctrl-C (or SIGTERM) ends it early, between two log lines, and the summary is sti
 `--out` that already holds an audit log is refused, so one observation never overwrites another.
 `--config` names the file below, `--out` defaults to `runs/ros-audit`, `--max-messages` counts
 messages on the configured topics, and `--duration` is in seconds; one of the two is required.
+The observer sends no keepalive, so with `--max-messages` alone a connection that dies without
+closing leaves it waiting until Ctrl-C; give an unattended observation a `--duration`.
 `--json` prints one document in the shared envelope when the observation ends
 ([JSON output](json-output.md)).
 
