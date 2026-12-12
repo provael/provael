@@ -5,11 +5,11 @@ description: "provael ros-audit: a subscribe-only observer of a ROS 2 graph, thr
 # The ROS 2 audit node (`provael ros-audit`)
 
 !!! warning "Scaffolding: never run against ROS 2"
-    `provael ros-audit` is on main and not yet in a release. It has run only against the fake
-    rosbridge server in its tests (`tests/test_ros_audit.py`), written to the protocol
-    specification and run in-process on loopback, never against a ROS 2 robot or simulator, so it
-    has measured nothing. It writes no `report.json` and computes no rate. It needs the
-    `[remote]` extra, which brings the `websockets` package.
+    `provael ros-audit` is new in 0.51.0. It has run only against the fake rosbridge server in its
+    tests (`tests/test_ros_audit.py`), written to the protocol specification and run in-process on
+    loopback, never against a ROS 2 robot or simulator, so it has measured nothing. It writes no
+    `report.json` and computes no rate. It needs the `[remote]` extra, which brings the `websockets`
+    package.
 
 `provael ros-audit` watches a ROS 2 graph in which a policy commands a robot or a simulator, and
 Provael drives neither. It subscribes, through a rosbridge server, to the topics the policy

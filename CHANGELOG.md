@@ -10,8 +10,9 @@ release the tag exists for; the Unreleased section holds what is merged and not 
 
 - **0.51.0 (12 Dec 2026)** — what the 11 Dec freeze narrowing let in: HTML/JUnit views and the
   LeRobotDataset v3, MCAP, EEE, Inspect .eval, in-toto and SPDX-AI formats; a LeRobot 0.7 server
-  client, the vla-eval proxy, rosbridge and Inspect, none run on a real policy; the handbook. Also
-  lerobot 0.7.1 (GPU stages too), images on uv 0.13.14, E-2026-24/25. Re-measures nothing.
+  client, the vla-eval proxy, rosbridge and Inspect, none run on a real policy; `ros-audit`, a
+  subscribe-only rosbridge observer never run against ROS 2; the handbook. Also lerobot 0.7.1 (GPU
+  stages too), images on uv 0.13.14, E-2026-24/25. Re-measures nothing.
 - **0.50.0 (8 Dec 2026)** — proof 1: ten calibrated LIBERO-Object keep-out fits adopted and
   required by default on LIBERO; the headline re-measured under them (roleplay 28/50 against 0/50,
   E-2026-23), which is now the published measurement; GPU-arm fixes found on the way.
