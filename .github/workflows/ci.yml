@@ -518,6 +518,23 @@ jobs:
             || { echo "::error::export produced no runtime deps — the audit would be vacuous"; exit 1; }
           uvx pip-audit==2.10.1 --strict --progress-spinner off -r audit-default.txt
 
+      # The uv the two Dockerfiles copy into their build stages is a tool, not a dependency, so the
+      # export above never sees it. uv 0.9.18 built every image from 0.33.0 to 0.50.0, and by
+      # 11 December 2026 it had three advisories (CVE-2026-119327, CVE-2026-114109,
+      # CVE-2026-114110) that no lane could report: uv is not in uv.lock, and the pin was a digest
+      # that named no version. scripts/dockerfile_tool_pins.py reads the version out of each
+      # `uv:<version>@sha256:` pin, and fails on one it cannot read or on two that disagree.
+      # `--no-deps --disable-pip` audits that one pinned line against the feed without resolving or
+      # installing anything.
+      # Dependabot is no substitute here: .github/dependabot.yml says why it has no docker entry.
+      - name: Audit tools the Dockerfiles pin (pip-audit)
+        run: |
+          uv run --no-project python scripts/dockerfile_tool_pins.py > audit-images.txt
+          grep -qE '^uv==' audit-images.txt \
+            || { echo "::error::no uv pin read from the Dockerfiles — the audit would be vacuous"; exit 1; }
+          uvx pip-audit==2.10.1 --strict --progress-spinner off --no-deps --disable-pip --aliases on \
+            -r audit-images.txt
+
       # The GPU extras are not what `pip install provael` resolves, but [lerobot], [openvla],
       # [attest], [hosted], [remote], [mcp], [onnx], [dataset], [lerobot-server], [mcap] and [inspect]
       # load in-process, so a new advisory in them has to stop a merge. ([remote]'s two packages,
