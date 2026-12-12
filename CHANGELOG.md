@@ -609,6 +609,14 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   renders no image would discount its nulls as measuring nothing visual, when they measure a fixed
   patch.
 
+- **E-2026-25: provael.com quoted the Product Liability Directive's scope with its superseded
+  date.** Seven passages on the site said Directive (EU) 2024/2853 applies to products placed on
+  the market "after 9 December 2026". A corrigendum of 7 May 2026 (OJ L, 2026/90364) changed
+  Article 2(1) to "after 8 December 2026". The site now quotes the corrected text (website #221), and
+  `docs/errata.md` records the entry; nothing in this repository quoted the article, and no rate
+  or artifact moves. Why: the errata page is the maintained source for corrections made on either
+  surface.
+
 - **`attack --plan` told a stub run its episodes stop at task success.** The termination line read
   "an episode stops at its first envelope exit or at task success" for every suite. The CPU
   fixtures step on after task success and stop at an unsafe step or their step cap (E-2026-21), and
