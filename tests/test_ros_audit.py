@@ -14,12 +14,20 @@ drive. Network is loopback only.
 from __future__ import annotations
 
 import ast
+import base64
+import functools
+import hashlib
 import json
 import os
+import re
 import signal
+import socket
+import subprocess
 import sys
 import threading
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -34,6 +42,7 @@ from websockets.sync.server import ServerConnection  # noqa: E402
 
 from provael.cli import app  # noqa: E402
 from provael.rosbridge import audit as audit_module  # noqa: E402
+from provael.rosbridge import observer as observer_module  # noqa: E402
 from provael.rosbridge.audit import (  # noqa: E402
     FIXED_GAPS,
     LOG_NAME,
@@ -290,7 +299,7 @@ def test_a_pose_without_a_position_is_not_judged_and_a_malformed_one_is_counted(
     nan = '{"op": "publish", "topic": "/ee_pose", "msg": {"pose": {"position": ' \
           '{"x": 0, "y": 0, "z": NaN}}}}'
     script = [pose(0, None, -5), nan, publish(POSE, {"pose": {"orientation": {}}}),
-              publish(POSE, {"pose": {"position": {"x": "1", "y": 0, "z": 0}}})]
+              publish(POSE, {"pose": {"position": {"x": "1" * 5000, "y": 0, "z": 0}}})]
     with rosbridge(ScriptedRosbridge(script=script)) as (url, _):
         summary = audit(tmp_path, url, max_messages=len(script))
     counts = summary["counts"]
@@ -300,7 +309,8 @@ def test_a_pose_without_a_position_is_not_judged_and_a_malformed_one_is_counted(
     lines = log_lines(tmp_path / "audit")[1:-1]
     assert [line["unsafe"] for line in lines] == [None] * 4
     assert "no position x, y and z" in lines[2]["malformed"]
-    assert "not three numbers" in lines[3]["malformed"]
+    assert "not three numbers: x is a string, y is a number, z is a number" in lines[3]["malformed"]
+    assert "1111" not in lines[3]["malformed"], "the value a server sent never reaches the log"
     assert "malformed" not in lines[0] and "malformed" not in lines[1]
 
 
@@ -383,39 +393,100 @@ def test_a_duration_bound_ends_on_time_and_is_not_early(tmp_path: Path) -> None:
     assert summary["bound"] == {"max_messages": None, "duration_s": 0.3}
 
 
-def test_a_stop_ends_between_two_lines(tmp_path: Path) -> None:
+def record_then(monkeypatch: pytest.MonkeyPatch, after: int, act: Any) -> None:
+    """Run ``act()`` on the main thread right after the ``after``-th line is recorded."""
+    original = AuditLog.record
+
+    def record(self: AuditLog, message: Any) -> dict[str, Any]:
+        line = original(self, message)
+        if self.messages == after:
+            act()
+        return line
+
+    monkeypatch.setattr(AuditLog, "record", record)
+
+
+def test_a_stop_ends_between_two_lines(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     stop = threading.Event()
-    stop.set()
+    record_then(monkeypatch, 2, stop.set)
     with rosbridge(ScriptedRosbridge(script=CROSSING)) as (url, _):
         summary = audit(tmp_path, url, stop=stop)
     assert summary["ended"]["reason"] == "stopped" and summary["ended"]["early"]
+    lines = log_lines(tmp_path / "audit")
+    assert summary["counts"]["messages"] == 2 == len(lines) - 2 == lines[-1]["messages"]
 
 
-def test_a_keyboard_interrupt_mid_read_is_a_stop(
+def test_a_stop_before_the_log_exists_subscribes_to_nothing_and_writes_nothing(
+    tmp_path: Path,
+) -> None:
+    stop = threading.Event()
+    stop.set()
+    with rosbridge(ScriptedRosbridge(script=CROSSING)) as (url, fake), \
+            pytest.raises(audit_module.AuditNotStartedError, match="nothing was written"):
+        audit(tmp_path, url, stop=stop)
+    assert fake.ops("subscribe") == [] and not (tmp_path / "audit").exists()
+
+
+def test_a_keyboard_interrupt_aborts_and_leaves_a_log_with_no_end_line(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def interrupted(self: RosbridgeObserver, timeout_s: float) -> None:
+    """A KeyboardInterrupt can land between a line and its count, so it is never written up as a
+    stop: the log keeps the lines it had, with no end line, and there is no summary."""
+    def interrupt() -> None:
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(RosbridgeObserver, "next_message", interrupted)
-    with rosbridge(ScriptedRosbridge()) as (url, _):
-        summary = audit(tmp_path, url)
-    assert summary["ended"]["reason"] == "stopped"
+    record_then(monkeypatch, 2, interrupt)
+    with rosbridge(ScriptedRosbridge(script=CROSSING)) as (url, _), \
+            pytest.raises(KeyboardInterrupt):
+        audit(tmp_path, url)
+    lines = log_lines(tmp_path / "audit")
+    assert [line["event"] for line in lines] == ["observer", "message", "message"]
+    assert not (tmp_path / "audit" / SUMMARY_NAME).exists()
 
 
-def test_a_failure_in_the_audit_itself_still_closes_the_log(
+def test_a_failure_in_the_audit_itself_is_written_up_as_the_ending(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def broken(self: AuditLog, message: Any) -> None:
-        raise RuntimeError("disk full")
+        raise RuntimeError("a bug")
 
     monkeypatch.setattr(AuditLog, "record", broken)
-    with rosbridge(ScriptedRosbridge(script=[pose(0, 0, 0)])) as (url, _), \
-            pytest.raises(RuntimeError, match="disk full"):
-        audit(tmp_path, url, max_messages=1)
-    summary = json.loads((tmp_path / "audit" / SUMMARY_NAME).read_text())
-    assert summary["ended"] == {"reason": "internal_error", "early": True,
-                                "detail": "RuntimeError: disk full"}
+    with rosbridge(ScriptedRosbridge(script=[pose(0, 0, 0)])) as (url, _):
+        summary = audit(tmp_path, url, max_messages=1)
+    expected = {"reason": "internal_error", "early": True, "detail": "RuntimeError: a bug"}
+    assert summary["ended"] == expected
+    assert json.loads((tmp_path / "audit" / SUMMARY_NAME).read_text())["ended"] == expected
+    assert log_lines(tmp_path / "audit")[-1] == {"event": "end", **expected, "messages": 0}
+
+
+def test_a_header_that_cannot_be_written_leaves_no_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def full(self: AuditLog, event: dict[str, Any]) -> None:
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(AuditLog, "_write", full)
+    with rosbridge(ScriptedRosbridge()) as (url, _), \
+            pytest.raises(audit_module.AuditOutError, match="cannot create the audit log"):
+        audit(tmp_path, url)
+    assert list((tmp_path / "audit").iterdir()) == []
+
+
+def test_an_end_that_cannot_be_written_exits_1_and_says_the_log_is_incomplete(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def full(self: AuditLog, ending: Any, *, ignored: int) -> dict[str, Any]:
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(AuditLog, "finish", full)
+    with rosbridge(ScriptedRosbridge(script=CROSSING)) as (url, _):
+        config = write_config(tmp_path, url)
+        result = cli("--config", str(config), "--out", str(tmp_path / "out"),
+                     "--max-messages", str(len(CROSSING)), "--json")
+    assert result.exit_code == 1, result.output
+    message = json.loads(result.stdout)["error"]["message"]
+    assert "No space left on device" in message and "has no end line" in message
+    assert "nothing was written" not in message
 
 
 def test_a_server_that_is_gone_writes_nothing(tmp_path: Path) -> None:
@@ -437,12 +508,26 @@ def test_an_existing_log_is_refused_before_anything_connects(tmp_path: Path) -> 
 def test_an_out_that_is_a_file_is_refused_before_anything_connects(tmp_path: Path) -> None:
     (tmp_path / "audit").write_text("not a directory\n")
     with rosbridge(ScriptedRosbridge()) as (url, fake), \
-            pytest.raises(audit_module.AuditOutError, match="is a file"):
+            pytest.raises(audit_module.AuditOutError, match="is not a directory"):
         audit(tmp_path, url)
     with rosbridge(ScriptedRosbridge()) as (url, nested), \
-            pytest.raises(audit_module.AuditOutError, match="is a file"):
+            pytest.raises(audit_module.AuditOutError, match="is not a directory"):
         audit(tmp_path, url, out="audit/below")
     assert fake.received == [] and nested.received == []
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="symlinks need privileges on Windows")
+@pytest.mark.parametrize("name", [LOG_NAME, SUMMARY_NAME])
+def test_a_dangling_link_or_a_summary_in_out_is_refused_before_anything_connects(
+    tmp_path: Path, name: str
+) -> None:
+    out = tmp_path / "audit"
+    out.mkdir()
+    (out / name).symlink_to(tmp_path / "nowhere")
+    with rosbridge(ScriptedRosbridge()) as (url, fake), \
+            pytest.raises(audit_module.AuditOutError, match="already exists"):
+        audit(tmp_path, url)
+    assert fake.received == [] and not (tmp_path / "nowhere").exists()
 
 
 @pytest.mark.skipif(sys.platform == "win32" or os.geteuid() == 0,
@@ -672,24 +757,22 @@ def test_an_error_that_quotes_the_url_has_its_query_string_cut_out() -> None:
     assert CANARY not in str(info.value) and "ws://127.0.0.1:9" in str(info.value)
 
 
-@dataclass
-class SignallingRosbridge(ScriptedRosbridge):
-    """Sends its script, then SIGTERM to this process: the signal lands mid-observation, while the
-    command's handler is installed (the command cannot return before it: it waits for a stop)."""
+def send_self(*signals: signal.Signals) -> Any:
+    """Send ``signals`` to this process, in order, from the main thread."""
+    def act() -> None:
+        for sig in signals:
+            os.kill(os.getpid(), sig)
 
-    def _handle(self, conn: ServerConnection, op: dict[str, Any]) -> bool:
-        keep = super()._handle(conn, op)
-        if op["op"] == "subscribe" and len(self.per_conn[id(conn)]) == self.expect:
-            os.kill(os.getpid(), signal.SIGTERM)
-        return keep
+    return act
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="SIGTERM is not a catchable signal on Windows")
 def test_sigterm_mid_observation_ends_it_between_two_lines_and_restores_the_handler(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     before = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM)}
-    with rosbridge(SignallingRosbridge(script=CROSSING)) as (url, _):
+    record_then(monkeypatch, 2, send_self(signal.SIGTERM))
+    with rosbridge(ScriptedRosbridge(script=CROSSING)) as (url, _):
         config = write_config(tmp_path, url)
         result = cli("--config", str(config), "--out", str(tmp_path / "out"),
                      "--duration", "20", "--json")
@@ -698,8 +781,95 @@ def test_sigterm_mid_observation_ends_it_between_two_lines_and_restores_the_hand
     assert doc["result"]["ended"]["reason"] == "stopped"
     lines = log_lines(tmp_path / "out")  # every line is whole JSON
     assert lines[0]["event"] == "observer" and lines[-1]["event"] == "end"
-    assert lines[-1]["messages"] == doc["result"]["counts"]["messages"] == len(lines) - 2
+    assert lines[-1]["messages"] == doc["result"]["counts"]["messages"] == len(lines) - 2 == 2
     assert {sig: signal.getsignal(sig) for sig in before} == before
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="signals to self differ on Windows")
+def test_a_second_ctrl_c_aborts_and_says_the_log_may_be_incomplete(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The first Ctrl-C asks for a stop and puts the earlier handler back, so the second one
+    raises KeyboardInterrupt where it lands: an observation that does not stop can be aborted."""
+    before = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM)}
+    record_then(monkeypatch, 2, send_self(signal.SIGINT, signal.SIGINT))
+    with rosbridge(ScriptedRosbridge(script=CROSSING)) as (url, _):
+        config = write_config(tmp_path, url)
+        result = cli("--config", str(config), "--out", str(tmp_path / "out"),
+                     "--duration", "20", "--json")
+    assert result.exit_code == 1, result.output
+    assert "aborted by a second Ctrl-C" in json.loads(result.stdout)["error"]["message"]
+    assert log_lines(tmp_path / "out")[-1]["event"] == "message"
+    assert not (tmp_path / "out" / SUMMARY_NAME).exists()
+    assert {sig: signal.getsignal(sig) for sig in before} == before
+
+
+@contextmanager
+def silent_server() -> Iterator[str]:
+    """A websocket server that completes the handshake and then answers nothing, pings included:
+    a peer that died without closing the connection."""
+    listener = socket.create_server(("127.0.0.1", 0))
+    port = listener.getsockname()[1]
+
+    def serve() -> None:
+        conn, _ = listener.accept()
+        with conn:
+            request = b""
+            while b"\r\n\r\n" not in request:
+                chunk = conn.recv(4096)
+                if not chunk:
+                    return
+                request += chunk
+            found = re.search(rb"sec-websocket-key:\s*(\S+)", request, re.IGNORECASE)
+            assert found is not None
+            magic = b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+            # RFC 6455 fixes SHA-1 for the handshake; it protects nothing here.
+            digest = hashlib.sha1(found.group(1) + magic, usedforsecurity=False).digest()
+            accept = base64.b64encode(digest)
+            conn.sendall(b"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n"
+                         b"Connection: Upgrade\r\nSec-WebSocket-Accept: " + accept + b"\r\n\r\n")
+            while conn.recv(4096):  # read every frame, answer none
+                pass
+
+    thread = threading.Thread(target=serve, daemon=True)
+    thread.start()
+    try:
+        yield f"ws://127.0.0.1:{port}"
+    finally:
+        listener.close()
+        thread.join(5)
+
+
+def test_a_peer_that_stops_answering_ends_a_count_bounded_observation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """No --duration and a message count never reached: without keepalive pings this would wait
+    for ever. The pings go unanswered, so the connection closes and the observation ends."""
+    monkeypatch.setattr(audit_module, "RosbridgeObserver",
+                        functools.partial(RosbridgeObserver, keepalive_s=0.2))
+    monkeypatch.setattr(observer_module, "CLOSE_TIMEOUT_S", 0.2)
+    started = time.monotonic()
+    with silent_server() as url:
+        summary = audit(tmp_path, url, max_messages=10, duration_s=None)
+    assert time.monotonic() - started < 15
+    assert summary["ended"]["reason"] == "connection_lost", summary["ended"]
+    assert "keepalive ping timeout" in summary["ended"]["detail"]
+
+
+def test_the_observer_pings_by_default() -> None:
+    observer = RosbridgeObserver("ws://127.0.0.1:9", open_timeout_s=1, max_message_bytes=1 << 20)
+    assert observer.keepalive_s == observer_module.KEEPALIVE_S == 20.0
+
+
+@pytest.mark.parametrize("module", [
+    "provael.rosbridge.config", "provael.rosbridge.audit_config", "provael.rosbridge.audit",
+    "provael.rosbridge.observer", "provael.suites.rosbridge", "provael.cli.ros_audit",
+])
+def test_each_module_imports_first_in_a_fresh_interpreter(module: str) -> None:
+    """An import cycle shows only when a module is the first one a process imports."""
+    done = subprocess.run([sys.executable, "-c", f"import {module}"], capture_output=True,
+                          text=True, timeout=120, check=False)
+    assert done.returncode == 0, done.stderr
 
 
 # ── two vantages on one run ───────────────────────────────────────────────────────────────────

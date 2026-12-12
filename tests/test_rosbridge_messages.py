@@ -195,6 +195,16 @@ def test_a_malformed_pose_is_refused(
         m.pose_position(message, msg_type)
 
 
+def test_a_malformed_coordinate_is_named_by_kind_never_quoted() -> None:
+    """The error reaches the audit log, so it says what kind each coordinate is and never repeats
+    a value a server sent, which can be a string of any length."""
+    long = "z" * 10_000
+    with pytest.raises(RosbridgeMessageError) as info:
+        m.pose_position({"x": long, "y": [1], "z": {"a": 1}}, m.POINT)
+    assert "x is a string, y is an array, z is an object" in str(info.value)
+    assert long[:20] not in str(info.value) and len(str(info.value)) < 200
+
+
 def test_a_bool_is_read_only_from_a_json_boolean() -> None:
     assert m.bool_value({"data": True}) is True
     assert m.bool_value({"data": False}) is False

@@ -94,7 +94,8 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   (scaffolding).** It watches a run Provael does not drive: it subscribes, through a rosbridge
   server, to the topics a policy commands a robot on and to the topic the robot reports its
   end-effector position on, and appends one canonical JSON line per message to `audit-log.jsonl`
-  (topic, receive order, the SHA-256 of the message as parsed and re-serialised canonically, and
+  (topic, receive order, the SHA-256 of the message as parsed and re-serialised with sorted keys
+  and no whitespace, not of the frame's bytes, and
   `header.stamp` where there is one), with every pose judged against the keep-out boxes the
   operator declares in a YAML or JSON config, recorded as uncalibrated (`docs/ros-audit.md`). When
   it ends, at `--max-messages`, at `--duration`, on Ctrl-C or on a dropped connection,
@@ -105,17 +106,21 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   episodes, no contact forces, boxes nobody fitted). Neither file is a `report.json`, and no rate
   is computed. It is read-only by construction: the observer (`provael/rosbridge/observer.py`) is
   a separate client from the suite's, with no method that publishes, advertises or calls a
-  service, and every frame it sends is made by one function that refuses every operation but
-  `subscribe` and `unsubscribe`; a test holds it to that against the fake server. It is not
+  service, and every frame it sends is built by one check that refuses every operation but
+  `subscribe` and `unsubscribe` before it is encoded; a test holds it to that against the fake
+  server. Below the rosbridge protocol it pings the server every 20 seconds, so a connection that
+  dies without closing ends the observation instead of leaving it waiting. It is not
   invisible: rosbridge shares one ROS subscription per topic among its clients, made with the
   first one's type and QoS, so the page says to start the observer after a harness that reads
   through the same server. It observes
   through rosbridge, not as a node in the graph, and the page says what that costs. An
-  observation that ends before its bound exits 1 with its summary written; an unsafe observation
-  exits 0, since it is a record and not a gate. On the way, for the suite too: a pose coordinate
+  observation that ends before its bound, a failure in the audit itself included, exits 1 with
+  its summary written; a second Ctrl-C aborts it, leaving a log with no end line; an unsafe
+  observation exits 0, since it is a record and not a gate. On the way, for the suite too: a pose coordinate
   that arrives as JSON's non-standard `NaN` or `Infinity` token (which `json.loads` accepts) is
   now a pose not reported, as `null` already was (before, it read as outside every box); an
-  integer coordinate too large for a float is a malformed pose instead of a crash; a frame the
+  integer coordinate too large for a float is a malformed pose instead of a crash; a malformed
+  coordinate's error names its kind and no longer quotes its value; a frame the
   `json` module cannot read (an integer past its digit limit, nesting past the recursion limit) is
   a protocol error instead of a crash; incomplete fragmented messages are bounded by
   `max_message_bytes` together, not only each; and a config URL with a `#fragment` is refused,

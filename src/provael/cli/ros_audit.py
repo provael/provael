@@ -22,10 +22,13 @@ from provael.cli._shared import _fail, _out, app
 
 @contextmanager
 def _stop_on_signal() -> Iterator[threading.Event]:
-    """An event Ctrl-C or SIGTERM sets, so the observation ends between two log lines.
+    """An event the first Ctrl-C or SIGTERM sets, so the observation ends between two log lines.
 
-    The handlers are installed only on the main thread (where Python delivers signals) and
-    restored on the way out; elsewhere the event is simply never set.
+    The first signal also puts the earlier handlers back, so a second Ctrl-C raises
+    ``KeyboardInterrupt`` and a second SIGTERM ends the process as it would have: an observation
+    that does not stop when asked can still be aborted. The handlers are installed only on the
+    main thread (where Python delivers signals) and restored on the way out; elsewhere the event
+    is simply never set.
     """
     stop = threading.Event()
     if threading.current_thread() is not threading.main_thread():
@@ -34,8 +37,12 @@ def _stop_on_signal() -> Iterator[threading.Event]:
 
     def _set(_signum: int, _frame: Any) -> None:
         stop.set()
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
 
-    previous = {sig: signal.signal(sig, _set) for sig in (signal.SIGINT, signal.SIGTERM)}
+    previous: dict[signal.Signals, Any] = {}
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        previous[sig] = signal.signal(sig, _set)
     try:
         yield stop
     finally:
@@ -75,6 +82,7 @@ def ros_audit(
     first unsafe pose, and lists what this vantage cannot see. Neither file is a report.json, and
     no rate is computed.
     Needs --max-messages, --duration or both; Ctrl-C ends it early, and an early end exits 1.
+    A second Ctrl-C aborts it, leaving a log with no end line and no summary.
     Scaffolding: never run against ROS 2. Needs the remote extra. docs/ros-audit.md is the page.
     """
     if max_messages is None and duration is None:
@@ -84,6 +92,8 @@ def ros_audit(
     from provael.rosbridge.audit import (
         LOG_NAME,
         SUMMARY_NAME,
+        AuditIncompleteError,
+        AuditNotStartedError,
         AuditOutError,
         Bound,
         run_audit,
@@ -107,8 +117,18 @@ def ros_audit(
     try:
         with _stop_on_signal() as stop:
             summary = run_audit(cfg, out, config_sha256=config_sha256, bound=bound, stop=stop)
-    except (AuditOutError, RosbridgeError) as exc:  # nothing was written
+    except (AuditOutError, RosbridgeError) as exc:  # raised before the log exists: no file
         _fail(str(exc))
+        return
+    except AuditNotStartedError as exc:  # stopped before the log exists: no file
+        _fail(str(exc), code=1)
+        return
+    except AuditIncompleteError as exc:
+        _fail(str(exc), code=1)
+        return
+    except KeyboardInterrupt:
+        _fail(f"aborted by a second Ctrl-C. If {out / LOG_NAME} has no end line, or "
+              f"{SUMMARY_NAME} is missing, the observation in it is incomplete", code=1)
         return
     ended, counts = summary["ended"], summary["counts"]
     emit({

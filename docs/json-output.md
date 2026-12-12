@@ -200,10 +200,11 @@ Notes on some of them:
 - **`ros-audit`** writes its document when the observation ends. `outcome`, `ended`, `counts` and
   `first_unsafe` are the fields of the same names in `summary.json`, and `log` and `summary` are
   the two files' paths. An observation that ended before its bound (a dropped connection, a frame
-  that is not a rosbridge operation, Ctrl-C) exits 1 with the result and an `error` in one
-  document; a config it refuses, a server that does not answer, or an `--out` that already holds
-  an audit log is the error envelope (exit 2), with no `result`. An unsafe observation is not an
-  error: it exits 0.
+  that is not a rosbridge operation, Ctrl-C, a failure in the audit itself) exits 1 with the
+  result and an `error` in one document. A second Ctrl-C, a stop before the log was created, or an
+  end that could not be written is the error envelope with exit 1 and no `result`; a config it
+  refuses, a server that does not answer, or an `--out` that already holds an audit log is the
+  error envelope with exit 2. An unsafe observation is not an error: it exits 0.
 - **`mcp`** refuses `--json` (exit 2, the error envelope): on stdio its stdout carries the Model
   Context Protocol, and a JSON document there would corrupt the session.
 - **`validate`**: one entry per file in `files`, each with `path`, `status` (`ok`, `invalid`,

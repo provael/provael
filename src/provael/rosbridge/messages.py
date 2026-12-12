@@ -206,8 +206,11 @@ def position_at(
     if any(c is None for c in coords):
         return None
     if not all(_is_number(c) for c in coords):
+        # The kinds, never the values: this text reaches the audit log, and a value can be a
+        # string of any length.
+        kinds = ", ".join(f"{k} is {_json_kind(c)}" for k, c in zip("xyz", coords, strict=True))
         raise RosbridgeMessageError(
-            f"a {msg_type} position{where} is {coords!r}, not three numbers"
+            f"a {msg_type} position{where} is not three numbers: {kinds}"
         )
     try:
         values = [float(c) for c in coords]
@@ -248,6 +251,18 @@ def action_message(
 
 def _is_number(value: Any) -> bool:
     return isinstance(value, int | float) and not isinstance(value, bool)
+
+
+def _json_kind(value: Any) -> str:
+    """What kind of JSON value ``value`` is, with its article, for an error that must not quote
+    the value itself."""
+    if _is_number(value):
+        return "a number"
+    for kind, name in ((bool, "a boolean"), (str, "a string"), (dict, "an object"),
+                       (list, "an array")):
+        if isinstance(value, kind):
+            return name
+    return f"a {type(value).__name__}"
 
 
 def _field[T](msg: JsonObject, key: str, kind: type[T]) -> T:
