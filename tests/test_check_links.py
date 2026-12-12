@@ -1,9 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Sattyam Jain
 """Regression tests for case-exact Markdown link resolution against the Git index."""
 
+import importlib.util
 import subprocess
 from pathlib import Path
 
-from scripts.check_links import broken_links
+REPO = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location("check_links", REPO / "scripts" / "check_links.py")
+assert _spec and _spec.loader
+_check_links = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_check_links)
+broken_links = _check_links.broken_links
 
 
 def test_broken_links_uses_case_exact_tracked_paths(tmp_path: Path, monkeypatch) -> None:
