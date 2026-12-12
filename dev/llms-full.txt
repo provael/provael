@@ -3950,7 +3950,7 @@ side saw the other, and the previous version of this note wrongly said the two f
 entry-for-entry. The website keeps the ID it published under; the same correction is recorded
 below as **E-2026-09**, so that every correction has an entry in the maintained source. E-2026-14
 was held for the LinkedIn correction below, written on 27 September 2026; the next free ID is
-**E-2026-25**.
+**E-2026-26**.
 
 ---
 
@@ -5406,6 +5406,53 @@ entries describe, no optimised patch measured on a real policy, is real and unch
 symbolic markers") unless the paragraph cites this entry. `PRIOR_ART.md`, `docs/top10.md`, the
 Space card's comment and the handbook describe the overlay; the dated paragraphs of `PRIOR_ART.md`
 that keep the old wording are followed by a correction that cites this entry.
+
+## E-2026-25 — Seven provael.com passages said the Product Liability Directive applies to products placed on the market "after 9 December 2026"; a corrigendum of 7 May 2026 reads "after 8 December 2026"
+
+**Status:** corrected on provael.com on 12 December 2026 · no measured result, no `report.json` and
+no signed artifact changes · the date the clock shows for the Directive, 9 December 2026, is
+unchanged
+**Date raised:** 11 December 2026, from a re-read of the Directive's text and its corrigenda at the
+EU Publications Office
+**Window:** 26 July 2026 (website commit `fb1eea0`, #14) to 12 December 2026
+**Affects:** provael.com/compliance/eu-ai-act-article-15, /compliance/eu-machinery-regulation, the
+/compliance hub, /machinery-regulation, and /regulatory-clock with its JSON (the Product Liability
+Directive entry's status and verification notes), with their Markdown twins. Nothing in this
+repository quoted the article.
+
+### What was wrong
+
+Seven passages said the revised Product Liability Directive, (EU) 2024/2853, applies to products
+placed on the market (or put into service) "after 9 December 2026". The clock's verification note
+quoted Article 2(1) with that date, as read on 10 December 2026 in the Official Journal text of
+18 November 2024. That is the Directive's text as first published, and it had already been
+corrected: a corrigendum in the Official Journal of 7 May 2026 (OJ L, 2026/90364; CELEX
+`32024L2853R(01)`; ELI `http://data.europa.eu/eli/dir/2024/2853/corrigendum/2026-05-07/oj`)
+replaces it. On page 11, Article 2(1) now reads "This Directive shall apply to products placed on
+the market or put into service after 8 December 2026." Every passage was written after the
+corrigendum and quoted the superseded text.
+
+### What is correct
+
+| Field | Superseded value | Correct value |
+| --- | --- | --- |
+| Directive (EU) 2024/2853, Article 2(1): the products it applies to | placed on the market or put into service after 9 December 2026 | **placed on the market or put into service after 8 December 2026**, so a product placed on the market on 9 December 2026 is covered |
+
+The corrigendum changes nothing else. The transposition deadline, 9 December 2026, stands, and so
+does the date the clock gives the Directive.
+
+### What this does and does not affect
+
+No measured result, `report.json`, attestation or emitted compliance artifact quoted the article,
+so none changes. The superseded text left out one day: a product placed on the market on
+9 December 2026 itself. A reader who took the article's wording from those pages should take it
+from the corrected text.
+
+### What was changed to prevent recurrence
+
+The seven passages quote the corrected text and name the corrigendum. The verification note now
+cites the corrigendum beside the 2024 text it corrects, and the website build refuses "after
+9 December 2026" on any page, so the superseded wording cannot return.
 
 ## Reproduction register
 
