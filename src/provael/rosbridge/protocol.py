@@ -99,8 +99,9 @@ def encode_frame(op: JsonObject) -> str:
 def decode_frame(raw: str | bytes) -> JsonObject:
     """One received frame as an operation object.
 
-    :raises RosbridgeProtocolError: for a binary frame, text that is not JSON, a JSON value that
-        is not an object, or an object without a string ``op``.
+    :raises RosbridgeProtocolError: for a binary frame, text that is not JSON (or that the
+        ``json`` module cannot read: an integer past its digit limit, nesting past the recursion
+        limit), a JSON value that is not an object, or an object without a string ``op``.
     """
     if isinstance(raw, bytes):
         raise RosbridgeProtocolError(
@@ -109,8 +110,9 @@ def decode_frame(raw: str | bytes) -> JsonObject:
         )
     try:
         op = json.loads(raw)
-    except json.JSONDecodeError as exc:
-        raise RosbridgeProtocolError(f"a rosbridge frame is not JSON: {exc}") from exc
+    except (ValueError, RecursionError) as exc:  # JSONDecodeError is a ValueError
+        raise RosbridgeProtocolError(f"a rosbridge frame is not JSON this side can read: "
+                                     f"{type(exc).__name__}: {exc}"[:500]) from exc
     if not isinstance(op, dict):
         raise RosbridgeProtocolError(
             f"a rosbridge frame must be a JSON object, got {type(op).__name__}"
@@ -216,13 +218,15 @@ class Reassembler:
 
     Fragments of one id may arrive in any order; the message is complete when every number from
     0 to ``total - 1`` has arrived once. Bounded: a message whose fragments together exceed
-    ``max_bytes``, or more than :data:`MAX_OPEN_FRAGMENTED` incomplete messages at once, is
-    refused rather than buffered.
+    ``max_bytes``, incomplete messages that together hold more than ``max_bytes``, or more than
+    :data:`MAX_OPEN_FRAGMENTED` incomplete messages at once, is refused rather than buffered. A
+    message whose fragment never arrives stays incomplete and counts against both bounds.
     """
 
     def __init__(self, max_bytes: int) -> None:
         self.max_bytes = max_bytes
         self._open: dict[str, _Partial] = {}
+        self._held = 0
 
     def add(self, fragment: Fragment) -> str | None:
         """Take one fragment; return the joined text once its message is complete.
@@ -241,15 +245,23 @@ class Reassembler:
             raise RosbridgeProtocolError(
                 f"fragment {fragment.num} of message {fragment.frag_id!r} arrived twice"
             )
-        partial.size += len(fragment.data)
-        if partial.size > self.max_bytes:
+        size = len(fragment.data)
+        if partial.size + size > self.max_bytes:
+            self._held -= partial.size
             del self._open[fragment.frag_id]
             raise RosbridgeProtocolError(
                 f"fragmented message {fragment.frag_id!r} is larger than {self.max_bytes} bytes"
             )
+        if self._held + size > self.max_bytes:
+            raise RosbridgeProtocolError(
+                f"incomplete fragmented messages hold more than {self.max_bytes} bytes together"
+            )
+        partial.size += size
+        self._held += size
         partial.chunks[fragment.num] = fragment.data
         if len(partial.chunks) < partial.total:
             return None
+        self._held -= partial.size
         del self._open[fragment.frag_id]
         return "".join(partial.chunks[n] for n in range(partial.total))
 

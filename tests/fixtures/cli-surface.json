@@ -2745,6 +2745,67 @@
    "short_help": null
   },
   {
+   "help": "Observe a ROS 2 graph through rosbridge and log what was commanded and where the robot was.\n\nSubscribes, and only subscribes, to the command topics, the end-effector pose topic and any\nother topics the config names: it publishes nothing and calls no service, so it puts no input\ninto the run it watches. It is one more subscriber, and rosbridge shares each topic's ROS\nsubscription among its clients (the page says what that can do to a harness reading through\nthe same server). Every message is a line in audit-log.jsonl\n(topic, receive order, digest, header stamp), and every pose is judged against the operator's\nkeep-out boxes, which are recorded as uncalibrated. summary.json counts them, names the\nfirst unsafe pose, and lists what this vantage cannot see. Neither file is a report.json, and\nno rate is computed.\nNeeds --max-messages, --duration or both; Ctrl-C ends it early, and an early end exits 1.\nScaffolding: never run against ROS 2. Needs the remote extra. docs/ros-audit.md is the page.",
+   "name": "ros-audit",
+   "params": [
+    {
+     "help": "The audit config, YAML or JSON: the rosbridge url, the command topics, the end-effector pose topic and the keep-out boxes. docs/ros-audit.md has an example.",
+     "is_flag": false,
+     "name": "config",
+     "opts": [
+      "--config"
+     ],
+     "required": true,
+     "secondary_opts": []
+    },
+    {
+     "default": "runs/ros-audit",
+     "help": "Directory for audit-log.jsonl and summary.json. Refused if it already holds an audit log.",
+     "is_flag": false,
+     "name": "out",
+     "opts": [
+      "--out"
+     ],
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "Stop after this many messages on the configured topics.",
+     "is_flag": false,
+     "name": "max_messages",
+     "opts": [
+      "--max-messages"
+     ],
+     "range": "x>=1",
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "help": "Stop after this many seconds of observing. With --max-messages, whichever comes first.",
+     "is_flag": false,
+     "name": "duration",
+     "opts": [
+      "--duration"
+     ],
+     "range": "x>=0.1",
+     "required": false,
+     "secondary_opts": []
+    },
+    {
+     "default": false,
+     "help": "Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.",
+     "is_flag": true,
+     "name": "json",
+     "opts": [
+      "--json"
+     ],
+     "required": false,
+     "secondary_opts": []
+    }
+   ],
+   "short_help": null
+  },
+  {
    "help": "Measure a defense: pre/post ASR per family under the docs/defenses.md protocol.\n\nExits non-zero on `rejected-benign-cost` so it is usable as a CI gate \u2014 a defense that lowers\nASR by breaking the benign task must fail a pipeline, not be reported and ignored.",
    "name": "mitigation",
    "params": [

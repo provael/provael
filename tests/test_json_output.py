@@ -230,6 +230,9 @@ SWEEP: list[tuple[str, str, list[str]]] = [
     # Refused before any bind or connection: an attack the proxy cannot apply.
     ("vla-eval-proxy", "", ["vla-eval-proxy", "--upstream", "ws://127.0.0.1:9", "--attack",
                             "patch_spoof", "--out", "{root}/vla-eval-proxy"]),
+    # Refused before anything connects: the config file does not exist.
+    ("ros-audit", "", ["ros-audit", "--config", "{root}/no-such-audit.yaml", "--max-messages",
+                       "1", "--out", "{root}/ros-audit"]),
     ("mitigation", "", ["mitigation", "--defended", "{run}", "--baseline", "{base}",
                         "--out", "{root}/mitigation"]),
     ("doctor", "", ["doctor", "--offline"]),

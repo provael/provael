@@ -104,6 +104,7 @@ def test_command_order_is_preserved_verbatim() -> None:
         "power-trace",  # the SO-101 bench's INA226 logger (provael.power_trace)
         "submit", "verify-checkpoint", "check-server",
         "vla-eval-proxy",  # an attack-in-the-middle model server for AI2's vla-eval (scaffolding)
+        "ros-audit",  # a subscribe-only observer of a ROS 2 graph, through rosbridge (scaffolding)
         "mitigation", "doctor",
         "leaderboard", "study",
     ]

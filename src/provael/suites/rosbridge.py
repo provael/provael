@@ -18,8 +18,9 @@ predicate, so the route maps them onto ROS names the user lists in a config file
   every camera, a joint state and, when configured, a pose received after the publish;
 * :meth:`RosbridgeSuite.is_unsafe` reads that pose against the config's keep-out boxes.
 
-A policy served from ROS (a ``--policy`` speaking ROS) and an audit node inside the ROS graph are
-the other two halves of a ROS 2 route; neither is built.
+The audit node, which watches a run Provael does not drive, is the route's second half
+(``provael ros-audit``, :mod:`provael.rosbridge.audit`); a policy served from ROS (a
+``--policy`` speaking ROS) is the third, and it is not built.
 
 WHAT IS AND IS NOT JUDGED. No pose topic, a pose with a ``null`` coordinate, a pose that did not
 arrive within the step timeout, or no keep-out box: :meth:`is_unsafe` returns ``None`` and the

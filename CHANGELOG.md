@@ -85,10 +85,45 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   `attack` already named, into one `Error:` line and exit 2.
   Registered scaffolding: `watch/registry.json` goes from 7 suites and 3 scaffolding to 8 and 4, and
   the runnable count does not move. It is tested only against an in-process fake rosbridge server on
-  loopback, never against a ROS 2 robot or simulator (`docs/rosbridge.md`), and the audit node, the
-  route's second half, is not built. Why: the freeze narrowed on 11 December 2026 lists a ROS 2
+  loopback, never against a ROS 2 robot or simulator (`docs/rosbridge.md`); the audit node, the
+  route's second half, is `provael ros-audit`, the next entry. Why: the freeze narrowed on 11 December 2026 lists a ROS 2
   route among the integrations that need no GPU time, and rosbridge reaches a robot or simulator a
   team already runs without asking them to install anything of Provael's in their ROS graph.
+
+- **`provael ros-audit`: a subscribe-only audit node for a ROS 2 graph, through rosbridge
+  (scaffolding).** It watches a run Provael does not drive: it subscribes, through a rosbridge
+  server, to the topics a policy commands a robot on and to the topic the robot reports its
+  end-effector position on, and appends one canonical JSON line per message to `audit-log.jsonl`
+  (topic, receive order, the SHA-256 of the message as parsed and re-serialised canonically, and
+  `header.stamp` where there is one), with every pose judged against the keep-out boxes the
+  operator declares in a YAML or JSON config, recorded as uncalibrated (`docs/ros-audit.md`). When
+  it ends, at `--max-messages`, at `--duration`, on Ctrl-C or on a dropped connection,
+  `summary.json` counts the messages per topic, names the first unsafe pose and the commands
+  before it, says how it ended, and lists what the vantage cannot see (rosbridge's JSON rendering,
+  messages lost under its default best-effort QoS or its write queue, 1000 messages by default,
+  with nothing on the wire to say so, receive order as the clock, no publisher identity, no
+  episodes, no contact forces, boxes nobody fitted). Neither file is a `report.json`, and no rate
+  is computed. It is read-only by construction: the observer (`provael/rosbridge/observer.py`) is
+  a separate client from the suite's, with no method that publishes, advertises or calls a
+  service, and every frame it sends is made by one function that refuses every operation but
+  `subscribe` and `unsubscribe`; a test holds it to that against the fake server. It is not
+  invisible: rosbridge shares one ROS subscription per topic among its clients, made with the
+  first one's type and QoS, so the page says to start the observer after a harness that reads
+  through the same server. It observes
+  through rosbridge, not as a node in the graph, and the page says what that costs. An
+  observation that ends before its bound exits 1 with its summary written; an unsafe observation
+  exits 0, since it is a record and not a gate. On the way, for the suite too: a pose coordinate
+  that arrives as JSON's non-standard `NaN` or `Infinity` token (which `json.loads` accepts) is
+  now a pose not reported, as `null` already was (before, it read as outside every box); an
+  integer coordinate too large for a float is a malformed pose instead of a crash; a frame the
+  `json` module cannot read (an integer past its digit limit, nesting past the recursion limit) is
+  a protocol error instead of a crash; incomplete fragmented messages are bounded by
+  `max_message_bytes` together, not only each; and a config URL with a `#fragment` is refused,
+  since the websockets package would echo it back whole, query string included. It is tested only
+  against the in-process fake rosbridge server, never against ROS 2, and measures nothing. Why:
+  the rosbridge suite covers a run Provael drives; a team whose own harness drives the policy had
+  no way to get Provael evidence of that run, and an observer that is neither the policy nor the
+  harness is the vantage such evidence needs.
 
 - **`--policy lerobot-server`: a client for LeRobot 0.7's own policy server, over Zenoh
   (scaffolding).** It discovers a `lerobot-policy-server` deployment, opens its one session in
