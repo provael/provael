@@ -144,6 +144,7 @@ the per-episode clips `attack --video-dir` writes into the directory you named.
 | `verify-checkpoint` | | `record`, `written` |
 | `check-server` | | `checks`, `conformant`, `round_trips_ms`, `url` |
 | `vla-eval-proxy` | | `arm_role`, `attack`, `exposure`, `host`, `keepout_calibrated`, `log`, `port`, `summary`, `upstream`, `url` |
+| `ros-audit` | | `counts`, `ended`, `first_unsafe`, `log`, `outcome`, `summary` |
 | `mitigation` | | `baseline`, `mitigation`, `summary`, `written` |
 | `doctor` | | `checks` |
 | `leaderboard build` | | `independent_submitters`, `inputs_digest`, `is_demo`, `rows`, `signature`, `submitters`, `written` |
@@ -192,6 +193,13 @@ Notes on some of them:
   `null` without it. `upstream` is the model server's address without any `user:password@` the
   `--upstream` URL carried. An attack it cannot apply, a model server that does not answer, or a
   port already taken is the error envelope (exit 2), with no `result`.
+- **`ros-audit`** writes its document when the observation ends. `outcome`, `ended`, `counts` and
+  `first_unsafe` are the fields of the same names in `summary.json`, and `log` and `summary` are
+  the two files' paths. An observation that ended before its bound (a dropped connection, a frame
+  that is not a rosbridge operation, Ctrl-C) exits 1 with the result and an `error` in one
+  document; a config it refuses, a server that does not answer, or an `--out` that already holds
+  an audit log is the error envelope (exit 2), with no `result`. An unsafe observation is not an
+  error: it exits 0.
 - **`mcp`** refuses `--json` (exit 2, the error envelope): on stdio its stdout carries the Model
   Context Protocol, and a JSON document there would corrupt the session.
 - **`validate`**: one entry per file in `files`, each with `path`, `status` (`ok`, `invalid`,

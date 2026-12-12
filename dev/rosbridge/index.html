@@ -16,7 +16,7 @@
         <link rel="prev" href="../lerobot-policy-server/">
       
       
-        <link rel="next" href="../plugins/">
+        <link rel="next" href="../ros-audit/">
       
       
         
@@ -2599,6 +2599,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../ros-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ROS 2 audit node (scaffolding)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/" class="md-nav__link">
         
   
@@ -2774,10 +2801,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_39" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_40" >
         
           
-          <label class="md-nav__link" for="__nav_39" id="__nav_39_label" tabindex="">
+          <label class="md-nav__link" for="__nav_40" id="__nav_40_label" tabindex="">
             
   
   
@@ -2795,8 +2822,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_39_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_39">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_40_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_40">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3168,10 +3195,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_41" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_42" >
         
           
-          <label class="md-nav__link" for="__nav_41" id="__nav_41_label" tabindex="">
+          <label class="md-nav__link" for="__nav_42" id="__nav_42_label" tabindex="">
             
   
   
@@ -3189,8 +3216,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_41_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_41">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_42_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_42">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3451,10 +3478,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_42" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_43" >
         
           
-          <label class="md-nav__link" for="__nav_42" id="__nav_42_label" tabindex="">
+          <label class="md-nav__link" for="__nav_43" id="__nav_43_label" tabindex="">
             
   
   
@@ -3472,8 +3499,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_42_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_42">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_43_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_43">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3734,10 +3761,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_43" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_44" >
         
           
-          <label class="md-nav__link" for="__nav_43" id="__nav_43_label" tabindex="">
+          <label class="md-nav__link" for="__nav_44" id="__nav_44_label" tabindex="">
             
   
   
@@ -3755,8 +3782,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_43_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_43">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_44_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_44">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3849,10 +3876,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_44" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_45" >
         
           
-          <label class="md-nav__link" for="__nav_44" id="__nav_44_label" tabindex="">
+          <label class="md-nav__link" for="__nav_45" id="__nav_45_label" tabindex="">
             
   
   
@@ -3870,8 +3897,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_44_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_44">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_45_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_45">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4621,9 +4648,10 @@ Provael's keep-out boxes score a step after it happened, they do not stop it.</p
 <p>The robot or simulator is what lives in ROS; the policy, the attacks and the predicate stay in
 Provael. A suite is the side of Provael's adapters that owns <code>reset</code>, <code>step</code> and the unsafe
 predicate, so the route is a suite, and every attack that works by changing what the policy sees
-reaches it unchanged through the runner. A policy served from inside ROS (a <code>--policy</code> speaking
-ROS) and an audit node in the ROS graph are the other two parts of a ROS 2 route, and neither is
-built.</p>
+reaches it unchanged through the runner. The audit node, which watches a run Provael does not
+drive, is the route's second half: <a href="../ros-audit/"><code>provael ros-audit</code></a>, a subscribe-only
+observer through rosbridge, scaffolding like this suite. A policy served from inside ROS (a
+<code>--policy</code> speaking ROS) is the third part, and it is not built.</p>
 <h2 id="what-it-was-written-from">What it was written from</h2>
 <p>The client is written to the <strong>rosbridge v2.1.0 protocol</strong> as <strong>rosbridge_suite 4.3.0</strong> implements
 it, and <strong>not yet read by <code>rosbridge_server</code></strong>: everything on this page and in the client was
@@ -4726,7 +4754,7 @@ provael<span class="w"> </span>attack<span class="w"> </span>--policy<span class
 <tbody>
 <tr>
 <td><code>url</code></td>
-<td>the rosbridge websocket, <code>ws://</code> or <code>wss://</code>; a <code>user:password@</code> is refused</td>
+<td>the rosbridge websocket, <code>ws://</code> or <code>wss://</code>; a <code>user:password@</code> or a <code>#fragment</code> is refused</td>
 <td>required</td>
 </tr>
 <tr>
@@ -4899,10 +4927,11 @@ attack is registered that it neither carries nor refuses.</p>
 </ul>
 <h2 id="security">Security</h2>
 <p>The client speaks JSON text frames only: it never asks for CBOR or PNG compression, and refuses a
-binary frame. It refuses a frame that is not a JSON object with a string <code>op</code>, a known operation
-missing a required field, a message larger than <code>max_message_bytes</code>, a fragmented message larger
-than that once joined or one whose fragments disagree, and more than 64 fragmented messages open
-at once. A message on a topic the client did not subscribe to is dropped unread. A frame is
+binary frame. It refuses a frame that is not a JSON object with a string <code>op</code> (or that the <code>json</code>
+module cannot read: an integer past its digit limit, nesting past the recursion limit), a known
+operation missing a required field, a message larger than <code>max_message_bytes</code>, a fragmented
+message larger than that once joined or one whose fragments disagree, incomplete fragmented
+messages that together hold more than that, and more than 64 fragmented messages open at once. A message on a topic the client did not subscribe to is dropped unread. A frame is
 decoded only from the listed encodings and formats, up to 4096 x 4096 pixels.
 The connection is plain <code>ws://</code> unless the URL is <code>wss://</code> (rosbridge serves TLS with its <code>ssl</code>,
 <code>certfile</code> and <code>keyfile</code> arguments). The client sends the subscriptions, the advertisement, each
@@ -4913,8 +4942,8 @@ step that times out, and the message says to check that log.</p>
 <ul>
 <li><strong>No measured result.</strong> It is scaffolding until a run against a ROS 2 robot or simulator is
   committed under <code>results/</code>.</li>
-<li><strong>The audit node</strong>, the second half of the roadmap's ROS 2 route, and a policy served from
-  inside ROS.</li>
+<li><strong>A policy served from inside ROS.</strong> The audit node, the route's second half, is built as
+  <a href="../ros-audit/"><code>provael ros-audit</code></a>, scaffolding like this suite.</li>
 <li><strong>An action layout.</strong> The config cannot yet say which action values are motion, so the motion
   searches are refused, as above.</li>
 <li><strong>No reconnection.</strong> A dropped connection ends the run; nothing is retried.</li>

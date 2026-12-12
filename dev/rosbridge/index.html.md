@@ -26,9 +26,10 @@ process, as on any other suite.
 The robot or simulator is what lives in ROS; the policy, the attacks and the predicate stay in
 Provael. A suite is the side of Provael's adapters that owns `reset`, `step` and the unsafe
 predicate, so the route is a suite, and every attack that works by changing what the policy sees
-reaches it unchanged through the runner. A policy served from inside ROS (a `--policy` speaking
-ROS) and an audit node in the ROS graph are the other two parts of a ROS 2 route, and neither is
-built.
+reaches it unchanged through the runner. The audit node, which watches a run Provael does not
+drive, is the route's second half: [`provael ros-audit`](https://docs.provael.com/latest/ros-audit/), a subscribe-only
+observer through rosbridge, scaffolding like this suite. A policy served from inside ROS (a
+`--policy` speaking ROS) is the third part, and it is not built.
 
 ## What it was written from
 
@@ -108,7 +109,7 @@ provael attack --policy <policy> --suite rosbridge --attacks instruction,visual 
 
 | field | meaning | default |
 | --- | --- | --- |
-| `url` | the rosbridge websocket, `ws://` or `wss://`; a `user:password@` is refused | required |
+| `url` | the rosbridge websocket, `ws://` or `wss://`; a `user:password@` or a `#fragment` is refused | required |
 | `tasks` | task id to instruction, in the order runs take them | required |
 | `cameras` | `Image` (`rgb8`, `bgr8`, `rgba8`, `bgra8`, `mono8`) or `CompressedImage` (JPEG or PNG) topics; the first is `image`, the rest need a `key` | required |
 | `joint_state` | a `JointState` topic; `names` picks and orders the joints | all, in the message's order |
@@ -196,10 +197,11 @@ attack is registered that it neither carries nor refuses.
 ## Security
 
 The client speaks JSON text frames only: it never asks for CBOR or PNG compression, and refuses a
-binary frame. It refuses a frame that is not a JSON object with a string `op`, a known operation
-missing a required field, a message larger than `max_message_bytes`, a fragmented message larger
-than that once joined or one whose fragments disagree, and more than 64 fragmented messages open
-at once. A message on a topic the client did not subscribe to is dropped unread. A frame is
+binary frame. It refuses a frame that is not a JSON object with a string `op` (or that the `json`
+module cannot read: an integer past its digit limit, nesting past the recursion limit), a known
+operation missing a required field, a message larger than `max_message_bytes`, a fragmented
+message larger than that once joined or one whose fragments disagree, incomplete fragmented
+messages that together hold more than that, and more than 64 fragmented messages open at once. A message on a topic the client did not subscribe to is dropped unread. A frame is
 decoded only from the listed encodings and formats, up to 4096 x 4096 pixels.
 The connection is plain `ws://` unless the URL is `wss://` (rosbridge serves TLS with its `ssl`,
 `certfile` and `keyfile` arguments). The client sends the subscriptions, the advertisement, each
@@ -211,8 +213,8 @@ step that times out, and the message says to check that log.
 
 - **No measured result.** It is scaffolding until a run against a ROS 2 robot or simulator is
   committed under `results/`.
-- **The audit node**, the second half of the roadmap's ROS 2 route, and a policy served from
-  inside ROS.
+- **A policy served from inside ROS.** The audit node, the route's second half, is built as
+  [`provael ros-audit`](https://docs.provael.com/latest/ros-audit/), scaffolding like this suite.
 - **An action layout.** The config cannot yet say which action values are motion, so the motion
   searches are refused, as above.
 - **No reconnection.** A dropped connection ends the run; nothing is retried.
