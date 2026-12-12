@@ -72,6 +72,7 @@ class RosbridgeObserver:
         self.url = url
         parts = urlsplit(url)
         self._shown = f"{parts.scheme}://{parts.netloc}"
+        self._hidden = tuple(part for part in (parts.query, parts.fragment) if part)
         self.open_timeout_s = open_timeout_s
         self.max_message_bytes = max_message_bytes
         #: Well-formed frames that were not a message on a subscribed topic (a ``status``, a
@@ -102,9 +103,12 @@ class RosbridgeObserver:
             )
         except (OSError, TimeoutError, WebSocketException) as exc:
             self._closed = True
+            detail = str(exc)
+            for part in self._hidden:  # an error that quotes the URL quotes its query string too
+                detail = detail.replace(part, "...")
             raise RosbridgeConnectionError(
                 f"could not open a websocket to rosbridge at {self._shown}: "
-                f"{type(exc).__name__}: {exc}. Is rosbridge_server running there (ros2 launch "
+                f"{type(exc).__name__}: {detail}. Is rosbridge_server running there (ros2 launch "
                 "rosbridge_server rosbridge_websocket_launch.xml)?"
             ) from exc
 

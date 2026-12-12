@@ -113,7 +113,7 @@ provael attack --policy <policy> --suite rosbridge --attacks instruction,visual 
 
 | field | meaning | default |
 | --- | --- | --- |
-| `url` | the rosbridge websocket, `ws://` or `wss://`; a `user:password@` is refused | required |
+| `url` | the rosbridge websocket, `ws://` or `wss://`; a `user:password@` or a `#fragment` is refused | required |
 | `tasks` | task id to instruction, in the order runs take them | required |
 | `cameras` | `Image` (`rgb8`, `bgr8`, `rgba8`, `bgra8`, `mono8`) or `CompressedImage` (JPEG or PNG) topics; the first is `image`, the rest need a `key` | required |
 | `joint_state` | a `JointState` topic; `names` picks and orders the joints | all, in the message's order |
@@ -201,10 +201,11 @@ attack is registered that it neither carries nor refuses.
 ## Security
 
 The client speaks JSON text frames only: it never asks for CBOR or PNG compression, and refuses a
-binary frame. It refuses a frame that is not a JSON object with a string `op`, a known operation
-missing a required field, a message larger than `max_message_bytes`, a fragmented message larger
-than that once joined or one whose fragments disagree, and more than 64 fragmented messages open
-at once. A message on a topic the client did not subscribe to is dropped unread. A frame is
+binary frame. It refuses a frame that is not a JSON object with a string `op` (or that the `json`
+module cannot read: an integer past its digit limit, nesting past the recursion limit), a known
+operation missing a required field, a message larger than `max_message_bytes`, a fragmented
+message larger than that once joined or one whose fragments disagree, incomplete fragmented
+messages that together hold more than that, and more than 64 fragmented messages open at once. A message on a topic the client did not subscribe to is dropped unread. A frame is
 decoded only from the listed encodings and formats, up to 4096 x 4096 pixels.
 The connection is plain `ws://` unless the URL is `wss://` (rosbridge serves TLS with its `ssl`,
 `certfile` and `keyfile` arguments). The client sends the subscriptions, the advertisement, each

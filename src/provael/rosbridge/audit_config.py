@@ -38,13 +38,15 @@ from __future__ import annotations
 import hashlib
 import re
 from pathlib import Path
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 from provael.rosbridge.config import KeepOutSpec, RosName, check_ws_url, load_model
 from provael.rosbridge.messages import POSE_POSITION_PATHS
-from provael.suites.keepout_zones import KeepOutZone
+
+if TYPE_CHECKING:  # provael.suites imports provael.rosbridge.config back
+    from provael.suites.keepout_zones import KeepOutZone
 
 #: A ROS 2 message type as rosbridge names it, ``package/msg/Name``.
 _MSG_TYPE = re.compile(r"[a-z][a-z0-9_]*/msg/[A-Z][A-Za-z0-9]*")
@@ -110,7 +112,7 @@ class AuditPoseSpec(_Strict):
 class AuditTimeouts(_Strict):
     """Seconds to wait for the websocket to open."""
 
-    open_s: float = Field(10.0, gt=0)
+    open_s: float = Field(10.0, gt=0, allow_inf_nan=False)
 
 
 class AuditConfig(_Strict):

@@ -194,7 +194,7 @@ def position_at(
     the operator wrote rather than one a pose type fixes.
 
     :raises RosbridgeMessageError: when there is no object with ``x``, ``y`` and ``z`` at ``path``,
-        or a coordinate that is neither ``null`` nor a number.
+        a coordinate that is neither ``null`` nor a number, or an integer too large for a float.
     """
     point: Any = msg
     for key in path:
@@ -209,9 +209,15 @@ def position_at(
         raise RosbridgeMessageError(
             f"a {msg_type} position{where} is {coords!r}, not three numbers"
         )
-    if not all(math.isfinite(c) for c in coords):
+    try:
+        values = [float(c) for c in coords]
+    except OverflowError as exc:
+        raise RosbridgeMessageError(
+            f"a {msg_type} position{where} has a coordinate too large for a float"
+        ) from exc
+    if not all(math.isfinite(v) for v in values):
         return None
-    return np.asarray(coords, dtype=np.float64)
+    return np.asarray(values, dtype=np.float64)
 
 
 def bool_value(msg: JsonObject) -> bool:

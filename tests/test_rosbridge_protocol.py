@@ -170,6 +170,24 @@ def test_an_inconsistent_or_oversized_fragment_is_refused(
             joined.add(fragment)
 
 
+def test_incomplete_messages_are_bounded_together_and_a_finished_one_frees_its_bytes() -> None:
+    joined = Reassembler(10)
+    assert joined.add(Fragment("a", "x" * 6, 0, 2)) is None
+    with pytest.raises(RosbridgeProtocolError, match="together"):
+        joined.add(Fragment("b", "y" * 6, 0, 2))
+    again = Reassembler(10)
+    assert again.add(Fragment("a", "x" * 4, 0, 2)) is None
+    assert again.add(Fragment("a", "x" * 4, 1, 2)) == "x" * 8
+    assert again.add(Fragment("b", "y" * 6, 0, 2)) is None, "a joined message holds nothing"
+
+
+@pytest.mark.parametrize("raw", ['{"op": ' + "1" * 5000 + "}", "[" * 100_000 + "]" * 100_000],
+                         ids=["long-integer", "deep-nesting"])
+def test_json_the_parser_cannot_read_is_a_protocol_error(raw: str) -> None:
+    with pytest.raises(RosbridgeProtocolError, match="not JSON this side can read"):
+        decode_frame(raw)
+
+
 def test_too_many_open_fragmented_messages_are_refused() -> None:
     joined = Reassembler(1 << 20)
     for n in range(MAX_OPEN_FRAGMENTED):

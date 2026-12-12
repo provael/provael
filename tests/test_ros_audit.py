@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import ast
 import json
+import os
+import signal
 import sys
 import threading
 import time
@@ -358,8 +360,11 @@ def test_a_dropped_connection_ends_early_and_the_summary_says_so(tmp_path: Path)
     assert port not in json.dumps(summary["ended"]), "the address stays out of the record"
 
 
-@pytest.mark.parametrize("frame", ["not json", b"binary", json.dumps({"no": "op"}),
-                                   json.dumps({"op": "fragment", "id": "x"})])
+@pytest.mark.parametrize("frame", [
+    "not json", b"binary", json.dumps({"no": "op"}), json.dumps({"op": "fragment", "id": "x"}),
+    '{"op": "publish", "topic": "/ee_pose", "msg": {"data": ' + "9" * 5000 + "}}",
+    '{"op": "publish", "topic": "/ee_pose", "msg": ' + "[" * 100_000 + "]" * 100_000 + "}",
+], ids=["not-json", "binary", "no-op", "bad-fragment", "long-integer", "deep-nesting"])
 def test_a_frame_that_is_not_a_rosbridge_operation_ends_early(
     tmp_path: Path, frame: str | bytes
 ) -> None:
@@ -422,10 +427,37 @@ def test_a_server_that_is_gone_writes_nothing(tmp_path: Path) -> None:
 def test_an_existing_log_is_refused_before_anything_connects(tmp_path: Path) -> None:
     (tmp_path / "audit").mkdir()
     (tmp_path / "audit" / LOG_NAME).write_text("earlier\n")
-    with rosbridge(ScriptedRosbridge()) as (url, fake), pytest.raises(FileExistsError):
+    with rosbridge(ScriptedRosbridge()) as (url, fake), \
+            pytest.raises(audit_module.AuditOutError, match="already exists"):
         audit(tmp_path, url)
     assert fake.received == []
     assert (tmp_path / "audit" / LOG_NAME).read_text() == "earlier\n"
+
+
+def test_an_out_that_is_a_file_is_refused_before_anything_connects(tmp_path: Path) -> None:
+    (tmp_path / "audit").write_text("not a directory\n")
+    with rosbridge(ScriptedRosbridge()) as (url, fake), \
+            pytest.raises(audit_module.AuditOutError, match="is a file"):
+        audit(tmp_path, url)
+    with rosbridge(ScriptedRosbridge()) as (url, nested), \
+            pytest.raises(audit_module.AuditOutError, match="is a file"):
+        audit(tmp_path, url, out="audit/below")
+    assert fake.received == [] and nested.received == []
+
+
+@pytest.mark.skipif(sys.platform == "win32" or os.geteuid() == 0,
+                    reason="directory permissions do not bind root, and differ on Windows")
+def test_an_out_it_cannot_write_is_refused_before_anything_connects(tmp_path: Path) -> None:
+    locked = tmp_path / "locked"
+    locked.mkdir()
+    locked.chmod(0o500)
+    try:
+        with rosbridge(ScriptedRosbridge()) as (url, fake), \
+                pytest.raises(audit_module.AuditOutError, match="not writable"):
+            audit(tmp_path, url, out="locked/audit")
+    finally:
+        locked.chmod(0o700)
+    assert fake.received == [] and not (locked / "audit").exists()
 
 
 def test_a_missing_websockets_package_names_this_command(
@@ -464,8 +496,8 @@ def test_the_summary_names_its_vantage_its_gaps_and_no_rate(tmp_path: Path) -> N
     gaps = summary["gaps"]
     assert gaps[:len(FIXED_GAPS)] == list(FIXED_GAPS)
     joined = " ".join(gaps)
-    for phrase in ("not as a node in the ROS graph", "best-effort with a depth of 10",
-                   "write queue (1000 messages)", "no sequence number", "receive order",
+    for phrase in ("not as a node in the ROS graph", "with a depth of 10, best-effort",
+                   "write queue (1000 messages by default", "no sequence number", "receive order",
                    "names no publisher", "first client's QoS", "No contact force or torque", "no task success is read",
                    "linked only by receive order", "not a calibration"):
         assert phrase in joined, phrase
@@ -488,6 +520,8 @@ def test_the_log_header_and_summary_agree(tmp_path: Path) -> None:
 @pytest.mark.parametrize(("change", "match"), [
     ({"url": "http://127.0.0.1:9090"}, "ws:// or wss://"),
     ({"url": "ws://user:secret@127.0.0.1:9090"}, "user:password@"),
+    ({"url": "ws://127.0.0.1:9090/?token=x#frag"}, "#fragment"),
+    ({"timeouts": {"open_s": float("inf")}}, "timeouts.open_s"),
     ({"commands": []}, "commands"),
     ({"keep_out": []}, "keep_out"),
     ({"commands": [{"topic": "relative", "type": MULTI_ARRAY}]}, "commands.0.topic"),
@@ -534,6 +568,16 @@ def test_the_command_needs_a_bound(tmp_path: Path) -> None:
     assert not (tmp_path / "out").exists()
 
 
+@pytest.mark.parametrize("duration", ["inf", "Infinity"])
+def test_the_command_refuses_a_duration_that_never_ends(tmp_path: Path, duration: str) -> None:
+    """``--duration inf`` passes Click's range check, and would have failed only when the first
+    log line, which records the bound, refused a non-finite number."""
+    config = write_config(tmp_path, "ws://127.0.0.1:9090")
+    result = cli("--config", str(config), "--out", str(tmp_path / "out"), "--duration", duration)
+    assert result.exit_code == 2 and "finite number of seconds" in result.output
+    assert not (tmp_path / "out").exists()
+
+
 def test_the_command_refuses_a_bad_config_and_a_server_that_is_gone(tmp_path: Path) -> None:
     result = cli("--config", str(tmp_path / "none.yaml"), "--max-messages", "1")
     assert result.exit_code == 2 and "cannot read the ros-audit config" in result.output
@@ -569,6 +613,93 @@ def test_the_command_exits_1_with_its_result_when_the_observation_ends_early(
     assert doc["result"]["ended"]["reason"] == "connection_lost"
     assert doc["error"]["code"] == 1 and "ended before its bound" in doc["error"]["message"]
     assert (tmp_path / "out" / SUMMARY_NAME).is_file()
+
+
+def test_the_page_names_every_option_and_every_way_an_observation_ends() -> None:
+    import typer
+
+    page = (SRC.parents[1] / "docs" / "ros-audit.md").read_text(encoding="utf-8")
+    command = typer.main.get_group(app).commands["ros-audit"]
+    options = [opt for param in command.params for opt in param.opts if opt.startswith("--")]
+    assert "--max-messages" in options and "--json" in options
+    missing = [opt for opt in options if f"`{opt}`" not in page]
+    missing += [reason for reason in audit_module.REASONS if f"`{reason}`" not in page]
+    assert missing == [], f"docs/ros-audit.md does not name {missing}"
+
+
+def test_a_coordinate_too_large_for_a_float_is_malformed_not_a_crash(tmp_path: Path) -> None:
+    huge = publish(POSE, {"header": {"frame_id": "base"},
+                          "pose": {"position": {"x": 10**400, "y": 0, "z": 0}}})
+    with rosbridge(ScriptedRosbridge(script=[huge, pose(0, 0, 0)])) as (url, _):
+        summary = audit(tmp_path, url, max_messages=2)
+    assert summary["ended"]["reason"] == "max_messages"
+    assert summary["counts"]["poses_malformed"] == 1 and summary["counts"]["poses_judged"] == 1
+    assert "too large for a float" in log_lines(tmp_path / "audit")[1]["malformed"]
+
+
+def test_one_frame_over_the_size_bound_closes_the_socket(tmp_path: Path) -> None:
+    big = publish(ACTION, {"layout": {"dim": [], "data_offset": 0}, "data": [0.5] * 1000})
+    with rosbridge(ScriptedRosbridge(script=[pose(0, 0, 0), big])) as (url, _):
+        summary = audit(tmp_path, url, max_messages=10, max_message_bytes=2048)
+    assert summary["ended"]["reason"] == "connection_lost", summary["ended"]
+    assert "1009" in summary["ended"]["detail"] and summary["counts"]["messages"] == 1
+
+
+CANARY = "canary-7f3a"
+
+
+def test_a_query_token_in_the_url_reaches_no_file_and_no_output(tmp_path: Path) -> None:
+    with rosbridge(ScriptedRosbridge(script=CROSSING)) as (url, _):
+        config = write_config(tmp_path, f"{url}/?token={CANARY}")
+        result = cli("--config", str(config), "--out", str(tmp_path / "out"),
+                     "--max-messages", str(len(CROSSING)), "--json")
+    assert result.exit_code == 0, result.output
+    assert CANARY not in result.output
+    assert all(CANARY not in path.read_text() for path in (tmp_path / "out").iterdir())
+    gone = write_config(tmp_path, f"ws://127.0.0.1:{free_port()}/?token={CANARY}", "gone.yaml")
+    result = cli("--config", str(gone), "--out", str(tmp_path / "out2"), "--max-messages", "1")
+    assert result.exit_code == 2 and "Is rosbridge_server running" in " ".join(result.output.split())
+    assert CANARY not in result.output
+
+
+def test_an_error_that_quotes_the_url_has_its_query_string_cut_out() -> None:
+    """websockets' own error for a URL it cannot parse quotes the URL whole; a config cannot carry
+    a #fragment any more, so this reaches the observer directly."""
+    observer = RosbridgeObserver(f"ws://127.0.0.1:9/?token={CANARY}#x", open_timeout_s=1,
+                                 max_message_bytes=1 << 20)
+    with pytest.raises(RosbridgeConnectionError) as info:
+        observer.open()
+    assert CANARY not in str(info.value) and "ws://127.0.0.1:9" in str(info.value)
+
+
+@dataclass
+class SignallingRosbridge(ScriptedRosbridge):
+    """Sends its script, then SIGTERM to this process: the signal lands mid-observation, while the
+    command's handler is installed (the command cannot return before it: it waits for a stop)."""
+
+    def _handle(self, conn: ServerConnection, op: dict[str, Any]) -> bool:
+        keep = super()._handle(conn, op)
+        if op["op"] == "subscribe" and len(self.per_conn[id(conn)]) == self.expect:
+            os.kill(os.getpid(), signal.SIGTERM)
+        return keep
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="SIGTERM is not a catchable signal on Windows")
+def test_sigterm_mid_observation_ends_it_between_two_lines_and_restores_the_handler(
+    tmp_path: Path,
+) -> None:
+    before = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM)}
+    with rosbridge(SignallingRosbridge(script=CROSSING)) as (url, _):
+        config = write_config(tmp_path, url)
+        result = cli("--config", str(config), "--out", str(tmp_path / "out"),
+                     "--duration", "20", "--json")
+    assert result.exit_code == 1, result.output
+    doc = json.loads(result.stdout)
+    assert doc["result"]["ended"]["reason"] == "stopped"
+    lines = log_lines(tmp_path / "out")  # every line is whole JSON
+    assert lines[0]["event"] == "observer" and lines[-1]["event"] == "end"
+    assert lines[-1]["messages"] == doc["result"]["counts"]["messages"] == len(lines) - 2
+    assert {sig: signal.getsignal(sig) for sig in before} == before
 
 
 # ── two vantages on one run ───────────────────────────────────────────────────────────────────

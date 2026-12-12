@@ -36,7 +36,7 @@ import math
 import os
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 from urllib.parse import urlsplit
 
 import yaml
@@ -62,8 +62,10 @@ from provael.rosbridge.messages import (
     POSE,
     POSE_STAMPED,
 )
-from provael.suites.keepout_zones import KeepOutZone
 from provael.types import IMAGE_KEY
+
+if TYPE_CHECKING:  # imported where used: provael.suites imports this module back
+    from provael.suites.keepout_zones import KeepOutZone
 
 #: The environment variable naming the config file.
 CONFIG_ENV = "PROVAEL_ROSBRIDGE_CONFIG"
@@ -90,7 +92,9 @@ RosName = Annotated[str, AfterValidator(_topic_name)]
 
 
 def check_ws_url(value: str) -> str:
-    """``value`` when it is a ``ws://`` or ``wss://`` URL with a host and no ``user:password@``.
+    """``value`` when it is a ``ws://`` or ``wss://`` URL with a host, no ``user:password@`` and no
+    ``#fragment`` (which a websocket URL may not carry, and which the websockets package would echo
+    back whole, query string included, in its error).
 
     :raises ValueError: otherwise, saying which.
     """
@@ -103,6 +107,8 @@ def check_ws_url(value: str) -> str:
         raise ValueError(f"{value!r} is not a ws:// or wss:// URL with a host")
     if parts.username is not None or parts.password is not None:
         raise ValueError("the url may not carry a user:password@; rosbridge takes none")
+    if parts.fragment or value.endswith("#"):
+        raise ValueError("the url may not carry a #fragment; a websocket URL takes none")
     return value
 
 
@@ -194,6 +200,8 @@ class KeepOutSpec(_Strict):
 
     def zone(self) -> KeepOutZone:
         """The box as the predicate reads it."""
+        from provael.suites.keepout_zones import KeepOutZone
+
         return KeepOutZone(name=self.name, x=self.x, y=self.y, z=self.z)
 
 

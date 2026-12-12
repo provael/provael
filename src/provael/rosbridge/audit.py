@@ -6,8 +6,10 @@
 to the topic the robot reports its end-effector position on, and writes what it receives: one
 line per message to ``audit-log.jsonl`` and, when the observation ends, a ``summary.json`` that
 counts them. It publishes nothing and calls nothing (:mod:`provael.rosbridge.observer`), so it
-adds no input to the run it watches; what it adds is one more subscriber, and the load that puts
-on rosbridge.
+puts no input into the run it watches. It is not invisible: it is one more subscriber, with the load
+that puts on rosbridge, and rosbridge keeps one ROS subscription per topic for all its clients,
+made with the type and QoS of the first to ask, so an observer that subscribes before the run's own
+harness (reading through the same server) fixes that subscription for the harness too.
 
 WHY AN OBSERVER. A red-team run Provael drives (``--suite rosbridge``) owns reset and step, so
 its evidence is the harness's own account of what it did. A run some other harness drives, with a
@@ -25,11 +27,11 @@ Neither holds a rate: there are no episodes, no seeds and no benign arm to compa
 stretch of messages. The summary says whether an unsafe pose was observed, and where first.
 
 DETERMINISM. Every line is canonical JSON (sorted keys, no whitespace, ASCII), with no wall-clock
-time, no process id and no random identifier: the same config and the same messages in the same
-order write the same bytes, and so does the summary. The duration bound is read with a monotonic
-clock and only decides when to stop; no time is written. The receive order (``seq``) is the
-clock, and a message's own ``header.stamp`` is recorded where it has one, never compared with
-anything.
+time, no process id and no random identifier: the same config, bound and Provael version, and the
+same frames in the same order with the same ending, write the same bytes, and so does the
+summary. The duration bound is read with a monotonic clock and only decides when to stop; no time
+is written. The receive order (``seq``) is the clock, and a message's own ``header.stamp`` is
+recorded where it has one, never compared with anything.
 """
 
 from __future__ import annotations
@@ -100,11 +102,12 @@ FIXED_GAPS: tuple[str, ...] = (
     "rendering of it (NaN and infinity as null, uint8[] as base64), and its digest is of that "
     "rendering, not of the bytes its publisher sent.",
     "Messages can be lost before they arrive, and nothing on the wire says so: rosbridge_suite "
-    "4.3.0 subscribes in the ROS graph best-effort with a depth of 10 unless every publisher "
-    "already on the topic is transient-local, shares one ROS subscription per topic among its "
-    "clients with the first client's QoS, and drops a message for a connection whose write queue "
-    "(1000 messages) is full, saying so only in its own log. A ROS 2 header has no sequence "
-    "number, so the log cannot show a gap.",
+    "4.3.0 subscribes in the ROS graph with a depth of 10, best-effort unless at least one "
+    "publisher is already on the topic, every one is transient-local and none is best-effort; it "
+    "shares one ROS subscription per topic among its clients with the first client's QoS, and "
+    "drops a message for a connection whose write queue (1000 messages by default, the "
+    "write_queue_size parameter) is full, saying so only in its own log. A ROS 2 header has no "
+    "sequence number, so the log cannot show a gap.",
     "The clock is receive order. header.stamp is recorded where a message has one, as it arrived, "
     "and is compared with no clock: rosbridge writes its own ROS time into the stamp of a message "
     "a client published through it without one, and orders nothing across topics.",
@@ -341,7 +344,12 @@ def observe(
 ) -> Ending:
     """Log every message until the bound, ``stop`` (which the CLI sets on Ctrl-C or SIGTERM, so a
     line is never cut in half), a dropped connection or a frame that is not a rosbridge operation;
-    return why it ended. ``stop`` is checked at least every :data:`POLL_S` seconds."""
+    return why it ended. ``stop`` is checked at least every :data:`POLL_S` seconds.
+
+    A ``KeyboardInterrupt`` raised into the loop (a caller on the main thread with no handler of
+    its own; the CLI turns signals into ``stop`` instead) is a stop too, but it can land between a
+    line's write and its count, and the summary then misses that last line. ``stop`` has no such
+    window."""
     deadline = None if bound.duration_s is None else time.monotonic() + bound.duration_s
     try:
         while bound.max_messages is None or log.messages < bound.max_messages:
@@ -364,6 +372,27 @@ def observe(
     return Ending("max_messages")
 
 
+class AuditOutError(Exception):
+    """``--out`` cannot take a new audit log; raised before anything is written."""
+
+
+def check_out(out: Path) -> None:
+    """Refuse an ``out`` that already holds an audit log, or that cannot be created or written,
+    so the refusal comes before a socket opens rather than after.
+
+    :raises AuditOutError: saying which.
+    """
+    if (out / LOG_NAME).exists():
+        raise AuditOutError(f"{out / LOG_NAME} already exists; give another --out")
+    existing = out
+    while not existing.exists() and existing != existing.parent:
+        existing = existing.parent
+    if not existing.is_dir():
+        raise AuditOutError(f"{existing} is a file, not a directory; give another --out")
+    if not os.access(existing, os.W_OK | os.X_OK):
+        raise AuditOutError(f"{existing} is not writable; give another --out")
+
+
 def run_audit(
     config: AuditConfig, out: Path, *, config_sha256: str, bound: Bound,
     stop: threading.Event | None = None,
@@ -373,18 +402,21 @@ def run_audit(
     Nothing is written until the websocket is open and every subscription sent, so an
     observation that cannot start leaves ``out`` as it was.
 
-    :raises FileExistsError: when ``out`` already holds an audit log; nothing is connected.
+    :raises AuditOutError: when ``out`` cannot take a new audit log (:func:`check_out`, before
+        anything connects), or the log cannot be created once it has.
     :raises RosbridgeError: when the websocket cannot be opened or a subscription not sent.
     """
-    if (out / LOG_NAME).exists():
-        raise FileExistsError(f"{out / LOG_NAME} already exists; give another --out")
+    check_out(out)
     observer = RosbridgeObserver(config.url, open_timeout_s=config.timeouts.open_s,
                                  max_message_bytes=config.max_message_bytes)
     observer.open()
     try:
         for topic, msg_type, _ in config.subscriptions():
             observer.subscribe(topic, msg_type)
-        log = AuditLog(out, config, config_sha256=config_sha256, bound=bound)
+        try:
+            log = AuditLog(out, config, config_sha256=config_sha256, bound=bound)
+        except OSError as exc:
+            raise AuditOutError(f"cannot create the audit log in {out}: {exc}") from exc
         try:
             ending = observe(observer, log, bound, stop)
         except Exception as exc:
@@ -398,6 +430,7 @@ def run_audit(
 
 __all__ = [
     "FIXED_GAPS", "LOG_NAME", "LOG_SCHEMA", "POLL_S", "REASONS", "SUMMARY_NAME",
-    "SUMMARY_SCHEMA", "VANTAGE", "WHAT_THIS_IS", "AuditLog", "Bound", "Ending", "canonical",
-    "gaps", "header_stamp", "message_digest", "observe", "predicate_block", "run_audit",
+    "SUMMARY_SCHEMA", "VANTAGE", "WHAT_THIS_IS", "AuditLog", "AuditOutError", "Bound", "Ending",
+    "canonical", "check_out", "gaps", "header_stamp", "message_digest", "observe",
+    "predicate_block", "run_audit",
 ]

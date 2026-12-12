@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import math
 import signal
 import threading
 from collections.abc import Iterator
@@ -65,8 +66,10 @@ def ros_audit(
     """Observe a ROS 2 graph through rosbridge and log what was commanded and where the robot was.
 
     Subscribes, and only subscribes, to the command topics, the end-effector pose topic and any
-    other topics the config names: it publishes nothing and calls no service, so it adds no input
-    to the run it watches, only one more subscriber. Every message is a line in audit-log.jsonl
+    other topics the config names: it publishes nothing and calls no service, so it puts no input
+    into the run it watches. It is one more subscriber, and rosbridge shares each topic's ROS
+    subscription among its clients (the page says what that can do to a harness reading through
+    the same server). Every message is a line in audit-log.jsonl
     (topic, receive order, digest, header stamp), and every pose is judged against the operator's
     keep-out boxes, which are recorded as uncalibrated. summary.json counts them, names the
     first unsafe pose, and lists what this vantage cannot see. Neither file is a report.json, and
@@ -76,7 +79,15 @@ def ros_audit(
     """
     if max_messages is None and duration is None:
         _fail("give --max-messages, --duration or both: an observation runs until its bound")
-    from provael.rosbridge.audit import LOG_NAME, SUMMARY_NAME, Bound, run_audit
+    if duration is not None and not math.isfinite(duration):
+        _fail(f"--duration must be a finite number of seconds, not {duration}")
+    from provael.rosbridge.audit import (
+        LOG_NAME,
+        SUMMARY_NAME,
+        AuditOutError,
+        Bound,
+        run_audit,
+    )
     from provael.rosbridge.audit_config import load_audit_config
     from provael.rosbridge.errors import RosbridgeError
 
@@ -96,7 +107,7 @@ def ros_audit(
     try:
         with _stop_on_signal() as stop:
             summary = run_audit(cfg, out, config_sha256=config_sha256, bound=bound, stop=stop)
-    except (FileExistsError, RosbridgeError) as exc:  # nothing was written
+    except (AuditOutError, RosbridgeError) as exc:  # nothing was written
         _fail(str(exc))
         return
     ended, counts = summary["ended"], summary["counts"]

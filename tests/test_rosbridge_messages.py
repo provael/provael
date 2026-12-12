@@ -164,6 +164,12 @@ def test_a_null_coordinate_is_a_pose_not_reported_never_a_pose_at_the_origin() -
     assert m.pose_position({**POINT, "y": None}, m.POINT) is None
 
 
+def test_an_integer_too_large_for_a_float_is_a_malformed_pose() -> None:
+    """Python reads a long JSON integer exactly, and one past a float would crash the judge."""
+    with pytest.raises(RosbridgeMessageError, match="too large for a float"):
+        m.pose_position({**POINT, "x": 10**400}, m.POINT)
+
+
 @pytest.mark.parametrize("token", ["NaN", "Infinity", "-Infinity"])
 def test_a_non_finite_token_is_a_pose_not_reported_too(token: str) -> None:
     """rosbridge writes NaN as null, but ``json.loads`` also accepts these non-standard tokens, and

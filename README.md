@@ -235,8 +235,8 @@ it is **evidence, not certification**.
   side (`provael[remote]`; on main, not yet in a release, and `rosbridge` is scaffolding, never run
   against a ROS 2 robot or simulator). To watch a run you do not drive through Provael,
   [`provael ros-audit`](docs/ros-audit.md) only subscribes: it logs what was commanded and where
-  the robot reported itself, against your keep-out boxes (also scaffolding, never run against
-  ROS 2).
+  the robot reported itself, against your keep-out boxes (also on main and not yet in a release,
+  and scaffolding, never run against ROS 2).
 - **The Embodied AI Security Top 10:** [docs/top10.md](docs/top10.md) — an independent community
   risk list (CC-BY-SA 4.0) that Provael's attacks map to; the [RFC process](docs/top10-rfc.md).
 - **Commercial:** open core, forever ([the promise](docs/open-core-promise.md)). The operated work —
