@@ -1,0 +1,50 @@
+---
+paths:
+  - "src/provael/report.py"
+  - "src/provael/sarif.py"
+  - "src/provael/oscal.py"
+  - "src/provael/mlbom.py"
+  - "src/provael/attest.py"
+  - "src/provael/assurance.py"
+  - "src/provael/certify.py"
+  - "src/provael/scorecard.py"
+  - "src/provael/avid.py"
+  - "src/provael/manifest.py"
+  - "src/provael/integrity.py"
+  - "src/provael/regression.py"
+  - "src/provael/delivery.py"
+  - "src/provael/test_report.py"
+  - "src/provael/hf_eval.py"
+  - "src/provael/every_eval_ever.py"
+  - "src/provael/spdx_ai.py"
+  - "src/provael/intoto_test_result.py"
+  - "src/provael/evaluated_model.py"
+  - "src/provael/lerobot_dataset.py"
+  - "src/provael/mcap_export.py"
+  - "src/provael/junit.py"
+  - "src/provael/report_html.py"
+  - "src/provael/sidecars.py"
+  - "src/provael/evidence_schemas.py"
+  - "src/provael/handwritten_schemas.py"
+  - "src/provael/mcp_server.py"
+  - "src/provael/inspect_eval/**"
+  - "src/provael/hosted/**"
+  - "src/provael/cli/evidence.py"
+  - "src/provael/cli/integrity.py"
+  - "schemas/**"
+  - "vex/**"
+  - "scripts/gen_vex.py"
+  - "scripts/gen_delivery_pack.py"
+  - "examples/delivery-pack/**"
+  - ".github/workflows/checkpoint-security-gate.yml"
+---
+# Evidence emitters and attestation: read before changing
+- A new report field: register it in `attest.py`'s table for its level, bump `schema_version` in the same change, and publish `schemas/report.vN.schema.json` (`make gen-schemas`). Skip one and every older manifest verifies as tampered.
+- Never rewrite a shipped schema in place. Forbidding unknown keys in nested report models waits for report schema v10.
+- Reports and exports are deterministic: no wall clock (dates come from the manifest's `ended_at`), byte-identical output, no absolute local path (`evaluated_model.py`). A not-applicable arm is left out, never written as 0.
+- SARIF is 2.1.0 only, and `level` comes from `level_from_intervals`. Do not change the not-applicable encoding without a test upload to GitHub code scanning first.
+- The in-toto Test Result is FAILED exactly when `provael gate` with the same options exits 1. Keep the test that holds the two together.
+- Keep the checkpoint pre-load guard ahead of the lerobot import, and the snapshot it checked as the one lerobot loads. Never set `PROVAEL_TRUST_CHECKPOINT_CODE=1` unasked. `verify-checkpoint` covers weight files only; never describe it as making a load safe.
+- `trust-key` records a trust decision and never checks whose key it is; it refuses the test-vector key. `hosted/` is an experimental reference server, off by default. The note signed inside each bundle is fixed bytes.
+- `make check-delivery-pack` and `check-vex` must pass. A compliance label change also regenerates the insurer sample, the delivery packs and the evidence manifest. Every VEX "not affected" quotes the `trust_remote_code` limit.
+Full context: ../provael-website/docs/areas/evidence-emitters-and-attestation.md (the website repo)
