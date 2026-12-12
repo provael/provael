@@ -1,0 +1,40 @@
+---
+paths:
+  - "CHANGELOG.md"
+  - "CITATION.cff"
+  - "action.yml"
+  - ".pre-commit-hooks.yaml"
+  - "src/provael/__init__.py"
+  - "src/provael/leaderboard.py"
+  - "leaderboard/**"
+  - "watch/release.json"
+  - "scripts/check_changelog.py"
+  - "scripts/check_changelog_entry.py"
+  - "scripts/gen_release_artifact.py"
+  - "scripts/gen_publish_freshness_artifact.py"
+  - ".github/workflows/release.yml"
+  - ".github/workflows/docker-publish.yml"
+  - ".github/workflows/docs.yml"
+  - ".github/workflows/changelog.yml"
+  - ".github/workflows/leaderboard-*.yml"
+  - "CONTRIBUTING-leaderboard.md"
+  - "docs/leaderboard.md"
+  - "docs/verify-release.md"
+  - "docs/support-policy.md"
+  - "tests/test_version_consistency.py"
+  - "tests/test_leaderboard.py"
+  - "tests/test_release_artifact.py"
+  - "tests/test_release_provenance.py"
+  - "tests/test_changelog_gate.py"
+  - "tests/test_check_changelog_entry.py"
+---
+# Releases, re-pinning and the leaderboard: read before changing
+- `provael.__version__` is the source; the release PR moves every restated pin, and `tests/test_version_consistency.py` fails a stale one. `LAST_RELEASE_WITHOUT_*` constants are not pins: leave them.
+- `CITATION.cff`'s `date-released` equals the tag's own date in the tagger's timezone. Cite the Zenodo concept DOI only, and never add `.zenodo.json`.
+- `watch/release.json`, `watch/publish-freshness.json`, `watch/campaign.json` and the VEX come from their generator scripts, never hand edits.
+- A released CHANGELOG section is never rewritten; a later fix goes under `[Unreleased]`. Release dates live in the `## [x.y.z] — YYYY-MM-DD` headings, which the website reads. Changes under `src/`, `results/` or `README.md` need a line or the `no-changelog` label.
+- The board-stamp and citation-date tests skip until the tag exists, then fire inside the Release job. Run them against a temporary local tag and delete it. A stale stamp means dispatching `leaderboard-restamp.yml` and tagging the restamp commit.
+- No feature merge lands between the release PR's merge and its tag. `v*` tags and published releases are immutable: a failed release is fixed by a follow-up release, never by re-tagging.
+- Every commit on a PR is cryptographically signed and DCO signed-off. The bot App is the only ruleset bypass actor; never add another. Never rewrite `main`'s history: attestations bind commit SHAs.
+- A restamp re-signs without re-measuring and must not change `measured_with` or the stale verdict; never put a skip-CI marker in its reason. A rebuild from a newer run is the maintainer's call. After a `leaderboard/` change, compare the Space's served board with the repo.
+Full context: ../provael-website/docs/areas/releases-repinning-and-leaderboard.md (the website repo)

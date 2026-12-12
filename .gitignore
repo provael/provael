@@ -90,3 +90,7 @@ customers/
 # Build output of the example policy servers (examples/remote-policy/go and rust).
 examples/remote-policy/go/provael-stub-server
 examples/remote-policy/rust/target/
+
+# Personal Claude Code files, never committed
+CLAUDE.local.md
+.claude/settings.local.json

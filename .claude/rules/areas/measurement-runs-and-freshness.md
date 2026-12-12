@@ -1,0 +1,35 @@
+---
+paths:
+  - "results/**"
+  - "watch/**"
+  - "studies/**"
+  - "src/provael/studies/**"
+  - "src/provael/watch.py"
+  - "src/provael/ledger.py"
+  - "src/provael/combine.py"
+  - "src/provael/execution.py"
+  - "src/provael/campaign.py"
+  - "src/provael/video.py"
+  - "src/provael/power_trace.py"
+  - "examples/gpu-ci/**"
+  - "scripts/gpu_arm_plan.py"
+  - "scripts/gen_measurement_ledger.py"
+  - "scripts/gen_publish_freshness_artifact.py"
+  - "scripts/gen_campaign_progress.py"
+  - "scripts/combine_campaign.py"
+  - "scripts/gen_results_readme.py"
+  - ".github/workflows/gpu-arm.yml"
+  - ".github/workflows/gpu-scheduled.yml"
+  - ".github/workflows/freshness.yml"
+  - "docs/standards/last-measured.md"
+---
+# Measurement runs and freshness: read before changing
+- Every `execution-manifest.json` under `results/` counts as a measurement and moves `watch/freshness.json`. Before committing a run, check what it does to the badge. A recording carries the "recorded for video" deviation; a dependency-check run stays out of `results/` on `main`.
+- Never fabricate or hand-edit a `report.json` or manifest. A wrong run is dropped and re-run. Never fill a `KNOWN_GAPS` entry in `tests/test_results_provenance.py`.
+- `HEADLINE_POLICY`, `Campaign.supersedes` and the displacement rank decide what every published surface names. Change them only on purpose, with the maintainer's decision, never from a run's keep step.
+- Never clear a stale signal by widening `FRESH_DAYS`, `STALE_DAYS` or `STALE_AFTER_RELEASES`. A minor release that puts the published run past the window fails `tests/test_release_gap.py`: re-measure first, or disclose it there, in the CHANGELOG and in `docs/standards/last-measured.md`.
+- The GPU images install the released package (`PROVAEL_PIN`), not `main`. `tests/test_gpu_image_pin.py` holds the image's lerobot line, the release's extra and `LEROBOT_RULE_VERSION` together.
+- Keep every refusal in `scripts/gpu_arm_plan.py` and the hard ceiling it prints before anything bills. A registration's page, heading and DOI move together (`tests/test_gpu_arm_registration.py`).
+- `gpu-arm.yml`'s keep step commits with `[skip ci]`. After each such commit, run the full `uv run pytest -q` on `main` with `FORCE_COLOR` and `COLUMNS` unset. Commit `src`, `pyproject.toml` and `uv.lock` before running the full suite (`test_gpu_stage_commands`).
+- Never start a GPU or cloud run unasked (see `AGENTS.md`). Un-pausing the scheduled campaign is a maintainer decision, in its own commit after a release.
+Full context: ../provael-website/docs/areas/measurement-runs-and-freshness.md (the website repo)
