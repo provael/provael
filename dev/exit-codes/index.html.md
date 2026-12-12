@@ -35,7 +35,7 @@ minor release.
 | `provael submit` | The report does not validate | 2 |
 | `provael sim-to-real --dry-run` | The dry run produced a malformed artifact set | 1 |
 | `provael power-trace` | The trace was written and cannot be used: no sample arrived, the device reported other calibration constants than the host's, or it reported none | 1 |
-| `provael ros-audit` | The observation ended before its bound: the connection dropped, a frame was not a rosbridge operation, or it was stopped. The log and `summary.json` are written and say so. An unsafe observation exits 0 | 1 |
+| `provael ros-audit` | The observation ended before its bound: the connection dropped or stopped answering pings, a frame was not a rosbridge operation, it was stopped, or the audit itself failed. The log and `summary.json` are written and say so. Also 1: a second Ctrl-C aborted it (the message says which files it left), a stop came before the log was created (no file), or the end line or summary could not be written. An unsafe observation exits 0 | 1 |
 | `provael offline-study` | The artifact failed its own shape check | 2 |
 | `provael verify-checkpoint` | The checkpoint failed its integrity check | 2 |
 | `provael mitigation` | The defense was rejected for its benign cost | 2 |

@@ -4613,7 +4613,7 @@ names the way to avoid it.</p>
 <tr>
 <td><code>provael ros-audit --config &lt;file&gt;</code> (the <code>[remote]</code> extra, on <code>main</code>, not yet in a release)</td>
 <td>One websocket to the rosbridge server the config file names (<code>url</code>). Plain <code>ws://</code> unless the file gives a <code>wss://</code> address. It listens on no port</td>
-<td>A subscription to each topic the file names (its name and message type) and, when the observation ends, the matching unsubscriptions. Nothing else: it publishes nothing, advertises nothing and calls no service. Every message on those topics comes back. Nothing about your runs or your machine. The server is one you run, in a ROS 2 graph you run</td>
+<td>A subscription to each topic the file names (its name and message type) and, when the observation ends, an attempt at the matching unsubscriptions; a WebSocket ping every 20 seconds, which carries nothing of yours. Nothing else: it publishes nothing, advertises nothing and calls no service. Every message on those topics comes back. Nothing about your runs or your machine. The server is one you run, in a ROS 2 graph you run</td>
 <td>Run rosbridge on the same machine, give a <code>wss://</code> address to encrypt the link, or do not run it</td>
 <td><code>src/provael/rosbridge/observer.py</code>, <code>src/provael/rosbridge/audit.py</code>, <code>src/provael/cli/ros_audit.py</code></td>
 </tr>

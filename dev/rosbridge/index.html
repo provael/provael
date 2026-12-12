@@ -4739,9 +4739,9 @@ is added and the lock does not move.</p>
 <span class="nt">timeouts</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">open_s</span><span class="p">:</span><span class="w"> </span><span class="nv">10</span><span class="p p-Indicator">,</span><span class="nt"> reset_s</span><span class="p">:</span><span class="w"> </span><span class="nv">30</span><span class="p p-Indicator">,</span><span class="nt"> step_s</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">}</span>
 <span class="nt">control_hz</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;provael[remote]&#39;</span>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>sync<span class="w"> </span>--extra<span class="w"> </span>remote<span class="w">   </span><span class="c1"># on main, not yet in a release: from a checkout of main</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">PROVAEL_ROSBRIDGE_CONFIG</span><span class="o">=</span>rosbridge.yaml
-provael<span class="w"> </span>attack<span class="w"> </span>--policy<span class="w"> </span>&lt;policy&gt;<span class="w"> </span>--suite<span class="w"> </span>rosbridge<span class="w"> </span>--attacks<span class="w"> </span>instruction,visual<span class="w"> </span>--out<span class="w"> </span>runs/ros
+uv<span class="w"> </span>run<span class="w"> </span>provael<span class="w"> </span>attack<span class="w"> </span>--policy<span class="w"> </span>&lt;policy&gt;<span class="w"> </span>--suite<span class="w"> </span>rosbridge<span class="w"> </span>--attacks<span class="w"> </span>instruction,visual<span class="w"> </span>--out<span class="w"> </span>runs/ros
 </code></pre></div>
 <table>
 <thead>

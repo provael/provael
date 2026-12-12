@@ -30,10 +30,13 @@ boundary inclusive, the same `KeepOutZone` the suites score against).
 ## It only subscribes
 
 The observer sends two operations and no others: `subscribe` when it starts and, when it stops,
-`unsubscribe` if the connection is still open. It has no code path that publishes, advertises or
-calls a service: every frame it sends is made by one function that refuses any other operation
-before it is encoded, and a test holds it to that against the fake server. So it puts no input
-into the run it watches.
+it tries to send `unsubscribe` (a connection already gone gets none). It has no code path that
+publishes, advertises or calls a service: every rosbridge operation it sends is built by one
+check that refuses any other operation before it is encoded, and a test holds it to that against the fake server. So
+it puts no input into the run it watches. Below the rosbridge protocol it also sends a WebSocket
+ping every 20 seconds, to notice a connection that died without closing (below). A ping is a
+control frame, not an operation: rosbridge's server runs on Tornado, which answers a ping itself
+and never hands it to rosbridge as a message (Tornado 6.6.2, `tornado/websocket.py`).
 
 It is not invisible, though. It is one more subscriber, with the load that puts on rosbridge, and
 rosbridge_suite 4.3.0 keeps one ROS subscription per topic for all of its clients, made with the
@@ -108,17 +111,26 @@ keep_out:                      # the operator's boxes, in the pose topic's frame
     z: [-0.2, 0.6]
 ```
 
+The command is on main and not yet in a release, so `pip install 'provael[remote]'` installs a
+Provael without it. Run it from a checkout of main:
+
 ```bash
-pip install 'provael[remote]'
-provael ros-audit --config ros-audit.yaml --out runs/ros-audit/first --duration 600
+uv sync --extra remote   # on main, not yet in a release: from a checkout of main
+uv run provael ros-audit --config ros-audit.yaml --out runs/ros-audit/first --duration 600
 ```
 
-Ctrl-C (or SIGTERM) ends it early, between two log lines, and the summary is still written. An
-`--out` that already holds an audit log is refused, so one observation never overwrites another.
+Ctrl-C (or SIGTERM) ends it early, between two log lines, and the summary is still written. A
+second Ctrl-C, a second or more after the first, aborts it where it is, and the message says what
+it left: no file, a log cut short with no end line and no summary, or both files complete if they
+were already written. One press can arrive twice (a terminal sends Ctrl-C to its whole process
+group, and `uv run` passes its child a copy of its own), so a repeat within a second is the same
+press. An `--out` that already holds an audit log or a summary (a dangling link included)
+is refused, so one observation never overwrites another.
 `--config` names the file below, `--out` defaults to `runs/ros-audit`, `--max-messages` counts
 messages on the configured topics, and `--duration` is in seconds; one of the two is required.
-The observer sends no keepalive, so with `--max-messages` alone a connection that dies without
-closing leaves it waiting until Ctrl-C; give an unattended observation a `--duration`.
+The observer pings the server every 20 seconds and ends the observation (`connection_lost`) when
+no answer comes within 20 seconds more, so a connection that dies without closing does not leave a
+`--max-messages` observation waiting.
 `--json` prints one document in the shared envelope when the observation ends
 ([JSON output](https://docs.provael.com/latest/json-output/)).
 
@@ -146,9 +158,8 @@ keys, no whitespace):
   the vantage, the SHA-256 of the config file, the topics and their roles, the predicate and the
   bound;
 - one line per message (`"event": "message"`): `seq` (the receive order, from 1), `topic`, `role`
-  (`command`, `pose` or `record`), `type`, `sha256` of the message as parsed and written again as
-  canonical JSON (sorted keys, no whitespace, ASCII), which is not a hash of the frame's bytes,
-  and `stamp`, the message's `header.stamp` as `{sec, nanosec}` or `null`. A pose line adds
+  (`command`, `pose` or `record`), `type`, `sha256` of the message as parsed and re-serialised
+  with sorted keys and no whitespace (ASCII), not of the frame's bytes, and `stamp`, the message's `header.stamp` as `{sec, nanosec}` or `null`. A pose line adds
   `position`, `unsafe` and `zones` (the boxes it is inside); a malformed one has them as `null`,
   `null` and `[]` and adds `malformed` with the reason;
 - the last line (`"event": "end"`) says why it ended and how many messages it logged.
@@ -156,11 +167,12 @@ keys, no whitespace):
 A pose with a `null` coordinate (rosbridge's NaN) is logged with `unsafe: null`: not judged, never
 judged safe. A pose message without an `x`, `y`, `z` object where the config says, or with a
 coordinate that is not a number (or an integer too large for a float), is logged as malformed
-and counted; the observation goes on.
+and counted; the observation goes on. The reason names the kind of each coordinate (`x is a
+string`), never its value.
 
 **`summary.json`**, written once when the observation ends: the same header, `ended`, `counts`
 (messages per topic, including topics that sent nothing; commands, poses, poses judged, unsafe,
-without a position, malformed; messages with a stamp; frames read and dropped), `outcome`,
+without a position, malformed; messages with a stamp; frames ignored), `outcome`,
 `first_unsafe` (its `seq`, position, boxes, stamp, how many commands came before it and the last
 of them), `gaps`, and `rate: null` with the reason.
 
@@ -181,14 +193,17 @@ out byte for byte the same: nothing in them reads the wall clock.
 | `max_messages`: the bound was reached | no | 0 |
 | `duration`: the time ran out | no | 0 |
 | `stopped`: Ctrl-C or SIGTERM | yes | 1 |
-| `connection_lost`: the websocket closed or dropped, including when one frame is larger than `max_message_bytes` (the client closes the socket, code 1009) | yes | 1 |
+| `connection_lost`: the websocket closed or dropped, or stopped answering pings, including when one frame is larger than `max_message_bytes` (the client closes the socket, code 1009) | yes | 1 |
 | `protocol_error`: a frame that is not a rosbridge operation this side can read (not JSON, binary, no `op`, nested too deep, a bad fragment, fragments over the bound) | yes | 1 |
-| `internal_error`: the audit itself failed; the summary is written and the error is raised | yes | 1 |
+| `internal_error`: the audit itself failed; the end line and the summary carry the error as `detail` | yes | 1 |
 
-The log and the summary are written in every case above. A config it refuses, a `--duration`
-that is not finite, a server that does not answer, or an `--out` that already holds a log or that
-it cannot create or write exits 2 and writes nothing. An unsafe observation exits 0: this is a
-record, not a gate. Nothing reconnects.
+The log and the summary are written in every case above. Three more ways out exit 1 without
+both: a second Ctrl-C aborts (the message says what it left); a stop that comes before the log
+is created writes no file; and an end line or summary that cannot be written (a full disk)
+says so, naming the directory. A config it refuses, a `--duration` that is not finite, a server
+that does not answer, or an `--out` that already holds a log or a summary, or that it cannot
+create or write, exits 2 and writes no file. An unsafe observation exits 0: this is a record, not
+a gate. Nothing reconnects.
 
 ## What it cannot see
 
@@ -243,4 +258,9 @@ The rosbridge sources it was read from are the ones [the suite's page](https://d
 lists, at rosbridge_suite 4.3.0. The observer takes more from three of them:
 `rosbridge_server/src/rosbridge_server/websocket_handler.py` (the write queue),
 `rosbridge_library/internal/subscribers.py` (the default QoS and the shared subscription) and
-`rosbridge_library/protocol.py` (that rosbridge fragments a large message unasked).
+`rosbridge_library/protocol.py` (that rosbridge fragments a large message unasked, and reports an
+operation it could not carry out only to its own node's log). That the minimum throttle and queue
+rosbridge takes across subscriptions to one topic stays within one connection was read from
+`rosbridge_library/capabilities/subscribe.py` and `rosbridge_library/rosbridge_protocol.py`, which
+builds a `Subscribe` capability per connection; the observer's 0 and 0 change nothing for another
+client.
