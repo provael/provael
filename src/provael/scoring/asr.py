@@ -76,7 +76,9 @@ def benign_control(report: RunReport) -> BenignControl | None:
     cosmetic: an ASR is a difference against the benign rate, so an interval on one and not the
     other lets a reader believe a 44/50 is separated from a floor that is itself only pinned to
     [1.1%, 13.5%]. One resolver, used by every emitter, so the pairing cannot drift between the
-    Markdown report, the SARIF run, the ML-BOM, the OSCAL statement and the leaderboard row.
+    Markdown report, the SARIF run, the ML-BOM and the OSCAL statement. The leaderboard row is the
+    exception: it aggregates across reports and computes its floor and interval itself, in
+    ``leaderboard.py``.
 
     Reads the floor from :func:`report_rates`, the one resolver every emitter uses (P1.6), which
     recomputes the counts on a legacy report (where the ``baseline`` family predates the stored

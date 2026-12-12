@@ -87,8 +87,10 @@ was just rebuilt or re-stamped. The comment beside each `git commit` says which 
       whose own commits are unsigned, so every commit on a PR branch must be signed, a contributor's
       included (found 10 December, when all six open PRs showed BLOCKED). Tags are not required to be
       signed
-- [ ] PyPI environment protection: `pypi` environment restricted to the release workflow, with
-      required reviewers; Trusted Publishing (OIDC) configured, no long-lived PyPI token
+- [x] PyPI environment protection (verified sattyamjjain 2026-12-13 — environment `pypi` accepts
+      deployments from `v*` tags only and requires sattyamjjain's review; `release.yml` is the one
+      workflow that names it and publishes by Trusted Publishing (OIDC), with no PyPI token. 0.51.0
+      waited for that approval on 12 December 2026)
 
 ## Scanning & alerts
 

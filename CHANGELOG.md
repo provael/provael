@@ -58,6 +58,19 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   answer past 20 seconds and end a healthy observation the same way. Why: the documented ending
   looked like a crash, and the page said only that a dead connection ends the observation.
 
+- **Four stale statements corrected; no behaviour changes.** `benign_control`'s docstring listed
+  the leaderboard row among the emitters that share its floor resolver; `leaderboard.py` computes
+  its own floor, as CLAUDE.md says, and the docstring now names it as the exception. The header of
+  `gpu-arm.yml` said the workflow touched nothing under `watch/` and committed nothing; its "Keep
+  the run" step commits the run with `[skip ci]` and regenerates four `watch/` files, and the header
+  now says so. The maintainers' security-settings page left PyPI environment protection unticked;
+  the `pypi` environment takes `v*` tags only and requires the maintainer's review, read back by
+  API. The 14 Sep 2026 control run's notes said the arm separating an instruction from any fluent
+  sentence did not exist yet; `declarative_text` has existed since 0.48.0, so the notes carry a
+  dated line saying it is registered and not yet run, and the README is regenerated from them
+  (nothing else in it moves). Why: each was raised as an open question in the project knowledge
+  base on 12 Dec 2026, and in each the code was right.
+
 ## [0.51.0] — 2026-12-12
 
 ### Added
