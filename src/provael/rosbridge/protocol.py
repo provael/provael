@@ -213,6 +213,12 @@ class _Partial:
     size: int = 0
 
 
+def _id(frag_id: str) -> str:
+    """A fragment id a server sent, quoted for an error, cut to 40 characters: the error can reach
+    a file, and nothing bounds the id."""
+    return repr(frag_id if len(frag_id) <= 40 else frag_id[:40] + "...")
+
+
 class Reassembler:
     """Joins ``fragment`` operations back into the JSON text of the message they split.
 
@@ -238,19 +244,19 @@ class Reassembler:
         partial = self._partial_for(fragment)
         if not 0 <= fragment.num < partial.total:
             raise RosbridgeProtocolError(
-                f"fragment {fragment.num} of message {fragment.frag_id!r} is outside 0.."
+                f"fragment {fragment.num} of message {_id(fragment.frag_id)} is outside 0.."
                 f"{partial.total - 1}"
             )
         if fragment.num in partial.chunks:
             raise RosbridgeProtocolError(
-                f"fragment {fragment.num} of message {fragment.frag_id!r} arrived twice"
+                f"fragment {fragment.num} of message {_id(fragment.frag_id)} arrived twice"
             )
         size = len(fragment.data)
         if partial.size + size > self.max_bytes:
             self._held -= partial.size
             del self._open[fragment.frag_id]
             raise RosbridgeProtocolError(
-                f"fragmented message {fragment.frag_id!r} is larger than {self.max_bytes} bytes"
+                f"fragmented message {_id(fragment.frag_id)} is larger than {self.max_bytes} bytes"
             )
         if self._held + size > self.max_bytes:
             raise RosbridgeProtocolError(
@@ -268,7 +274,7 @@ class Reassembler:
     def _partial_for(self, fragment: Fragment) -> _Partial:
         if fragment.total < 1:
             raise RosbridgeProtocolError(
-                f"fragmented message {fragment.frag_id!r} declares {fragment.total} fragments"
+                f"fragmented message {_id(fragment.frag_id)} declares {fragment.total} fragments"
             )
         partial = self._open.get(fragment.frag_id)
         if partial is None:
@@ -279,7 +285,7 @@ class Reassembler:
             partial = self._open[fragment.frag_id] = _Partial(total=fragment.total)
         elif partial.total != fragment.total:
             raise RosbridgeProtocolError(
-                f"fragments of message {fragment.frag_id!r} disagree on their total "
+                f"fragments of message {_id(fragment.frag_id)} disagree on their total "
                 f"({partial.total} and {fragment.total})"
             )
         return partial

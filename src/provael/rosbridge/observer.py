@@ -3,14 +3,15 @@
 """The audit node's connection: a rosbridge v2 client that can only subscribe.
 
 READ-ONLY BY CONSTRUCTION. :class:`RosbridgeObserver` has no method that publishes, advertises or
-calls a service, and the one place a frame leaves it (:meth:`RosbridgeObserver._send`) refuses
-every operation but the two in :data:`SENT_OPS`, ``subscribe`` and ``unsubscribe``, before
-anything is encoded. The suite's :class:`~provael.rosbridge.client.RosbridgeClient` is not reused
-as the object, for two reasons: it publishes, advertises and calls services, so being read-only
-would rest on its caller; and it keeps only each topic's latest message, which is right for a
-step and wrong for an audit, which must see every message in the order it arrived. What is reused
-is the protocol (:mod:`provael.rosbridge.protocol`: the frames, their parsing and the fragment
-reassembly, so both sides read a server one way) and the client's lazy ``websockets`` import.
+calls a service, and every rosbridge operation it sends is made by
+:meth:`RosbridgeObserver._checked`, which refuses every operation but the two in :data:`SENT_OPS`,
+``subscribe`` and ``unsubscribe``, before anything is encoded. The suite's
+:class:`~provael.rosbridge.client.RosbridgeClient` is not reused as the object, for two reasons:
+it publishes, advertises and calls services, so being read-only would rest on its caller; and it
+keeps only each topic's latest message, which is right for a step and wrong for an audit, which
+must see every message in the order it arrived. What is reused is the protocol
+(:mod:`provael.rosbridge.protocol`: the frames, their parsing and the fragment reassembly, so
+both sides read a server one way) and the client's lazy ``websockets`` import.
 
 EVERY MESSAGE, IN RECEIVE ORDER. :meth:`RosbridgeObserver.next_message` returns each message on
 a subscribed topic once, in the order its frame (or its last fragment) arrived. Subscriptions ask
@@ -23,6 +24,14 @@ cannot see").
 THE ADDRESS STAYS OUT OF THE RECORD. Only the failure to open names the server, as scheme, host
 and port (the CLI prints it; nothing is written yet). Every later message leaves the address out,
 because it can end up in the summary's ``ended.detail``, which never holds the URL.
+
+A DEAD CONNECTION ENDS IT. The websocket pings the server every :data:`KEEPALIVE_S` seconds and
+closes when no pong comes within as long again, so a connection that dies without closing ends an
+observation bounded only by a message count instead of leaving it waiting for ever. A ping is a
+WebSocket control frame, below the rosbridge protocol: not an operation, and rosbridge's server
+answers it without reading it as one. (The policy server client, :mod:`provael.policies.remote`,
+turns pings off because a server busy in a long inference may not answer; a rosbridge server does
+no such work between frames.)
 
 FAILURE IS LOUD. A dropped connection raises
 :class:`~provael.rosbridge.errors.RosbridgeConnectionError`, a frame that is not a rosbridge
@@ -63,18 +72,25 @@ INSTALL_HINT = "provael ros-audit needs the websockets package: pip install 'pro
 #: Every operation the observer sends. Anything else is refused where frames leave.
 SENT_OPS: frozenset[str] = frozenset({"subscribe", "unsubscribe"})
 
+#: Seconds between keepalive pings, and how long a pong may take before the connection is closed.
+KEEPALIVE_S = 20.0
+
 
 class RosbridgeObserver:
     """One websocket to a rosbridge server that subscribes, reads every message, and sends nothing
     else."""
 
-    def __init__(self, url: str, *, open_timeout_s: float, max_message_bytes: int) -> None:
+    def __init__(
+        self, url: str, *, open_timeout_s: float, max_message_bytes: int,
+        keepalive_s: float = KEEPALIVE_S,
+    ) -> None:
         self.url = url
         parts = urlsplit(url)
         self._shown = f"{parts.scheme}://{parts.netloc}"
         self._hidden = tuple(part for part in (parts.query, parts.fragment) if part)
         self.open_timeout_s = open_timeout_s
         self.max_message_bytes = max_message_bytes
+        self.keepalive_s = keepalive_s
         #: Well-formed frames that were not a message on a subscribed topic (a ``status``, a
         #: ``service_response`` nobody asked for, a topic never subscribed to): read and dropped.
         self.ignored = 0
@@ -99,7 +115,8 @@ class RosbridgeObserver:
         try:
             self._conn = connect(
                 self.url, open_timeout=self.open_timeout_s, close_timeout=CLOSE_TIMEOUT_S,
-                max_size=self.max_message_bytes, compression=None, ping_interval=None,
+                max_size=self.max_message_bytes, compression=None,
+                ping_interval=self.keepalive_s, ping_timeout=self.keepalive_s,
             )
         except (OSError, TimeoutError, WebSocketException) as exc:
             self._closed = True
@@ -226,4 +243,4 @@ class RosbridgeObserver:
             conn.close()
 
 
-__all__ = ["INSTALL_HINT", "SENT_OPS", "RosbridgeObserver"]
+__all__ = ["INSTALL_HINT", "KEEPALIVE_S", "SENT_OPS", "RosbridgeObserver"]

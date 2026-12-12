@@ -15,7 +15,8 @@ The overloads, stated plainly:
   ``report --baseline`` regression, ``leaderboard verify``), but also a ``submit`` step that
   failed, an ``sim-to-real --dry-run`` that produced a malformed artifact set, a ``power-trace``
   that wrote a trace it cannot use (no samples, or the device's calibration constants unconfirmed
-  or different), and any uncaught Python exception: a traceback on stderr means a crash, not a
+  or different), a ``ros-audit`` observation that ended before its bound or could not be written
+  to its end, and any uncaught Python exception: a traceback on stderr means a crash, not a
   verdict.
 * **2** is bad input or usage (click's own usage errors and most refusals), but also a check that
   failed in ``verify-checkpoint``, ``mitigation`` (a defense rejected for its benign cost),

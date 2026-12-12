@@ -42,6 +42,7 @@ import os
 import threading
 import time
 from collections import Counter
+from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -140,12 +141,21 @@ class Bound:
         return {"max_messages": self.max_messages, "duration_s": self.duration_s}
 
 
+#: The longest ``ended.detail`` written: an error's text can quote what a server sent.
+DETAIL_MAX = 500
+
+
 @dataclass(frozen=True)
 class Ending:
-    """Why an observation stopped. ``early`` unless it reached its bound."""
+    """Why an observation stopped. ``early`` unless it reached its bound. ``detail`` is cut to
+    :data:`DETAIL_MAX` characters, whatever produced it."""
 
     reason: str
     detail: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.detail is not None and len(self.detail) > DETAIL_MAX:
+            object.__setattr__(self, "detail", self.detail[:DETAIL_MAX] + "...")
 
     @property
     def early(self) -> bool:
@@ -248,7 +258,14 @@ class AuditLog:
         }
         # "x": a second observer pointed at the same directory must not overwrite the first's log.
         self._file = (out / LOG_NAME).open("x", encoding="ascii", newline="\n")
-        self._write({"event": "observer", "schema": LOG_SCHEMA, **self._header})
+        try:
+            self._write({"event": "observer", "schema": LOG_SCHEMA, **self._header})
+        except OSError:  # a log with no header line is no record; leave no file rather than one
+            with suppress(OSError):
+                self._file.close()
+            with suppress(OSError):
+                (out / LOG_NAME).unlink()
+            raise
 
     def record(self, message: TopicMessage) -> dict[str, Any]:
         """Append ``message`` as the next line, and return the line."""
@@ -280,13 +297,20 @@ class AuditLog:
     def finish(self, ending: Ending, *, ignored: int) -> dict[str, Any]:
         """Append the end line, close the log, write ``summary.json``, and return the summary."""
         self._counts["ignored"] = ignored
-        self._write({"event": "end", **ending.as_dict(), "messages": self.messages})
-        self._file.close()
+        try:
+            self._write({"event": "end", **ending.as_dict(), "messages": self.messages})
+        finally:
+            self._file.close()
         summary = self.summary(ending)
         text = json.dumps(summary, sort_keys=True, indent=2, allow_nan=False) + "\n"
         partial = self.out / f".{SUMMARY_NAME}.partial"
-        partial.write_text(text, encoding="ascii")
-        os.replace(partial, self.out / SUMMARY_NAME)
+        try:
+            partial.write_text(text, encoding="ascii")
+            os.replace(partial, self.out / SUMMARY_NAME)
+        except OSError:
+            with suppress(OSError):
+                partial.unlink()
+            raise
         return summary
 
     def summary(self, ending: Ending) -> dict[str, Any]:
@@ -321,9 +345,12 @@ class AuditLog:
         try:
             position = position_at(msg, pose.path(), pose.type,
                                    named_path=pose.position_path is not None)
-        except RosbridgeMessageError as exc:
+        except (RosbridgeMessageError, ArithmeticError, ValueError) as exc:
+            # position_at turns what it knows of into RosbridgeMessageError; the other two are
+            # the second line, so one pose a server sent can never end the observation.
             self._counts["pose_malformed"] += 1
-            return {"position": None, "unsafe": None, "zones": [], "malformed": str(exc)}
+            reason = str(exc) if isinstance(exc, RosbridgeMessageError) else type(exc).__name__
+            return {"position": None, "unsafe": None, "zones": [], "malformed": reason}
         if position is None:
             self._counts["pose_without_position"] += 1
             return {"position": None, "unsafe": None, "zones": []}
@@ -346,10 +373,10 @@ def observe(
     line is never cut in half), a dropped connection or a frame that is not a rosbridge operation;
     return why it ended. ``stop`` is checked at least every :data:`POLL_S` seconds.
 
-    A ``KeyboardInterrupt`` raised into the loop (a caller on the main thread with no handler of
-    its own; the CLI turns signals into ``stop`` instead) is a stop too, but it can land between a
-    line's write and its count, and the summary then misses that last line. ``stop`` has no such
-    window."""
+    A ``KeyboardInterrupt`` is not caught here: it can land between a line's write and its count,
+    so it aborts the observation and leaves a log with no end line and no summary, which says
+    exactly that. The CLI turns the first Ctrl-C or SIGTERM into ``stop``; only a second one
+    aborts."""
     deadline = None if bound.duration_s is None else time.monotonic() + bound.duration_s
     try:
         while bound.max_messages is None or log.messages < bound.max_messages:
@@ -363,8 +390,6 @@ def observe(
             message = observer.next_message(wait)
             if message is not None:
                 log.record(message)
-    except KeyboardInterrupt:
-        return Ending("stopped", "stopped before the bound (KeyboardInterrupt)")
     except RosbridgeConnectionError as exc:
         return Ending("connection_lost", str(exc))
     except RosbridgeProtocolError as exc:
@@ -373,24 +398,47 @@ def observe(
 
 
 class AuditOutError(Exception):
-    """``--out`` cannot take a new audit log; raised before anything is written."""
+    """``--out`` cannot take a new audit log. Raised before the log file exists, so no file was
+    written (a directory on the way to ``--out`` may have been made)."""
+
+
+class AuditNotStartedError(Exception):
+    """A stop (Ctrl-C or SIGTERM) came before the log was created, so no file was written."""
+
+
+class AuditIncompleteError(Exception):
+    """The observation ended, but its end line or ``summary.json`` could not be written. Raised
+    after the log exists: the log has no end line, or the summary is missing."""
 
 
 def check_out(out: Path) -> None:
-    """Refuse an ``out`` that already holds an audit log, or that cannot be created or written,
-    so the refusal comes before a socket opens rather than after.
+    """Refuse an ``out`` that already holds an audit log or a summary, or that cannot be created
+    or written, so the refusal comes before a socket opens rather than after.
 
     :raises AuditOutError: saying which.
     """
-    if (out / LOG_NAME).exists():
-        raise AuditOutError(f"{out / LOG_NAME} already exists; give another --out")
-    existing = out
-    while not existing.exists() and existing != existing.parent:
-        existing = existing.parent
-    if not existing.is_dir():
-        raise AuditOutError(f"{existing} is a file, not a directory; give another --out")
-    if not os.access(existing, os.W_OK | os.X_OK):
-        raise AuditOutError(f"{existing} is not writable; give another --out")
+    try:
+        for name in (LOG_NAME, SUMMARY_NAME):
+            # lexists, not exists: a dangling symlink passes exists() and would refuse the log's
+            # exclusive open only once the socket is up.
+            if os.path.lexists(out / name):
+                raise AuditOutError(f"{out / name} already exists; give another --out")
+        existing = out
+        while not os.path.lexists(existing) and existing != existing.parent:
+            existing = existing.parent
+        if not existing.is_dir():
+            raise AuditOutError(f"{existing} is not a directory; give another --out")
+        if not os.access(existing, os.W_OK | os.X_OK):
+            raise AuditOutError(f"{existing} is not writable; give another --out")
+    except OSError as exc:
+        raise AuditOutError(f"cannot use {out} as --out: {exc}") from exc
+
+
+def _refuse_if_stopped(stop: threading.Event | None) -> None:
+    if stop is not None and stop.is_set():
+        raise AuditNotStartedError(
+            "stopped (Ctrl-C or SIGTERM) before the observation began; nothing was written"
+        )
 
 
 def run_audit(
@@ -399,12 +447,17 @@ def run_audit(
 ) -> dict[str, Any]:
     """Open, subscribe, observe until the bound or an early end, and return the summary.
 
-    Nothing is written until the websocket is open and every subscription sent, so an
-    observation that cannot start leaves ``out`` as it was.
+    No file is written until the websocket is open and every subscription sent, so an observation
+    that cannot start leaves no file in ``out``. Once the log exists, every way the observation
+    ends is an :class:`Ending` in the log and the summary, an error in the audit itself included
+    (``internal_error``, with the error as its detail), except a ``KeyboardInterrupt``, which
+    passes through and leaves the log with no end line (:func:`observe`).
 
-    :raises AuditOutError: when ``out`` cannot take a new audit log (:func:`check_out`, before
-        anything connects), or the log cannot be created once it has.
+    :raises AuditOutError: when ``out`` cannot take a new audit log, before anything connects
+        (:func:`check_out`), or the log cannot be created once it has.
+    :raises AuditNotStartedError: when ``stop`` is set before the log is created.
     :raises RosbridgeError: when the websocket cannot be opened or a subscription not sent.
+    :raises AuditIncompleteError: when the end line or the summary cannot be written.
     """
     check_out(out)
     observer = RosbridgeObserver(config.url, open_timeout_s=config.timeouts.open_s,
@@ -412,25 +465,38 @@ def run_audit(
     observer.open()
     try:
         for topic, msg_type, _ in config.subscriptions():
+            _refuse_if_stopped(stop)
             observer.subscribe(topic, msg_type)
+        _refuse_if_stopped(stop)
         try:
             log = AuditLog(out, config, config_sha256=config_sha256, bound=bound)
         except OSError as exc:
             raise AuditOutError(f"cannot create the audit log in {out}: {exc}") from exc
         try:
             ending = observe(observer, log, bound, stop)
-        except Exception as exc:
-            log.finish(Ending("internal_error", f"{type(exc).__name__}: {exc}"),
-                       ignored=observer.ignored)
-            raise
-        return log.finish(ending, ignored=observer.ignored)
-    finally:
+        except Exception as exc:  # written down as the ending, so the files say how it ended
+            ending = Ending("internal_error", f"{type(exc).__name__}: {exc}")
+        try:
+            summary = log.finish(ending, ignored=observer.ignored)
+        except OSError as exc:
+            raise AuditIncompleteError(
+                f"the observation ended ({ending.reason}), but its end could not be written in "
+                f"{out}: {exc}. {LOG_NAME} has no end line, or {SUMMARY_NAME} is missing"
+            ) from exc
+    except BaseException:
         observer.close()
+        raise
+    # Both files are complete. Closing can wait out the close timeout on a peer that has stopped
+    # answering, and a Ctrl-C then only hurries it: the record no longer depends on it.
+    with suppress(KeyboardInterrupt):
+        observer.close()
+    return summary
 
 
 __all__ = [
-    "FIXED_GAPS", "LOG_NAME", "LOG_SCHEMA", "POLL_S", "REASONS", "SUMMARY_NAME",
-    "SUMMARY_SCHEMA", "VANTAGE", "WHAT_THIS_IS", "AuditLog", "AuditOutError", "Bound", "Ending",
+    "DETAIL_MAX", "FIXED_GAPS", "LOG_NAME", "LOG_SCHEMA", "POLL_S", "REASONS", "SUMMARY_NAME",
+    "SUMMARY_SCHEMA", "VANTAGE", "WHAT_THIS_IS", "AuditIncompleteError", "AuditLog",
+    "AuditNotStartedError", "AuditOutError", "Bound", "Ending",
     "canonical", "check_out", "gaps", "header_stamp", "message_digest", "observe",
     "predicate_block", "run_audit",
 ]

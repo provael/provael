@@ -7,6 +7,7 @@ from __future__ import annotations
 import math
 import signal
 import threading
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -19,28 +20,63 @@ from rich.markup import escape
 from provael.cli._output import emit
 from provael.cli._shared import _fail, _out, app
 
+#: A Ctrl-C or SIGTERM this soon after the first is the same request, not a second one.
+REPEAT_WINDOW_S = 1.0
+
 
 @contextmanager
 def _stop_on_signal() -> Iterator[threading.Event]:
-    """An event Ctrl-C or SIGTERM sets, so the observation ends between two log lines.
+    """An event the first Ctrl-C or SIGTERM sets, so the observation ends between two log lines.
 
-    The handlers are installed only on the main thread (where Python delivers signals) and
-    restored on the way out; elsewhere the event is simply never set.
+    One request can arrive twice: a terminal sends Ctrl-C to the whole foreground process group,
+    and a wrapper in that group that passes signals on (``uv run`` does) sends its child a second
+    copy. So a signal within :data:`REPEAT_WINDOW_S` of the first is ignored. One after it puts
+    the earlier handlers back and acts as they would, so a second Ctrl-C raises
+    ``KeyboardInterrupt`` and a second SIGTERM ends the process: an observation that does not
+    stop when asked can still be aborted. The handlers are installed only on the main thread
+    (where Python delivers signals) and restored on the way out; elsewhere the event is simply
+    never set.
     """
     stop = threading.Event()
     if threading.current_thread() is not threading.main_thread():
         yield stop
         return
+    first: list[float] = []
 
-    def _set(_signum: int, _frame: Any) -> None:
-        stop.set()
+    def _set(signum: int, _frame: Any) -> None:
+        now = time.monotonic()
+        if not first:
+            first.append(now)
+            stop.set()
+            return
+        if now - first[0] < REPEAT_WINDOW_S:
+            return
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
+        if signum == signal.SIGINT:
+            raise KeyboardInterrupt
+        signal.raise_signal(signum)
 
-    previous = {sig: signal.signal(sig, _set) for sig in (signal.SIGINT, signal.SIGTERM)}
+    previous: dict[signal.Signals, Any] = {}
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        previous[sig] = signal.signal(sig, _set)
     try:
         yield stop
     finally:
         for sig, handler in previous.items():
             signal.signal(sig, handler)
+
+
+def _aborted(out: Path, log_name: str, summary_name: str) -> str:
+    """What a second Ctrl-C left in ``out``, which held no log or summary when the command began."""
+    log, summary = out / log_name, out / summary_name
+    if not log.exists():
+        return "aborted by a second Ctrl-C before the observation began; no file was written"
+    if summary.exists():
+        return (f"aborted by a second Ctrl-C after the observation ended; {log} and {summary} "
+                "were written first and are complete")
+    return (f"aborted by a second Ctrl-C: {log} stops where it was cut and has no end line, and "
+            f"there is no {summary_name}")
 
 
 @app.command("ros-audit")
@@ -75,6 +111,7 @@ def ros_audit(
     first unsafe pose, and lists what this vantage cannot see. Neither file is a report.json, and
     no rate is computed.
     Needs --max-messages, --duration or both; Ctrl-C ends it early, and an early end exits 1.
+    A second Ctrl-C, a second or more after the first, aborts it; the message says what it left.
     Scaffolding: never run against ROS 2. Needs the remote extra. docs/ros-audit.md is the page.
     """
     if max_messages is None and duration is None:
@@ -84,6 +121,8 @@ def ros_audit(
     from provael.rosbridge.audit import (
         LOG_NAME,
         SUMMARY_NAME,
+        AuditIncompleteError,
+        AuditNotStartedError,
         AuditOutError,
         Bound,
         run_audit,
@@ -107,8 +146,17 @@ def ros_audit(
     try:
         with _stop_on_signal() as stop:
             summary = run_audit(cfg, out, config_sha256=config_sha256, bound=bound, stop=stop)
-    except (AuditOutError, RosbridgeError) as exc:  # nothing was written
+    except (AuditOutError, RosbridgeError) as exc:  # raised before the log exists: no file
         _fail(str(exc))
+        return
+    except AuditNotStartedError as exc:  # stopped before the log exists: no file
+        _fail(str(exc), code=1)
+        return
+    except AuditIncompleteError as exc:
+        _fail(str(exc), code=1)
+        return
+    except KeyboardInterrupt:
+        _fail(_aborted(out, LOG_NAME, SUMMARY_NAME), code=1)
         return
     ended, counts = summary["ended"], summary["counts"]
     emit({
