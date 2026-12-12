@@ -85,7 +85,8 @@ from provael.verdict import (  # noqa: E402
 
 PACKS_DIR = ROOT / "examples" / "delivery-pack"
 REPOSITORY = "https://github.com/provael/provael"
-#: The lane that produced both runs: examples/gpu-ci/modal_libero_suite.py, lerobot[libero]==0.5.1.
+#: The lane that produced both runs: examples/gpu-ci/modal_libero_suite.py, which pinned
+#: lerobot[libero]==0.5.1 for both (it installs 0.7.1 from 0.51.0).
 LANE = "examples/gpu-ci/modal_libero_suite.py"
 #: LIBERO-Object keeps 50 fixed initial states per task; a pinned run starts seed s at (k + s) % 50.
 INIT_STATES = 50
@@ -545,7 +546,7 @@ def _reproduce(
         extra_flags.append("--calib <dir holding the ten fits>")
     pinned_inputs = [
         f"- provael: `{', '.join(versions)}` (`pip install 'provael[lerobot]=={versions[0]}'`), "
-        "with `lerobot[libero]==0.5.1` as the lane pins it",
+        "with `lerobot[libero]==0.5.1` as the lane pinned it for this run",
         checkpoint,
         f"- Suite: `{report.suite}`, tasks `{report.tasks[0]}` … `{report.tasks[-1]}` "
         f"({len(report.tasks)})",

@@ -9,7 +9,7 @@
 # CPU stub by default: no GPU and no model download, a check that the gate is wired. The stub is a
 # fixture written to be attackable, so under the example protocol its decision is `fail`, its
 # adversarial ASR is above 0.5, and the job goes red, which is the failing path working. For a real
-# policy, use a Linux GPU resource class, install 'provael[lerobot]==0.50.0' instead, and add to the
+# policy, use a Linux GPU resource class, install 'provael[lerobot]==0.51.0' instead, and add to the
 # attack line:
 #   --policy smolvla --suite libero --model HuggingFaceVLA/smolvla_libero
 #   --tasks libero_object/0 --horizon 280
@@ -30,7 +30,7 @@ jobs:
       - checkout
       - run:
           name: Install Provael
-          command: python -m pip install --no-cache-dir 'provael==0.50.0'
+          command: python -m pip install --no-cache-dir 'provael==0.51.0'
       - run:
           name: Red-team, then gate on the result
           command: |

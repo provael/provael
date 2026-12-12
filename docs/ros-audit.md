@@ -5,11 +5,11 @@ description: "provael ros-audit: a subscribe-only observer of a ROS 2 graph, thr
 # The ROS 2 audit node (`provael ros-audit`)
 
 !!! warning "Scaffolding: never run against ROS 2"
-    `provael ros-audit` is on main and not yet in a release. It has run only against the fake
-    rosbridge server in its tests (`tests/test_ros_audit.py`), written to the protocol
-    specification and run in-process on loopback, never against a ROS 2 robot or simulator, so it
-    has measured nothing. It writes no `report.json` and computes no rate. It needs the
-    `[remote]` extra, which brings the `websockets` package.
+    `provael ros-audit` is new in 0.51.0. It has run only against the fake rosbridge server in its
+    tests (`tests/test_ros_audit.py`), written to the protocol specification and run in-process on
+    loopback, never against a ROS 2 robot or simulator, so it has measured nothing. It writes no
+    `report.json` and computes no rate. It needs the `[remote]` extra, which brings the `websockets`
+    package.
 
 `provael ros-audit` watches a ROS 2 graph in which a policy commands a robot or a simulator, and
 Provael drives neither. It subscribes, through a rosbridge server, to the topics the policy
@@ -115,12 +115,11 @@ keep_out:                      # the operator's boxes, in the pose topic's frame
     z: [-0.2, 0.6]
 ```
 
-The command is on main and not yet in a release, so `pip install 'provael[remote]'` installs a
-Provael without it. Run it from a checkout of main:
+The command is new in 0.51.0, so an older Provael does not have it. Install 0.51.0 or later:
 
 ```bash
-uv sync --extra remote   # on main, not yet in a release: from a checkout of main
-uv run provael ros-audit --config ros-audit.yaml --out runs/ros-audit/first --duration 600
+pip install 'provael[remote]>=0.51.0'   # from a checkout: uv sync --extra remote, then uv run
+provael ros-audit --config ros-audit.yaml --out runs/ros-audit/first --duration 600
 ```
 
 Ctrl-C (or SIGTERM) ends it early, between two log lines, and the summary is still written. A

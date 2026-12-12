@@ -44,9 +44,12 @@ from __future__ import annotations
 
 import ast
 import re
+import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
+from packaging.requirements import Requirement
 
 from provael import __version__
 from provael.watch import STALE_AFTER_RELEASES, displacement, releases_behind
@@ -234,4 +237,71 @@ def test_the_pin_actually_reaches_pip_install(lane: Path) -> None:
     assert "PROVAEL" in names or "PROVAEL_PIN" in names, (
         f"{lane.name} declares PROVAEL_PIN but no pip_install argument derives from it, so the "
         "pin describes an install that is not happening"
+    )
+
+
+#: A lane's explicit lerobot argument beside ``PROVAEL``: ``"lerobot[libero]==0.7.1"``.
+_LEROBOT_ARG = re.compile(r"^lerobot\[[a-z,]+\]==(?P<version>\d+\.\d+\.\d+)$")
+
+
+def _release_pyproject(version: str) -> str | None:
+    """``pyproject.toml`` as release ``version`` ships it, read offline, or None if unknowable.
+
+    At the tag when this clone has it. Without the tag, only a checkout OF that version can say:
+    its own file is the release about to be cut (no feature merges between a release PR and its
+    tag). Any other version's extra is on PyPI, which this test does not reach.
+    """
+    shown = subprocess.run(
+        ["git", "show", f"v{version}:pyproject.toml"],  # noqa: S607 - fixed argv
+        cwd=REPO, capture_output=True, text=True, check=False,
+    )
+    if shown.returncode == 0:
+        return shown.stdout
+    if version == __version__:
+        return (REPO / "pyproject.toml").read_text(encoding="utf-8")
+    return None
+
+
+@pytest.mark.parametrize("lane", LANES, ids=lambda p: p.name)
+def test_the_lerobot_beside_the_pin_is_the_one_its_release_pins(lane: Path) -> None:
+    """An explicit ``lerobot[...]==X`` beside ``PROVAEL`` names what the pinned release's extra pins.
+
+    The argument adds nothing to the install: ``provael[lerobot]==<pin>`` already brings lerobot.
+    It is there so a CPU test can read the image's lerobot (tests/test_gpu_arm_seed_overlap.py
+    holds the scene rule to it), and a version the release's extra does not pin makes the image
+    unresolvable, which shows only when Modal builds it. 0.51.0's extra moved to lerobot 0.7.1
+    while both lanes still named 0.5.1 beside the pin; the release PR caught it by reading.
+
+    The release's extra is read at its tag, or from this checkout when the pin is this checkout's
+    version and the tag is not cut yet. Not from main's file otherwise: main's extra can lead the
+    pinned release (it pinned lerobot 0.7.0 while the image installed 0.50.0, whose extra pinned
+    0.5.1), and the image installs the release.
+    """
+    pin = _module_constants(lane)["PROVAEL_PIN"]
+    named = [
+        (lineno, match.group("version"))
+        for lineno, arg in _pip_install_args(lane)
+        if isinstance(arg, ast.Constant)
+        and isinstance(arg.value, str)
+        and (match := _LEROBOT_ARG.match(arg.value))
+    ]
+    if not named:
+        return  # nothing beside the pin to disagree with it
+    text = _release_pyproject(pin)
+    if text is None:
+        pytest.skip(f"provael {pin}'s pyproject.toml is not in this clone (no tag v{pin})")
+    extra = tomllib.loads(text)["project"]["optional-dependencies"]["lerobot"]
+    pinned = {
+        str(spec.version)
+        for req in map(Requirement, extra)
+        if req.name == "lerobot"
+        for spec in req.specifier
+        if spec.operator == "=="
+    }
+    wrong = [f"{lane.name}:{n} names lerobot {v}" for n, v in named if v not in pinned]
+    assert not wrong, (
+        "\n".join(wrong)
+        + f"\n\nprovael {pin}'s [lerobot] extra pins lerobot {sorted(pinned)}, so the image could "
+        "not resolve. Name the version the extra pins, and re-read scripts/gpu_arm_plan.py's "
+        "LEROBOT_RULE_VERSION against it."
     )

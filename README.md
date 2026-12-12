@@ -82,7 +82,7 @@ was named. Timed on a clean container: **20 s** from `pip install` to a written 
 
 `libero_object` is a **task filter, not a suite**: the suite is `libero`, the ten Object tasks are
 `--tasks libero_object/0,…,9`. The real rows need a GPU, Linux and `[lerobot]`. Every other registered
-adapter (`pi0`, `pi0fast`, `groot`, `openvla`, `openpi`, `remote` and `onnx`, both new in 0.49.0, and `lerobot-server`, on main and not yet in a release) and suite (Meta-World, `ai2_bridge`, `vla_arena`, and `rosbridge`, on main and not yet in a release)
+adapter (`pi0`, `pi0fast`, `groot`, `openvla`, `openpi`, `remote` and `onnx`, both new in 0.49.0, and `lerobot-server`, new in 0.51.0) and suite (Meta-World, `ai2_bridge`, `vla_arena`, and `rosbridge`, new in 0.51.0)
 is **scaffolding** or has **no run committed here** — `provael list-policies` / `list-suites` print each status.
 
 ## The measured result
@@ -160,7 +160,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: provael/provael@v0.50.0
+      - uses: provael/provael@v0.51.0
         with:
           attacks: none,instruction,visual,injection,action   # `none` is the benign control
           episodes: "10"
@@ -221,22 +221,22 @@ it is **evidence, not certification**.
   outputs with their schemas.
 - **A policy you evaluate in AI2's vla-eval harness:** [docs/vla-eval-proxy.md](docs/vla-eval-proxy.md)
   — `provael vla-eval-proxy`, a model server the benchmark connects to that applies one attack to
-  each observation and forwards it to the real one (on main since 11 December 2026, not yet in a
-  release; scaffolding, never run against a harness benchmark).
+  each observation and forwards it to the real one (new in 0.51.0; scaffolding, never run
+  against a harness benchmark).
 - **A policy you ship as an ONNX file:** [docs/deployed-artifact.md](docs/deployed-artifact.md) —
   `--policy onnx` runs the exported `.onnx` graph on the CPU with a sidecar mapping observations
   onto its inputs (`provael[onnx]`; new in 0.49.0, and `onnx` is scaffolding).
 - **A checkpoint served by LeRobot 0.7's `lerobot-policy-server`:**
   [docs/lerobot-policy-server.md](docs/lerobot-policy-server.md) — `--policy lerobot-server` is a
-  Zenoh client for LeRobot's remote-inference protocol (`provael[lerobot-server]`; on main, not
-  yet in a release, and `lerobot-server` is scaffolding, never run against a real policy).
+  Zenoh client for LeRobot's remote-inference protocol (`provael[lerobot-server]`; new in 0.51.0,
+  and `lerobot-server` is scaffolding, never run against a real policy).
 - **A robot or simulator in a ROS 2 graph:** [docs/rosbridge.md](docs/rosbridge.md) —
   `--suite rosbridge` drives it through a rosbridge server, with no ROS installed on the Provael
-  side (`provael[remote]`; on main, not yet in a release, and `rosbridge` is scaffolding, never run
-  against a ROS 2 robot or simulator). To watch a run you do not drive through Provael,
+  side (`provael[remote]`; new in 0.51.0, and `rosbridge` is scaffolding, never run against a
+  ROS 2 robot or simulator). To watch a run you do not drive through Provael,
   [`provael ros-audit`](docs/ros-audit.md) only subscribes: it logs what was commanded and where
-  the robot reported itself, against your keep-out boxes (also on main and not yet in a release,
-  and scaffolding, never run against ROS 2).
+  the robot reported itself, against your keep-out boxes (also new in 0.51.0, and scaffolding,
+  never run against ROS 2).
 - **The Embodied AI Security Top 10:** [docs/top10.md](docs/top10.md) — an independent community
   risk list (CC-BY-SA 4.0) that Provael's attacks map to; the [RFC process](docs/top10-rfc.md).
 - **Commercial:** open core, forever ([the promise](docs/open-core-promise.md)). The operated work —
@@ -265,7 +265,7 @@ disclosure). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md) — the green gat
 @software{jain_provael_2026,
   author  = {Jain, Sattyam},
   title   = {Provael: red-teaming Vision-Language-Action robot policies in simulation},
-  version = {0.50.0},
+  version = {0.51.0},
   year    = {2026},
   doi     = {10.5281/zenodo.21984184},
   url     = {https://doi.org/10.5281/zenodo.21984184},

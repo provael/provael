@@ -11,7 +11,7 @@
 // CPU stub by default: no GPU and no model download, a check that the gate is wired. The stub is a
 // fixture written to be attackable, so under the example protocol its decision is `fail`, its
 // adversarial ASR is above 0.5, and the build goes red, which is the failing path working. For a
-// real policy, run on a Linux GPU agent, install 'provael[lerobot]==0.50.0' instead, and add to the
+// real policy, run on a Linux GPU agent, install 'provael[lerobot]==0.51.0' instead, and add to the
 // attack line:
 //   --policy smolvla --suite libero --model HuggingFaceVLA/smolvla_libero
 //   --tasks libero_object/0 --horizon 280
@@ -36,7 +36,7 @@ pipeline {
                     set -eu
                     python -m venv .provael-venv
                     . .provael-venv/bin/activate
-                    python -m pip install --no-cache-dir 'provael==0.50.0'
+                    python -m pip install --no-cache-dir 'provael==0.51.0'
                     provael attack --recipe ci-gate --protocol .provael/protocol.yml \\
                         --sarif-out runs/provael/provael.sarif --out runs/provael
                     # The gate, with the regression check once a known-good report is committed.

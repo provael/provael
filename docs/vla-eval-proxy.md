@@ -5,7 +5,7 @@ description: "provael vla-eval-proxy: an attack-in-the-middle model server for A
 # The vla-eval proxy
 
 !!! warning "Scaffolding: never run against a harness benchmark"
-    `provael vla-eval-proxy` is on main since 11 December 2026 and not yet in a release. It has
+    `provael vla-eval-proxy` is new in 0.51.0 (12 December 2026). It has
     run only against the stub benchmark and stub model server in
     `tests/test_vla_eval_proxy.py`, never against a real
     [vla-eval](https://github.com/allenai/vla-evaluation-harness) benchmark and policy, so it has

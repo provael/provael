@@ -69,7 +69,7 @@ server needs a msgpack library and a WebSocket library and nothing from Provael.
 
 If your checkpoint is already served by LeRobot 0.7's own `lerobot-policy-server`, there is
 nothing to write: `--policy lerobot-server` speaks LeRobot's remote-inference protocol over Zenoh
-(on main, not yet in a release, and declared scaffolding, never run against a real policy;
+(new in 0.51.0, and declared scaffolding, never run against a real policy;
 [LeRobot's policy server](lerobot-policy-server.md)).
 
 The detail most likely to trip a port: the four keys of an array map (`__ndarray__`, `data`,

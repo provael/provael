@@ -16,12 +16,12 @@ Pick the route that changes the least.
    [policy server protocol](../policy-server-protocol.md) (version 1) is a WebSocket protocol for
    observations and actions. Run your policy behind a server that speaks it, check the server with
    `provael check-server`, and attack it with `--policy remote`. The protocol and the `remote`
-   client are released; example servers in Go and Rust are on `main` and not yet in a release.
+   client are released; example servers in Go and Rust are new in 0.51.0.
    [Provael from any stack](../any-stack.md) covers the container image, the JSON outputs and an
    exported ONNX graph (`--policy onnx`, see [deployed artifact](../deployed-artifact.md)) as other
    routes. The `remote` and `onnx` adapters are scaffolding: implemented and unit-tested, never run
    against a real policy here.
-   Two more routes are on `main` and not yet in a release, and both are scaffolding too:
+   Two more routes are new in 0.51.0, and both are scaffolding too:
    `--policy lerobot-server`, a client for LeRobot 0.7's policy server
    ([LeRobot policy server](../lerobot-policy-server.md)), and `provael vla-eval-proxy`, a model
    server that sits between AI2's evaluation harness and your policy

@@ -11,13 +11,13 @@ opens its session, sends each observation the server declares, and executes the 
 server sends back. The policy runs where the operator serves it; Provael runs on the CPU and needs
 neither LeRobot nor torch.
 
-!!! warning "Status: scaffolding, on main and not yet in a release"
+!!! warning "Status: scaffolding, new in 0.51.0"
     `lerobot-server` is **registered scaffolding**. It is implemented and tested end to end against
     a fake server written to LeRobot's wire format (`tests/test_lerobot_server.py`), both in memory
     and behind a real Zenoh session on loopback, and **it has never been run against a
     `lerobot-policy-server` serving a real policy**, so no Provael result comes from it. `provael
-    list-policies` says so. It needs the `[lerobot-server]` extra, which is on main and not yet in
-    a release (`uv sync --extra lerobot-server` from a checkout).
+    list-policies` says so. It needs the `[lerobot-server]` extra, new in 0.51.0
+    (`uv sync --extra lerobot-server` from a checkout).
 
 ## What it was written from
 
@@ -69,7 +69,7 @@ covers both).
 ## Point Provael at it
 
 ```bash
-pip install 'provael[lerobot-server]'   # on main, not yet in a release: uv sync --extra lerobot-server
+pip install 'provael[lerobot-server]'   # 0.51.0 or later; from a checkout: uv sync --extra lerobot-server
 export PROVAEL_LEROBOT_DEPLOYMENT=manipulation
 export PROVAEL_LEROBOT_SEMANTICS=so101-degrees-gripper-percent-v1
 provael attack --policy lerobot-server --suite <suite> --attacks visual --out runs/lerobot-server

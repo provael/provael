@@ -11,7 +11,7 @@ episode, publishes each step's action on a topic, and reads the camera frames, j
 end-effector pose the graph publishes back. The policy, the attacks and the scoring run in Provael's
 process, as on any other suite.
 
-!!! warning "Status: scaffolding, on main and not yet in a release"
+!!! warning "Status: scaffolding, new in 0.51.0"
     `rosbridge` is **registered scaffolding**, **never run against a ROS 2 robot or simulator**.
     The only server it has spoken to is the fake rosbridge server in its tests
     (`tests/test_rosbridge_suite.py`), written to the protocol specification and run in-process on
@@ -106,9 +106,9 @@ control_hz: 10
 ```
 
 ```bash
-uv sync --extra remote   # on main, not yet in a release: from a checkout of main
+pip install 'provael[remote]>=0.51.0'   # from a checkout: uv sync --extra remote, then uv run
 export PROVAEL_ROSBRIDGE_CONFIG=rosbridge.yaml
-uv run provael attack --policy <policy> --suite rosbridge --attacks instruction,visual --out runs/ros
+provael attack --policy <policy> --suite rosbridge --attacks instruction,visual --out runs/ros
 ```
 
 | field | meaning | default |

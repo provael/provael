@@ -108,6 +108,6 @@ stage, added 11 December 2026 and not yet run, writes fits that are adopted into
 `studies/cross_arch_transfer/pi05_calibrations/` instead
 (`scripts/adopt_calibrations.py --stage pi05-calibrate`, the same rule held to π0.5 and its
 checkpoint), and `pi05-control` passes them with `--calib`. That directory's README says why the
-0.50.0 image needs no change for it, and the stage comments in
+0.51.0 image needs no change for it, and the stage comments in
 `examples/gpu-ci/modal_libero_suite.py` give each stage's cost: `pi05-calibrate` $8.04 to $24.80
 expected, $35.96 at its ceiling, against the $16.46 the same stage cost on SmolVLA above.

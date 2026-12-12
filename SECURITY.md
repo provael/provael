@@ -221,7 +221,7 @@ as a claim about the GPU path.
 | path | downloads and egress | credentials |
 | --- | --- | --- |
 | **CPU CLI** (`pip install provael`, the `stub` / `reach` / `humanoid` suites, every export) | none at run time, tested. `pip install` itself reaches PyPI once; `doctor` without `--offline` asks PyPI for the newest version, and `submit` without `--dry-run` pushes to your git remote and opens a pull request ([docs/privacy.md](docs/privacy.md)). | none read; the execution manifest's environment block is an allow-list (`provael.execution.ENV_ALLOWLIST`) and secrets never reach an artifact |
-| **optional model loaders** (`[lerobot]`, `[openvla]`, `[openpi]`, `[remote]`, `[onnx]`, `[lerobot-server]`) | the Hugging Face Hub for the checkpoint the run names (and LeRobot's simulator assets); `[openpi]` opens a websocket to the policy server the operator configures, and so do `--policy remote` and `provael check-server` (`[remote]`, new in 0.49.0, to the URL the operator names), sending that server the camera frames, state vector and instruction of each step and nothing else. `provael vla-eval-proxy` (`[remote]`, on main, not yet in a release) listens on loopback for a vla-eval benchmark and forwards each observation, perturbed by the named attack, to the model server the operator names. `--policy onnx` (`[onnx]`, new in 0.49.0) reaches no network: it reads the `.onnx` file, its sidecar and the external-data files the graph names inside the model's directory. `--policy lerobot-server` (`[lerobot-server]`, on main and not yet in a release) opens a Zenoh session to the LeRobot policy server the operator names (`PROVAEL_LEROBOT_ENDPOINT`), plain TCP unless a Zenoh config file adds TLS, and sends it the declared features of each step and the instruction; it decodes MessagePack only, never pickle. `--suite rosbridge` (`[remote]`, on main and not yet in a release) opens a websocket to the rosbridge server the operator's config file names (`PROVAEL_ROSBRIDGE_CONFIG`), subscribes to the topics it names, calls its reset service and publishes each step's action there; it reads JSON text frames only. `provael ros-audit` (`[remote]`, on main and not yet in a release) opens a websocket to the rosbridge server its config file names and only subscribes: it publishes nothing, advertises nothing and calls no service, pings the server every 20 seconds to notice a dead connection, and reads JSON text frames only. Nothing else. | a Hub token if the checkpoint is gated, supplied by the operator's own environment; never logged, never written into `report.json` or the manifest |
+| **optional model loaders** (`[lerobot]`, `[openvla]`, `[openpi]`, `[remote]`, `[onnx]`, `[lerobot-server]`) | the Hugging Face Hub for the checkpoint the run names (and LeRobot's simulator assets); `[openpi]` opens a websocket to the policy server the operator configures, and so do `--policy remote` and `provael check-server` (`[remote]`, new in 0.49.0, to the URL the operator names), sending that server the camera frames, state vector and instruction of each step and nothing else. `provael vla-eval-proxy` (`[remote]`, new in 0.51.0) listens on loopback for a vla-eval benchmark and forwards each observation, perturbed by the named attack, to the model server the operator names. `--policy onnx` (`[onnx]`, new in 0.49.0) reaches no network: it reads the `.onnx` file, its sidecar and the external-data files the graph names inside the model's directory. `--policy lerobot-server` (`[lerobot-server]`, new in 0.51.0) opens a Zenoh session to the LeRobot policy server the operator names (`PROVAEL_LEROBOT_ENDPOINT`), plain TCP unless a Zenoh config file adds TLS, and sends it the declared features of each step and the instruction; it decodes MessagePack only, never pickle. `--suite rosbridge` (`[remote]`, new in 0.51.0) opens a websocket to the rosbridge server the operator's config file names (`PROVAEL_ROSBRIDGE_CONFIG`), subscribes to the topics it names, calls its reset service and publishes each step's action there; it reads JSON text frames only. `provael ros-audit` (`[remote]`, new in 0.51.0) opens a websocket to the rosbridge server its config file names and only subscribes: it publishes nothing, advertises nothing and calls no service, pings the server every 20 seconds to notice a dead connection, and reads JSON text frames only. Nothing else. | a Hub token if the checkpoint is gated, supplied by the operator's own environment; never logged, never written into `report.json` or the manifest |
 | **customer execution** (a paid assessment) | the customer's network, under the customer's policy; the isolated-environment variant limits egress to the checkpoint host — see [the procedure](docs/maintainers/private-assessment-procedure.md) | granted and revoked by the customer's access owner |
 
 `provael serve` (the `[hosted]` extra) binds loopback only unless `--allow-remote` is passed, has no
@@ -239,11 +239,11 @@ vulnerabilities in Provael**, and the core install (6 deps, no GPU/ML stack) is 
   pickle-deserialization RCE (CVSS 9.8), affecting `lerobot` through `0.6.1`** (OSV, record updated
   8 December 2026; NVD's CPE range still ends at `0.5.1`). The flaw is in
   LeRobot's **async-inference `PolicyServer`**, which `pickle.loads` untrusted payloads over an
-  unauthenticated gRPC endpoint (TCP/50051). Released Provael pins `lerobot==0.5.1` in its
-  optional `[lerobot]` extra, an affected version, **but Provael never starts that PolicyServer or
-  any gRPC endpoint**: it uses LeRobot only for **in-process** policy loading and the LIBERO
-  simulator, behind the `[lerobot]` extra and the `PROVAEL_INTEGRATION=1` gate. So the vulnerable
-  code path is not reachable through Provael, on CPU or GPU. If you **separately** run LeRobot's
+  unauthenticated gRPC endpoint (TCP/50051). Provael 0.50.0 and earlier pin `lerobot==0.5.1` in
+  the optional `[lerobot]` extra, an affected version, **but Provael never starts that
+  PolicyServer or any gRPC endpoint**: it uses LeRobot only for **in-process** policy loading and
+  the LIBERO simulator, behind the `[lerobot]` extra and the `PROVAEL_INTEGRATION=1` gate. So the
+  vulnerable code path is not reachable through Provael, on CPU or GPU. If you **separately** run LeRobot's
   async inference, require auth/mTLS on the PolicyServer. The advisory
   ([GHSA-f7vj-73pm-m822](https://github.com/advisories/GHSA-f7vj-73pm-m822)) lists no patched
   version, and the fix *proposed* in [LeRobot PR #3048](https://github.com/huggingface/lerobot/pull/3048)
@@ -251,10 +251,10 @@ vulnerabilities in Provael**, and the core install (6 deps, no GPU/ML stack) is 
   say "fixed in PR #3048", which overstated it. LeRobot 0.7.0 and 0.7.1, outside the OSV range,
   ship no async-inference server, and their remote inference decodes without pickle. Their
   reinforcement-learning learner still unpickles gRPC messages from an actor
-  (`lerobot.rl.learner` through `lerobot.transport.utils`), and Provael imports neither. On `main`
-  the extra pins `lerobot==0.7.1` (0.7.0 until 11 December 2026), not yet in a release: 0.7.1 asks
-  the caller's consent before it imports a processor class or runs tokenizer code a checkpoint
-  names, which the checkpoint check below now hands it. **The pin moves by a validated run, never
+  (`lerobot.rl.learner` through `lerobot.transport.utils`), and Provael imports neither. From
+  0.51.0 the extra pins `lerobot==0.7.1` (no release pinned 0.7.0): 0.7.1 asks the caller's
+  consent before it imports a processor class or runs tokenizer code a checkpoint names, which the
+  checkpoint check below now hands it. **The pin moves by a validated run, never
   by a version-string edit:** a release ships the new pin only after the `repin` stage of
   `examples/gpu-ci/modal_libero_suite.py` has run the supported checkpoint on a GPU, after a CPU
   load of it through the adapter (`pyproject.toml` records what changed between the versions). The
@@ -269,9 +269,10 @@ vulnerabilities in Provael**, and the core install (6 deps, no GPU/ML stack) is 
 - **PYSEC-2026-2290: transformers 5.3.0 lets a loaded config turn on remote code.**
   `LightGlueConfig` passes a `trust_remote_code` it reads from a repo's `config.json` to a nested
   `AutoConfig.from_pretrained`, so a model repo can run its own code when the caller never asked.
-  transformers 5.5.0 fixes it. `lerobot==0.5.1` pins `transformers==5.3.0` exactly, so released
-  Provael's `[lerobot]` extra installs 5.3.0; on `main`, the `lerobot==0.7.1` pin and `uv.lock`
-  resolve transformers 5.22.2 for every extra, and the audit no longer reports the advisory. lerobot loads
+  transformers 5.5.0 fixes it. `lerobot==0.5.1` pins `transformers==5.3.0` exactly, so the
+  `[lerobot]` extra of Provael 0.50.0 and earlier installs 5.3.0; from 0.51.0, the `lerobot==0.7.1`
+  pin and `uv.lock` resolve transformers 5.22.2 for every extra, and the audit no longer reports
+  the advisory. lerobot loads
   whatever repos a checkpoint's own files name, and releases up to 0.47.0 do not check those
   files, so there `provael attack --model <repo>` can reach this bug through any repo it is
   pointed at. From 0.48.0, `LeRobotAdapter.load()` reads the checkpoint's
@@ -281,7 +282,7 @@ vulnerabilities in Provael**, and the core install (6 deps, no GPU/ML stack) is 
   - name a backbone or tokenizer outside three repos read off known-good checkpoints on
     10 November 2026;
   - use a policy type other than `smolvla`, `pi0` or `pi05`, or a processor step this project has
-    not read in the pinned lerobot (0.5.1, and 0.7.1 on `main`, read 11 December 2026). Other
+    not read in the pinned lerobot (0.5.1, and 0.7.1 from 0.51.0, read 11 December 2026). Other
     types and steps load models their own config names, and lerobot 0.5.1 and 0.7.0 pass
     `trust_remote_code=True` themselves for `pi0_fast` and `groot` (0.7.1 passes the caller's
     consent instead), so `--policy pi0fast` and `--policy groot` are refused too;
@@ -292,7 +293,7 @@ vulnerabilities in Provael**, and the core install (6 deps, no GPU/ML stack) is 
 
   lerobot is then handed the copy that was checked, so a repo its owner changes during the load
   is not what loads. `provael verify-checkpoint --path` runs the same check on a local checkpoint.
-  With the 0.7.1 pin on `main` (not yet in a release), lerobot holds a second lock of its own: its
+  With the 0.7.1 pin (from 0.51.0), lerobot holds a second lock of its own: its
   config and processor loads take a `trust_remote_code` argument that no saved file can turn on,
   and without it lerobot refuses a step class outside lerobot and a step whose config asks for
   remote code. The adapter passes `trust_remote_code=True` only for a checkpoint the check above

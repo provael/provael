@@ -13,7 +13,7 @@ trajectories. So π0.5's fits live here, outside `src/`, and reach a run only th
 
 - `examples/gpu-ci/modal_libero_suite.py` copies this directory into the image of a stage whose
   `calib` is `pi05` (its `CALIB_SETS`), at `/calib-pi05`, and that stage passes it with `--calib`.
-- On the 0.50.0 release the image installs, `--calib` loads only fits whose policy and suite are
+- On the 0.51.0 release the image installs, `--calib` loads only fits whose policy and suite are
   the run's own, and an installed fit comes before the packaged one in the hazard predicate, the
   contact column and the predicate record, with its binding checked against π0.5 and its
   checkpoint. Nothing in `src/` changed for this, so nothing waits for a release.

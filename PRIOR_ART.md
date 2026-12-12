@@ -42,8 +42,8 @@ Not a paper but the harness this project intends to plug into rather than compet
 is benchmarks, models and users. A model-server proxy that perturbs what the policy sees and records
 the end-effector state the harness already sends is the supported route
 ([interface notes](docs/studies/ai2-bridge-notes.md), correction on top). It is built,
-`provael vla-eval-proxy` ([its page](docs/vla-eval-proxy.md)), on main since 11 December 2026 and
-not yet in a release, and it has never run against a harness benchmark.
+`provael vla-eval-proxy` ([its page](docs/vla-eval-proxy.md)), new in 0.51.0 (12 December 2026),
+and it has never run against a harness benchmark.
 
 ## The works we build on
 
@@ -1029,8 +1029,8 @@ predicates, against an envelope predicate that was **uncalibrated** until 8 Dece
 `provael calibrate` first ran on LIBERO on 6 September 2026, and those ten `libero_object` fits were
 withheld rather than adopted: the fitted hazard face flagged 0 of 12 attacked
 episodes (see [`studies/keepout_face_selection/`](https://github.com/provael/provael/blob/main/studies/keepout_face_selection/README.md),
-issue #136). Ten re-fits with the face chosen by attacked rollouts were adopted on main on
-8 December 2026, not yet in a release ([E-2026-23](docs/errata.md)), and on tasks 0, 2 and 5 they
+issue #136). Ten re-fits with the face chosen by attacked rollouts were adopted in 0.50.0
+(8 December 2026; [E-2026-23](docs/errata.md)), and on tasks 0, 2 and 5 they
 flagged only 1 of 13 attacked rollouts in calibration. What we carry that their reported setup does not surface is a matched benign control
 at the same `(task, seed)` cell with a reported false-positive rate.
 

@@ -164,8 +164,11 @@ REPOSITORY = "provael/provael"
 #: on 12 November 2026, still paused and 0/80 banked, so it resumes under the release that records
 #: report schema 9 (the policy's runtime identity, each episode's scene, ending and inputs); and to
 #: 0.49.0 on 7 December 2026, still paused and 0/80 banked, so both lanes stay on one build now that
-#: the arm lane's `calibrate` stage needs the release whose `calibrate` takes `--pin-init-states`.
-PROVAEL_PIN = "0.50.0"
+#: the arm lane's `calibrate` stage needs the release whose `calibrate` takes `--pin-init-states`;
+#: and to 0.50.0 on 8 December 2026 and 0.51.0 on 12 December 2026, still paused and 0/80 banked
+#: (re-planned on 9 December 2026), the second moving the image's lerobot from 0.5.1 to 0.7.1, the
+#: version 0.51.0's [lerobot] extra pins (see the install below).
+PROVAEL_PIN = "0.51.0"
 
 #: The newest release whose `attack` neither adds the controls by itself nor takes `--no-controls`
 #: (examples/gpu-ci/modal_libero_suite.py keeps the same constant). From 0.48.0 an
@@ -281,12 +284,16 @@ image = (
     # cmake/build-essential/git are load-bearing: lerobot[libero] pulls `egl_probe` and
     # `hf-egl-probe`, which build native wheels and fail with "CMake must be installed."
     # modal_libero_suite.py already carries this list; this file did not, and the failure was
-    # invisible while the step could not fail.
+    # invisible while the step could not fail. (That was lerobot 0.5.1's chain. lerobot 0.7.1,
+    # installed from 0.51.0, requires hf-libero 0.1.5, which pulls neither; the list is left as
+    # it is.)
     .apt_install(
         "libegl1-mesa-dev", "libgl1-mesa-glx", "libosmesa6-dev", "git", "cmake",
         "build-essential", "libglib2.0-0", "libsm6", "libxrender1", "libfontconfig1",
     )
-    .pip_install(PROVAEL, "lerobot[libero]==0.5.1")
+    # The lerobot argument names the version PROVAEL_PIN's [lerobot] extra pins, as in
+    # modal_libero_suite.py, which says why it stays; tests/test_gpu_image_pin.py holds it there.
+    .pip_install(PROVAEL, "lerobot[libero]==0.7.1")
     .env({
         "MUJOCO_GL": "egl",
         "PYOPENGL_PLATFORM": "egl",

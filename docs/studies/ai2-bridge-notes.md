@@ -28,8 +28,8 @@
 > to use until then.
 
 > **Update, 11 December 2026: the proxy exists, and two facts below have moved.** The model-server
-> proxy is built: `provael vla-eval-proxy` ([its page](../vla-eval-proxy.md)), on main since
-> 11 December 2026 and not yet in a release. It is scaffolding: it has run only against the stub
+> proxy is built: `provael vla-eval-proxy` ([its page](../vla-eval-proxy.md)), new in 0.51.0
+> (12 December 2026). It is scaffolding: it has run only against the stub
 > benchmark and stub model server in its tests, never against a harness benchmark, so it has
 > measured nothing. It was written against v0.10.0 (`67be99af`), and two things differ from the
 > v0.5.0 reading below. The protocol gained five message types (`EPISODE_READY`, `VECTOR_STEP`,

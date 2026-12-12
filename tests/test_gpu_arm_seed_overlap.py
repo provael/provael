@@ -550,7 +550,8 @@ def test_a_calibration_publishes_nothing() -> None:
 
 
 def test_pi05_control_outranks_smolvla_on_size_and_release_and_still_is_not_published() -> None:
-    """Calibrated, ten tasks, 400 attempts at 0.50.0 against 300 at 0.49.0: the rule holds it."""
+    """Calibrated, ten tasks, 400 attempts at the image's release against 300 at 0.49.0: the rule
+    holds it."""
     from provael.watch import displacement, measurements_from_results
 
     records = plan_module._planned_records("pi05-control", plan_module.stages()["pi05-control"])
@@ -567,7 +568,8 @@ def test_without_a_headline_body_a_run_of_another_policy_is_still_refused(
     monkeypatch.setattr("provael.watch.HEADLINE_POLICY", "openvla")
     ok, text = plan_module.published_check("pi05-control", plan_module.stages()["pi05-control"])
     assert not ok
-    assert "pi05 x libero x libero_object at provael 0.50.0 (10 tasks, 400 attempts, calibrated)" in text
+    pin = plan_module.image_pin()
+    assert f"pi05 x libero x libero_object at provael {pin} (10 tasks, 400 attempts, calibrated)" in text
     assert "in place of smolvla x libero x libero_object at provael 0.49.0" in text
     assert "Nothing has been billed." in text
 
@@ -578,7 +580,8 @@ def test_a_headline_policy_run_on_another_task_suite_is_still_refused() -> None:
     cfg = {**plan_module.stages()["control"], "tasks": tasks}
     ok, text = plan_module.published_check("control", cfg)
     assert not ok
-    assert "smolvla x libero x libero_10 at provael 0.50.0 (10 tasks, 300 attempts" in text
+    pin = plan_module.image_pin()
+    assert f"smolvla x libero x libero_10 at provael {pin} (10 tasks, 300 attempts" in text
 
 
 def test_a_smaller_run_of_another_policy_is_not_refused() -> None:
