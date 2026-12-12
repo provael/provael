@@ -301,12 +301,13 @@ class RosbridgeClient:
             conn.close()
 
 
-def _connect_function() -> Any:
-    """``websockets.sync.client.connect``; :class:`MissingWebsocketsError` when not installed."""
+def _connect_function(hint: str = INSTALL_HINT) -> Any:
+    """``websockets.sync.client.connect``; :class:`MissingWebsocketsError` naming ``hint`` when it
+    is not installed (the audit node passes its own command's line)."""
     try:
         from websockets.sync.client import connect
     except ImportError as exc:
-        raise MissingWebsocketsError(INSTALL_HINT) from exc
+        raise MissingWebsocketsError(hint) from exc
     return connect
 
 

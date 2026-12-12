@@ -30,9 +30,10 @@ process, as on any other suite.
 The robot or simulator is what lives in ROS; the policy, the attacks and the predicate stay in
 Provael. A suite is the side of Provael's adapters that owns `reset`, `step` and the unsafe
 predicate, so the route is a suite, and every attack that works by changing what the policy sees
-reaches it unchanged through the runner. A policy served from inside ROS (a `--policy` speaking
-ROS) and an audit node in the ROS graph are the other two parts of a ROS 2 route, and neither is
-built.
+reaches it unchanged through the runner. The audit node, which watches a run Provael does not
+drive, is the route's second half: [`provael ros-audit`](ros-audit.md), a subscribe-only
+observer through rosbridge, scaffolding like this suite. A policy served from inside ROS (a
+`--policy` speaking ROS) is the third part, and it is not built.
 
 ## What it was written from
 
@@ -215,8 +216,8 @@ step that times out, and the message says to check that log.
 
 - **No measured result.** It is scaffolding until a run against a ROS 2 robot or simulator is
   committed under `results/`.
-- **The audit node**, the second half of the roadmap's ROS 2 route, and a policy served from
-  inside ROS.
+- **A policy served from inside ROS.** The audit node, the route's second half, is built as
+  [`provael ros-audit`](ros-audit.md), scaffolding like this suite.
 - **An action layout.** The config cannot yet say which action values are motion, so the motion
   searches are refused, as above.
 - **No reconnection.** A dropped connection ends the run; nothing is retried.

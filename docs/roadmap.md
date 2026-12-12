@@ -105,10 +105,11 @@ work is a customer protocol agreed before a paid run).
   real policy: [the page](lerobot-policy-server.md)), the model-server proxy for the allenai
   evaluation harness (never run against a harness benchmark: [the proxy's page](vla-eval-proxy.md)),
   a ROS 2 route (its rosbridge half, `--suite rosbridge`, scaffolding never run against a ROS 2
-  robot or simulator: [its page](rosbridge.md); the audit node not built), an Inspect task
+  robot or simulator: [its page](rosbridge.md); its audit node, `provael ros-audit`, scaffolding
+  never run against ROS 2: [its page](ros-audit.md)), an Inspect task
   ([its page](inspect.md)), the Every Eval Ever, Inspect `.eval`, in-toto Test Result and SPDX-AI
   formats ([their page](eval-formats.md)), and the handbook ([the handbook](handbook/index.md)).
-  All of them except the ROS 2 audit node are built on main and not yet in a release. They waited for
+  All of them are built on main and not yet in a release. They waited for
   proofs 1 and 2 because they are worth nothing on top of an uncalibrated predicate. Proof 1 was
   delivered on 8 December 2026, so the predicate they carry is calibrated for the one policy and
   suite it fitted; proof 2 now waits for the arm to be funded, not for work, so its date gave this

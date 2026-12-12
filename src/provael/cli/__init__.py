@@ -52,6 +52,7 @@ from provael.cli import submit  # noqa: F401
 from provael.cli import integrity  # noqa: F401
 from provael.cli import remote  # noqa: F401
 from provael.cli import vla_eval  # noqa: F401
+from provael.cli import ros_audit  # noqa: F401
 from provael.cli import defenses  # noqa: F401
 from provael.cli import doctor  # noqa: F401
 

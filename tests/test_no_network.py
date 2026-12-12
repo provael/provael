@@ -374,6 +374,22 @@ def test_the_privacy_table_names_every_suite_whose_environment_answers_over_a_so
     assert not missing, f"docs/privacy.md's table has no row for --suite {missing}"
 
 
+def test_the_privacy_table_names_every_command_that_opens_a_socket() -> None:
+    """A command can reach the network as well: each of these opens or accepts a connection when
+    it runs, and each must have its row, as `` `provael name` ``. ``ros-audit`` is the newest: a
+    websocket to a rosbridge server, on which it only subscribes."""
+    import typer
+
+    from provael.cli import app
+
+    cells = " ".join(_privacy_table_first_cells())
+    networked = ["doctor", "submit", "check-server", "vla-eval-proxy", "ros-audit", "serve"]
+    names = set(typer.main.get_group(app).commands)
+    assert set(networked) <= names, sorted(set(networked) - names)
+    missing = [name for name in networked if f"`provael {name}" not in cells]
+    assert not missing, f"docs/privacy.md's table has no row for provael {missing}"
+
+
 # --------------------------------------------------------------------------- #
 # Guard the guard: each kind of refusal is detected, so a green run above means something.
 # --------------------------------------------------------------------------- #

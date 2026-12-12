@@ -14,11 +14,15 @@ through a ``rosbridge_server`` websocket. This package holds what it is made of:
 * :mod:`~provael.rosbridge.config`, the file that names the topics, services and tasks;
 * :mod:`~provael.rosbridge.channels`, the attacks the route carries and the reasons it refuses
   the rest;
+* :mod:`~provael.rosbridge.observer`, :mod:`~provael.rosbridge.audit_config` and
+  :mod:`~provael.rosbridge.audit`, the audit node (``provael ros-audit``): a client that can
+  only subscribe, its config, and the log and summary it writes of a run Provael does not drive;
 * :mod:`~provael.rosbridge.errors`, one class per way a run is refused or lost.
 
 **Registered scaffolding, never run against a ROS 2 robot or simulator**: the only server it has
-spoken to is the in-process fake in the tests. The route's other two halves, a policy served from
-inside ROS and an audit node in the ROS graph, are not built. ``docs/rosbridge.md`` is the page.
+spoken to is the in-process fake in the tests, and the same holds for the audit node. A policy
+served from inside ROS, the route's third part, is not built. ``docs/rosbridge.md`` and
+``docs/ros-audit.md`` are the pages.
 
 Nothing is imported here, so importing the suite registry stays free of the client.
 """

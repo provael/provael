@@ -89,6 +89,23 @@ def _topic_name(value: str) -> str:
 RosName = Annotated[str, AfterValidator(_topic_name)]
 
 
+def check_ws_url(value: str) -> str:
+    """``value`` when it is a ``ws://`` or ``wss://`` URL with a host and no ``user:password@``.
+
+    :raises ValueError: otherwise, saying which.
+    """
+    try:
+        parts = urlsplit(value)
+        port_ok = parts.port is None or parts.port > 0
+    except ValueError as exc:
+        raise ValueError(f"{value!r} is not a usable URL: {exc}") from exc
+    if parts.scheme not in ("ws", "wss") or not parts.hostname or not port_ok:
+        raise ValueError(f"{value!r} is not a ws:// or wss:// URL with a host")
+    if parts.username is not None or parts.password is not None:
+        raise ValueError("the url may not carry a user:password@; rosbridge takes none")
+    return value
+
+
 def _nonempty(value: dict[str, str]) -> dict[str, str]:
     if any(not k.strip() or not v.strip() for k, v in value.items()):
         raise ValueError("every task needs a non-empty id and a non-empty instruction")
@@ -216,16 +233,7 @@ class RosbridgeConfig(_Strict):
     @field_validator("url")
     @classmethod
     def _ws_url(cls, value: str) -> str:
-        try:
-            parts = urlsplit(value)
-            port_ok = parts.port is None or parts.port > 0
-        except ValueError as exc:
-            raise ValueError(f"{value!r} is not a usable URL: {exc}") from exc
-        if parts.scheme not in ("ws", "wss") or not parts.hostname or not port_ok:
-            raise ValueError(f"{value!r} is not a ws:// or wss:// URL with a host")
-        if parts.username is not None or parts.password is not None:
-            raise ValueError("the url may not carry a user:password@; rosbridge takes none")
-        return value
+        return check_ws_url(value)
 
     @model_validator(mode="after")
     def _keys_and_topics(self) -> RosbridgeConfig:
@@ -277,32 +285,45 @@ def load_config(path: Path) -> RosbridgeConfig:
     :raises RosbridgeConfigError: for a missing, oversized or unparseable file, or one that fails
         a check above; the message names the file and the first failing field.
     """
+    return load_model(path, RosbridgeConfig, "rosbridge config")[0]
+
+
+def load_model[M: BaseModel](path: Path, model: type[M], what: str) -> tuple[M, bytes]:
+    """Read the YAML or JSON file at ``path`` (``.json``, else YAML), check it as ``model``, and
+    return it with the bytes it was read from (read once, so a digest of them is of this file).
+
+    Shared by the suite's config and the audit node's (:mod:`provael.rosbridge.audit_config`), so
+    both are read, bounded and refused one way. ``what`` names the file in every message.
+
+    :raises RosbridgeConfigError: for a missing, oversized or unparseable file, or one that fails
+        ``model``'s checks; the message names the file and the first failing field.
+    """
     try:
         raw = path.read_bytes()
     except OSError as exc:
-        raise RosbridgeConfigError(f"cannot read the rosbridge config {path}: {exc}") from exc
+        raise RosbridgeConfigError(f"cannot read the {what} {path}: {exc}") from exc
     if len(raw) > MAX_CONFIG_BYTES:
-        raise RosbridgeConfigError(f"the rosbridge config {path} is over {MAX_CONFIG_BYTES} bytes")
-    data = _parse(path, raw)
+        raise RosbridgeConfigError(f"the {what} {path} is over {MAX_CONFIG_BYTES} bytes")
+    data = _parse(path, raw, what)
     if not isinstance(data, Mapping):
-        raise RosbridgeConfigError(f"the rosbridge config {path} is not a mapping")
+        raise RosbridgeConfigError(f"the {what} {path} is not a mapping")
     try:
-        return RosbridgeConfig.model_validate(dict(data))
+        return model.model_validate(dict(data)), raw
     except ValidationError as exc:
         first = exc.errors()[0]
         where = ".".join(str(p) for p in first["loc"]) or "(top level)"
         raise RosbridgeConfigError(
-            f"the rosbridge config {path} is invalid at {where}: {first['msg']}"
+            f"the {what} {path} is invalid at {where}: {first['msg']}"
         ) from exc
 
 
-def _parse(path: Path, raw: bytes) -> Any:
+def _parse(path: Path, raw: bytes, what: str) -> Any:
     try:
         if path.suffix.lower() == ".json":
             return json.loads(raw)
         return yaml.safe_load(raw)
     except (json.JSONDecodeError, yaml.YAMLError, UnicodeDecodeError) as exc:
-        raise RosbridgeConfigError(f"the rosbridge config {path} does not parse: {exc}") from exc
+        raise RosbridgeConfigError(f"the {what} {path} does not parse: {exc}") from exc
 
 
 def config_from_env(environ: Mapping[str, str] | None = None) -> RosbridgeConfig:
@@ -342,6 +363,6 @@ def provenance_line(environ: Mapping[str, str] | None = None) -> str:
 __all__ = [
     "ACCEPTED_TYPES", "CONFIG_ENV", "MAX_CONFIG_BYTES", "RESERVED_KEYS",
     "ActionSpec", "AxisRange", "CameraSpec", "FlagSpec", "JointStateSpec", "KeepOutSpec",
-    "PoseSpec", "ResetSpec", "RosbridgeConfig", "TimeoutSpec",
-    "config_from_env", "load_config", "provenance_line",
+    "PoseSpec", "ResetSpec", "RosName", "RosbridgeConfig", "TimeoutSpec",
+    "check_ws_url", "config_from_env", "load_config", "load_model", "provenance_line",
 ]

@@ -555,6 +555,20 @@ The benchmark connects here as if this were its model server: give the harness t
 | `--max-connections` | `16` | no | Benchmark connections served at once, each with its own connection to the model server; one more is closed with code 1013 (try again later) and logged. Range: `x>=1`. |
 | `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
 
+## `provael ros-audit`
+
+Observe a ROS 2 graph through rosbridge and log what was commanded and where the robot was.
+
+Subscribes, and only subscribes, to the command topics, the end-effector pose topic and any other topics the config names: it publishes nothing and calls no service, so it adds no input to the run it watches, only one more subscriber. Every message is a line in audit-log.jsonl (topic, receive order, digest, header stamp), and every pose is judged against the operator's keep-out boxes, which are recorded as uncalibrated. summary.json counts them, names the first unsafe pose, and lists what this vantage cannot see. Neither file is a report.json, and no rate is computed. Needs --max-messages, --duration or both; Ctrl-C ends it early, and an early end exits 1. Scaffolding: never run against ROS 2. Needs the remote extra. docs/ros-audit.md is the page.
+
+| Option | Default | Required | Description |
+| --- | --- | --- | --- |
+| `--config` |  | yes | The audit config, YAML or JSON: the rosbridge url, the command topics, the end-effector pose topic and the keep-out boxes. docs/ros-audit.md has an example. |
+| `--out` | `runs/ros-audit` | no | Directory for audit-log.jsonl and summary.json. Refused if it already holds an audit log. |
+| `--max-messages` |  | no | Stop after this many messages on the configured topics. Range: `x>=1`. |
+| `--duration` |  | no | Stop after this many seconds of observing. With --max-messages, whichever comes first. Range: `x>=0.1`. |
+| `--json` | off | no | Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr. |
+
 ## `provael mitigation`
 
 Measure a defense: pre/post ASR per family under the docs/defenses.md protocol.

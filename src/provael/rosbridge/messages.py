@@ -21,7 +21,9 @@ as an ``H x W x 3`` ``uint8`` RGB array.
 
 A NaN joint position is refused (the state vector a policy reads cannot hold a hole). A NaN pose
 coordinate is a pose the robot did not report on that step: :func:`pose_position` returns
-``None`` and the step is not judged, never judged safe.
+``None`` and the step is not judged, never judged safe. That holds for rosbridge's ``null`` and,
+from a server that sends JSON's non-standard ``NaN`` or ``Infinity`` tokens instead, for those too
+(:func:`position_at`, which the audit node also reads a position through).
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ from __future__ import annotations
 import base64
 import binascii
 import io
+import math
 from collections.abc import Sequence
 from typing import Any
 
@@ -53,6 +56,11 @@ FLOAT32_MULTI_ARRAY = "std_msgs/msg/Float32MultiArray"
 CAMERA_TYPES = (IMAGE, COMPRESSED_IMAGE)
 POSE_TYPES = (POSE_STAMPED, POSE, POINT_STAMPED, POINT)
 ACTION_TYPES = (FLOAT64_MULTI_ARRAY, FLOAT32_MULTI_ARRAY, JOINT_STATE)
+
+#: Where each pose type keeps its position, as the field names leading to it.
+POSE_POSITION_PATHS: dict[str, tuple[str, ...]] = {
+    POSE_STAMPED: ("pose", "position"), POSE: ("position",), POINT_STAMPED: ("point",), POINT: (),
+}
 
 #: Raw encodings read, with their channel count.
 RAW_ENCODINGS: dict[str, int] = {"rgb8": 3, "bgr8": 3, "rgba8": 4, "bgra8": 4, "mono8": 1}
@@ -169,20 +177,40 @@ def pose_position(msg: JsonObject, msg_type: str) -> npt.NDArray[np.float64] | N
 
     :raises RosbridgeMessageError: when ``msg`` does not have ``msg_type``'s shape.
     """
-    point: Any = msg
-    path = {POSE_STAMPED: ("pose", "position"), POSE: ("position",), POINT_STAMPED: ("point",),
-            POINT: ()}.get(msg_type)
+    path = POSE_POSITION_PATHS.get(msg_type)
     if path is None:
         raise RosbridgeMessageError(f"{msg_type!r} is not a pose type this route reads")
+    return position_at(msg, path, msg_type)
+
+
+def position_at(
+    msg: JsonObject, path: Sequence[str], msg_type: str, *, named_path: bool = False
+) -> npt.NDArray[np.float64] | None:
+    """The ``x``, ``y`` and ``z`` of the object at ``path`` in ``msg``.
+
+    ``None`` when a coordinate is ``null`` (rosbridge's NaN or infinity) or, from a server that
+    sends JSON's non-standard ``NaN`` or ``Infinity`` instead, not finite: a position not reported
+    on that message, never one at the origin. ``named_path`` adds the path to an error, for a path
+    the operator wrote rather than one a pose type fixes.
+
+    :raises RosbridgeMessageError: when there is no object with ``x``, ``y`` and ``z`` at ``path``,
+        or a coordinate that is neither ``null`` nor a number.
+    """
+    point: Any = msg
     for key in path:
         point = point.get(key) if isinstance(point, dict) else None
+    where = f" at {'.'.join(path)}" if named_path else ""
     if not isinstance(point, dict) or any(k not in point for k in ("x", "y", "z")):
-        raise RosbridgeMessageError(f"a {msg_type} message has no position x, y and z")
+        raise RosbridgeMessageError(f"a {msg_type} message has no position x, y and z{where}")
     coords = [point[k] for k in ("x", "y", "z")]
     if any(c is None for c in coords):
         return None
     if not all(_is_number(c) for c in coords):
-        raise RosbridgeMessageError(f"a {msg_type} position is {coords!r}, not three numbers")
+        raise RosbridgeMessageError(
+            f"a {msg_type} position{where} is {coords!r}, not three numbers"
+        )
+    if not all(math.isfinite(c) for c in coords):
+        return None
     return np.asarray(coords, dtype=np.float64)
 
 
@@ -234,6 +262,8 @@ def _base64(msg: JsonObject) -> bytes:
 __all__ = [
     "ACTION_TYPES", "BOOL", "CAMERA_TYPES", "COMPRESSED_IMAGE", "FLOAT32_MULTI_ARRAY",
     "FLOAT64_MULTI_ARRAY", "IMAGE", "JOINT_STATE", "MAX_PIXELS", "POINT", "POINT_STAMPED", "POSE",
-    "POSE_STAMPED", "POSE_TYPES", "RAW_ENCODINGS",
+    "POSE_POSITION_PATHS", "POSE_STAMPED", "POSE_TYPES",
+    "RAW_ENCODINGS",
     "action_message", "bool_value", "decode_image", "joint_positions", "pose_position",
+    "position_at",
 ]

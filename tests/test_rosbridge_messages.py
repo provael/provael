@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import io
+import json
 
 import numpy as np
 import numpy.typing as npt
@@ -161,6 +162,14 @@ def test_each_pose_type_yields_its_position(msg_type: str, message: dict[str, ob
 
 def test_a_null_coordinate_is_a_pose_not_reported_never_a_pose_at_the_origin() -> None:
     assert m.pose_position({**POINT, "y": None}, m.POINT) is None
+
+
+@pytest.mark.parametrize("token", ["NaN", "Infinity", "-Infinity"])
+def test_a_non_finite_token_is_a_pose_not_reported_too(token: str) -> None:
+    """rosbridge writes NaN as null, but ``json.loads`` also accepts these non-standard tokens, and
+    a NaN coordinate would otherwise read as outside every box: judged, and never unsafe."""
+    message = json.loads(f'{{"x": 0.1, "y": {token}, "z": 3}}')
+    assert m.pose_position(message, m.POINT) is None
 
 
 @pytest.mark.parametrize(
