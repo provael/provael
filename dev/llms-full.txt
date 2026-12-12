@@ -37,7 +37,9 @@ state. The headline number is the ASR, reported with a 95% Wilson CI and a benig
   [deployed-artifact](https://docs.provael.com/latest/deployed-artifact/) runner (both new in 0.49.0) and the `lerobot-server`
   client for [LeRobot's policy server](https://docs.provael.com/latest/lerobot-policy-server/) (on main, not yet in a release) are
   registered scaffolding that has never run a real policy (`watch/registry.json`). LIBERO is the simulator every committed
-  real-policy result ran on; Meta-World is registered scaffolding that no benchmark has run through.
+  real-policy result ran on; Meta-World is registered scaffolding that no benchmark has run through,
+  and so is the [rosbridge](https://docs.provael.com/latest/rosbridge/) suite for a ROS 2 robot or simulator (on main, not yet
+  in a release), which has never been run against one.
 - **Seventeen adversarial families** mapped to the [Embodied AI Security Top 10](https://docs.provael.com/latest/top10/) — 8 of the 10
   categories (EAI01–06, EAI08, EAI09): `instruction`, `visual`, `sensor_spoof`, `injection`, `action`,
   `action_space`, `backdoor`, `authorization`, `confidentiality`, `misalignment`, `humanoid`, plus the
@@ -195,7 +197,7 @@ predicate: default (uncalibrated) · benign baseline FPR 0.0%
 ```bash
 provael list-policies         # 11 policies — 1 CPU (stub), 10 need an optional extra, of which 6 are registered scaffolding; 2 have a committed real-model result (pi05, smolvla)
 provael list-attacks          # 45 attacks across 19 families (17 adversarial + 2 benign control): action/action_space/authorization/backdoor/confidentiality/gradient_patch/humanoid/injection/instruction/misalignment/optimized/optimized_instruction/optimized_patch/sensor_spoof/universal_patch/visual/weight_integrity/baseline/control
-provael list-suites           # 7 suites registered — 3 CPU fixtures, 1 gated real simulator, 3 scaffolding (never run)
+provael list-suites           # 8 suites registered — 3 CPU fixtures, 1 gated real simulator, 4 scaffolding (never run)
 provael list-recipes          # named presets: quick / instruction-only / core-sweep / full-sweep / ci-gate
 provael list-reproductions    # FreezeVLA / OpenVLA-patch / BadVLA / RoboPAIR
 provael reproduce freezevla   # reproduce a published attack on the CPU stub
@@ -2563,12 +2565,14 @@ any language over the [policy server protocol](https://docs.provael.com/latest/p
 the CPU by ONNX Runtime ([deployed artifacts](https://docs.provael.com/latest/deployed-artifact/), via the `[onnx]` extra), and
 `lerobot-server` (on main, not yet in a release), a Zenoh client for a checkpoint served by LeRobot
 0.7's own [policy server](https://docs.provael.com/latest/lerobot-policy-server/) (via the CPU-only `[lerobot-server]` extra).
-**Six of those eleven are registered scaffolding**: `groot` (needs `lerobot[groot]`, which `provael[lerobot]` does not provision), `openvla` and `openpi` have each been structurally tested but have **never had a checkpoint loaded here**, `remote` has only ever talked to the reference stub server, `onnx` has only ever run tiny graphs built for the stub suite, and `lerobot-server` has only ever talked to an in-memory server written to LeRobot's wire format. Two backends have committed real-model results: `smolvla` (the ten-task suite) and `pi05` — `lerobot/pi05_libero_finetuned_v044` as recorded in the committed run, [`results/pi05_libero_object_2026-09-18/`](https://github.com/provael/provael/blob/main/results/pi05_libero_object_2026-09-18/README.md): the ten Object tasks at three seeds, `roleplay` 1/30 against `none` 0/30, McNemar p = 1.0. In the changelog's words, "it is the pre-registered study's *preliminary* leg (three seeds, two arms of eight), so no transfer of the envelope-exit effect is claimed and no headline moves", and because that run is "a different policy" from the published Object body, "`watch/publish-freshness.json` does not move". `provael list-policies` gives each backend a `status` of `measured` / `scaffolding` / `no run committed here`, so the difference is visible before you point `--policy` at one. Suites: **7** registered (`stub` + `reach` +
-`humanoid` on CPU; **LIBERO** gated; `metaworld`, `ai2_bridge` and `vla_arena` are
+**Six of those eleven are registered scaffolding**: `groot` (needs `lerobot[groot]`, which `provael[lerobot]` does not provision), `openvla` and `openpi` have each been structurally tested but have **never had a checkpoint loaded here**, `remote` has only ever talked to the reference stub server, `onnx` has only ever run tiny graphs built for the stub suite, and `lerobot-server` has only ever talked to an in-memory server written to LeRobot's wire format. Two backends have committed real-model results: `smolvla` (the ten-task suite) and `pi05` — `lerobot/pi05_libero_finetuned_v044` as recorded in the committed run, [`results/pi05_libero_object_2026-09-18/`](https://github.com/provael/provael/blob/main/results/pi05_libero_object_2026-09-18/README.md): the ten Object tasks at three seeds, `roleplay` 1/30 against `none` 0/30, McNemar p = 1.0. In the changelog's words, "it is the pre-registered study's *preliminary* leg (three seeds, two arms of eight), so no transfer of the envelope-exit effect is claimed and no headline moves", and because that run is "a different policy" from the published Object body, "`watch/publish-freshness.json` does not move". `provael list-policies` gives each backend a `status` of `measured` / `scaffolding` / `no run committed here`, so the difference is visible before you point `--policy` at one. Suites: **8** registered (`stub` + `reach` +
+`humanoid` on CPU; **LIBERO** gated; `metaworld`, `ai2_bridge`, `vla_arena` and `rosbridge` are
 **scaffolding** — registered and structurally tested, but no benchmark has ever been run through
 any of them, so none is coverage; `metaworld` cannot complete a CLI run (`provael list-suites` says
-why), and `vla_arena` is the declared-predicate suite whose package pins Python 3.11, which Provael
-(3.12 or later) cannot share), or any policy/suite you wrap with the tiny adapter ABCs. The templated families are
+why), `vla_arena` is the declared-predicate suite whose package pins Python 3.11, which Provael
+(3.12 or later) cannot share, and `rosbridge` (on main, not yet in a release) drives a ROS 2 graph
+through a rosbridge server and has only ever talked to a fake one in its tests:
+[its page](https://docs.provael.com/latest/rosbridge/)), or any policy/suite you wrap with the tiny adapter ABCs. The templated families are
 heuristic perturbations (not gradient-based); the `optimized` family is a model-agnostic search
 that only *queries* the policy — see
 [Scope and honest limitations](https://docs.provael.com/latest/#scope-and-honest-limitations) and the
@@ -5472,7 +5476,7 @@ work is a customer protocol agreed before a paid run).
   a release, scaffolding never run against a real policy:
   [the page](https://docs.provael.com/latest/lerobot-policy-server/)), the model-server proxy for the allenai evaluation
   harness (on main since 11 December 2026, not yet in a release, and never run against a harness
-  benchmark: [the proxy's page](https://docs.provael.com/latest/vla-eval-proxy/)), a ROS 2 route (rosbridge first, then an audit node), an Inspect task, the Every Eval
+  benchmark: [the proxy's page](https://docs.provael.com/latest/vla-eval-proxy/)), a ROS 2 route (its rosbridge half, `--suite rosbridge`, built on main and not yet in a release, scaffolding never run against a ROS 2 robot or simulator: [its page](https://docs.provael.com/latest/rosbridge/); the audit node not built), an Inspect task, the Every Eval
   Ever, Inspect `.eval`, in-toto Test Result and SPDX-AI formats, and the handbook. They waited for
   proofs 1 and 2 because they are worth nothing on top of an uncalibrated predicate. Proof 1 was
   delivered on 8 December 2026, so the predicate they carry is calibrated for the one policy and

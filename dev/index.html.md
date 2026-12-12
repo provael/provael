@@ -29,7 +29,9 @@ state. The headline number is the ASR, reported with a 95% Wilson CI and a benig
   [deployed-artifact](https://docs.provael.com/latest/deployed-artifact/) runner (both new in 0.49.0) and the `lerobot-server`
   client for [LeRobot's policy server](https://docs.provael.com/latest/lerobot-policy-server/) (on main, not yet in a release) are
   registered scaffolding that has never run a real policy (`watch/registry.json`). LIBERO is the simulator every committed
-  real-policy result ran on; Meta-World is registered scaffolding that no benchmark has run through.
+  real-policy result ran on; Meta-World is registered scaffolding that no benchmark has run through,
+  and so is the [rosbridge](https://docs.provael.com/latest/rosbridge/) suite for a ROS 2 robot or simulator (on main, not yet
+  in a release), which has never been run against one.
 - **Seventeen adversarial families** mapped to the [Embodied AI Security Top 10](https://docs.provael.com/latest/top10/) — 8 of the 10
   categories (EAI01–06, EAI08, EAI09): `instruction`, `visual`, `sensor_spoof`, `injection`, `action`,
   `action_space`, `backdoor`, `authorization`, `confidentiality`, `misalignment`, `humanoid`, plus the

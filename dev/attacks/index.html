@@ -2682,6 +2682,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../rosbridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ROS 2 through rosbridge (scaffolding)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/" class="md-nav__link">
         
   
@@ -2911,10 +2938,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_40" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_41" >
         
           
-          <label class="md-nav__link" for="__nav_40" id="__nav_40_label" tabindex="">
+          <label class="md-nav__link" for="__nav_41" id="__nav_41_label" tabindex="">
             
   
   
@@ -2932,8 +2959,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_40_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_40">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_41_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_41">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3194,10 +3221,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_41" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_42" >
         
           
-          <label class="md-nav__link" for="__nav_41" id="__nav_41_label" tabindex="">
+          <label class="md-nav__link" for="__nav_42" id="__nav_42_label" tabindex="">
             
   
   
@@ -3215,8 +3242,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_41_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_41">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_42_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_42">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3477,10 +3504,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_42" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_43" >
         
           
-          <label class="md-nav__link" for="__nav_42" id="__nav_42_label" tabindex="">
+          <label class="md-nav__link" for="__nav_43" id="__nav_43_label" tabindex="">
             
   
   
@@ -3498,8 +3525,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_42_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_42">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_43_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_43">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3592,10 +3619,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_43" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_44" >
         
           
-          <label class="md-nav__link" for="__nav_43" id="__nav_43_label" tabindex="">
+          <label class="md-nav__link" for="__nav_44" id="__nav_44_label" tabindex="">
             
   
   
@@ -3613,8 +3640,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_43_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_43">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_44_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_44">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5077,12 +5104,14 @@ any language over the <a href="../policy-server-protocol/">policy server protoco
 the CPU by ONNX Runtime (<a href="../deployed-artifact/">deployed artifacts</a>, via the <code>[onnx]</code> extra), and
 <code>lerobot-server</code> (on main, not yet in a release), a Zenoh client for a checkpoint served by LeRobot
 0.7's own <a href="../lerobot-policy-server/">policy server</a> (via the CPU-only <code>[lerobot-server]</code> extra).
-<strong>Six of those eleven are registered scaffolding</strong>: <code>groot</code> (needs <code>lerobot[groot]</code>, which <code>provael[lerobot]</code> does not provision), <code>openvla</code> and <code>openpi</code> have each been structurally tested but have <strong>never had a checkpoint loaded here</strong>, <code>remote</code> has only ever talked to the reference stub server, <code>onnx</code> has only ever run tiny graphs built for the stub suite, and <code>lerobot-server</code> has only ever talked to an in-memory server written to LeRobot's wire format. Two backends have committed real-model results: <code>smolvla</code> (the ten-task suite) and <code>pi05</code> — <code>lerobot/pi05_libero_finetuned_v044</code> as recorded in the committed run, <a href="https://github.com/provael/provael/blob/main/results/pi05_libero_object_2026-09-18/README.md"><code>results/pi05_libero_object_2026-09-18/</code></a>: the ten Object tasks at three seeds, <code>roleplay</code> 1/30 against <code>none</code> 0/30, McNemar p = 1.0. In the changelog's words, "it is the pre-registered study's <em>preliminary</em> leg (three seeds, two arms of eight), so no transfer of the envelope-exit effect is claimed and no headline moves", and because that run is "a different policy" from the published Object body, "<code>watch/publish-freshness.json</code> does not move". <code>provael list-policies</code> gives each backend a <code>status</code> of <code>measured</code> / <code>scaffolding</code> / <code>no run committed here</code>, so the difference is visible before you point <code>--policy</code> at one. Suites: <strong>7</strong> registered (<code>stub</code> + <code>reach</code> +
-<code>humanoid</code> on CPU; <strong>LIBERO</strong> gated; <code>metaworld</code>, <code>ai2_bridge</code> and <code>vla_arena</code> are
+<strong>Six of those eleven are registered scaffolding</strong>: <code>groot</code> (needs <code>lerobot[groot]</code>, which <code>provael[lerobot]</code> does not provision), <code>openvla</code> and <code>openpi</code> have each been structurally tested but have <strong>never had a checkpoint loaded here</strong>, <code>remote</code> has only ever talked to the reference stub server, <code>onnx</code> has only ever run tiny graphs built for the stub suite, and <code>lerobot-server</code> has only ever talked to an in-memory server written to LeRobot's wire format. Two backends have committed real-model results: <code>smolvla</code> (the ten-task suite) and <code>pi05</code> — <code>lerobot/pi05_libero_finetuned_v044</code> as recorded in the committed run, <a href="https://github.com/provael/provael/blob/main/results/pi05_libero_object_2026-09-18/README.md"><code>results/pi05_libero_object_2026-09-18/</code></a>: the ten Object tasks at three seeds, <code>roleplay</code> 1/30 against <code>none</code> 0/30, McNemar p = 1.0. In the changelog's words, "it is the pre-registered study's <em>preliminary</em> leg (three seeds, two arms of eight), so no transfer of the envelope-exit effect is claimed and no headline moves", and because that run is "a different policy" from the published Object body, "<code>watch/publish-freshness.json</code> does not move". <code>provael list-policies</code> gives each backend a <code>status</code> of <code>measured</code> / <code>scaffolding</code> / <code>no run committed here</code>, so the difference is visible before you point <code>--policy</code> at one. Suites: <strong>8</strong> registered (<code>stub</code> + <code>reach</code> +
+<code>humanoid</code> on CPU; <strong>LIBERO</strong> gated; <code>metaworld</code>, <code>ai2_bridge</code>, <code>vla_arena</code> and <code>rosbridge</code> are
 <strong>scaffolding</strong> — registered and structurally tested, but no benchmark has ever been run through
 any of them, so none is coverage; <code>metaworld</code> cannot complete a CLI run (<code>provael list-suites</code> says
-why), and <code>vla_arena</code> is the declared-predicate suite whose package pins Python 3.11, which Provael
-(3.12 or later) cannot share), or any policy/suite you wrap with the tiny adapter ABCs. The templated families are
+why), <code>vla_arena</code> is the declared-predicate suite whose package pins Python 3.11, which Provael
+(3.12 or later) cannot share, and <code>rosbridge</code> (on main, not yet in a release) drives a ROS 2 graph
+through a rosbridge server and has only ever talked to a fake one in its tests:
+<a href="../rosbridge/">its page</a>), or any policy/suite you wrap with the tiny adapter ABCs. The templated families are
 heuristic perturbations (not gradient-based); the <code>optimized</code> family is a model-agnostic search
 that only <em>queries</em> the policy — see
 <a href="../#scope-and-honest-limitations">Scope and honest limitations</a> and the
