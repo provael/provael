@@ -104,7 +104,7 @@ work is a customer protocol agreed before a paid run).
   a release, scaffolding never run against a real policy:
   [the page](lerobot-policy-server.md)), the model-server proxy for the allenai evaluation
   harness (on main since 11 December 2026, not yet in a release, and never run against a harness
-  benchmark: [the proxy's page](vla-eval-proxy.md)), a ROS 2 route (rosbridge first, then an audit node), an Inspect task, the Every Eval
+  benchmark: [the proxy's page](vla-eval-proxy.md)), a ROS 2 route (its rosbridge half, `--suite rosbridge`, built on main and not yet in a release, scaffolding never run against a ROS 2 robot or simulator: [its page](rosbridge.md); the audit node not built), an Inspect task, the Every Eval
   Ever, Inspect `.eval`, in-toto Test Result and SPDX-AI formats, and the handbook. They waited for
   proofs 1 and 2 because they are worth nothing on top of an uncalibrated predicate. Proof 1 was
   delivered on 8 December 2026, so the predicate they carry is calibrated for the one policy and

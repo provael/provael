@@ -362,6 +362,18 @@ def test_the_privacy_table_names_every_policy_that_reaches_the_network() -> None
     assert not missing, f"docs/privacy.md's table has no row for --policy {missing}"
 
 
+def test_the_privacy_table_names_every_suite_whose_environment_answers_over_a_socket() -> None:
+    """A suite can reach the network too: ``rosbridge`` drives a ROS 2 graph over a websocket. Every
+    suite in ``REMOTE_ENVIRONMENT_SUITES`` must have its row, as `` `--suite name` ``."""
+    from provael.suites import REMOTE_ENVIRONMENT_SUITES
+
+    cells = " ".join(_privacy_table_first_cells())
+    assert "rosbridge" in REMOTE_ENVIRONMENT_SUITES
+    missing = [name for name in sorted(REMOTE_ENVIRONMENT_SUITES)
+               if f"`--suite {name}`" not in cells]
+    assert not missing, f"docs/privacy.md's table has no row for --suite {missing}"
+
+
 # --------------------------------------------------------------------------- #
 # Guard the guard: each kind of refusal is detected, so a green run above means something.
 # --------------------------------------------------------------------------- #

@@ -89,6 +89,15 @@ release); [LeRobot's policy server](lerobot-policy-server.md) says how each is u
 | `PROVAEL_LEROBOT_ZENOH_MODE` | `peer` (default) or `client` (through a Zenoh router). | no |
 | `PROVAEL_LEROBOT_ZENOH_CONFIG` | A Zenoh JSON5 config file, for TLS and access control. | no |
 
+## The rosbridge suite
+
+Read by `--suite rosbridge` (the `[remote]` extra; the suite is on main and not yet in a
+release); [ROS 2 through rosbridge](rosbridge.md) shows the file.
+
+| Variable | What it does | Recorded |
+| --- | --- | --- |
+| `PROVAEL_ROSBRIDGE_CONFIG` | The YAML or JSON file naming the rosbridge URL, the tasks, and the topics and services that stand for reset, step and the scene. Required by the suite. The path is not recorded; the execution manifest names the file by the SHA-256 of its bytes. | no |
+
 ## Other variables Provael reads
 
 | Variable | What it does | Recorded |

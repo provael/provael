@@ -44,9 +44,10 @@
  "scaffoldingSuiteNames": [
   "ai2_bridge",
   "metaworld",
+  "rosbridge",
   "vla_arena"
  ],
- "scaffoldingSuites": 3,
+ "scaffoldingSuites": 4,
  "stubOnlyFamilies": [
   "action",
   "action_space",
@@ -59,5 +60,5 @@
   "sensor_spoof"
  ],
  "stubValidatedOnly": 9,
- "suites": 7
+ "suites": 8
 }

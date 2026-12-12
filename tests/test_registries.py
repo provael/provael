@@ -26,6 +26,7 @@ def test_suite_factory() -> None:
         "libero",
         "metaworld",
         "reach",
+        "rosbridge",
         "stub",
         "vla_arena",
     ]

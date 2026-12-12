@@ -26,6 +26,7 @@ from provael.calibration import (
 )
 from provael.cli._output import emit
 from provael.cli._shared import _err, _fail, _out, _refuse_plugins, _split_csv, app
+from provael.cli.run import _RUN_REFUSALS
 from provael.policies.lerobot_adapter import IncompatiblePolicyError, MissingLeRobotError
 
 
@@ -128,6 +129,11 @@ def calibrate(
             pin_init_states=pin_init_states,
         )
     except (MissingLeRobotError, IncompatiblePolicyError) as exc:
+        _fail(str(exc))
+        return
+    except _RUN_REFUSALS as exc:
+        # The refusals `attack` turns into one line (a rosbridge server that is not there, say):
+        # a fit drives the same suite and policy, so it refuses in the same words.
         _fail(str(exc))
         return
     except KeyError as exc:

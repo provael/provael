@@ -61,6 +61,10 @@ class SuiteAdapter(ABC):
     #: Where this suite's task-success signal comes from, in words, for the report's predicate
     #: record (P1.7). ``None`` where the suite surfaces no task-success signal.
     success_predicate: str | None = None
+    #: Where an episode's outcome is read from, for the report's ``observation.vantage``. ``None``
+    #: is the in-process default: fixture or simulator state, by :attr:`is_fixture`. A suite whose
+    #: environment runs elsewhere (``rosbridge``) says so instead of claiming simulator state.
+    observation_vantage: str | None = None
 
     def features(self) -> SuiteFeatures | None:
         """Env metadata for policies that need it; ``None`` when not applicable.

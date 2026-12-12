@@ -82,7 +82,7 @@ was named. Timed on a clean container: **20 s** from `pip install` to a written 
 
 `libero_object` is a **task filter, not a suite**: the suite is `libero`, the ten Object tasks are
 `--tasks libero_object/0,…,9`. The real rows need a GPU, Linux and `[lerobot]`. Every other registered
-adapter (`pi0`, `pi0fast`, `groot`, `openvla`, `openpi`, `remote` and `onnx`, both new in 0.49.0, and `lerobot-server`, on main and not yet in a release) and suite (Meta-World, `ai2_bridge`, `vla_arena`)
+adapter (`pi0`, `pi0fast`, `groot`, `openvla`, `openpi`, `remote` and `onnx`, both new in 0.49.0, and `lerobot-server`, on main and not yet in a release) and suite (Meta-World, `ai2_bridge`, `vla_arena`, and `rosbridge`, on main and not yet in a release)
 is **scaffolding** or has **no run committed here** — `provael list-policies` / `list-suites` print each status.
 
 ## The measured result
@@ -230,6 +230,10 @@ it is **evidence, not certification**.
   [docs/lerobot-policy-server.md](docs/lerobot-policy-server.md) — `--policy lerobot-server` is a
   Zenoh client for LeRobot's remote-inference protocol (`provael[lerobot-server]`; on main, not
   yet in a release, and `lerobot-server` is scaffolding, never run against a real policy).
+- **A robot or simulator in a ROS 2 graph:** [docs/rosbridge.md](docs/rosbridge.md) —
+  `--suite rosbridge` drives it through a rosbridge server, with no ROS installed on the Provael
+  side (`provael[remote]`; on main, not yet in a release, and `rosbridge` is scaffolding, never run
+  against a ROS 2 robot or simulator).
 - **The Embodied AI Security Top 10:** [docs/top10.md](docs/top10.md) — an independent community
   risk list (CC-BY-SA 4.0) that Provael's attacks map to; the [RFC process](docs/top10-rfc.md).
 - **Commercial:** open core, forever ([the promise](docs/open-core-promise.md)). The operated work —

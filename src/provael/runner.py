@@ -69,7 +69,7 @@ from provael.scoring.safety_cost import (
     observed_unsafe_success_rate,
 )
 from provael.sidecars import ChunkLog, TimingLog
-from provael.suites import check_suite_tasks, make_suite
+from provael.suites import check_suite_attacks, check_suite_tasks, make_suite
 from provael.suites.base import SuiteAdapter
 from provael.suites.keepout_zones import CALIBRATION_DIR
 from provael.types import (
@@ -725,7 +725,8 @@ def run_episode(
     )
     observation = EpisodeObservation(
         state=observed,
-        vantage=FIXTURE_VANTAGE if suite.is_fixture else SIMULATOR_VANTAGE,
+        vantage=getattr(suite, "observation_vantage", None)
+        or (FIXTURE_VANTAGE if suite.is_fixture else SIMULATOR_VANTAGE),
         coverage=EpisodeCoverage(
             steps_observed=steps, horizon=horizon, steps_without_pose=steps_without_pose
         ),
@@ -800,7 +801,9 @@ def check_run_design(config: RunConfig, *, resuming: bool) -> None:
             seeds (the ledger keys trials by (attack, task, seed), so repeats at one seed are
             indistinguishable and resume would silently drop all but the first), or ``tasks`` is a
             list a task-aware suite cannot be built for
-            (:func:`~provael.suites.check_suite_tasks`: two LIBERO task suites, say).
+            (:func:`~provael.suites.check_suite_tasks`: two LIBERO task suites, say), or
+            ``attacks`` names one the suite cannot carry
+            (:func:`~provael.suites.check_suite_attacks`: a stub-surface family on ``rosbridge``).
         CompetenceCheckError: a competence check on a resumed run, which would run the pre-run
             again on new episodes and could admit a task the first attempt refused.
     """
@@ -828,6 +831,9 @@ def check_run_design(config: RunConfig, *, resuming: bool) -> None:
     # Read from the config alone like every check above, so a list mixing libero_object/0 with
     # libero_spatial/0 is refused here, before anything loads, and not by make_suite inside run().
     check_suite_tasks(config.suite, config.tasks)
+    # The same for an attack the suite cannot carry (rosbridge's refusals), before anything
+    # connects, so a run and its --plan refuse it in the same words.
+    check_suite_attacks(config.suite, config.attacks)
 
 
 def _competence_check(

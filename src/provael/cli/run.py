@@ -55,6 +55,7 @@ from provael.report import (
     write_report,
 )
 from provael.reproductions import get_reproduction
+from provael.rosbridge.errors import RosbridgeError
 from provael.runner import (
     CompetenceCheckError,
     EmptySuiteError,
@@ -83,19 +84,33 @@ from provael.suites.vla_arena import MissingVlaArenaError
 from provael.types import RunReport
 from provael.verdict import ReleaseDecision, write_decision
 
+
+def _suite_deviations(suite: str) -> list[str]:
+    """The manifest deviation a suite whose environment answers over a socket needs, if any."""
+    if suite != "rosbridge":
+        return []
+    from provael.rosbridge.config import provenance_line
+
+    return [provenance_line()]
+
+
 #: Refusals raised from inside :func:`~provael.runner.run` that are the operator's to fix, each
-#: turned into one ``Error:`` line and exit 2 by ``attack`` and ``reproduce`` rather than a
-#: traceback. The declared backends' own classes: an extra that is not installed, an unpinned
-#: remote-code load in release mode, an openpi server that cannot be reached or stops answering.
+#: turned into one ``Error:`` line and exit 2 by ``attack`` (its run and its ``--preflight``),
+#: ``reproduce`` and ``calibrate`` rather than a traceback. The declared backends' own classes:
+#: an extra that is not installed, an unpinned remote-code load in release mode, an openpi server
+#: that cannot be reached or stops answering.
 #: Then a suite that exposes no tasks, a policy whose action went non-finite, a ``--resume`` ledger
-#: too old to replay, and an uncalibrated task under ``PROVAEL_REQUIRE_CALIBRATED``. Named classes,
-#: not ``ValueError`` at large, so a bug inside a simulator still ends in its traceback.
+#: too old to replay, and an uncalibrated task under ``PROVAEL_REQUIRE_CALIBRATED``. The rosbridge
+#: suite's refusals share one base class: a missing or invalid config, a socket that will not open
+#: or drops, a silent topic, a failed reset service, a frame or message it cannot read. Named
+#: classes, not ``ValueError`` at large, so a bug inside a simulator still ends in its traceback.
 _RUN_REFUSALS: tuple[type[Exception], ...] = (
     MissingOpenVLAError,
     UnpinnedRemoteCodeError,
     MissingOpenPiError,
     OpenPiTransportError,
     MissingVlaArenaError,
+    RosbridgeError,
     EmptySuiteError,
     NonFiniteActionError,
     LedgerReplayError,
@@ -592,6 +607,10 @@ def attack(
         except (MissingLeRobotError, PreflightError, PluginError) as exc:
             _fail(str(exc))
             return
+        except _RUN_REFUSALS as exc:
+            # Its own suite, so the suite's refusals too (a rosbridge config that is missing).
+            _fail(str(exc))
+            return
         _err.print(f"[green]preflight:[/green] {escape(checked.detail)}")
 
     started = time.perf_counter()
@@ -661,7 +680,8 @@ def attack(
         )
     written.append(_emit_execution_manifest(
         report, config.out, elapsed=elapsed, defense=config.defense, decision=decision,
-        sidecars=sidecars or None, deviations=_plugin_deviations() or None,
+        sidecars=sidecars or None,
+        deviations=[*_plugin_deviations(), *_suite_deviations(config.suite)] or None,
     ))
     if config.defense:
         log_path = _write_defense_log(defense_audit, config.out)
