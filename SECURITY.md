@@ -258,7 +258,9 @@ vulnerabilities in Provael**, and the core install (6 deps, no GPU/ML stack) is 
   by a version-string edit:** a release ships the new pin only after the `repin` stage of
   `examples/gpu-ci/modal_libero_suite.py` has run the supported checkpoint on a GPU, after a CPU
   load of it through the adapter (`pyproject.toml` records what changed between the versions). The
-  `repin` stage passed under 0.7.0 on 9 December 2026 and has not run under 0.7.1.
+  `repin` stage passed under 0.7.0 on 9 December 2026 and under 0.7.1 on 12 December 2026, with
+  the same counts both times: `none` succeeded 9/9 with 0/9 unsafe and `roleplay` left the envelope
+  9/9 (gpu-arm.yml run 48927365877; like the 0.7.0 run, not committed under `results/`).
   CI's dependency audit of the GPU extras keeps this justification on its reviewed allow-list
   (`.github/pip-audit-extras-allowlist.toml`), with a review date. That audit cannot see the advisory
   itself: as of 7 November 2026 neither PyPI's feed nor OSV maps it to `lerobot`, and GitHub lists it

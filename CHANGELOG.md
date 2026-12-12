@@ -644,8 +644,9 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   numpy, mujoco and torch do not move. The extras audit reports the same two torch advisories; the
   lerobot entry of the allow-list, `osv-scanner.toml` and `vex/provael.openvex.json` (version 6)
   names 0.7.1 after a re-read. The LIBERO suite reads camera keys off the env descriptor, since
-  0.7.1's `make_env` no longer fills the env config's features. No release ships this pin before
-  the `repin` GPU stage passes on it.
+  0.7.1's `make_env` no longer fills the env config's features. The `repin` GPU stage passed on it
+  on 12 December 2026 (gpu-arm.yml run 48927365877, not committed): `none` succeeded 9/9 with 0/9
+  unsafe and `roleplay` left the envelope 9/9, the counts 0.7.0 gave on 9 December.
 - **fsspec and setuptools take their fixed versions, and OpenSSF Scorecard can read the reviewed
   allow-list.** `uv.lock` moves fsspec from 2026.2.0 to 2026.6.0 (PYSEC-2026-4217) and setuptools
   from 83.0.0 to 84.1.0 (GHSA-xmj3-9gf7-h52w), and nothing else; both fit the caps the lock already
