@@ -4643,8 +4643,10 @@ was just rebuilt or re-stamped. The comment beside each <code>git commit</code> 
       whose own commits are unsigned, so every commit on a PR branch must be signed, a contributor's
       included (found 10 December, when all six open PRs showed BLOCKED). Tags are not required to be
       signed</li>
-<li>[ ] PyPI environment protection: <code>pypi</code> environment restricted to the release workflow, with
-      required reviewers; Trusted Publishing (OIDC) configured, no long-lived PyPI token</li>
+<li>[x] PyPI environment protection (verified sattyamjjain 2026-12-13 — environment <code>pypi</code> accepts
+      deployments from <code>v*</code> tags only and requires sattyamjjain's review; <code>release.yml</code> is the one
+      workflow that names it and publishes by Trusted Publishing (OIDC), with no PyPI token. 0.51.0
+      waited for that approval on 12 December 2026)</li>
 </ul>
 <h2 id="scanning-alerts">Scanning &amp; alerts</h2>
 <ul>
