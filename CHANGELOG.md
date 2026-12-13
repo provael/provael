@@ -83,6 +83,18 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   (nothing else in it moves). Why: each was raised as an open question in the project knowledge
   base on 12 Dec 2026, and in each the code was right.
 
+- **The coverage-badge job and the release gate get the 25 minutes `ci.yml`'s test job already
+  has.** `ci.yml` moved its test job from 15 to 25 minutes on 8 December 2026. `coverage-badge.yml`
+  runs the same suite under coverage and kept 15, and on 12 December 2026 GitHub cancelled 8 of its
+  14 runs on `main` at that limit, before they refreshed `watch/coverage.json`,
+  `watch/registry.json` and `watch/release.json`; the first push of 13 December was cancelled the
+  same way. #459 moved it to 25 that day, and its next run finished in 17 minutes. The `check` job
+  in `release.yml` runs the suite without coverage under the same 15 minutes and took 10m10s on the
+  v0.51.0 tag, so it moves to 25 now, before a tag finds the limit.
+  `tests/test_workflow_timeouts.py` fails when a job that runs the whole suite has a shorter limit
+  than `ci.yml`'s test job. Why: a cancelled run shows grey on the Actions page, so nothing flagged
+  the timeout.
+
 ### Security
 
 - **The GPU-extras audit exports every extra it says it audits.** Its comment in `ci.yml` named
