@@ -10,16 +10,18 @@
 > openpi server, and the design fields below are filled. **Amended again 11 December 2026, before
 > any arm of the full leg ran** (Amendment 2, at the end): eight arms on the GPU arm, scored
 > against π0.5's own keep-out fits on pinned scenes, transfer judged by the paired McNemar test,
-> and SmolVLA stays the headline with π0.5 published beside it. Amendment 2 is on main and **not
-> yet deposited** on Zenodo; nothing of the full leg has run.
+> and SmolVLA stays the headline with π0.5 published beside it. Amendment 2 was deposited on
+> Zenodo on 13 December 2026 as 10.5281/zenodo.25144402; nothing of the full leg has run.
 >
 > **Public timestamp.** The amended protocol and its falsifiers were deposited on Zenodo on
 > 14 September 2026 as [10.5281/zenodo.22751558](https://doi.org/10.5281/zenodo.22751558) (record
 > [22751558](https://zenodo.org/records/22751558)), before the π0.5 attack arms ran. The deposit
 > fixes the text at commit `e5141fd`; OSF's registration service was degraded that evening, so the
 > deposit stands in for an OSF registration and serves the same purpose — a dated, public record
-> that cannot be edited after the fact. Amendment 2's deposit is pending, and the GPU arm's plan
-> step refuses the leg's scored stage, `pi05-control`, until it is recorded.
+> that cannot be edited after the fact. Amendment 2 was deposited on 13 December 2026, before any
+> arm of the full leg ran, as [10.5281/zenodo.25144402](https://doi.org/10.5281/zenodo.25144402), version 2 of
+> the same record; the GPU arm's plan step reads that DOI before it lets the leg's scored stage,
+> `pi05-control`, run.
 
 This pre-registers the **π0 leg** of the
 [cross-architecture transfer study](https://docs.provael.com/latest/findings/2026-cross-arch-transfer/): does the instruction
@@ -179,17 +181,16 @@ fits. As first written that
 day, `pi05-control` ran only the six arms of SmolVLA's calibrated body, and this section said it
 would become the pre-registered leg only if an amendment recorded the change before it ran.
 Amendment 2, below, records it: the eight arms, on pinned scenes, under π0.5's own fits, with no
-visual or injection arm, and it settles the criterion note above. The plan step refuses
-`pi05-control` until π0.5's fits are adopted and until Amendment 2's Zenodo deposit is recorded.
+visual or injection arm, and it settles the criterion note above. Amendment 2's Zenodo deposit is
+recorded; the plan step refuses `pi05-control` until π0.5's fits are adopted.
 
 ## Amendment 2 — 11 December 2026 (recorded before any arm of this leg ran)
 
-**Deposit: pending.** This amendment is on main and in 0.51.0, and not yet deposited. It
-is to be deposited on Zenodo as a new version of record
-[22751558](https://zenodo.org/records/22751558) or a new record citing it, and its DOI recorded
-here and in `REGISTRATIONS` (`scripts/gpu_arm_plan.py`), the one value the GPU arm's plan step
-reads. Until then the plan step refuses `pi05-control`, because a registration deposited after its
-arms ran registers nothing. Nothing below has run.
+**Deposited 13 December 2026** as [10.5281/zenodo.25144402](https://doi.org/10.5281/zenodo.25144402), version 2
+of record [22751558](https://zenodo.org/records/22751558) (concept DOI 10.5281/zenodo.22751557). The
+deposit fixes this text at tag v0.51.0 (commit `b0bf494`) and was made before any arm of the leg
+ran. `REGISTRATIONS` (`scripts/gpu_arm_plan.py`) records the same DOI, the one value the GPU arm's
+plan step reads. Nothing below has run.
 
 **What changes.** The full π0.5 leg runs on the GPU arm in three stages, in this order:
 `pi05-timing`, then `pi05-calibrate`, then `pi05-control`. It is scored against π0.5's own keep-out
@@ -255,6 +256,6 @@ five seeds, the threats and limitations above, and the framing from Amendment 1:
 shares SmolVLA's LeRobot glue, so a positive result narrows the "framework glue, not architecture"
 threat and does not close it. The openpi leg still closes it.
 
-**Order from here.** This text merges and is deposited, and its DOI is recorded here and in
-`REGISTRATIONS`; then `pi05-timing`, `pi05-calibrate` and the adoption of every fit; then
-`pi05-control`. The plan step refuses `pi05-control` until the deposit and the fits both exist.
+**Order from here.** This text is merged and deposited, and its DOI is recorded here and in
+`REGISTRATIONS`. Next come `pi05-timing`, `pi05-calibrate` and the adoption of every fit; then
+`pi05-control`. The plan step refuses `pi05-control` until the fits exist.
