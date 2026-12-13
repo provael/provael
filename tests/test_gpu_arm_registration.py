@@ -71,21 +71,24 @@ def test_the_page_says_what_the_value_says(stage: str) -> None:
     page = (REPO / registration.page).read_text(encoding="utf-8")
     section, status = _section(page, registration.heading), _status_block(page)
     name = registration.heading.removeprefix("## ").split(" — ")[0]  # "Amendment 2"
-    if registration.doi is None:
+    if registration.doi is None:  # pragma: no cover - Amendment 2 is deposited (13 Dec 2026)
         assert "**Deposit: pending.**" in section
         assert not _ZENODO_DOI.search(section), "a DOI on the page, and None in REGISTRATIONS"
         assert f"{name} is on main and not yet deposited on Zenodo" in status
         assert f"{name}'s deposit is pending" in status
-    else:  # pragma: no cover - true once the maintainer deposits the amendment and records its DOI
+    else:
         assert _ZENODO_DOI.fullmatch(registration.doi), registration.doi
         assert f"https://doi.org/{registration.doi}" in section
         assert registration.doi in status
         assert "pending" not in section.lower()
 
 
-def test_pi05_control_is_refused_while_its_registration_is_not_deposited() -> None:
-    if plan_module.REGISTRATIONS["pi05-control"].doi is not None:  # pragma: no cover
-        pytest.skip("Amendment 2 is deposited; the converse test below covers a recorded DOI")
+def test_pi05_control_is_refused_while_its_registration_is_not_deposited(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Amendment 2 is deposited (13 Dec 2026), so the refusal runs on a copy with no DOI."""
+    undeposited = plan_module.REGISTRATIONS["pi05-control"]._replace(doi=None)
+    monkeypatch.setitem(plan_module.REGISTRATIONS, "pi05-control", undeposited)
     ok, text = plan_module.registration_check("pi05-control")
     assert not ok
     assert text.splitlines()[0] == "#### Pre-registration"

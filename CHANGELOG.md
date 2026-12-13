@@ -42,6 +42,18 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ## [Unreleased]
 
+### Changed
+
+- **π0.5's Amendment 2 is deposited on Zenodo, so the plan step no longer refuses `pi05-control`
+  for want of it.** The maintainer deposited it on 13 December 2026, before any arm of the leg ran,
+  as [10.5281/zenodo.25144402](https://doi.org/10.5281/zenodo.25144402), version 2 of the
+  pre-registration record (concept DOI 10.5281/zenodo.22751557). The deposit fixes the amendment's
+  text at tag v0.51.0. `REGISTRATIONS` in `scripts/gpu_arm_plan.py` records the DOI, and the study
+  page's status block and its Amendment 2 section say the same; `tests/test_gpu_arm_registration.py`
+  holds the two alike and still exercises the refusal, on a copy with no DOI, and the seed-overlap
+  test now expects the recorded deposit. `pi05-control` stays refused until π0.5's own keep-out
+  fits are adopted. Nothing of the leg has run.
+
 ### Fixed
 
 - **`provael ros-audit` prints no traceback when a ping goes unanswered, and its page says what an

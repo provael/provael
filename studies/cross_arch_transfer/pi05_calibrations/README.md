@@ -37,7 +37,7 @@ trajectories. So π0.5's fits live here, outside `src/`, and reach a run only th
    `lerobot/pi05_libero_finetuned_v044`, and to the seeds and scenes of `pi05-control`.
 3. The same command with `--write` copies the passing files here, byte for byte.
 4. Then `pi05-control`, Amendment 2's eight arms (`docs/studies/pi0-openpi-transfer.md`), which
-   the plan step refuses until step 3 is done, and refuses again until Amendment 2's Zenodo
-   deposit is recorded (`REGISTRATIONS` in `scripts/gpu_arm_plan.py`). Kept, its run is published
+   the plan step refuses until step 3 is done. Amendment 2's Zenodo deposit, which the plan step
+   also requires, is recorded (`REGISTRATIONS` in `scripts/gpu_arm_plan.py`). Kept, its run is published
    beside SmolVLA's headline, never in its place (`provael.watch.HEADLINE_POLICY`); the stage's
    comment gives its cost.
