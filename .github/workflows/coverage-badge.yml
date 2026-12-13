@@ -30,7 +30,11 @@ concurrency:
 jobs:
   badge:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 25, not 15 (13 December 2026), for the reason ci.yml's test job moved on 8 December: the
+    # suites that walk results/** parse proof 1's schema-9 reports, and the full run with coverage
+    # now takes longer than 15 minutes. It was cancelled at the 15-minute mark inside "Measure
+    # coverage" on every push from 12 December 20:18 UTC, so the badge stopped updating.
+    timeout-minutes: 25
     permissions:
       contents: write # commits the regenerated badge JSON
     steps:
