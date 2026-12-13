@@ -62,7 +62,8 @@ jobs:
     name: ruff + mypy + pytest (CPU, no lerobot)
     needs: changelog-gate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 25, not 15 (13 December 2026): the same suite as ci.yml's check job; 10m10s on the v0.51.0 tag.
+    timeout-minutes: 25
     permissions:
       contents: read  # only to check out the tagged tree
     steps:
