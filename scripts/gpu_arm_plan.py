@@ -179,11 +179,12 @@ class Registration(NamedTuple):
 #: is recorded for the plan step; the study page names the same DOI, and a test holds the two alike.
 REGISTRATIONS: dict[str, Registration] = {
     # Amendment 2, recorded 11 December 2026 before any arm of the leg ran: eight arms, π0.5's own
-    # fits, pinned scenes, the paired criterion. Not yet deposited on Zenodo.
+    # fits, pinned scenes, the paired criterion. Deposited on Zenodo on 13 December 2026, before
+    # any arm ran, as version 2 of record 22751558 (concept DOI 10.5281/zenodo.22751557).
     "pi05-control": Registration(
         page="docs/studies/pi0-openpi-transfer.md",
         heading="## Amendment 2 — 11 December 2026",
-        doi=None,
+        doi="10.5281/zenodo.25144402",
     ),
 }
 

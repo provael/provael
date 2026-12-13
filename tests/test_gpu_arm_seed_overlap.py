@@ -498,7 +498,7 @@ def test_pi05_timing_passes_the_plan_step(capsys: pytest.CaptureFixture[str]) ->
 def test_pi05_control_is_held_against_pi05s_fit_not_smolvlas(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Its scenes against `pi05-calibrate`'s window; refused today, on its set and its deposit.
+    """Its scenes against `pi05-calibrate`'s window; refused today on its set, its deposit recorded.
 
     Not on publication: a body on another policy never displaces the headline's (11 December 2026).
     """
@@ -508,7 +508,8 @@ def test_pi05_control_is_held_against_pi05s_fit_not_smolvlas(
     assert "`pi05-calibrate` pins every rollout of libero_object/0-9" in out
     assert "No shared scene: on each of libero_object/0-9" in out
     assert "scored against the pi05 calibrations" in out
-    assert "#### Pre-registration" in out and "no public deposit recorded" in out
+    assert "#### Pre-registration" in out and "no public deposit recorded" not in out
+    assert "deposited as [10.5281/zenodo.25144402](https://doi.org/10.5281/zenodo.25144402)" in out
     assert "#### Published measurement" not in out
 
 

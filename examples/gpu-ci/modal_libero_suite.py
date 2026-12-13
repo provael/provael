@@ -781,10 +781,10 @@ STAGES: dict[str, dict[str, str]] = {
     # What differs from `control` is those two arms, `policy`, `model`, `hf_secret`, a `calib` that
     # names π0.5's set, and the timeout below. Amendment 2 runs no visual or injection arm.
     #
-    # REFUSED BY THE PLAN STEP TODAY, TWICE. Its set holds no fit until `pi05-calibrate` runs and
-    # its fits pass adoption. And Amendment 2 has no Zenodo deposit yet: a registration deposited
-    # after its arms ran registers nothing, so the plan step refuses until the deposit's DOI is
-    # recorded (REGISTRATIONS in scripts/gpu_arm_plan.py). Kept, the run does not become the
+    # REFUSED BY THE PLAN STEP TODAY. Its set holds no fit until `pi05-calibrate` runs and its
+    # fits pass adoption. It is also refused until Amendment 2's deposit DOI is recorded
+    # (REGISTRATIONS in scripts/gpu_arm_plan.py), since a registration deposited after its arms ran
+    # registers nothing; that DOI is recorded (13 December 2026). Kept, the run does not become the
     # published measurement: a body on another policy never displaces SmolVLA's
     # (provael.watch.HEADLINE_POLICY), and π0.5's result is published beside it.
     #

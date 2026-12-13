@@ -53,7 +53,7 @@ on:
           - repin           # ~$0.65 [~$1.60] the checkout's lerobot (0.7.1): 3 tasks x {none, roleplay} x 3 seeds, the calibrated run's scenes
           - pi05-timing     # ~$0.05-0.08 [~$0.40] pi0.5's first L4 episode; needs the huggingface-secret Modal secret
           - pi05-calibrate  # ~$8.04-24.80 [~$35.96] pi0.5's own fits, into studies/cross_arch_transfer/pi05_calibrations/ via adopt --stage
-          - pi05-control    # ~$6.93-18.81 [~$27.97] Amendment 2's eight arms on pi0.5 under its own fits; the plan refuses it until they are adopted and the amendment is deposited
+          - pi05-control    # ~$6.93-18.81 [~$27.97] Amendment 2's eight arms on pi0.5 under its own fits; the plan refuses it until they are adopted (the amendment is deposited)
         default: timing
       confirm_spend:
         description: 'Type the stage name again to confirm the spend'
