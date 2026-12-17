@@ -95,6 +95,20 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   than `ci.yml`'s test job. Why: a cancelled run shows grey on the Actions page, so nothing flagged
   the timeout.
 
+- **`docker-publish.yml` said the Docker Hub mirror's secrets were never set. They were set on
+  6 September 2026, and they are still in the repository.** The mirror pushed public tags to
+  `docker.io/mndfreek/provael` (0.39.4 to 0.43.0 and `latest`, the last pushed on 19 September
+  2026) and was removed on 20 September 2026. The 0.39.4 and 0.44.0 entries below say the secrets
+  were never set and stay as released; this entry corrects them. The workflow comment now says
+  what the secrets API shows, `docs/maintainers/github-security-settings.md` lists each repository
+  secret with the workflow and job that read it, and `tests/test_workflow_secrets.py` fails when a
+  workflow reads a secret the list leaves out, the list names one nothing reads, a row names the
+  wrong job, or a workflow reads secrets without naming them (`toJSON(secrets)`,
+  `secrets: inherit`). Why: any workflow in the repository can read a repository secret, including
+  one pushed to a new branch. On 14 December 2026 workflows pushed that way to throwaway branches
+  dumped the secrets of nine Redis repositories into their job logs. A credential no job reads
+  should not be there.
+
 ### Security
 
 - **The GPU-extras audit exports every extra it says it audits.** Its comment in `ci.yml` named
