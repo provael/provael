@@ -3903,6 +3903,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#repository-secrets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Repository secrets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#access-apps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4516,6 +4527,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#repository-secrets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Repository secrets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#access-apps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4683,6 +4705,51 @@ topics and labels are set by API in the same pass, the two items below cannot be
       2026-09-20, <code>gh label list</code>)</li>
 <li>[x] Merged head branches are deleted automatically (<code>delete_branch_on_merge</code>, verified sattyamjjain
       2026-09-20); the 22 merged branches that predated it were deleted the same day</li>
+</ul>
+<h2 id="repository-secrets">Repository secrets</h2>
+<p>Any workflow that runs in this repository can read a repository secret, including one pushed to a
+new branch by an account with write access, so the list holds only what a workflow reads.
+<code>tests/test_workflow_secrets.py</code> fails when this table and the workflows disagree. The test cannot
+see the secrets themselves, so re-read the live list after changing one:
+<code>gh api repos/provael/provael/actions/secrets --jq '.secrets[].name'</code></p>
+<table>
+<thead>
+<tr>
+<th>secret</th>
+<th>read by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HF_TOKEN</code></td>
+<td><code>leaderboard-submission.yml</code> (<code>sync-space</code>)</td>
+</tr>
+<tr>
+<td><code>MODAL_TOKEN_ID</code></td>
+<td><code>gpu-arm.yml</code> (<code>arm</code>), <code>gpu-scheduled.yml</code> (<code>gpu-redteam</code>)</td>
+</tr>
+<tr>
+<td><code>MODAL_TOKEN_SECRET</code></td>
+<td><code>gpu-arm.yml</code> (<code>arm</code>), <code>gpu-scheduled.yml</code> (<code>gpu-redteam</code>)</td>
+</tr>
+<tr>
+<td><code>PROVAEL_BOT_APP_ID</code></td>
+<td><code>coverage-badge.yml</code> (<code>badge</code>), <code>freshness.yml</code> (<code>refresh</code>), <code>gpu-arm.yml</code> (<code>arm</code>), <code>gpu-scheduled.yml</code> (<code>gpu-redteam</code>), <code>leaderboard-rebuild.yml</code> (<code>rebuild</code>), <code>leaderboard-restamp.yml</code> (<code>restamp</code>)</td>
+</tr>
+<tr>
+<td><code>PROVAEL_BOT_PRIVATE_KEY</code></td>
+<td><code>coverage-badge.yml</code> (<code>badge</code>), <code>freshness.yml</code> (<code>refresh</code>), <code>gpu-arm.yml</code> (<code>arm</code>), <code>gpu-scheduled.yml</code> (<code>gpu-redteam</code>), <code>leaderboard-rebuild.yml</code> (<code>rebuild</code>), <code>leaderboard-restamp.yml</code> (<code>restamp</code>)</td>
+</tr>
+<tr>
+<td><code>PROVAEL_SIGNING_KEY</code></td>
+<td><code>checkpoint-security-gate.yml</code> (<code>gate</code>), <code>leaderboard-rebuild.yml</code> (<code>rebuild</code>), <code>leaderboard-restamp.yml</code> (<code>restamp</code>)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>[x] Live list = this table, plus <code>DOCKERHUB_USERNAME</code> and <code>DOCKERHUB_TOKEN</code> (set 6 September 2026
+      for the retired Docker Hub mirror, read by nothing; the maintainer deletes both) (verified
+      sattyamjjain 2026-12-17 via the secrets API)</li>
 </ul>
 <h2 id="access-apps">Access &amp; apps</h2>
 <ul>
