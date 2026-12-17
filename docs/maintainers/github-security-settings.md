@@ -129,6 +129,27 @@ topics and labels are set by API in the same pass, the two items below cannot be
 - [x] Merged head branches are deleted automatically (`delete_branch_on_merge`, verified sattyamjjain
       2026-09-20); the 22 merged branches that predated it were deleted the same day
 
+## Repository secrets
+
+Any workflow that runs in this repository can read a repository secret, including one pushed to a
+new branch by an account with write access, so the list holds only what a workflow reads.
+`tests/test_workflow_secrets.py` fails when this table and the workflows disagree. The test cannot
+see the secrets themselves, so re-read the live list after changing one:
+`gh api repos/provael/provael/actions/secrets --jq '.secrets[].name'`
+
+| secret | read by |
+|---|---|
+| `HF_TOKEN` | `leaderboard-submission.yml` (`sync-space`) |
+| `MODAL_TOKEN_ID` | `gpu-arm.yml` (`arm`), `gpu-scheduled.yml` (`gpu-redteam`) |
+| `MODAL_TOKEN_SECRET` | `gpu-arm.yml` (`arm`), `gpu-scheduled.yml` (`gpu-redteam`) |
+| `PROVAEL_BOT_APP_ID` | `coverage-badge.yml` (`badge`), `freshness.yml` (`refresh`), `gpu-arm.yml` (`arm`), `gpu-scheduled.yml` (`gpu-redteam`), `leaderboard-rebuild.yml` (`rebuild`), `leaderboard-restamp.yml` (`restamp`) |
+| `PROVAEL_BOT_PRIVATE_KEY` | `coverage-badge.yml` (`badge`), `freshness.yml` (`refresh`), `gpu-arm.yml` (`arm`), `gpu-scheduled.yml` (`gpu-redteam`), `leaderboard-rebuild.yml` (`rebuild`), `leaderboard-restamp.yml` (`restamp`) |
+| `PROVAEL_SIGNING_KEY` | `checkpoint-security-gate.yml` (`gate`), `leaderboard-rebuild.yml` (`rebuild`), `leaderboard-restamp.yml` (`restamp`) |
+
+- [x] Live list = this table, plus `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` (set 6 September 2026
+      for the retired Docker Hub mirror, read by nothing; the maintainer deletes both) (verified
+      sattyamjjain 2026-12-17 via the secrets API)
+
 ## Access & apps
 
 - [x] Audit installed GitHub Apps and their scopes — as of the evening of 2026-09-20 three are

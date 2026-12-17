@@ -45,10 +45,13 @@ permissions:
 
 # GHCR IS THE ONLY REGISTRY. A Docker Hub mirror used to sit beside it under a personal namespace
 # (docker.io/mndfreek/provael), because a Docker Hub organisation named `provael` costs a Team plan
-# ($180/year) to make one string match another string. The mirror's secrets were never set, so the
-# step had only ever printed a warning: a half-configured publishing path that read as a second
-# image to a stranger and as a smell to a diligence reader. Removed on 20 September 2026; the
-# decision is one registry, ghcr.io/provael/provael, matching the GitHub org that builds it.
+# ($180/year) to make one string match another string. Its two secrets, DOCKERHUB_USERNAME and
+# DOCKERHUB_TOKEN, were set on 6 September 2026, and the mirror pushed public tags there (0.39.4
+# to 0.43.0 and `latest`, the last pushed on 19 September 2026) until it was removed. This comment
+# said until now that they were never set; the secrets API said otherwise.
+# docs/maintainers/github-security-settings.md lists the secrets the workflows read. Removed on
+# 20 September 2026; the decision is one registry, ghcr.io/provael/provael, matching the GitHub org
+# that builds it.
 jobs:
   # A TAG WITHOUT A RELEASE GETS NO IMAGE. Called from release.yml this always passes, since that
   # job runs after `github-release` created the release; it exists for the manual button, which can
