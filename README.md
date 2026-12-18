@@ -7,6 +7,8 @@
 
 # Provael™
 
+<!-- mcp-name: io.github.provael/provael -->
+
 > **Red-team open Vision-Language-Action (VLA) robot policies in simulation and get an Attack
 > Success Rate — beside the control it is read against.**
 

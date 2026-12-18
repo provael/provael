@@ -42,6 +42,22 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ## [Unreleased]
 
+### Added
+
+- **`provael mcp` is ready to list in the official MCP Registry, from the next release.**
+  `server.json` at the repository root describes it as `io.github.provael/provael`: the `provael`
+  package on PyPI, run by `uvx` with the `[mcp]` extra's one dependency added (`--with mcp>=2.3`),
+  started as `provael mcp --root <dir>` over stdio, with `--root` required. The README carries the
+  `mcp-name:` marker the registry reads from PyPI's copy to confirm the name is ours, and
+  `release.yml` gains an `mcp-registry` job that runs after the GitHub release: it checks both
+  versions in `server.json` against the tag, verifies a pinned `mcp-publisher` (v1.8.37) against its
+  Sigstore bundle, logs in with the job's GitHub OIDC token (no secret is stored) and publishes,
+  retrying while PyPI's new page propagates. Nothing waits for it, so a refusal leaves the release
+  and the images as they are. 0.51.0 cannot be listed (its README on PyPI has no marker); the first
+  listing is the next release's. `tests/test_mcp_registry.py` holds the marker to the name, both
+  versions to `provael.__version__` and the job to its two permissions; `server.json` validates
+  against the registry's 2025-12-11 schema.
+
 ### Changed
 
 - **π0.5's Amendment 2 is deposited on Zenodo, so the plan step no longer refuses `pi05-control`
