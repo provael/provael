@@ -328,6 +328,72 @@ jobs:
             --title "${GITHUB_REF_NAME}" \
             --notes-file release-notes.md
 
+  # THE MCP REGISTRY LISTING, ONLY FOR A RELEASE THAT EXISTS. `provael mcp` (the [mcp] extra) is
+  # listed in the official MCP Registry as io.github.provael/provael, described by server.json at the
+  # repository root. The registry checks the name twice: this job's GitHub OIDC token says it runs in
+  # the provael org, so no token or secret is stored anywhere, and PyPI's page for this exact version
+  # must carry the README's `mcp-name:` marker. That is why the job waits for the release (PyPI first,
+  # then the GitHub release), and why the first version it can list is the first released with the
+  # marker in its README. tests/test_mcp_registry.py holds server.json's name to the marker and both
+  # its versions to provael.__version__, so the release PR's search-and-replace has to reach it.
+  #
+  # Nothing waits for this job: a failure here leaves PyPI, the GitHub release and the images as they
+  # are, and re-running this one job lists the version. mcp-publisher is a pinned release, checked
+  # against its Sigstore bundle before it runs.
+  mcp-registry:
+    name: List in the MCP Registry
+    needs: github-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read   # check out server.json
+      id-token: write  # the registry's GitHub OIDC login, which grants io.github.provael/* only
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.37
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: server.json names this tag's version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for field in .version '.packages[0].version'; do
+            got="$(jq -r "${field}" server.json)"
+            if [ "${got}" != "${version}" ]; then
+              echo "::error::server.json ${field} is ${got}; this tag is ${version}."
+              exit 1
+            fi
+          done
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Download mcp-publisher and verify its signature
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "${archive}" "${base}/${archive}"
+          curl --fail --location --silent --show-error --output "${archive}.sigstore.json" "${base}/${archive}.sigstore.json"
+          cosign verify-blob \
+            --bundle "${archive}.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "${archive}"
+          tar xzf "${archive}" mcp-publisher
+          rm -f "${archive}" "${archive}.sigstore.json"
+      - name: Log in with this job's OIDC token
+        run: ./mcp-publisher login github-oidc
+      - name: Publish server.json
+        # PyPI can take a few minutes to serve a new version's page everywhere, and the registry reads
+        # the marker from it, so a refusal is retried before the job fails.
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if ./mcp-publisher publish; then
+              exit 0
+            fi
+            echo "::warning::publish attempt ${attempt} refused; retrying in 60 s"
+            sleep 60
+          done
+          echo "::error::the MCP Registry refused server.json five times; re-run this job."
+          exit 1
+
   # THE CONTAINER IMAGES, LAST, AND ONLY FOR A TAG THIS WORKFLOW CUT. docker-publish.yml used to run
   # on the tag push itself, beside this workflow, so a tag the changelog gate or the test suite
   # refused still got an image built, pushed and signed. It is now a reusable workflow called from

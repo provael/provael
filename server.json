@@ -1,0 +1,45 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.provael/provael",
+  "title": "Provael",
+  "description": "Read-only: Provael's VLA red-team registry, coverage counts and existing run results.",
+  "repository": {
+    "url": "https://github.com/provael/provael",
+    "source": "github"
+  },
+  "websiteUrl": "https://docs.provael.com/latest/mcp/",
+  "version": "0.51.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "provael",
+      "version": "0.51.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--with",
+          "value": "mcp>=2.3",
+          "description": "The MCP SDK, which the provael[mcp] extra adds; provael mcp exits with the install line without it."
+        }
+      ],
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        },
+        {
+          "type": "named",
+          "name": "--root",
+          "description": "Absolute path of the directory holding your runs. Every path a tool opens is confined to it.",
+          "format": "filepath",
+          "isRequired": true
+        }
+      ]
+    }
+  ]
+}
