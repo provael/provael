@@ -5554,13 +5554,18 @@ publicly miss.
    π0.5 null). The arXiv upload was promised for November 2026 regardless of the decision, and
    that date is missed (recorded 28 November 2026). It now follows the calibrated re-run (proof
    1), so the uploaded text carries the calibrated headline: by 31 January 2027, the ID into
-   `CITATION.cff` and the README. After the calibrated predicate: **the second architecture,
-   properly** — the full π0.5 leg (50 episodes × the four LIBERO suites with controls, under its own
-   calibration, moved here from proof 1 on 8 December 2026) and
-   OpenVLA-OFT or GR00T N1.7 through the allenai harness path, nulls published as nulls. Its
-   October–December 2026 window will be missed (recorded 6 December 2026): it follows the calibrated
-   re-run, and the harness path's proxy, new in 0.51.0, has never run against a harness
-   benchmark.
+   `CITATION.cff` and the README. After the calibrated predicate comes **the second architecture,
+   properly**: the full π0.5 leg as [Amendment 2](https://docs.provael.com/latest/studies/pi0-openpi-transfer/) registers it
+   (deposited 13 December 2026 as DOI
+   [10.5281/zenodo.25144402](https://doi.org/10.5281/zenodo.25144402); moved here from proof 1 on
+   8 December 2026), and OpenVLA-OFT or GR00T N1.7 through the allenai harness path, nulls
+   published as nulls. The π0.5 leg is one suite: eight arms of 50 episodes, the four controls
+   among them, on the ten `libero_object` tasks at seeds 0 to 4 pinned to scenes 45 to 49, scored
+   against π0.5's own keep-out fits. The other three LIBERO suites are not part of it; running
+   them would need an Amendment 3, deposited before its first episode runs. The second
+   architecture's October–December 2026 window will be missed (recorded 6 December 2026): it
+   follows the calibrated re-run, and the harness path's proxy, new in 0.51.0, has never run
+   against a harness benchmark.
 
 Still owed alongside them, from what is already published: **complete provenance on every new
 committed run** (`tests/test_results_provenance.py` refuses a shard without `repository`, `commit`,
