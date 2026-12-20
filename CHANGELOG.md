@@ -60,6 +60,15 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Changed
 
+- **The roadmap describes the π0.5 leg that Amendment 2 registers, not a wider one.** Since 19
+  September 2026 proof 3's paragraph promised "the full π0.5 leg (50 episodes × the four LIBERO
+  suites ...)", but the deposited Amendment 2 ([10.5281/zenodo.25144402](https://doi.org/10.5281/zenodo.25144402))
+  runs one suite: eight arms of 50 episodes on the ten `libero_object` tasks, seeds 0 to 4 pinned to
+  scenes 45 to 49, scored against π0.5's own keep-out fits. The roadmap now says that, and says
+  the other three suites would need an Amendment 3 deposited before its first episode runs. The
+  maintainer chose the registered leg on 20 December 2026. `tests/test_gpu_arm_registration.py`
+  now fails when the roadmap's Now section does not name the registered stage's deposit and
+  suite, or brings back the four-suite wording.
 - **π0.5's Amendment 2 is deposited on Zenodo, so the plan step no longer refuses `pi05-control`
   for want of it.** The maintainer deposited it on 13 December 2026, before any arm of the leg ran,
   as [10.5281/zenodo.25144402](https://doi.org/10.5281/zenodo.25144402), version 2 of the

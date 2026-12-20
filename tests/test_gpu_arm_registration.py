@@ -130,3 +130,29 @@ def test_the_refusal_fails_the_plan_step_on_its_own(
     )
     out = capsys.readouterr().out
     assert "#### Pre-registration" in out
+
+
+#: The roadmap's description of the π0.5 leg from 19 September 2026 to 20 December 2026: a design
+#: no deposit registers. Amendment 2 runs one suite.
+_UNREGISTERED_SCOPE = "the four LIBERO suites"
+
+
+@pytest.mark.parametrize("stage", sorted(plan_module.REGISTRATIONS))
+def test_the_roadmap_describes_the_leg_its_registration_runs(stage: str) -> None:
+    """The roadmap's Now section names the deposit and the suites the registered stage runs.
+
+    WHY. From 19 September to 20 December 2026 the roadmap promised "the full π0.5 leg (50 episodes
+    × the four LIBERO suites ...)" while the deposited Amendment 2 runs the ten ``libero_object``
+    tasks only, and a reader planning the GPU spend took the larger design from the roadmap. The
+    registration is what the leg is; the roadmap may describe it, not widen it. A wider leg needs
+    another amendment deposited first, and then this test moves with it.
+    """
+    registration = plan_module.REGISTRATIONS[stage]
+    roadmap = (REPO / "docs" / "roadmap.md").read_text(encoding="utf-8")
+    now = " ".join(_section(roadmap, "## Now").split())
+    assert registration.doi is not None, f"{stage}'s registration records no deposit"
+    assert registration.doi in now, f"the roadmap does not name {stage}'s deposit, {registration.doi}"
+    suites = {task.split("/")[0] for task in plan_module.stages()[stage]["tasks"].split(",")}
+    for suite in sorted(suites):
+        assert f"`{suite}`" in now, f"the roadmap does not name {suite}, the suite {stage} runs"
+    assert _UNREGISTERED_SCOPE not in now, "the roadmap describes a leg no deposit registers"
