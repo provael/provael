@@ -41,8 +41,10 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
 ACTION = ROOT / "action.yml"
-#: GitHub Actions examples an adopter copies (the Azure and GitLab files there carry no `uses:`).
-EXAMPLES = sorted((ROOT / "examples" / "ci").glob("*.yml"))
+#: Every .yml file under examples/ an adopter could copy into CI, wherever it sits (the Azure and
+#: GitLab files carry no `uses:`). It read examples/ci alone until 21 December 2026, and
+#: examples/gpu-ci/modal-gpu-tests.yml kept two mutable refs in a job that held Modal tokens.
+EXAMPLES = sorted((ROOT / "examples").rglob("*.yml"))
 #: This project's own Action, pinned in the examples to the release tag on purpose.
 OWN_ACTION_TAG = re.compile(r"^provael/provael@v\d+\.\d+\.\d+$")
 
@@ -194,12 +196,12 @@ def test_every_example_action_is_pinned_to_a_commit(path: Path) -> None:
         if ref.startswith("./") or OWN_ACTION_TAG.match(ref):
             continue
         assert PINNED_ACTION.match(ref), (
-            f"examples/ci/{path.name}: `uses: {ref}` is a mutable ref in a file adopters copy. Pin "
+            f"{path.relative_to(ROOT)}: `uses: {ref}` is a mutable ref in a file adopters copy. Pin "
             "the commit its tag points at today, as .github/workflows does, with a `# vX.Y.Z` comment"
         )
         line = next(line for line in text.splitlines() if ref in line)
         assert VERSION_COMMENT.search(line), (
-            f"examples/ci/{path.name}: `{ref}` has no `# vX.Y.Z` comment"
+            f"{path.relative_to(ROOT)}: `{ref}` has no `# vX.Y.Z` comment"
         )
 
 

@@ -81,6 +81,17 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **The GPU page states what a run costs now, and the Modal pull-request template is gone.**
+  `examples/gpu-ci/README.md` quoted about $0.49 a run, the price of a 16-episode probe the scheduled
+  lane stopped running on 18 September 2026. The same command now runs the campaign's next five
+  shards: 35 episodes, $1.23 expected, $3.00 at the ceiling, by the lane's own cost functions.
+  `modal-gpu-tests.yml` said to copy it into your workflows, but it installed Modal without provael
+  and the driver reads this repository's campaign plan, so it could not run as written. It also gave
+  Modal tokens to a `pull_request` job. `tests/test_example_workflow_secrets.py` holds the page to the
+  lane's figures and fails on an example workflow that gives a pull request a secret or starts on
+  `pull_request_target`, `workflow_run` or `issue_comment`. The action-pin test now reads every
+  `.yml` file under `examples/`.
+
 - **`provael ros-audit` prints no traceback when a ping goes unanswered, and its page says what an
   unanswered ping does.** When a ping went 20 seconds without an answer, the `websockets`
   keepalive thread logged the failure at ERROR with its traceback, and since nothing configures
