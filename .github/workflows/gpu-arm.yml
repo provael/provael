@@ -14,7 +14,7 @@
 #
 # WHY IT IS NOT SCHEDULED, AND MUST NOT BECOME SCHEDULED. The ten-task stages here cost about
 # $5-$25 per run, with ceilings up to ~$36 (each option below names both), against a $30/month
-# credit — `gpu-scheduled.yml`'s canary is ~$0.49 and that is what a schedule can afford. These
+# credit — a `gpu-scheduled.yml` run is $1.23 expected and that is what a schedule can afford. These
 # are measurements taken deliberately, once, and then committed and cited. A cron on this file
 # would drain the credit in a week and produce a pile of near-identical reports nobody reads.
 # `workflow_dispatch` is the whole safety model, alongside the opt-in variable below.
