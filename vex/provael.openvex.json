@@ -1,6 +1,6 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://openvex.dev/docs/provael/provael-0.51.0-328b67544c8df9f7",
+  "@id": "https://openvex.dev/docs/provael/provael-0.51.0-78fa0cbf110aaf1b",
   "author": "Provael (https://github.com/provael/provael)",
   "statements": [
     {
@@ -72,9 +72,55 @@
         ],
         "name": "PYSEC-2025-194"
       }
+    },
+    {
+      "impact_statement": "ImageMath's integer divide and modulo crash the process on INT32_MIN and -1. src, scripts and examples never import ImageMath, and neither do the lerobot 0.7.1, transformers 5.22.2, timm 1.0.27, torchvision 0.25.0, matplotlib 3.11.0, imageio 2.37.3 and robosuite 1.4.0 wheels (read on 22 December 2026). No fixed release exists yet: Pillow merged the fix on 27 November 2026 and names 13.1.0 as the patched version. Pillow is a core dependency, so the gating audit in ci.yml ignores this id by name; drop that flag with this entry when the lock moves to 13.1.0.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "products": [
+        {
+          "@id": "pkg:pypi/provael@0.51.0",
+          "subcomponents": [
+            {
+              "@id": "pkg:pypi/pillow@13.0.0"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "The justification is read from these words of the reason: \"src, scripts and examples never import ImageMath\". From the reviewed allow-list (.github/pip-audit-extras-allowlist.toml): reachable = \"no\"; the entry is due for re-review by 2027-01-05, and this statement holds only as far as that review does. The allow-list header limits every reason: \"They describe the paths Provael's own calls take; they say nothing about code a model repo brings with it under trust_remote_code.\" The OpenVLA adapter loads with trust_remote_code=True (src/provael/policies/openvla_adapter.py), so code a checkpoint repository brings with it on that path is outside this statement.",
+      "vulnerability": {
+        "@id": "https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9",
+        "aliases": [
+          "CVE-2026-137940"
+        ],
+        "name": "GHSA-rr9w-vmjp-9cg9"
+      }
+    },
+    {
+      "impact_statement": "The flaw is in the HTTP server that `transformers serve` starts, which ignores its force_model pin on /load_model and /v1/audio/transcriptions. src, scripts and examples never start that server. lerobot 0.7.1 can start one from its dataset annotation pipeline (lerobot.annotations.steerable_pipeline), which nothing here imports. transformers 5.25.0 fixes it, and lerobot 0.7.1 requires transformers below 5.23.0, so the lock cannot take the fix until the lerobot pin moves (read on 22 December 2026).",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "products": [
+        {
+          "@id": "pkg:pypi/provael@0.51.0",
+          "subcomponents": [
+            {
+              "@id": "pkg:pypi/transformers@5.22.2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "The justification is read from these words of the reason: \"src, scripts and examples never start that server\". From the reviewed allow-list (.github/pip-audit-extras-allowlist.toml): reachable = \"no\"; the entry is due for re-review by 2027-01-05, and this statement holds only as far as that review does. The allow-list header limits every reason: \"They describe the paths Provael's own calls take; they say nothing about code a model repo brings with it under trust_remote_code.\" The OpenVLA adapter loads with trust_remote_code=True (src/provael/policies/openvla_adapter.py), so code a checkpoint repository brings with it on that path is outside this statement.",
+      "vulnerability": {
+        "@id": "https://osv.dev/vulnerability/GHSA-p9cj-vqc4-6qf6",
+        "aliases": [
+          "CVE-2026-145808"
+        ],
+        "name": "GHSA-p9cj-vqc4-6qf6"
+      }
     }
   ],
-  "timestamp": "2026-12-12T05:36:26Z",
+  "timestamp": "2026-12-22T04:46:15Z",
   "tooling": "scripts/gen_vex.py, from .github/pip-audit-extras-allowlist.toml",
-  "version": 7
+  "version": 8
 }
