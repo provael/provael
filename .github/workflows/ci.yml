@@ -510,13 +510,20 @@ jobs:
       # carries provael itself, and `--strict` fails on "Dependency not found on PyPI" for the very
       # version being prepared — so every RELEASE PR failed this gate, since the version under
       # release is by definition not published yet. We audit our dependencies, not our own artifact.
+      #
+      # GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940), 22 December 2026: Pillow 13.0.0's ImageMath, and no
+      # fixed release yet (13.1.0 is the named one). Nothing here imports ImageMath. The full reason
+      # and its review date are on .github/pip-audit-extras-allowlist.toml. The extras lane below
+      # audits Pillow too, so it fails as stale once the lock moves, and
+      # tests/test_check_audit_allowlist.py refuses an id here that the list does not hold.
       - name: Audit dependencies (pip-audit)
         run: |
           uv export --no-emit-project --no-hashes --no-annotate --quiet \
             --format requirements-txt -o audit-default.txt
           grep -qE '^pillow==' audit-default.txt \
             || { echo "::error::export produced no runtime deps — the audit would be vacuous"; exit 1; }
-          uvx pip-audit==2.10.1 --strict --progress-spinner off -r audit-default.txt
+          uvx pip-audit==2.10.1 --strict --progress-spinner off \
+            --ignore-vuln GHSA-rr9w-vmjp-9cg9 -r audit-default.txt
 
       # The uv the two Dockerfiles copy into their build stages is a tool, not a dependency, so the
       # export above never sees it. uv 0.9.18 built every image from 0.33.0 to 0.50.0, and by

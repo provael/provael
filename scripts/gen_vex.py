@@ -134,6 +134,10 @@ MAPPING: dict[tuple[str, str, str], Basis] = {
     ("PYSEC-2025-194", "torch", "2.10.0"): Basis(
         "vulnerable_code_cannot_be_controlled_by_adversary",
         "use it only on their own fixed source, never on input from a checkpoint"),
+    ("GHSA-rr9w-vmjp-9cg9", "pillow", "13.0.0"): Basis(
+        NOT_IN_PATH, "src, scripts and examples never import ImageMath"),
+    ("GHSA-p9cj-vqc4-6qf6", "transformers", "5.22.2"): Basis(
+        NOT_IN_PATH, "src, scripts and examples never start that server"),
 }
 
 #: (advisory id, package, version) -> reachable on a path the reason names, and the user's action.
@@ -156,6 +160,9 @@ ALIASES: dict[str, Aliases] = {
     "GHSA-f7vj-73pm-m822": Aliases(GHSA + "GHSA-f7vj-73pm-m822", ("CVE-2026-25874",)),
     "PYSEC-2026-139": Aliases(OSV + "PYSEC-2026-139", ("CVE-2026-4538",)),
     "PYSEC-2025-194": Aliases(OSV + "PYSEC-2025-194", ("CVE-2025-3000", "GHSA-rrmf-rvhw-rf47")),
+    # These two were read on 22 December 2026.
+    "GHSA-rr9w-vmjp-9cg9": Aliases(OSV + "GHSA-rr9w-vmjp-9cg9", ("CVE-2026-137940",)),
+    "GHSA-p9cj-vqc4-6qf6": Aliases(OSV + "GHSA-p9cj-vqc4-6qf6", ("CVE-2026-145808",)),
 }
 
 NO_MAPPING = (

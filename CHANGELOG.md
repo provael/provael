@@ -81,6 +81,16 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **The dependency audit accounts for two advisories the lock cannot fix yet.** From 22 December
+  2026 the required audit fails on both, so no pull request can pass it.
+  - CVE-2026-137940 covers Pillow through 13.0.0, the newest release and the one `uv.lock` pins: an
+    integer divide or modulo in `ImageMath` can crash the process. Provael never imports `ImageMath`.
+  - CVE-2026-145808 is in the `transformers serve` server before 5.25.0. `lerobot==0.7.1` requires
+    transformers below 5.23.0, and Provael never starts that server.
+
+  Both are on the reviewed allow-list until 5 January 2027, in `osv-scanner.toml`, and in the OpenVEX
+  file as not affected. `SECURITY.md` describes both. `tests/test_check_audit_allowlist.py` now fails
+  if the main audit ignores an id the list does not hold.
 - **The GPU page states what a run costs now, and the Modal pull-request template is gone.**
   `examples/gpu-ci/README.md` quoted about $0.49 a run, the price of a 16-episode probe the scheduled
   lane stopped running on 18 September 2026. The same command now runs the campaign's next five

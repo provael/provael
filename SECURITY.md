@@ -232,8 +232,22 @@ authentication, and is not used for private workloads.
 
 ## Dependency advisories (supply-chain hygiene, not Provael findings)
 
-These are advisories in **optional dependencies**, tracked here for transparency. They are **not
-vulnerabilities in Provael**, and the core install (6 deps, no GPU/ML stack) is unaffected.
+These are advisories in Provael's **dependencies**, tracked here for transparency. They are **not
+vulnerabilities in Provael**. The Pillow entry is about a core dependency; the others are about
+optional extras, and the core install (6 deps, no GPU/ML stack) does not pull those in.
+
+- **[CVE-2026-137940](https://nvd.nist.gov/vuln/detail/CVE-2026-137940): Pillow through 13.0.0 can
+  crash in `ImageMath`.** An integer divide or modulo of the lowest 32-bit value by -1 stops the
+  process ([GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)). Provael needs
+  Pillow in every install and never imports `ImageMath`, so its own code does not reach the crash.
+  No fixed release exists as of 22 December 2026; Pillow names 13.1.0 as the patched version. If
+  your own code runs `ImageMath` on images you do not trust, keep -1 out of the divisor until then.
+- **[CVE-2026-145808](https://nvd.nist.gov/vuln/detail/CVE-2026-145808): the `transformers serve`
+  server before 5.25.0 lets a client load another model.** The server ignores its `force_model` pin
+  on two routes ([GHSA-p9cj-vqc4-6qf6](https://github.com/advisories/GHSA-p9cj-vqc4-6qf6)). The
+  `[lerobot]` extra installs an affected version, because `lerobot==0.7.1` requires transformers
+  below 5.23.0. Provael never starts that server. If you run `transformers serve` yourself, use
+  5.25.0 or later in a separate environment.
 
 - **[CVE-2026-25874](https://nvd.nist.gov/vuln/detail/CVE-2026-25874) — LeRobot unauthenticated
   pickle-deserialization RCE (CVSS 9.8), affecting `lerobot` through `0.6.1`** (OSV, record updated

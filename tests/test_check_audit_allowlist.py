@@ -363,6 +363,27 @@ def test_the_policyserver_justification_survives_on_the_list() -> None:
     assert entry_["in_feed"] is False
 
 
+def _ungrounded_ignores(run: str, allowlist: dict[str, Any]) -> list[str]:
+    """Ids a gating audit ignores that the reviewed list does not hold as unreachable."""
+    reviewed = {raw["id"] for raw in allowlist["advisory"] if raw["reachable"] == "no"}
+    return sorted(set(re.findall(r"--ignore-vuln[ =](\S+)", run)) - reviewed)
+
+
+def test_the_gating_audit_ignores_only_what_the_list_reviews() -> None:
+    """Added 22 December 2026 with the flag for Pillow's ImageMath advisory. `--ignore-vuln` has no
+    review date of its own, so an id may sit there only while the list holds it with one."""
+    workflow = yaml.safe_load((REPO / ".github" / "workflows" / "ci.yml").read_text("utf-8"))
+    runs = [
+        step["run"]
+        for step in workflow["jobs"]["audit"]["steps"]
+        if "pip-audit==" in step.get("run", "")
+    ]
+    assert any("--strict" in run for run in runs)
+    for run in runs:
+        assert _ungrounded_ignores(run, _committed()) == [], "add it to the allow-list, or drop it"
+    assert _ungrounded_ignores("pip-audit --ignore-vuln GHSA-none", _committed()) == ["GHSA-none"]
+
+
 def _lane() -> dict[str, Any]:
     workflow = yaml.safe_load((REPO / ".github" / "workflows" / "ci.yml").read_text("utf-8"))
     return next(

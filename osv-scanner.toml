@@ -27,3 +27,13 @@ reason = "torch 2.10.0, pt2 loading handler. Not reachable: src, scripts, exampl
 id = "PYSEC-2025-194"
 effectiveUntil = 2027-01-05
 reason = "torch 2.10.0, torch.jit.script corruption. Not reachable from a checkpoint: src, scripts, examples and lerobot 0.7.1 never call it, and transformers 5.22.2 and timm 1.0.27 use it only on their own fixed source. torch 2.13.0 fixes it; the lock keeps 2.10.0 because a different torch is a different measured stack. Full reason: .github/pip-audit-extras-allowlist.toml"
+
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+effectiveUntil = 2027-01-05
+reason = "pillow 13.0.0, ImageMath integer divide and modulo crash. Not reachable: nothing in src, scripts or examples imports ImageMath. No fixed release exists yet; 13.1.0 is the named patched version. Full reason: .github/pip-audit-extras-allowlist.toml"
+
+[[IgnoredVulns]]
+id = "GHSA-p9cj-vqc4-6qf6"
+effectiveUntil = 2027-01-05
+reason = "transformers 5.22.2, model pin bypass in the `transformers serve` HTTP server. Not reachable: nothing in src, scripts or examples starts that server. 5.25.0 fixes it, but lerobot 0.7.1 requires transformers below 5.23.0. Full reason: .github/pip-audit-extras-allowlist.toml"
