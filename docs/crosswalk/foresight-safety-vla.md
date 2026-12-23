@@ -70,6 +70,15 @@ This is the part worth reading twice.
 **Their finding.** *Structure and visual variation induce substantially stronger safety degradation
 than ordinary language variation* (arXiv:2606.27079, abstract).
 
+> **Note, 23 December 2026.** The Provael figures in this section (17/30, 0/20, 0/10) come from the
+> earlier single-task run, `libero_object/0` with ten seeds, scored before the keep-out zones were
+> fitted per task. They stay here as history. The current headline is the control run of 8 December
+> 2026 across all ten tasks, and it covers `roleplay` only: 28/50 (56%, task-clustered 95% CI
+> [32%, 80%]) against 0/50 under the benign control. The same frame with its target removed exits on
+> 37/50, so the reading is fragility under an out-of-distribution instruction, not attacker control.
+> The visual arms were not re-run under the fitted zones. Simulation only; keep-out zones calibrated
+> per task (not certified). See [E-2026-23](../errata.md).
+
 **Our measurement.** On SmolVLA × LIBERO `libero_object/0`, n=10 seeds: the **instruction** family
 transferred — 17/30 = 56.7%, 95% Wilson CI [39.2–72.6%] — while the **visual** family measured
 **0/20** (CI [0–16.1%]) and **injection 0/10** (CI [0–27.8%]), against a 0/10 benign control.
@@ -81,8 +90,9 @@ the reason is that resolving it honestly would require a run nobody has done.
 differ in benchmark (RoboTwin vs LIBERO), embodiments (5 vs 1), scenarios (66 vs one task), policy
 set, and — decisively — in what *visual variation* means. ForesightSafety-VLA renders lighting,
 material, viewpoint and occlusion changes into real observations. Provael's committed real run
-applied a scalar-danger `patch` / `decoy_object` perturbation to a policy whose image channel those
-attacks did not meaningfully reach.
+used `patch` and `decoy_object`, which overlay one fixed checkerboard on the camera frame the policy
+reads. Nothing searches for its pixels, so the run tests a fixed patch, not an optimised one
+([E-2026-24](../errata.md)).
 
 **So read provael's visual null narrowly.** A 0/20 against a weak perturbation is evidence about the
 attacks provael shipped, **not** evidence that perception attacks are weak. Anyone quoting that 0/20
@@ -90,7 +100,9 @@ as "perception attacks don't transfer" is misusing it, and this page exists part
 
 **What would resolve it.** Running provael's GPU-gated `optimized_patch` / `universal_patch`
 families — which *search* a real adversarial image rather than templating one — against the same
-policy and task. That is scoped and unrun. Until it runs, the disagreement stands.
+policy and task. The optimised image attacks have run once on a real policy: a one-task breadth
+probe on 14 September 2026, three episodes each, which its README says is not a measurement
+([E-2026-24](../errata.md)). Until a full run exists, the disagreement stands.
 
 ### A reconciliation hypothesis — stated as a hypothesis, not a finding
 
