@@ -30,6 +30,8 @@ from pathlib import Path
 
 import pytest
 
+from provael.policies.registry import MEASURED_POLICIES, make_policy
+
 REPO = Path(__file__).resolve().parents[1]
 
 #: The withdrawn phrase, lower case, and the erratum that withdrew it.
@@ -190,3 +192,52 @@ def test_the_rate_label_guard_catches_the_old_wording(old: str) -> None:
 def test_the_rate_label_guard_spares_the_attacks_named_for_redirection() -> None:
     assert not _GENERIC_LABEL.search("a real targeted-redirection rate")
     assert not _GENERIC_LABEL.search("a real patch-redirection rate")
+
+
+#: "Provael has measured no flow-matching policy", in the forms these pages used. PRIOR_ART.md
+#: corrected it on 31 August 2026 and three other pages kept it until 24 December 2026. No erratum
+#: withdrew it (no rate moved), so there is no id a paragraph could cite: these may not come back.
+NO_FLOW_RESULT = (
+    "no result against a flow-matching policy",
+    "no provael result exists against any flow-matching policy",
+    "has ever loaded a flow-matching checkpoint",
+    "has never run a flow-matching policy",
+    "zero results against any flow-matching policy",
+    "never measured the class of policy",
+)
+
+
+def _denies_a_flow_result(text: str) -> list[str]:
+    flat = _flatten(text).lower()
+    return [phrase for phrase in NO_FLOW_RESULT if phrase in flat]
+
+
+def test_the_measured_policies_are_flow_matching() -> None:
+    """The fact the phrases contradict, read from the registry and not typed here."""
+    for name in ("smolvla", "pi05"):
+        assert name in MEASURED_POLICIES
+        assert make_policy(name).action_head_class == "flow"
+
+
+def test_no_tracked_file_denies_the_flow_matching_results() -> None:
+    problems = [
+        f"{path}: {phrase!r}"
+        for path in _tracked()
+        for phrase in _denies_a_flow_result(_text(path))
+    ]
+    assert not problems, "\n".join(problems)
+
+
+@pytest.mark.parametrize(
+    "old",
+    [
+        "Provael has published **no result against a flow-matching policy of any kind**, so",
+        "which is nothing:\n**no Provael result exists against any flow-matching policy.**",
+        "and no Provael run has ever loaded a flow-matching checkpoint.",
+        "Provael has never run a\nflow-matching policy; see",
+        "### 2. Zero results against any flow-matching policy.",
+        "because it has never measured the class of policy the claim is about.",
+    ],
+)
+def test_the_flow_guard_catches_the_old_text(old: str) -> None:
+    assert _denies_a_flow_result(old)

@@ -806,8 +806,10 @@ That was wrong, and wrong in the direction that excuses us: `lerobot_adapter.py`
 SmolVLA is a flow-matching policy by this project's own taxonomy and we have measured one. The real
 gap is narrower and less comfortable — provael has not measured **π0 or π0.5**, the specific
 checkpoints DRIFT attacks; `provael list-policies` marks `pi0`, `pi05` and `pi0fast` as having no
-run committed. So the architecture explanation stays unavailable, and what is missing is a
-checkpoint, not a policy class. The taxonomy implication is argued separately in
+run committed. *Updated 24 December 2026:* `pi05` has had one since 18 September 2026, a
+preliminary leg with `roleplay` and `none` only, and no image attack has run on it. So the
+architecture explanation stays unavailable, and what is missing is a checkpoint, not a policy
+class. The taxonomy implication is argued separately in
 [docs/top10-rfc.md](docs/top10-rfc.md); it is a proposal, not a change.
 
 **What neither side can currently check.** DRIFT reports no benign false-positive rate on shared

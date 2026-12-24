@@ -81,6 +81,17 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **Three pages no longer say Provael has no result on a flow-matching policy.** SmolVLA, the headline
+  policy, is one, and π0.5 has had a preliminary leg since 18 September 2026 (`roleplay` 1/30 against
+  0/30, no transfer claimed). The DRIFT row of the published-baselines page, the Top 10 RFC and the
+  studies index still said there was none. They now name the gap that is left: no Provael image
+  attack has run on π0 or π0.5, the policies DRIFT attacks. `PRIOR_ART.md` got this correction on 31
+  August 2026, and it now records the π0.5 leg too. `tests/test_superseded_readings.py` fails if one
+  of the old sentences comes back. No rate or signed artifact changes.
+- **`provael crosswalk --target foresight` describes the visual attacks as they run on LIBERO.** Its
+  `disagreement` text still said they "did not meaningfully reach" the policy's image channel, and
+  that the optimised attacks had not run. It now matches the crosswalk page (#467, E-2026-24), and
+  `results/crosswalk/crosswalk.foresight.json` is regenerated. No count or rate in it moves.
 - **The dependency audit accounts for two advisories the lock cannot fix yet.** From 22 December
   2026 the required audit fails on both, so no pull request can pass it.
   - CVE-2026-137940 covers Pillow through 13.0.0, the newest release and the one `uv.lock` pins: an
