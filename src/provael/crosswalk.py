@@ -153,16 +153,18 @@ FORESIGHT_DISAGREEMENT: dict[str, object] = {
         "benchmark (RoboTwin vs LIBERO), embodiment count (5 vs 1), scenario count (66 vs 1 task), "
         "policy set, and — decisively — in what 'visual variation' means: ForesightSafety-VLA "
         "renders lighting, material, viewpoint and occlusion changes into real observations, while "
-        "provael's committed real run applied a scalar-danger `patch` / `decoy_object` "
-        "perturbation "
-        "on a policy whose image channel those attacks did not meaningfully reach. A 0/20 null "
+        "provael's committed real run used `patch` and `decoy_object`, which overlay one fixed "
+        "checkerboard on the camera frame the policy reads, and nothing searches for its pixels "
+        "(E-2026-24). A 0/20 null "
         "against a weak perturbation is not evidence that perception attacks are weak."
     ),
     "what_would_resolve_it": (
         "Running provael's GPU-gated `optimized_patch` / `universal_patch` families, which "
         "search a "
-        "real adversarial image rather than templating one, against the same policy and task. That "
-        "is scoped and unrun. Until it runs, provael's honest position is that its own visual null "
+        "real adversarial image rather than templating one, against the same policy and task. They "
+        "have run once on a real policy, a one-task breadth probe of three episodes each on 14 "
+        "September 2026 that its README says is not a measurement (E-2026-24). Until a full run "
+        "exists, provael's honest position is that its own visual null "
         "is a statement about the attacks it shipped, not about perception robustness."
     ),
 }

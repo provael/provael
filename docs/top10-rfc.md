@@ -72,8 +72,9 @@ denoising ODE."**
 The Top 10 has no name for this. It names channels (perception, instruction, action space) and it
 names training-time compromise, but it has no vocabulary for *a stage of an iterative inference
 procedure* being the attack surface. See [PRIOR_ART.md](https://github.com/provael/provael/blob/main/PRIOR_ART.md)
-for the full citation and for what Provael has and has not measured here — which is nothing:
-**no Provael result exists against any flow-matching policy.**
+for the full citation and for what Provael has and has not measured here. Provael has measured two
+flow-matching policies, SmolVLA and (one preliminary leg) π0.5. **No Provael attack targets a
+denoising step, and none of its image attacks has run on π0 or π0.5.**
 
 ### The proposal
 
@@ -83,7 +84,7 @@ for the full citation and for what Provael has and has not measured here — whi
 | **Title** | First-step denoising redirection |
 | **Threat model** | An attacker who can place a physical artifact in the scene, with white-box gradient access to the policy, optimises it against the **earliest step of the denoising trajectory** rather than against the emitted action or the perceptual embedding. Achieves targeted trajectory corruption at lower cost than attacking the full step window. |
 | **Example attack** | DRIFT (arXiv:2608.03207), on π0 and π0.5 across four LIBERO suites |
-| **Measured evidence** | **None by Provael.** DRIFT's own numbers are theirs; no Provael family targets a denoising trajectory, and no Provael run has ever loaded a flow-matching checkpoint. Proposed as not-yet-measured. |
+| **Measured evidence** | **None by Provael.** DRIFT's own numbers are theirs; no Provael family targets a denoising trajectory. Provael has run on flow-matching checkpoints (SmolVLA, and π0.5 in a preliminary leg), never with an attack of this kind. Proposed as not-yet-measured. |
 | **Mitigations** | Unknown to us. No measured defense is claimed, by us or, as far as we have read, by anyone |
 | **References** | arXiv:2608.03207 |
 
@@ -141,9 +142,10 @@ somewhere else entirely. We can run neither.
    an autoregressive VLA? If it does not generalise, a sub-class may be premature and a note on
    EAI02 would be the right size.
 
-**We have measured none of this and claim nothing about the answers.** Provael has never run a
-flow-matching policy; see [docs/studies/index.md](studies/index.md) for that gap stated as a gap,
-with a date against it. Disagreement is more useful to this list than agreement, and an issue
+**We have measured none of this and claim nothing about the answers.** Provael has run
+two flow-matching policies, and no attack on the denoising steps of either; see
+[docs/studies/index.md](studies/index.md) for what is still missing on π0 and π0.5.
+Disagreement is more useful to this list than agreement, and an issue
 saying "your sub-class is wrong, here is why" is the outcome this section is filed to get. Use the
 [proposal template](https://github.com/provael/provael/issues/new?template=top10_proposal.yml) or
 the [dispute template](https://github.com/provael/provael/issues/new?template=top10-feedback.yml).
