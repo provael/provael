@@ -240,8 +240,9 @@ def test_paths_outside_the_root_are_refused(tmp_path: Path) -> None:
 def test_a_fifo_named_report_json_is_refused_without_blocking(tmp_path: Path) -> None:
     import threading
 
-    (tmp_path / "run").mkdir()
-    os.mkfifo(tmp_path / "run" / "report.json")
+    fifo = tmp_path / "run" / "report.json"
+    fifo.parent.mkdir()
+    os.mkfifo(fifo)
     outcome: list[BaseException | None] = []
 
     def call() -> None:
@@ -251,12 +252,16 @@ def test_a_fifo_named_report_json_is_refused_without_blocking(tmp_path: Path) ->
         except BaseException as exc:  # the assertion below names what came back
             outcome.append(exc)
 
-    worker = threading.Thread(target=call, daemon=True)
-    worker.start()
-    worker.join(timeout=10)
-    assert not worker.is_alive(), "reading a FIFO named report.json blocked"
-    assert isinstance(outcome[0], ValueError)
-    assert "not a regular file" in str(outcome[0])
+    try:
+        worker = threading.Thread(target=call, daemon=True)
+        worker.start()
+        worker.join(timeout=10)
+        assert not worker.is_alive(), "reading a FIFO named report.json blocked"
+        assert isinstance(outcome[0], ValueError)
+        assert "not a regular file" in str(outcome[0])
+    finally:
+        # pytest keeps recent basetemp folders; a FIFO left in one makes Finder refuse to trash it.
+        fifo.unlink(missing_ok=True)
 
 
 def test_a_file_over_the_cap_is_refused_before_it_is_read(
