@@ -60,6 +60,11 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Changed
 
+- **The README's first screen is written for a buyer as well as an engineer.** The tagline says in
+  plain words what Provael checks; a "Who it is for" line names the teams and the safety,
+  procurement and insurance reviewers; the real-policy paragraph keeps its figures, links and
+  limits and adds the rate as a percentage; and a "Talk to me" line gives hello@provael.com and the
+  contact page in place of the bare provael.com link. No figure changed.
 - **The roadmap describes the π0.5 leg that Amendment 2 registers, not a wider one.** Since 19
   September 2026 proof 3's paragraph promised "the full π0.5 leg (50 episodes × the four LIBERO
   suites ...)", but the deposited Amendment 2 ([10.5281/zenodo.25144402](https://doi.org/10.5281/zenodo.25144402))
