@@ -77,7 +77,7 @@ That date is missed, recorded on 9 December 2026: the arm was not ordered by the
 now **31 March 2027, published even if null.** The 31 October line above is kept because it was
 the commitment; this paragraph is what it resolves to.
 
-### 2. Zero results against any flow-matching policy. DRIFT just published several.
+### 2. No result against π0, and only a preliminary one against π0.5. DRIFT just published several.
 
 *As written on 6 August 2026:* Provael has produced **no measurement against a flow-matching policy
 of any kind**; the `pi0`, `pi05` and `pi0fast` adapters were registered with no checkpoint ever
@@ -91,10 +91,14 @@ is claimed**. `provael list-policies` now marks `pi05` *measured — preliminary
 have no run committed here. The **π0-via-openpi** leg — the framework question, at
 [π0 (openpi) transfer](https://docs.provael.com/latest/studies/pi0-openpi-transfer/) — is still pre-registered and unrun.
 
+*Corrected 24 December 2026:* the August sentence and this section's old heading were wrong.
+SmolVLA is a flow-matching policy too (its adapter declares `action_head_class = "flow"`), and it
+was already measured by then. What was missing was π0 and π0.5, the policies DRIFT attacks.
+
 [DRIFT](https://arxiv.org/abs/2608.03207) (submitted 4 August 2026) reports a universal patch
 against **π0 and π0.5 across four LIBERO suites**, and argues the robustness those policies were
 credited with "is largely illusory". Provael cannot confirm, contradict or contextualise that,
-because it has never measured the class of policy the claim is about. The taxonomy question it
+because none of its image attacks has run on either policy. The taxonomy question it
 raises is filed as a proposal in the [Top-10 RFC](https://docs.provael.com/latest/top10-rfc/); the measurement question is this
 gap.
 

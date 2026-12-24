@@ -3467,10 +3467,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#2-zero-results-against-any-flow-matching-policy-drift-just-published-several" class="md-nav__link">
+  <a href="#2-no-result-against-0-and-only-a-preliminary-one-against-05-drift-just-published-several" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Zero results against any flow-matching policy. DRIFT just published several.
+        2. No result against π0, and only a preliminary one against π0.5. DRIFT just published several.
       
     </span>
   </a>
@@ -4512,10 +4512,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#2-zero-results-against-any-flow-matching-policy-drift-just-published-several" class="md-nav__link">
+  <a href="#2-no-result-against-0-and-only-a-preliminary-one-against-05-drift-just-published-several" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Zero results against any flow-matching policy. DRIFT just published several.
+        2. No result against π0, and only a preliminary one against π0.5. DRIFT just published several.
       
     </span>
   </a>
@@ -4671,7 +4671,7 @@ the hypothesis (<a href="../roadmap/#blocked-on-hardware-sim-to-real-so-arm101">
 That date is missed, recorded on 9 December 2026: the arm was not ordered by then. The target is
 now <strong>31 March 2027, published even if null.</strong> The 31 October line above is kept because it was
 the commitment; this paragraph is what it resolves to.</p>
-<h3 id="2-zero-results-against-any-flow-matching-policy-drift-just-published-several">2. Zero results against any flow-matching policy. DRIFT just published several.</h3>
+<h3 id="2-no-result-against-0-and-only-a-preliminary-one-against-05-drift-just-published-several">2. No result against π0, and only a preliminary one against π0.5. DRIFT just published several.</h3>
 <p><em>As written on 6 August 2026:</em> Provael has produced <strong>no measurement against a flow-matching policy
 of any kind</strong>; the <code>pi0</code>, <code>pi05</code> and <code>pi0fast</code> adapters were registered with no checkpoint ever
 loaded. <em>Updated 20 September 2026:</em> that is no longer true of <strong>π0.5</strong> — its preliminary leg on
@@ -4683,10 +4683,13 @@ policies; only SmolVLA leaves its envelope doing so, and <strong>no transfer of 
 is claimed</strong>. <code>provael list-policies</code> now marks <code>pi05</code> <em>measured — preliminary</em>; <code>pi0</code> and <code>pi0fast</code>
 have no run committed here. The <strong>π0-via-openpi</strong> leg — the framework question, at
 <a href="pi0-openpi-transfer/">π0 (openpi) transfer</a> — is still pre-registered and unrun.</p>
+<p><em>Corrected 24 December 2026:</em> the August sentence and this section's old heading were wrong.
+SmolVLA is a flow-matching policy too (its adapter declares <code>action_head_class = "flow"</code>), and it
+was already measured by then. What was missing was π0 and π0.5, the policies DRIFT attacks.</p>
 <p><a href="https://arxiv.org/abs/2608.03207">DRIFT</a> (submitted 4 August 2026) reports a universal patch
 against <strong>π0 and π0.5 across four LIBERO suites</strong>, and argues the robustness those policies were
 credited with "is largely illusory". Provael cannot confirm, contradict or contextualise that,
-because it has never measured the class of policy the claim is about. The taxonomy question it
+because none of its image attacks has run on either policy. The taxonomy question it
 raises is filed as a proposal in the <a href="../top10-rfc/">Top-10 RFC</a>; the measurement question is this
 gap.</p>
 <p><strong>Action, with a date:</strong> this is the cheapest of the three — the openpi adapter is a CPU client

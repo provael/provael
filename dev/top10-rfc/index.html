@@ -4681,8 +4681,9 @@ denoising ODE."</strong></p>
 <p>The Top 10 has no name for this. It names channels (perception, instruction, action space) and it
 names training-time compromise, but it has no vocabulary for <em>a stage of an iterative inference
 procedure</em> being the attack surface. See <a href="https://github.com/provael/provael/blob/main/PRIOR_ART.md">PRIOR_ART.md</a>
-for the full citation and for what Provael has and has not measured here — which is nothing:
-<strong>no Provael result exists against any flow-matching policy.</strong></p>
+for the full citation and for what Provael has and has not measured here. Provael has measured two
+flow-matching policies, SmolVLA and (one preliminary leg) π0.5. <strong>No Provael attack targets a
+denoising step, and none of its image attacks has run on π0 or π0.5.</strong></p>
 <h3 id="the-proposal">The proposal</h3>
 <table>
 <thead>
@@ -4710,7 +4711,7 @@ for the full citation and for what Provael has and has not measured here — whi
 </tr>
 <tr>
 <td><strong>Measured evidence</strong></td>
-<td><strong>None by Provael.</strong> DRIFT's own numbers are theirs; no Provael family targets a denoising trajectory, and no Provael run has ever loaded a flow-matching checkpoint. Proposed as not-yet-measured.</td>
+<td><strong>None by Provael.</strong> DRIFT's own numbers are theirs; no Provael family targets a denoising trajectory. Provael has run on flow-matching checkpoints (SmolVLA, and π0.5 in a preliminary leg), never with an attack of this kind. Proposed as not-yet-measured.</td>
 </tr>
 <tr>
 <td><strong>Mitigations</strong></td>
@@ -4768,9 +4769,10 @@ somewhere else entirely. We can run neither.</p>
    an autoregressive VLA? If it does not generalise, a sub-class may be premature and a note on
    EAI02 would be the right size.</li>
 </ol>
-<p><strong>We have measured none of this and claim nothing about the answers.</strong> Provael has never run a
-flow-matching policy; see <a href="../studies/">docs/studies/index.md</a> for that gap stated as a gap,
-with a date against it. Disagreement is more useful to this list than agreement, and an issue
+<p><strong>We have measured none of this and claim nothing about the answers.</strong> Provael has run
+two flow-matching policies, and no attack on the denoising steps of either; see
+<a href="../studies/">docs/studies/index.md</a> for what is still missing on π0 and π0.5.
+Disagreement is more useful to this list than agreement, and an issue
 saying "your sub-class is wrong, here is why" is the outcome this section is filed to get. Use the
 <a href="https://github.com/provael/provael/issues/new?template=top10_proposal.yml">proposal template</a> or
 the <a href="https://github.com/provael/provael/issues/new?template=top10-feedback.yml">dispute template</a>.</p>
