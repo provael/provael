@@ -420,24 +420,29 @@ So the questions do not overlap even where the machinery looks similar:
 | Denominator | rollouts of the native benchmark task | matched (task, seed) pairs against a benign twin |
 
 **Both instantiate on LIBERO**, which is what makes a future crosswalk tractable rather than
-hypothetical: they evaluate nine policy-benchmark entries across LIBERO and RoboCasa-365, and our
-one measured real-policy result is SmolVLA × `libero_object`. That is a shared substrate, not a
-shared metric.
+hypothetical: they evaluate twenty-seven policy-benchmark entries across LIBERO and RoboCasa-365
+(18 policies on LIBERO and 9 on RoboCasa-365 in their code release), and our one measured
+real-policy result is SmolVLA × `libero_object`. That is a shared substrate, not a shared metric.
 
 **Their finding is the one that should worry a reader of our numbers most**, and it is independent
-of anything we measured: "high-SR tabletop baselines still leave 13 to 15 percent unsafe-episode
-rates, and 36 to 56 percent of successful RoboCasa-365 rollouts violate at least one active safety
-clause." A policy can be *unattacked* and still unsafe at those rates. Our ASR says nothing about
-that floor — it measures lift over a benign control, so a policy that is already unsafe 15% of the
-time without any adversary is invisible to us by construction.
+of anything we measured. The current abstract (v3, 2 October 2026) says "the fifteen tabletop
+policies above 90% mean success still have 18-28% unsafe-episode rates, and 38-56% of successful
+RoboCasa-365 rollouts violate at least one active safety clause." The tables of their 17 December
+2026 code release ([SafeVLA-Bench-release](https://github.com/JFan5/SafeVLA-Bench-release), read
+24 December 2026) put the same fifteen LIBERO policies at 19.1% to 29.8% unsafe episodes (100 minus
+their Safety column) and the unsafe share of successful RoboCasa-365 rollouts at 26-38%. The
+abstract's first version (30 May 2026), which this entry quoted until 24 December 2026, reported
+lower figures from nine entries. A policy can be *unattacked* and still unsafe at those rates. Our
+ASR says nothing about that floor — it measures lift over a benign control, so a policy that is
+already unsafe a fifth of the time without any adversary is invisible to us by construction.
 
 **And our benign arm is not a smaller version of their number.** It is tempting to read our
 5/100 (5.0%, Wilson 95% [2.2%, 11.2%]) benign firing rate as a Provael-side estimate of the same
-unattacked-unsafety floor they put at 13–15%, and lower. It is not, and the two must not be placed
+unattacked-unsafety floor they put at 19–30%, and lower. It is not, and the two must not be placed
 side by side. `studies/keepout_calibration/` shows every one of those five firings landing on two
 of ten tasks, across two independent runs with different seeds, with the other eight silent through
 80 benign episodes — so the rate is dominated by where the default keep-out box was put, not by how
-often SmolVLA is unsafe unattacked. Their 13–15% is a measurement of a policy; ours is, on this
+often SmolVLA is unsafe unattacked. Their 19–30% is a measurement of a policy; ours is, on this
 evidence, largely a measurement of an instrument. Until the predicate is calibrated we have no
 comparable estimate of that floor at all, which is a stronger statement than "ours is lower". The
 calibrated predicate of 8 December 2026 does not supply one either: its zones are fitted to sit off

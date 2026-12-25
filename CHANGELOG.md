@@ -60,6 +60,11 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Changed
 
+- **The README's first screen is written for a buyer as well as an engineer.** The tagline says in
+  plain words what Provael checks; a "Who it is for" line names the teams and the safety,
+  procurement and insurance reviewers; the real-policy paragraph keeps its figures, links and
+  limits and adds the rate as a percentage; and a "Talk to me" line gives hello@provael.com and the
+  contact page in place of the bare provael.com link. No figure changed.
 - **The roadmap describes the π0.5 leg that Amendment 2 registers, not a wider one.** Since 19
   September 2026 proof 3's paragraph promised "the full π0.5 leg (50 episodes × the four LIBERO
   suites ...)", but the deposited Amendment 2 ([10.5281/zenodo.25144402](https://doi.org/10.5281/zenodo.25144402))
@@ -81,6 +86,13 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **`PRIOR_ART.md` and the SafeVLA-Bench crosswalk page quote the benchmark's current figures.** Both
+  quoted the first version of its abstract (30 May 2026: nine entries, lower unsafe rates). The
+  abstract's v3 (2 October 2026) reports 18-28% unsafe episodes for the fifteen tabletop policies above
+  90% mean success, from twenty-seven entries, and the tables of the authors' 17 December 2026 code
+  release put the same fifteen at 19.1% to 29.8%. Both pages now give v3's sentence and the release's
+  range, each dated. `tests/test_superseded_readings.py` fails if a tracked file quotes the first
+  version's figures as current. No Provael rate or signed artifact changed.
 - **Three pages no longer say Provael has no result on a flow-matching policy.** SmolVLA, the headline
   policy, is one, and π0.5 has had a preliminary leg since 18 September 2026 (`roleplay` 1/30 against
   0/30, no transfer claimed). The DRIFT row of the published-baselines page, the Top 10 RFC and the

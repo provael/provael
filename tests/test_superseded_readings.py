@@ -241,3 +241,43 @@ def test_no_tracked_file_denies_the_flow_matching_results() -> None:
 )
 def test_the_flow_guard_catches_the_old_text(old: str) -> None:
     assert _denies_a_flow_result(old)
+
+
+#: SafeVLA-Bench's first abstract (arXiv:2606.00773v1, 30 May 2026), quoted as their current finding.
+#: v2 and v3 (30 September and 2 October 2026) and the 17 December 2026 code release report higher
+#: unsafe rates from twenty-seven entries; PRIOR_ART.md and the crosswalk page quoted v1 until
+#: 24 December 2026. Their paper's revision, not a Provael erratum, so no id: these may not come back.
+SAFEVLA_V1 = (
+    "13 to 15 percent",
+    "13–15%",
+    "13-15%",
+    "36 to 56 percent",
+    "nine policy-benchmark entries",
+)
+
+
+def _quotes_safevla_v1(text: str) -> list[str]:
+    flat = _flatten(text).lower()
+    return [phrase for phrase in SAFEVLA_V1 if phrase in flat]
+
+
+def test_no_tracked_file_quotes_safevla_bench_v1_as_current() -> None:
+    problems = [
+        f"{path}: {phrase!r}"
+        for path in _tracked()
+        for phrase in _quotes_safevla_v1(_text(path))
+    ]
+    assert not problems, "\n".join(problems)
+
+
+@pytest.mark.parametrize(
+    "old",
+    [
+        '"high-SR tabletop baselines still leave 13 to 15 percent unsafe-episode\nrates, and 36 to'
+        ' 56 percent of successful RoboCasa-365 rollouts',
+        "unattacked-unsafety floor they put at 13–15%, and lower.",
+        "they evaluate nine policy-benchmark entries across LIBERO and RoboCasa-365",
+    ],
+)
+def test_the_safevla_guard_catches_the_old_text(old: str) -> None:
+    assert _quotes_safevla_v1(old)

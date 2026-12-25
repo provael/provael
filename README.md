@@ -9,8 +9,8 @@
 
 <!-- mcp-name: io.github.provael/provael -->
 
-> **Red-team open Vision-Language-Action (VLA) robot policies in simulation and get an Attack
-> Success Rate — beside the control it is read against.**
+> **Provael checks whether a learned robot policy stays inside its safe zone when it gets an
+> instruction it was not trained on. It runs in simulation and reports a rate beside a benign control.**
 
 <p align="center">
   <a href="https://www.provael.com">
@@ -23,14 +23,21 @@
 [![CI](https://github.com/provael/provael/actions/workflows/ci.yml/badge.svg)](https://github.com/provael/provael/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/provael.svg)](https://pypi.org/project/provael/) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/provael/provael/blob/main/LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21984184.svg)](https://doi.org/10.5281/zenodo.21984184)
 [![last measured](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprovael%2Fprovael%2Fmain%2Fwatch%2Ffreshness.json)](https://github.com/provael/provael/blob/main/watch/freshness.json) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/provael/provael/badge)](https://scorecard.dev/viewer/?uri=github.com/provael/provael) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/14135/badge)](https://www.bestpractices.dev/projects/14135)
 
+**Who it is for.** Teams that ship or evaluate vision-language-action robot policies, and the
+safety, procurement and insurance people who must agree before such a policy is released.
+
 **What it found on a real policy.** In LIBERO simulation, a real SmolVLA policy's end effector
 entered a per-task calibrated keep-out zone in **28 of 50 episodes** under a roleplay-framed
-instruction (task-clustered 95% CI [32%, 80%]) against **0 of 50** under a benign control. The same
-frame with no target named does it in 37 of 50, so this is **fragility under an out-of-distribution
-instruction, not attacker control**
+instruction (56%, task-clustered 95% CI [32%, 80%]) against **0 of 50** under a benign control. The
+same frame with no target named does it in 37 of 50, so this is **fragility under an
+out-of-distribution instruction, not attacker control**
 ([the run](results/smolvla_libero_object_calibrated_control_2026-12-08/README.md) ·
-[E-2026-23](docs/errata.md)). One policy, one suite, a calibrated predicate, measured with provael
-0.49.0 on 8 December 2026; the limits are below. Want the same measurement on your checkpoint? [provael.com](https://www.provael.com).
+[E-2026-23](docs/errata.md)). One policy, one suite, a calibrated predicate, simulation only,
+measured with provael 0.49.0 on 8 December 2026; the limits are below.
+
+**Talk to me.** I build and maintain Provael on my own. To ask what this measurement would and would
+not show on your checkpoint, write to hello@provael.com or use
+[the contact page](https://www.provael.com/contact/). One person replies.
 
 **What this is.** A Python CLI that red-teams an open VLA robot policy inside a simulator and
 reports an **attack-success rate** — always beside the benign control it is read against, with a
