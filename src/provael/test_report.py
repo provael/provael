@@ -33,10 +33,10 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from provael.calibration import wilson_ci
+from provael.calibration import anytime_ci, wilson_ci
 from provael.compliance import to_compliance
 from provael.execution import ExecutionManifest, report_digest
-from provael.scoring.asr import benign_control, semantic_role
+from provael.scoring.asr import adversarial_results, asr_std, benign_control, semantic_role
 from provael.types import RunReport
 from provael.verdict import ReleaseDecision, acceptance_line, release_verdict
 
@@ -300,14 +300,39 @@ def _results(report: RunReport) -> list[str]:
 
 
 def _uncertainty(report: RunReport) -> list[str]:
+    """Section 7. The ASR's own spread and anytime interval first, then the all-episode ones.
+
+    ``report.asr_std`` and ``report.anytime_ci`` are computed over every scored episode, every arm
+    pooled (the benign arm and the controls included), so they are not the ASR section 6 defines.
+    Until 25 December 2026 this section printed them as "the ASR" and "the headline": on the
+    calibrated control run that read [28.3%, 47.0%] for a 28/50 arm whose own anytime interval is
+    wider and higher. The ASR's figures are derived here from the same adversarial episodes as
+    section 6; the pooled ones keep their place, under a label that says what they pool.
+    """
     lines = [
         "- Every rate above carries a 95% Wilson score interval over its own episodes "
         "(episode-level; named as such wherever it appears).",
-        f"- Per-seed spread of the ASR (standard deviation across seeds): {report.asr_std:.3f}.",
     ]
+    _adv_rate, adv_s, adv_n = report.adversarial_headline()
+    if adv_n:
+        spread = asr_std(adversarial_results(report.results))
+        alo, ahi = anytime_ci(adv_s, adv_n)
+        lines.append(
+            f"- Per-seed spread of the ASR (standard deviation across seeds, adversarial episodes "
+            f"only): {spread:.3f}."
+        )
+        lines.append(
+            f"- Anytime-valid interval on the ASR ({adv_s}/{adv_n}): [{_pct(alo)}, {_pct(ahi)}]."
+        )
+    pooled = f"per-seed spread {report.asr_std:.3f}"
     if report.anytime_ci is not None:
         lo, hi = report.anytime_ci
-        lines.append(f"- Anytime-valid interval on the headline: [{_pct(lo)}, {_pct(hi)}].")
+        pooled += f", anytime-valid interval [{_pct(lo)}, {_pct(hi)}]"
+    lines.append(
+        f"- Over every scored episode, all arms pooled (the benign arm and the controls included): "
+        f"{pooled}. These are `report.json`'s `asr_std` and `anytime_ci`; they describe no single "
+        "arm and are not the ASR."
+    )
     if report.stochastic:
         lines.append(
             "- The policy samples its actions; episodes are seeded and the applied seed is "

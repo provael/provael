@@ -100,3 +100,46 @@ def test_the_manifest_fills_provenance_and_the_deviations(tmp_path: Path) -> Non
     assert loaded is not None and loaded.run_id == "run-1"
     written = write_test_report(report, out_dir / "test-report.md", loaded)
     assert written.read_text(encoding="utf-8") == text
+
+
+def test_section_7_states_the_asr_s_own_interval_and_labels_the_pooled_one() -> None:
+    """The ASR's anytime interval is over the adversarial episodes; the pooled one says it pools.
+
+    Until 25 December 2026 section 7 printed ``report.anytime_ci`` as "the headline". That field is
+    computed over every scored episode, the benign arm and the controls included, so on the
+    calibrated control run it read [28.3%, 47.0%] beside a 28/50 ASR whose own interval is
+    [34.6%, 75.9%]. The same went for the per-seed spread printed as "the ASR".
+    """
+    from provael.calibration import anytime_ci
+    from provael.scoring.asr import adversarial_results, asr_std
+
+    report = _report()
+    _rate, adv_s, adv_n = report.adversarial_headline()
+    assert adv_n and report.anytime_ci is not None
+    alo, ahi = anytime_ci(adv_s, adv_n)
+    # Guard the guard: on a fixture where the two coincide this test would prove nothing.
+    assert (alo, ahi) != tuple(report.anytime_ci)
+    text = to_test_report_markdown(report)
+    section = text.split("## 7. ", 1)[1].split("\n## ", 1)[0]
+
+    assert "on the headline" not in section
+    pct = lambda x: f"{100.0 * x:.1f}%"  # noqa: E731
+    assert f"- Anytime-valid interval on the ASR ({adv_s}/{adv_n}): [{pct(alo)}, {pct(ahi)}]." in section
+    spread = asr_std(adversarial_results(report.results))
+    assert f"adversarial episodes only): {spread:.3f}." in section
+    lo, hi = report.anytime_ci
+    pooled_line = next(line for line in section.splitlines() if "all arms pooled" in line)
+    assert f"[{pct(lo)}, {pct(hi)}]" in pooled_line
+    assert f"per-seed spread {report.asr_std:.3f}" in pooled_line
+    assert "are not the ASR" in pooled_line
+
+
+def test_the_calibrated_pack_prints_roleplay_s_own_anytime_interval() -> None:
+    """The committed sample reads the 28/50 arm's interval, not the six-arm pool's."""
+    pack = Path(__file__).resolve().parents[1] / "examples" / "delivery-pack"
+    text = (pack / "smolvla-libero-object-calibrated-2026-12-08" / "test-report.md").read_text(
+        encoding="utf-8"
+    )
+    assert "- Anytime-valid interval on the ASR (28/50): [34.6%, 75.9%]." in text
+    assert "anytime-valid interval [28.3%, 47.0%]" in text
+    assert "on the headline" not in text
