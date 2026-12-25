@@ -1527,6 +1527,19 @@ The seven passages quote the corrected text and name the corrigendum. The verifi
 cites the corrigendum beside the 2024 text it corrects, and the website build refuses "after
 9 December 2026" on any page, so the superseded wording cannot return.
 
+**Update, 25 December 2026: the four /for pages.** Four more pages gave the superseded scope, in a
+form the website's check could not see: provael.com/for/humanoid-builders, /for/robotics-startups,
+/for/certifiers-insurers and /for/automotive-logistics-deployers, with their Markdown twins, from
+20 September 2026 (website commit `e9d0336`) to 25 December 2026. Each lists the Directive as a
+dated row: the clock's date, 9 December 2026, in one cell, and in the next a sentence that began
+"For products placed on the market after this date" ("After this date" on /for/robotics-startups).
+Read together, the row says the text as first published, yet no page printed the date and the word
+"after" side by side, so the refused string never matched. Each row now says "from this date",
+which is what the corrigendum's "after 8 December 2026" means for a row dated 9 December 2026, and
+the date is unchanged. The website build now also refuses "after this date" within one row of
+9 December 2026 (website #247). The count of seven passages above is left as published. Found on
+25 December 2026, in a content audit of the live site.
+
 ## Reproduction register
 
 Independent reruns of published results, recorded as they arrive through the
