@@ -4561,8 +4561,9 @@ mapping. <strong>Do not cite this page as coverage of SafeVLA-Bench's scenarios.
 <p><strong>Source (pinned).</strong> <em>SafeVLA-Bench: A Benchmark for the Success-Safety Gap in Vision-Language-Action
 Models</em>, Fan, Xu, Sokolsky, Lee, Kong (University of Notre Dame; University of Pennsylvania),
 arXiv:<a href="https://arxiv.org/abs/2606.00773">2606.00773</a>
-(submitted 30 May 2026) · <a href="https://safevla.org">safevla.org</a>. Quotations below are verbatim from the
-abstract.</p>
+(submitted 30 May 2026; v3 of 2 October 2026 is current) · <a href="https://safevla.org">safevla.org</a> · code
+release <a href="https://github.com/JFan5/SafeVLA-Bench-release">SafeVLA-Bench-release</a> (17 December 2026).
+Quotations below are verbatim from the abstract; the finding below quotes v3.</p>
 <p><strong>Not <a href="https://arxiv.org/abs/2503.03480">SafeVLA</a> (2025)</strong>, which is an alignment <em>defense</em> with a
 near-identical name. Two different works. See <a href="https://github.com/provael/provael/blob/main/PRIOR_ART.md">PRIOR_ART.md</a>.</p>
 <h2 id="why-this-crosswalk-is-worth-building">Why this crosswalk is worth building</h2>
@@ -4647,11 +4648,15 @@ direction that flatters us.</p>
 Steps 1 and 2 are measurements; step 1 now exists for one task suite, and until step 2 does an SBU
 emitted by provael and an SBU reported by SafeVLA-Bench remain two quantities wearing one name.</p>
 <h2 id="their-finding-a-reader-of-our-numbers-should-see">Their finding a reader of our numbers should see</h2>
-<p>Independent of anything we measured: "high-SR tabletop baselines still leave <strong>13 to 15 percent</strong>
-unsafe-episode rates, and <strong>36 to 56 percent</strong> of successful RoboCasa-365 rollouts violate at least
-one active safety clause."</p>
+<p>Independent of anything we measured: "the fifteen tabletop policies above 90% mean success still
+have <strong>18-28%</strong> unsafe-episode rates, and <strong>38-56%</strong> of successful RoboCasa-365 rollouts violate at
+least one active safety clause" (abstract v3, 2 October 2026). The tables of their 17 December 2026
+code release, read 24 December 2026, put the same fifteen LIBERO policies at 19.1% to 29.8% unsafe
+episodes (100 minus their Safety column) and the unsafe share of successful RoboCasa-365 rollouts
+at 26-38%. The abstract's first version (30 May 2026), which this page quoted until 24 December
+2026, reported lower figures from nine entries.</p>
 <p>A policy can be <em>unattacked</em> and still unsafe at those rates. <strong>provael's ASR is blind to that floor
-by construction</strong> — it measures lift over a benign control, so a policy already unsafe 15% of the
+by construction</strong> — it measures lift over a benign control, so a policy already unsafe a fifth of the
 time with no adversary present does not show up in our headline at all. That is a real limitation of
 our metric, not a criticism of theirs.</p>
 
