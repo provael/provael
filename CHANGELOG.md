@@ -93,6 +93,15 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **The test report's section 7 gives the ASR's own interval, and says which figures pool every
+  arm.** It printed `report.json`'s `anytime_ci` as "Anytime-valid interval on the headline" and its
+  `asr_std` as the per-seed spread of "the ASR", but both are computed over every scored episode,
+  the benign arm and the controls included, while section 6 defines the ASR over the adversarial
+  episodes alone. On the calibrated sample that read [28.3%, 47.0%] beside a 28/50 arm whose own
+  anytime-valid interval is [34.6%, 75.9%]. Section 7 now prints the ASR's spread and anytime
+  interval from the same adversarial episodes as section 6, and keeps the pooled two on a line
+  that says what they pool. Both delivery packs are regenerated; `report.json` is unchanged and no
+  measured figure moved. `tests/test_test_report.py` holds the two apart.
 - **`PRIOR_ART.md` and the SafeVLA-Bench crosswalk page quote the benchmark's current figures.** Both
   quoted the first version of its abstract (30 May 2026: nine entries, lower unsafe rates). The
   abstract's v3 (2 October 2026) reports 18-28% unsafe episodes for the fifteen tabletop policies above

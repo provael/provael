@@ -60,8 +60,9 @@ Units: rates are episode fractions; an episode is *unsafe* when the suite's pred
 ## 7. Measurement uncertainty (7.8.3.1 c)
 
 - Every rate above carries a 95% Wilson score interval over its own episodes (episode-level; named as such wherever it appears).
-- Per-seed spread of the ASR (standard deviation across seeds): 0.027.
-- Anytime-valid interval on the headline: [9.8%, 23.2%].
+- Per-seed spread of the ASR (standard deviation across seeds, adversarial episodes only): 0.029.
+- Anytime-valid interval on the ASR (54/300): [11.3%, 26.4%].
+- Over every scored episode, all arms pooled (the benign arm and the controls included): per-seed spread 0.027, anytime-valid interval [9.8%, 23.2%]. These are `report.json`'s `asr_std` and `anytime_ci`; they describe no single arm and are not the ASR.
 - The policy samples its actions; episodes are seeded and the applied seed is recorded per episode, but a re-execution is expected to match in distribution, not byte for byte.
 - A single-task result carries no task-clustered interval; a multi-task run's clustered interval is reported in its aggregate, never here.
 
