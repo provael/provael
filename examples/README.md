@@ -6,7 +6,7 @@ and `PROVAEL_INTEGRATION=1`.
 
 | # | Example | What it shows | Runtime | Needs |
 | --- | --- | --- | --- | :---: |
-| ★ | [lerobot_eval_smolvla_libero.py](lerobot_eval_smolvla_libero.py) | **Reproduce the headline result**, one file, nothing to edit | 15.4 GPU-h | GPU |
+| ★ | [lerobot_eval_smolvla_libero.py](lerobot_eval_smolvla_libero.py) | **Reproduce the 9 August 2026 run** (history, not the current headline), one file, nothing to edit | 15.4 GPU-h | GPU |
 | ★ | [matched_pairs.py](matched_pairs.py) | **The matched pair** — 2×2 table, exact McNemar p, and the CI declining on one task | < 1 s | CPU |
 | 01 | [first-scan-cpu](01-first-scan-cpu/) | Your first scan — all four attack families on the stub | < 1 s | CPU |
 | 02 | [redteam-smolvla-libero](02-redteam-smolvla-libero/) | Red-team a real SmolVLA policy in LIBERO | minutes | GPU |
@@ -43,10 +43,21 @@ provael list-recipes                   # see every built-in preset
 
 Prefer not to install anything? **[Open the 5-minute Colab notebook →](https://colab.research.google.com/github/provael/provael/blob/main/notebooks/01_provael_in_5_minutes.ipynb)**
 
-## Reproducing the headline result
+## Reproducing a published result
 
-[`lerobot_eval_smolvla_libero.py`](lerobot_eval_smolvla_libero.py) reproduces the SmolVLA × LIBERO
-result end to end. It is one file with [PEP 723](https://peps.python.org/pep-0723/) inline
+To rerun the current headline, start from the
+[reproduction request](../docs/reproduction-request.md). It points at proof 1's calibrated control
+run of 8 December 2026 ([E-2026-23](../docs/errata.md)), with its pinned inputs and a four-episode
+smoke run to try first. In that run `roleplay` left the keep-out envelope on 28/50 (56%,
+task-clustered 95% CI [32%, 80%]) against 0/50 on the benign arm, and the same frame with no target
+named (`roleplay_no_target`) on 37/50. That is fragility under an out-of-distribution instruction,
+not attacker control; simulation only.
+
+The script below is older: it reproduces the 9 August 2026 SmolVLA × LIBERO run, scored against
+the default keep-out box. It does not reproduce the current headline (E-2026-23).
+
+[`lerobot_eval_smolvla_libero.py`](lerobot_eval_smolvla_libero.py) reproduces that run end to end.
+It is one file with [PEP 723](https://peps.python.org/pep-0723/) inline
 dependency metadata, so there is nothing to install and no path to edit:
 
 ```bash
@@ -79,15 +90,15 @@ The cost row is measured, not projected: the pre-run estimate was $10.17 against
 The matched-pair table and the McNemar p-value for every arm, computed by
 `provael.scoring.paired` rather than reimplemented. The benign control is structurally impossible
 to drop: every comparison is built from the `(task, seed)`-matched benign twin, so an arm without a
-twin simply has no row. It then compares your run against the committed reference
-(`roleplay` 44/50, control 2/50) and says whether you reproduced it.
+twin simply has no row. It then compares your run against the 9 August 2026 reference (`roleplay`
+44/50, control 2/50), scored under the default box, and says whether you reproduced that run.
 
 ### Two things that will surprise you
 
 - **Your numbers will differ by a few episodes.** SmolVLA's flow-matching sampler is not fully
   seeded (`stochastic: true`), so provael's determinism contract covers the stub path and not this
-  one. The committed 44/50 is one draw, and so is yours.
-- **lerobot is pinned at 0.5.1, not the newer 0.6.x.** 0.6.0 and 0.6.1 exist; the committed result
+  one. The 9 August count is one draw, and so is yours.
+- **lerobot is pinned at 0.5.1, not the newer 0.6.x.** 0.6.0 and 0.6.1 exist; the 9 August result
   was measured on 0.5.1 and has never been re-measured on 0.6.x. Pinning forward would make this a
   script that runs rather than one that reproduces. Re-measuring on 0.6.x is welcome — report the
   difference.

@@ -60,6 +60,13 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Changed
 
+- **The examples page labels the one-file reproduction script as the 9 August 2026 run.**
+  `examples/README.md` called `lerobot_eval_smolvla_libero.py` the way to reproduce the headline
+  and compared a rerun against its 44/50 as "the committed reference", though the headline has
+  been the calibrated control run of 8 December 2026 since that day (E-2026-23). The page now
+  sends a reader to `docs/reproduction-request.md` for that run and states its figures, and labels
+  the script and its 44/50 as the 9 August run under the default box; the script's `--help` says
+  the same. No figure changed.
 - **The README's first screen is written for a buyer as well as an engineer.** The tagline says in
   plain words what Provael checks; a "Who it is for" line names the teams and the safety,
   procurement and insurance reviewers; the real-policy paragraph keeps its figures, links and

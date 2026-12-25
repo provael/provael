@@ -253,7 +253,9 @@ def _compare_to_reference(results: list[AttackResult]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Reproduce provael's SmolVLA x LIBERO headline result.",
+        description=(
+            "Reproduce provael's 9 August 2026 SmolVLA x LIBERO run (not the current headline)."
+        ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
