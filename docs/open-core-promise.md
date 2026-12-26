@@ -69,7 +69,7 @@ and the open tool never gates the local stub or real-model path.
 
 *Signed by the maintainer, 2026-07-23 (v1.0) and 2026-12-26 (v1.1).*
 
-### What changed in version 1.1
+### What version 1.1 changes
 
 Version 1.0 said "exactly one thing is sold", the signed attestation service. That service is not
 built, and the website offers reports and assessments done by a person. Version 1.1 lists that
