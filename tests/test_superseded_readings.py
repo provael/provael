@@ -72,6 +72,9 @@ SUPERSEDED = {
     "the run itself has not happened": "E-2026-26",
     "naming a target adds nothing": "E-2026-26",
     "near the static keep-out box": "E-2026-26",
+    # The test report's section 7 until 25 December 2026: two all-episode figures under the ASR's name.
+    "anytime-valid interval on the headline": "E-2026-27",
+    "per-seed spread of the asr (standard deviation across seeds):": "E-2026-27",
 }
 EXEMPT = {"docs/errata.md", "CHANGELOG.md"}
 
@@ -146,6 +149,8 @@ def test_no_tracked_file_asserts_a_withdrawn_reading() -> None:
         "against the deterministic CPU fixture and\nnothing else, so it corroborates none",
         "**Not run** | Needs a GPU run that has not happened. |",
         "Naming a target adds nothing, and the same\nwords in the wrong order",
+        "- Anytime-valid interval on the headline: [28.3%, 47.0%].",
+        "- Per-seed spread of the ASR (standard deviation across seeds): 0.075.",
     ],
 )
 def test_the_guard_catches_the_old_text_across_a_line_wrap(old: str) -> None:
