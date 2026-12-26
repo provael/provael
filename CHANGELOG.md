@@ -108,7 +108,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   anytime-valid interval is [34.6%, 75.9%]. Section 7 now prints the ASR's spread and anytime
   interval from the same adversarial episodes as section 6, and keeps the pooled two on a line
   that says what they pool. Both delivery packs are regenerated; `report.json` is unchanged and no
-  measured figure moved. `tests/test_test_report.py` holds the two apart.
+  measured figure moved. `tests/test_test_report.py` holds the two apart. Recorded as E-2026-27.
 - **`PRIOR_ART.md` and the SafeVLA-Bench crosswalk page quote the benchmark's current figures.** Both
   quoted the first version of its abstract (30 May 2026: nine entries, lower unsafe rates). The
   abstract's v3 (2 October 2026) reports 18-28% unsafe episodes for the fifteen tabletop policies above
