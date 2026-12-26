@@ -438,10 +438,11 @@ def test_the_section_carries_both_arm_digests_so_the_comparison_is_re_derivable(
 
 
 def test_certify_is_free_core_with_no_entitlement_check_near_the_new_section() -> None:
-    """docs/open-core-promise.md v1.0: a capability that is free today stays free.
+    """docs/open-core-promise.md: a capability that is free today stays free.
 
-    certify, mitigation and this section are all in the free core. The single paid surface is the
-    project-key-signed operated attestation, and nothing in this code path may gate on entitlement.
+    certify, mitigation and this section are all in the free core. What is paid is
+    work done for a customer and a future operated signing service, never code, so nothing in this
+    code path may gate on entitlement.
     """
     source = Path(certify_mod.__file__).read_text(encoding="utf-8")
     for token in ("entitlement", "license_key", "licence_key", "paid_tier", "require_subscription"):
