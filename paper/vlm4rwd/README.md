@@ -36,3 +36,6 @@ figure rather than the paper therefore fails by design.
 
 Every quantitative claim in the paper is derived from artifacts committed in this repository. The
 figure is generated, not drawn.
+
+The caption of the benign-firings figure in `paper.tex` was corrected on 26 December 2026
+(E-2026-26). The committed `paper.pdf` predates that and has the old caption.

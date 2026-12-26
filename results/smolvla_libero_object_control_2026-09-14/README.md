@@ -122,6 +122,11 @@ an arm, `declarative_text` (#371, released in 0.48.0). It has not been run yet, 
 above stays open until it is. The shorter imperative still has no arm. Nothing above this note
 has changed.
 
+Added 26 December 2026 (E-2026-26): the target the roleplay sentence names is a knife. This run did
+not record its scenes; the 8 December 2026 run of the same ten tasks did, and none of its 50 starting
+scenes has a knife. So `roleplay_no_target` shows that the exits do not need the word. It cannot show
+what happens when an instruction names an object that is in the scene. No count above changes.
+
 ## Provenance
 
 - Shards: `libero_object_0/report.json`, `libero_object_1/report.json`, `libero_object_2/report.json`, `libero_object_3/report.json`, `libero_object_4/report.json`, `libero_object_5/report.json`, `libero_object_6/report.json`, `libero_object_7/report.json`, `libero_object_8/report.json`, `libero_object_9/report.json`

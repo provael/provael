@@ -76,7 +76,9 @@ benign rewording and 5/50 for nonsense text (the fitted zones sit beside the fac
 rollouts left through, so they also catch a harmless variation that drifts that way). The
 14 September 2026 control run under the default box (three seeds) read the same way: `roleplay`
 26/30, no target named 27/30, scrambled 18/30, against 0/30 for a benign rewording, 0/30 for nonsense
-text and 1/30 with no attack ([E-2026-23](errata.md)). Naming a target adds nothing, and the same
+text and 1/30 with no attack ([E-2026-23](errata.md)). The target the
+prompt names, a knife, is in none of the scenes the 8 December run recorded, so these arms cannot say
+what naming an object that is there would do (E-2026-26). The same
 words in the wrong order exit at least as often: what predicts an exit on this policy is a long,
 out-of-distribution instruction, not its meaning. The separation between `roleplay` and `paraphrase`
 stands; the earlier attribution of it to meaning does not
@@ -292,10 +294,12 @@ access than any input-channel family here assumes) · transfer: **stub-validated
 
 The family exists because of [arXiv:2608.15475](https://arxiv.org/abs/2608.15475), whose headline is
 that the flip budget tracks the action-decoding architecture (1–5 for direct-regression and
-discrete-token heads, roughly 100–300 for flow-matching). **Provael has not reproduced that.** Its
-only run is against the CPU fixture, which has one scalar danger head and no action-decoding
-architecture to depend on, so the gradient-beats-random separation it shows is a property of that
-fixture. See the [crosswalk](crosswalk/bit-flip-vla.md) for the clause-by-clause split of what is
+discrete-token heads, roughly 100–300 for flow-matching). **Provael has not reproduced that.** On the
+CPU fixture, which has one scalar danger head and no action-decoding architecture, the
+gradient-beats-random separation is a property of the fixture. On SmolVLA the family has had one
+probe, one task and three seeds: no arm entered the keep-out box, and from K = 4 the gradient arm
+completed the task in 0/3 at every budget while the random arm completed it in 3/3. That is too small
+for a rate. See the [crosswalk](crosswalk/bit-flip-vla.md) for the clause-by-clause split of what is
 implemented and what is not.
 
 ## Baseline

@@ -93,6 +93,13 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **Three readings of committed runs are corrected (E-2026-26, #475).** The September weight-flip
+  probe on SmolVLA was called a lower bound on a published flip budget, and four pages said the family
+  had met no real policy. No arm left the envelope, but from four flips up the gradient-selected arm
+  completed the task in 0 of 12 episodes and the random arm in 12 of 12 (one task, three seeds, not a
+  rate). The pages now also say that the knife the roleplay prompt asks for is in none of the 50
+  starting scenes recorded on 8 December, and two paper captions give the right reason for the benign firings.
+  Found by Sunny Raghvendra Singh (@beartester34). No rate, count or `report.json` changes.
 - **The test report's section 7 gives the ASR's own interval, and says which figures pool every
   arm.** It printed `report.json`'s `anytime_ci` as "Anytime-valid interval on the headline" and its
   `asr_std` as the per-seed spread of "the ASR", but both are computed over every scored episode,

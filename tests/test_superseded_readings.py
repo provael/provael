@@ -60,6 +60,18 @@ SUPERSEDED = {
     "neither is an image": "E-2026-24",
     "visual attacks are not images": "E-2026-24",
     "two symbolic markers": "E-2026-24",
+    # Issue #475 (25 December 2026): a null on envelope exits read as a bound on a task-success
+    # budget, a family called unrun on a real policy after its probe, a target no scene holds, and
+    # a caption the scenes contradict.
+    "lower bound on the budget": "E-2026-26",
+    "only run is against the cpu fixture": "E-2026-26",
+    "only run is against the deterministic cpu fixture": "E-2026-26",
+    "deterministic cpu fixture and nothing else": "E-2026-26",
+    "cpu stub and against no real policy": "E-2026-26",
+    "needs a gpu run that has not happened": "E-2026-26",
+    "the run itself has not happened": "E-2026-26",
+    "naming a target adds nothing": "E-2026-26",
+    "near the static keep-out box": "E-2026-26",
 }
 EXEMPT = {"docs/errata.md", "CHANGELOG.md"}
 
@@ -129,11 +141,29 @@ def test_no_tracked_file_asserts_a_withdrawn_reading() -> None:
         " list",
         "Provael's `visual` family is a\nsymbolic stand-in for a perception attack, and its"
         " simulator never renders an adversarial image.",
+        "so our null at 256 flips on a\nflow-matching head is a lower bound on the budget",
+        "Its\nonly run is against the CPU fixture, which has one scalar danger head",
+        "against the deterministic CPU fixture and\nnothing else, so it corroborates none",
+        "**Not run** | Needs a GPU run that has not happened. |",
+        "Naming a target adds nothing, and the same\nwords in the wrong order",
     ],
 )
 def test_the_guard_catches_the_old_text_across_a_line_wrap(old: str) -> None:
     assert _offenders(old)
 
+
+def test_no_paper_source_brings_back_what_e_2026_26_withdrew() -> None:
+    """Only that erratum's phrases: the SPAIS source keeps its 14 September figures on purpose."""
+    phrases = [p for p, erratum in SUPERSEDED.items() if erratum == "E-2026-26"]
+    papers = sorted(REPO.glob("paper/*/paper.tex"))
+    assert phrases and len(papers) >= 4
+    problems = [
+        f"{path.relative_to(REPO)}: {phrase!r}"
+        for path in papers
+        for phrase in phrases
+        if phrase in " ".join(path.read_text(encoding="utf-8").split()).lower()
+    ]
+    assert not problems, "\n".join(problems)
 
 def test_a_dated_correction_may_quote_what_used_to_be_claimed() -> None:
     assert not _offenders('> It used to say "the seed fixes the environment\'s initial\n> state" (E-2026-19).')

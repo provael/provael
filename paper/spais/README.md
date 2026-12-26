@@ -30,3 +30,7 @@ re-fit was due 24 October 2026 and missed that date, then missed 14 November 202
 The committed `paper.pdf` is still the submitted build, so rebuild it before the arXiv posting.
 
 Build (needs `tectonic`): `tectonic -X compile paper.tex && ./check_anonymity.sh`
+
+On 26 December 2026 `paper.tex` was corrected for E-2026-26: the bit-flip sentence, the prompt's
+target, the count of arms that do not apply, and task success on the further suites. `paper.pdf` is
+still the submitted build and has the old text.
