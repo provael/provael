@@ -28,8 +28,8 @@ sim-only security-research tool — please read [SAFETY.md](SAFETY.md) first.
   `report.json`.
 - **Open-core, kept.** New features land in the free Apache-2.0 core by default — see the
   dated **[open-core promise](docs/open-core-promise.md)** (we never move a feature from free
-  to paid; the single paid surface is the operated, project-key-signed attestation). Don't add
-  entitlement checks to the core.
+  to paid; what is paid is work done for a customer, and a future operated signing service). Don't
+  add entitlement checks to the core.
 
 ## Dev setup
 

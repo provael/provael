@@ -60,6 +60,11 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Changed
 
+- **The open-core promise is version 1.1.** Version 1.0 said "exactly one thing is sold", an
+  attestation service that is not built, while the website offers reports and assessments done by a
+  person. The page now lists that work as paid, and no longer names a signed leaderboard entry as paid. The free list and the pledge never to move a feature
+  from free to paid are unchanged, and the other pages that repeated the old line agree with it.
+
 - **The examples page labels the one-file reproduction script as the 9 August 2026 run.**
   `examples/README.md` called `lerobot_eval_smolvla_libero.py` the way to reproduce the headline
   and compared a rerun against its 44/50 as "the committed reference", though the headline has

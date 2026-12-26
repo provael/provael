@@ -115,5 +115,5 @@ policy (`--policy smolvla --suite libero`, GPU + `[lerobot]`) to gate on real-mo
 
 > This is **evidence**, not certification. Per-checkpoint regression evidence maps to standing
 > assurance expectations (e.g. EU Machinery Regulation 2023/1230 Annex III §1.1.9 on safe behaviour
-> across updates), but it is not a conformity statement. The real-VLA (GPU) transfer run behind the
-> gate is the open-core paid surface.
+> across updates), but it is not a conformity statement. Running the gate on a real policy with
+> your own GPU is free; having Provael run it for you is paid work.
