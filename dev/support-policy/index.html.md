@@ -295,6 +295,6 @@ why: a cap is baked into every published wheel. The trove classifiers name Pytho
 one per interpreter a CI lane runs. 3.14 is absent because the locked numpy publishes no cp314
 wheel for the CI runner. Rule 9 says how a Python version is dropped.
 
-The [open-core promise](https://docs.provael.com/latest/open-core-promise/) (v1.0, 23 July 2026) says nothing about versions or
+The [open-core promise](https://docs.provael.com/latest/open-core-promise/) (v1.1, 26 December 2026) says nothing about versions or
 fix windows. Its commitment is that a capability free today stays free, and that the free list
 only grows.

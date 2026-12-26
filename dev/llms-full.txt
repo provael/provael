@@ -3512,8 +3512,8 @@ provael attest --run results/smolvla_libero_object --profile insurer --out runs/
 
 The CLI, the attacks, the calibrated ASR, SARIF, the GitHub Action, and local `attest` are free and
 Apache-2.0 — anyone can self-attest their own runs. The **hosted attestation, signed with a published project key** —
-signed with Provael's key and backed by a real-VLA (GPU) transfer run rather than the stub — is the
-paid surface. The open tool never gates the local stub path.
+signed with Provael's key and backed by a real-VLA (GPU) transfer run rather than the stub — is a
+future operated service, not built yet. The open tool never gates the local stub path.
 
 *Independent · not legal advice · evidence, not certification. See [compliance](https://docs.provael.com/latest/compliance/)
 for the full crosswalk.*
@@ -3559,7 +3559,7 @@ uv run provael attest --run results/smolvla_libero_object --profile insurer --ou
 
 > **Open-core.** The CLI, attacks, calibrated ASR, SARIF, the GitHub Action and local `attest`
 > (including the `--profile` assurance views) are free and Apache-2.0. A **future operated service**
-> (an authenticated, KMS-backed signing service with a trusted key) is the intended paid surface; the
+> (an authenticated, KMS-backed signing service with a trusted key) is intended to be paid; the
 > in-repo hosted server is an **experimental reference**, disabled by default, that signs only with
 > the operator's own (untrusted-by-default) key. The open tool never gates the local stub path.
 
