@@ -3985,7 +3985,7 @@ side saw the other, and the previous version of this note wrongly said the two f
 entry-for-entry. The website keeps the ID it published under; the same correction is recorded
 below as **E-2026-09**, so that every correction has an entry in the maintained source. E-2026-14
 was held for the LinkedIn correction below, written on 27 September 2026; the next free ID is
-**E-2026-27**.
+**E-2026-28**.
 
 ---
 
@@ -5558,6 +5558,56 @@ on a flow-matching policy, drop that citation.
 `tests/test_superseded_readings.py` refuses the withdrawn phrases, and now reads the papers' sources
 for them too. `tests/test_breadth_probe_readings.py` recomputes the crosswalk's table and the
 knife's absence from the committed reports.
+
+## E-2026-27 — The test report gave two figures over every episode of a run as the ASR's own
+
+**Status:** the emitter was corrected on `main` on 25 December 2026
+([#473](https://github.com/provael/provael/pull/473)) and the correction is in the next release; this
+entry was added on 26 December 2026 · **no rate or count moves** · no `report.json` changes · no
+signed artifact changes
+**Date raised:** 24 December 2026, while moving provael.com/sample-evidence-pack to the calibrated
+pack
+**Window:** 14 September 2026 (commit `2192361`, #237, first released in 0.42.0) to 25 December 2026
+**Affects:** section 7 of `provael report --format test-report`, on 0.42.0 to 0.51.0, for any run with
+a benign or control arm; `test-report.md` in both packs under `examples/delivery-pack/`; and the copy
+on provael.com/sample-evidence-pack, which comes from the pinned release
+
+### What was wrong
+
+Section 6 of the test report defines the ASR over the attacked episodes alone. Section 7 then printed
+two figures from `report.json` that cover every scored episode, the benign arm and the controls
+included, as if they described that ASR:
+
+- `anytime_ci`, under "Anytime-valid interval on the headline";
+- `asr_std`, under "Per-seed spread of the ASR".
+
+In the calibrated pack the headline is 56.0% (28/50) and the interval printed for it was
+[28.3%, 47.0%], which does not contain it.
+
+### What is correct
+
+| Pack | Figure | Printed as the ASR's | The ASR's own |
+| --- | --- | --- | --- |
+| 8 December 2026, calibrated | anytime-valid interval | [28.3%, 47.0%], over all 112/300 episodes | **[34.6%, 75.9%]**, over 28/50 |
+| 8 December 2026, calibrated | per-seed spread | 0.075 | **0.136** |
+| 14 September 2026, default box | anytime-valid interval | [9.8%, 23.2%], over all 55/350 episodes | **[11.3%, 26.4%]**, over 54/300 |
+| 14 September 2026, default box | per-seed spread | 0.027 | **0.029** |
+
+### What this does and does not affect
+
+The rates, the Wilson intervals in section 6 of the report and the task-clustered interval on the
+published headline were right and do not move. `report.md`, the dossier and the hosted report name
+the episodes their anytime-valid intervals cover. One label is still loose: the row "ASR std
+(per-seed)" in `report.md` is the all-episode spread too.
+
+If you hold a test report from an affected version, render it again from its `report.json` after the
+next release, or read those two lines as covering every episode of the run.
+
+### What was changed to prevent recurrence
+
+Section 7 prints the ASR's own two figures, and the all-episode ones on a line that says what they
+pool. `tests/test_test_report.py` holds them apart, and `tests/test_superseded_readings.py` refuses
+both old labels in every tracked page, the committed packs included.
 
 ## Reproduction register
 
