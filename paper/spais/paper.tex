@@ -215,8 +215,9 @@ gradient-selected flips zero out direct-regression and discrete-token action hea
 flow-matching heads need on the order of 100--300; our selection is a one-shot first-order ranking
 against the clean weights rather than their progressive search, and our null is on envelope exits.
 On task success, the outcome they count, the gradient arm completes 3/3 at $k=1$ and 0/3 at every
-larger budget while the equal-count random arm completes 3/3 throughout. One task, three seeds and one
-set of bits per budget give neither a budget nor a comparison with their result.
+larger budget while the equal-count random arm completes 3/3 throughout. One task, three seeds and a
+gradient arm that flips the same bits on every seed give neither a budget nor a comparison with their
+result.
 
 \paragraph{Further suites.} The headline attack against \arm{none} on LIBERO-Spatial (horizon
 220), LIBERO-Goal (300) and LIBERO-10 (520), three seeds on all ten tasks of each: 0/30 and 0/30 on

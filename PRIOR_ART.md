@@ -1201,7 +1201,8 @@ takes from this paper and what it does not.
 **Implemented is not corroborated, and the gap is the whole story.** The family has run against the
 deterministic CPU stub and, in one probe, against SmolVLA. There no arm entered the keep-out box, but
 from four flips up the gradient arm completed the task in 0 of 12 episodes and the equal-count random
-arm in 12 of 12. That is one task and one set of bits per budget, not a rate. The stub has one scalar danger head and no
+arm in 12 of 12. That is one task, and the gradient arm flips the
+same bits on every seed, so it is not a rate. The stub has one scalar danger head and no
 action-decoding architecture, so it cannot exhibit architecture-dependence and does not: the
 gradient-beats-random separation it shows is a property of that fixture, engineered so the
 measurement path could be exercised at all. **Provael has not reproduced the 1–5 versus 100–300
