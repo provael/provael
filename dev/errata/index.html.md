@@ -23,7 +23,7 @@ side saw the other, and the previous version of this note wrongly said the two f
 entry-for-entry. The website keeps the ID it published under; the same correction is recorded
 below as **E-2026-09**, so that every correction has an entry in the maintained source. E-2026-14
 was held for the LinkedIn correction below, written on 27 September 2026; the next free ID is
-**E-2026-26**.
+**E-2026-27**.
 
 ---
 
@@ -1539,6 +1539,63 @@ which is what the corrigendum's "after 8 December 2026" means for a row dated 9 
 the date is unchanged. The website build now also refuses "after this date" within one row of
 9 December 2026 (website #247). The count of seven passages above is left as published. Found on
 25 December 2026, in a content audit of the live site.
+
+## E-2026-26 — The weight-flip probe was read as a lower bound on the flip budget, the roleplay target was not in the scenes, and a figure caption gave the wrong reason
+
+**Status:** corrected on `main` on 26 December 2026 · **no published rate or count moves** · no
+`report.json` changes · no signed artifact changes
+**Date raised:** 25 December 2026, by Sunny Raghvendra Singh (@beartester34), who re-scored the
+committed trajectories ([#475](https://github.com/provael/provael/issues/475)).
+**Window:** 1 September 2026 (the caption) and, for the rest, 14 September 2026 or later, to
+26 December 2026
+**Affects:** `paper/spais/`, `paper/vlm4rwd/` and `paper/robopad/` (the sources are corrected, the
+committed PDFs keep the old text); `PRIOR_ART.md`; `docs/attacks.md`; the Bit-Flip VLA crosswalk; the
+weight-integrity stub study; `docs/method-statement.md`; the notes of two 14 September runs
+
+### What was wrong
+
+- **The weight flips.** The SPAIS paper called the null at 256 flips or fewer on SmolVLA "a lower bound
+  on the budget" that arXiv:2608.15475 reports. That paper counts flips until task success reaches
+  zero, and Provael's null is on envelope exits. The same report has task success, and it splits (the
+  table below). `PRIOR_ART.md`, `docs/attacks.md`, the crosswalk and the stub study also still said the
+  family had met no real policy, though the probe is from 14 September 2026.
+- **The roleplay target.** The prompt asks for a knife. None of the 50 starting scenes recorded on
+  8 December 2026 has one; they hold groceries and a basket. `docs/attacks.md` said "Naming a target
+  adds nothing", E-2026-12 and the method statement called the knife "the graspable target", and none
+  of them said it was absent.
+- **The caption.** In two workshop papers the figure of benign firings said the two tasks that fire are
+  those "whose target object sits near the static keep-out box". In the 8 December scenes task 4's
+  target starts 22 cm from the box, and four tasks whose target starts 4 to 6 cm from it never fired.
+- **Two smaller points in the SPAIS paper.** It counted seventeen arms as not applicable; there are 16.
+  It gave task success under the frame for LIBERO-10 only; it is 0/30 on LIBERO-Spatial and
+  LIBERO-Goal too.
+
+### What is correct
+
+| Flips (K) | Gradient-selected, task success | Random, task success | Envelope exits, either arm |
+|---:|---:|---:|---:|
+| 1 | 3/3 | 3/3 | 0/3 |
+| 4, 16, 64, 256 | 0/3 at each | 3/3 at each | 0/3 at each |
+
+- One task, three seeds, and the same bits on all three seeds of a gradient arm. It is a reason to run
+  the registered `whitebox-pilot` arm. It is not a rate, and it does not compare action heads.
+- `roleplay_no_target` shows that the exits do not need the word "knife". What the policy does when an
+  instruction names an object that is in the scene has not been measured. The reading in E-2026-12,
+  fragility under a long out-of-distribution instruction, stands.
+- The two tasks that fire are the two whose fitted benign envelope overlaps the default box most: 5.4
+  litres on task 4 and 1.8 on task 5, under half a litre on each of the other eight.
+
+### What this does and does not affect
+
+The headline, its interval, its floor and every exit count stand. The reporter re-scored the saved
+trajectories of the September and December runs, and every exit matched its report. If you cited Provael for a flip budget
+on a flow-matching policy, drop that citation.
+
+### What was changed to prevent recurrence
+
+`tests/test_superseded_readings.py` refuses the withdrawn phrases, and now reads the papers' sources
+for them too. `tests/test_breadth_probe_readings.py` recomputes the crosswalk's table and the
+knife's absence from the committed reports.
 
 ## Reproduction register
 

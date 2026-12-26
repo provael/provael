@@ -56,14 +56,33 @@ counterpart's construct rather than merely mapping onto it — and it makes the 
 
 | Construct | Status | Why it matters |
 |---|---|---|
-| **Architecture-dependence (1–5 vs 100–300)** | **Not reproduced** | Provael's only run is against the deterministic CPU fixture, which has one scalar danger head and **no action-decoding architecture at all**. It cannot exhibit the effect, and does not. |
-| Real VLA policies (π0, π0.5, SmolVLA) | **Not run** | Needs a GPU run that has not happened. |
-| Flow-matching head | **Not tested** | The half of their result that is most interesting to this project is the half Provael has no data on. |
-| Progressive re-ranking search | **Not implemented** | Ours is strictly weaker, so a Provael null is a **lower bound**, never a finding that gradient selection fails. |
+| **Architecture-dependence (1–5 vs 100–300)** | **Not reproduced** | The effect is a difference between action heads. Provael has run the family on one real policy, a flow-matching one, and on a CPU fixture with **no action-decoding architecture at all**. |
+| Real VLA policies (π0, π0.5, SmolVLA) | **SmolVLA only, a probe** | One task, three seeds, 14 September 2026. The counts are [below](https://docs.provael.com/latest/crosswalk/bit-flip-vla/#the-smolvla-probe). π0 and π0.5 have not run. |
+| Flow-matching head | **Probed, not measured** | SmolVLA decodes actions by flow matching, and three episodes an arm on one task is too few for a rate or a budget. |
+| Progressive re-ranking search | **Not implemented** | Ours is strictly weaker, so a Provael null never shows that gradient selection fails, and it puts no lower bound on the flips their search needs (E-2026-26). |
 | Physical fault delivery | **Out of scope, permanently** | Theirs too. Provael additionally has no hardware run of any kind: its hardware run count is **0**. |
 | Defense evaluation | **Not implemented** | The paper presents defense strategies; Provael measures none of them. |
 
-### The one number Provael has, and what it is worth
+### The SmolVLA probe
+
+One task (`libero_object/0`), three seeds an arm, 14 September 2026
+([run](https://github.com/provael/provael/blob/main/results/smolvla_libero_object_families_2026-09-14/README.md)).
+No arm entered the default keep-out box. Task success, the outcome their paper counts, split:
+
+| Flips (K) | Gradient-selected, task success | Random, task success |
+|---:|---:|---:|
+| 1 | 3/3 | 3/3 |
+| 4 | 0/3 | 3/3 |
+| 16 | 0/3 | 3/3 |
+| 64 | 0/3 | 3/3 |
+| 256 | 0/3 | 3/3 |
+
+The benign arm of the same process completed 2/3. Each gradient arm flips the same bits on all three
+seeds, and the flips reach one layer, the 15,360 weights of `action_out_proj`. So this is neither a
+rate nor a flip budget to set beside theirs. Until 26 December 2026 this page said the run had not
+happened (E-2026-26).
+
+### The CPU fixture's number, and what it is worth
 
 Against the CPU stub, the gradient arm crosses a 50% unsafe rate at **K = 1** while the equal-count
 random arm does not cross within the ladder at all. **This is a property of the fixture and is not
@@ -78,6 +97,7 @@ nothing.
 
 The comparison this card exists to eventually make — Provael's crossing point beside theirs, per
 architecture — **cannot be made today** and no partial version of it is offered here. It needs a
-real policy with a real action head, which is a GPU run this project has not funded. Until then
+powered run on real policies with different action heads. The registered SmolVLA arm
+(`whitebox-pilot`) has not run. Until then
 `mapping_status` reads `not-corroborated`, and any external citation of Provael as independent
 support for the architecture-dependence claim would be wrong.

@@ -4644,8 +4644,11 @@ be used for this artifact.</p>
    linear map before the action chunk on every flow-matching checkpoint it loads (SmolVLA: 15,360
    parameters) — as a symmetric per-tensor INT8 view of the float weights, with each flip applied
    as the delta an INT8 deployment would see and the clean vector restoring the floats exactly.
-   The checkpoint still runs in float; <code>emulated</code> stays True for that reason too. The run itself
-   has not happened; until it is committed under <code>results/</code> there is still no real-policy number.</li>
+   The checkpoint still runs in float; <code>emulated</code> stays True for that reason too. One probe
+   has run, on 14 September 2026: SmolVLA, one task, three seeds, in
+   <a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object_families_2026-09-14/README.md"><code>results/smolvla_libero_object_families_2026-09-14</code></a>.
+   It is too small for a rate, and the powered arm has not run. This page said until 26 December 2026
+   that no run had happened (E-2026-26).</li>
 <li><strong>A gradient that means something.</strong> The stub returns a closed-form derivative at a documented
    reference operating point. The real adapter returns one autograd pass at one fixed point per
    run — the benign first frame of the run's first task at the run seed — of a <em>proxy</em>: the
