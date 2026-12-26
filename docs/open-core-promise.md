@@ -1,7 +1,8 @@
 # The Provael™ open-core promise
 
-**Version 1.0 — 2026-07-23.** A durable stewardship pledge. This page states, plainly and with a
-date, what will **always** be free in Provael™ and what the single paid surface is — so a team can
+**Version 1.1 — 2026-12-26** (first published as 1.0 on 2026-07-23). A durable stewardship
+pledge. This page states, plainly and with a date, what will **always** be free in Provael™ and what
+is paid — so a team can
 adopt the open core without worrying it will be hollowed out later. It complements the technical
 [open-core boundary](https://github.com/provael/provael/blob/main/README.md#open-core-boundary-free-vs-paid)
 in the README; where the two ever disagree, **the more generous reading of this promise wins.**
@@ -26,9 +27,19 @@ Everything you need to red-team a VLA policy and produce evidence is free, open-
 - The **self-hosted reference server** (`provael serve`, the `[hosted]` extra) producing
   *self-signed* attestations.
 
-## The single paid surface
+## What is paid
 
-Exactly one thing is sold, and it is an **operated service, not code**:
+Two kinds of thing are sold. Neither is code, and neither takes anything off the free list.
+
+**Work done for you, available today.** One person does it, and the same tool you can run yourself
+does the measuring. You pay for the time, the judgment and the written report:
+
+- a report or assessment on your own checkpoint, confidential unless you agree to publish it;
+- the same red-team repeated as your policy changes, by subscription.
+
+The offers and prices are stated once, on [provael.com/pricing](https://www.provael.com/pricing).
+
+**An operated service, not built yet:**
 
 - An attestation signed with a **published, stable project key** — one key an insurer or Notified
   Body can add to its trust store, rather than verifying a different operator key per run — and
@@ -39,33 +50,41 @@ Exactly one thing is sold, and it is an **operated service, not code**:
   (see :mod:`provael.attest`), and the reference server labels every signature it makes as
   untrusted for exactly that reason.
 
+Tests on a physical robot arm are not offered today.
+
 The paid entitlement check lives **only** on the operated service; it never touches the free core,
 and the open tool never gates the local stub or real-model path.
 
 ## The commitment
 
 - **We will never move a feature from free to paid.** A capability that is free today stays free.
-- The free core will **never be crippled** to sell the paid surface — no artificial limits, no
+- The free core will **never be crippled** to sell the paid work — no artificial limits, no
   "community edition" nerfs, no telemetry required to run it.
-- If a future paid capability is added, it will be **additive** (a new operated service), and this
+- If a future paid capability is added, it will be **additive** (new work or a new operated service), and this
   page will be updated with a new dated version — the free list above only ever grows.
 - The **Embodied AI Security Top 10** is a community standard under **CC-BY-SA**, kept deliberately
   **unbranded and donatable** — it is not a Provael™ product and will never be paywalled. Provael™
   (the tool + name) is an unregistered mark with a published policy; the standard is separate. See
   [TRADEMARKS.md](https://github.com/provael/provael/blob/main/TRADEMARKS.md).
 
-*Signed by the maintainers, 2026-07-23. Supersedes no prior promise; this is v1.0.*
+*Signed by the maintainer, 2026-07-23 (v1.0) and 2026-12-26 (v1.1).*
+
+### What version 1.1 changes
+
+Version 1.0 said "exactly one thing is sold", the signed attestation service. That service is not
+built, and the website offers reports and assessments done by a person. Version 1.1 lists that
+work as paid, and drops a line further down that also named a signed leaderboard entry as paid:
+submitting to the leaderboard is free. The free list, the pledge never to move a feature from free to paid, and
+the pledge never to cripple the free core have not changed. Version 1.0 is kept in the
+[0.51.0 release](https://github.com/provael/provael/blob/v0.51.0/docs/open-core-promise.md).
 
 ## The commercial surface
 
-> *Moved here from the repository README on 20 September 2026, when the README was cut to what a new reader needs. The text is as it stood there; links were re-pointed.*
+> *Moved here from the repository README on 20 September 2026, when the README was cut to what a new reader needs. The text is as it stood there, with links re-pointed, except the sentence on what is paid, rewritten for version 1.1.*
 
 
 Provael is open core. The CLI, every attack family, calibration, SARIF/OSCAL/ML-BOM, and the
-GitHub Action are Apache-2.0, forever. The paid surface is operated work a solo tool can't sign
-for: a hosted real-VLA (GPU) transfer run, a leaderboard entry signed with a published, stable
-project key (which a verifier may choose to trust — no signature is authoritative on its own), and a
-compliance dossier.
+GitHub Action are Apache-2.0, forever. What is paid is listed [above](#what-is-paid).
 
 
 The rungs and their prices are stated once, on the website, which computes its entry price from
@@ -83,13 +102,14 @@ base.
 
 ## The boundary, capability by capability
 
-> *Moved here from the repository README on 20 September 2026, when the README was cut to what a new reader needs. The text is as it stood there; links were re-pointed.*
+> *Moved here from the repository README on 20 September 2026, when the README was cut to what a new reader needs. The text is as it stood there, with links re-pointed, except the sentence on paid work, rewritten for version 1.1.*
 
 
 Provael is **open-core**. Everything needed to red-team a policy and produce evidence is free and
 Apache-2.0 — a durable, dated commitment:
 **[the open-core promise](open-core-promise.md)** (we will never move a feature from free to paid).
-The intended paid surface is a **future operated service**; the in-repo hosted server is an
+Work done for you on your own checkpoint is paid, and is not a capability of the tool. The table
+covers the tool and a **future operated service**; the in-repo hosted server is an
 **experimental reference**, not that service.
 
 | Capability | Free (Apache-2.0) | Future operated service |

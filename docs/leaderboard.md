@@ -438,7 +438,7 @@ algorithm label and a board schema version. It waits for the next board schema c
 
 The CLI builds and verifies boards for anyone, free and Apache-2.0. The **hosted board** — signed
 with Provael's published project key and backed by real-VLA (GPU) runs rather than the stub — is
-the paid surface. Submitting a result is a pull request; see
+part of the future operated service. Submitting a result is a pull request; see
 [CONTRIBUTING-leaderboard.md](https://github.com/provael/provael/blob/main/CONTRIBUTING-leaderboard.md).
 
 ## The board, as the README described it
