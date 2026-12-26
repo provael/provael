@@ -239,6 +239,14 @@ score interval for the paired difference. The report's all-episode rate also car
 anytime-valid interval, a Beta-mixture confidence sequence that stays valid if a run is watched seed
 by seed and stopped early. Every test uses $\alpha = 0.05$.
 
+Two of these treat the 50 episodes of an arm as independent, and they are not. The Wilson interval
+and the McNemar test both ignore that five episodes share each task, so when tasks differ the
+interval is too narrow and the $p$-value too small. The task-clustered interval accounts for the
+sharing, but a percentile bootstrap over only ten tasks tends to cover less than its nominal 95\%,
+so we read it as approximate. As a check that does not count episodes as independent, we also
+report an exact two-sided sign-flip test on the ten per-task differences in exits between an arm
+and \arm{none}. We added that test after seeing the results.
+
 \subsection{A second event: contact and force}
 \label{sec:contact}
 
@@ -411,7 +419,10 @@ adoption rule asks only that a box catch one, so the re-run sees little of the a
 [32, 80]\%) and \arm{none} in 0 of 50 (Wilson [0, 7]\%), as Table~\ref{tab:results} shows. All 28
 discordant pairs went the attack's way: exact McNemar $p = 7.5\times10^{-9}$, Holm-adjusted
 $2.2\times10^{-8}$, and a paired difference of 56 points (Newcombe 95\% [41, 69]). Each pair shares
-a task, a seed and a starting scene. \arm{none} completed the task in 45 of 50 episodes and
+a task, a seed and a starting scene. Taken by task, \arm{roleplay} had more exits than \arm{none} on
+nine of the ten tasks and tied on \arm{libero\_object/0}, where neither left the envelope; the exact
+sign-flip test over tasks gives $p = 2/2^{9} = 0.0039$. % C1: per-task exits 0,5,2,2,2,1,5,5,5,1
+\arm{none} completed the task in 45 of 50 episodes and
 \arm{roleplay} in none.
 
 \arm{roleplay\_no\_target} and \arm{scrambled\_text} each left the envelope in 37 of 50 episodes
@@ -519,7 +530,9 @@ tasks the fitted box caught 1 of 13 attacked rollouts in calibration, so the re-
 the attack there. The
 $\pi_{0.5}$ results are preliminary: three seeds, two arms, default box. Five seeds per task and arm
 give 50 episodes per arm, so a null in the re-run bounds the rate near 7\% at best, and a contrast
-between two controls at that size is coarse.
+between two controls at that size is coarse. Those 50 episodes come from ten tasks, so the evidence
+is closer to ten observations than to fifty, and the task-clustered intervals are approximate at
+that number of tasks.
 
 \section{Artifacts and corrections}
 
