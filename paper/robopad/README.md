@@ -30,3 +30,6 @@ rebuild. `check_anonymity.sh` retains the gate that fails on an unfilled
 
 Everything else is identical: method, results table, the three subsections on what the control arm
 changes, the two self-reported defects, the recommendations and the limitations.
+
+The caption of the benign-firings figure in `paper.tex` was corrected on 26 December 2026
+(E-2026-26). The committed `paper.pdf` predates that and has the old caption.

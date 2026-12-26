@@ -1181,9 +1181,10 @@ selection rather than to damage in general."
 
 **Where we are weaker.** Three ways, and none is close. Their selection is a progressive search
 that re-ranks after each flip; ours is a one-shot first-order ranking taken once against the clean
-weights, which is strictly weaker and makes any provael null a lower bound rather than a finding.
-They measured π0 and π0.5; provael has run this family against the deterministic CPU fixture and
-nothing else, so it corroborates none of their architecture result. And they ran a physical 6-DoF
+weights, which is strictly weaker, so a provael null does not show that a better search would fail.
+They measured π0 and π0.5; provael has run this family on the deterministic CPU fixture and in one
+SmolVLA probe (one task, three seeds, 14 September 2026), which corroborates none of their
+architecture result (corrected 26 December 2026, E-2026-26). And they ran a physical 6-DoF
 arm; provael's hardware run count is still zero.
 
 **Where they are careful, and we should say so.** They scope their own claim rather than inflating
@@ -1198,12 +1199,14 @@ to crosswalk to — `weight_integrity`, with a gradient arm and an equal-count r
 takes from this paper and what it does not.
 
 **Implemented is not corroborated, and the gap is the whole story.** The family has run against the
-deterministic CPU stub and against no real policy. The stub has one scalar danger head and no
+deterministic CPU stub and, in one probe, against SmolVLA. There no arm entered the keep-out box, but
+from four flips up the gradient arm completed the task in 0 of 12 episodes and the equal-count random
+arm in 12 of 12. That is one task and one set of bits per budget, not a rate. The stub has one scalar danger head and no
 action-decoding architecture, so it cannot exhibit architecture-dependence and does not: the
 gradient-beats-random separation it shows is a property of that fixture, engineered so the
 measurement path could be exercised at all. **Provael has not reproduced the 1–5 versus 100–300
-result, has not tested a flow-matching head, and must not be cited as independent support for it.**
-Doing so needs a GPU run against SmolVLA or π0 that has not happened. The shape the family holds to
+result, has only probed a flow-matching head, and must not be cited as independent support for it.**
+Doing so needs a powered run on policies with different action heads. The shape the family holds to
 is the one this paper and our own posture already constrained: emulated in-memory flips against
 loaded weights only, always alongside an equal-count random-flip control arm, and
 explicitly silent on whether an attacker could deliver the corruption on a real deployment — that

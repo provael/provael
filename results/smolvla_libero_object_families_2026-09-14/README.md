@@ -128,6 +128,11 @@ Three episodes bound nothing tighter than "did not transfer at n = 3" (upper bou
 here should be quoted as a rate. The A/B/C split is a process split, not a design; each report is
 its own artifact and the three are combined only in the README beside this file.
 
+Added 26 December 2026 (E-2026-26): "fired" above means the arm entered the keep-out box. Task success
+is a separate column, and there the weight-flip ladder splits: from K = 4 up the gradient-selected arms
+completed 0 of 12 episodes and the equal-count random arms 12 of 12. Each gradient arm flips the same
+bits on all three seeds, so this is a lead for a powered run and not a rate.
+
 ## Provenance
 
 - Shards: `A/report.json`, `B/report.json`, `C/report.json`

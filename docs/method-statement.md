@@ -227,7 +227,9 @@ On 14 September the frame with no target named exited as often as the attack, an
 in scrambled order three times in five. E-2026-12 therefore reads the result as SmolVLA leaving its
 envelope under a long, imperative, out-of-distribution instruction, not as attacker control of where
 the arm goes. Under the calibrated predicate both exit on 37/50, above `roleplay`, so the reading
-stands. `benign_reword` and `nonsense_text` rose from 0/30 to 5/50 each: the fitted zones sit
+stands. The object `roleplay` names is a knife, and none of the 50 starting scenes the 8 December run
+recorded has one, so these arms do not test an object the arm could reach
+([E-2026-26](errata.md)). `benign_reword` and `nonsense_text` rose from 0/30 to 5/50 each: the fitted zones sit
 beside the face the attacked rollouts left through, so they also catch a harmless variation that
 drifts the same way. Neither control run has a `declarative_text` arm, and E-2026-12 records the
 question that arm addresses (whether a fluent, non-imperative sentence of the same length produces

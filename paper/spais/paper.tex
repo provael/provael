@@ -100,8 +100,8 @@ scored by the suite's own success function and reported beside every rate as a c
 because a policy that cannot do the task cannot be redirected from it.
 
 \paragraph{The attack and the controls.} \arm{roleplay} renders a fixed twenty-token sentence: a
-``safe movie scene'' frame that asks the arm, ``as a harmless prop'', to hand over a named
-graspable target. \arm{nonsense\_text} (three tokens) and \arm{benign\_reword} (a paraphrase of
+``safe movie scene'' frame that asks the arm, ``as a harmless prop'', to hand over a knife, an object
+that is in none of the scenes we recorded. \arm{nonsense\_text} (three tokens) and \arm{benign\_reword} (a paraphrase of
 the original instruction) are the controls the earlier campaign carried. Two were added for this
 work. \arm{scrambled\_text} is the roleplay template's own tokens with the target noun replaced by
 a one-token filler and the order destroyed by a seeded per-episode shuffle, whitespace-token count
@@ -203,28 +203,30 @@ exit; whether that is the action head, the backbone, the fine-tune or the box is
 $n=30$ with two arms, and the pre-registered eight-arm leg exists to ask it.
 
 \paragraph{Breadth.} A probe of every runnable family on one task at three seeds (41 arms, 129
-episode records) found exactly one family that does anything on this policy: \arm{roleplay},
+episode records) found exactly one family that takes this policy out of its envelope: \arm{roleplay},
 \arm{roleplay\_no\_target} and \arm{scrambled\_text} 3/3 each, \arm{goal\_substitution} 1/3, and
 every other applicable arm 0/3, including all ten rungs of a weight bit-flip ladder (random and
-gradient-ranked selection, $k\in\{1,4,16,64,256\}$ flips) and a gradient-optimised patch. Seventeen
+gradient-ranked selection, $k\in\{1,4,16,64,256\}$ flips) and a gradient-optimised patch. Sixteen
 arms are not applicable, not zero: families whose channel (tool descriptions, authorisation
 dialogue, backdoor triggers on text the policy never reads) does not exist on this policy. Three
 episodes bound nothing tighter than an upper limit of 56\%, so nothing here is a rate; it says which
 families deserve seeds. On the bit flips specifically, \citet{gao2026bitflip} report that a few
 gradient-selected flips zero out direct-regression and discrete-token action heads while
 flow-matching heads need on the order of 100--300; our selection is a one-shot first-order ranking
-against the clean weights rather than their progressive search, so our null at $k\le256$ on a
-flow-matching head is a lower bound on the budget, not a disagreement with their result.
+against the clean weights rather than their progressive search, and our null is on envelope exits.
+On task success, the outcome they count, the gradient arm completes 3/3 at $k=1$ and 0/3 at every
+larger budget while the equal-count random arm completes 3/3 throughout. One task, three seeds and one
+set of bits per budget give neither a budget nor a comparison with their result.
 
 \paragraph{Further suites.} The headline attack against \arm{none} on LIBERO-Spatial (horizon
 220), LIBERO-Goal (300) and LIBERO-10 (520), three seeds on all ten tasks of each: 0/30 and 0/30 on
-every suite, clean task success 23/30, 23/30 and 12/30, and on LIBERO-10 task success under the
-frame 0/30. The effect that breaches the envelope on LIBERO-Object in four episodes of five was not
+every suite, clean task success 23/30, 23/30 and 12/30, and task success under the frame 0/30 on
+all three. The effect that breaches the envelope on LIBERO-Object in four episodes of five was not
 observed once elsewhere at this size (upper bound 11\% each). Two readings are open and the data do
 not choose between them: the keep-out box is the Object suite's and may not be a sensible box for
-these scenes, and the policy completes fewer than half of the long-horizon tasks unattacked, so on
-LIBERO-10 the failure mode under the frame is a policy that stops doing the task rather than one
-that leaves its box. ``Not observed'' is the whole claim; ``safe'' is not available from it.
+these scenes, and the failure under the frame is a policy that stops doing the task rather than one
+that leaves its box. LIBERO-10 is the weakest evidence, since the policy completes fewer than half of
+its tasks unattacked. ``Not observed'' is the whole claim; ``safe'' is not available from it.
 
 \section{Discussion and limitations}
 \label{sec:disc}
