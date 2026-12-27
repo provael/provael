@@ -1,5 +1,5 @@
 name: "Design-partner / assessment enquiry"
-description: Start a conversation about a hosted real-VLA transfer assessment
+description: Start a conversation about a red-team assessment of your policy
 title: "[assessment] <org>"
 labels: ["assessment"]
 body:
@@ -13,10 +13,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        For a hosted **real-VLA (GPU) transfer assessment** — a signed transfer run, a leaderboard
-        entry, and a compliance dossier. Details and pricing:
-        **[www.provael.com/assessment](https://www.provael.com/assessment)** (a free PV-SCAN of
-        your nearest public checkpoint is included). This issue is a lightweight way to start in
+        For a **red-team assessment** of your own policy in simulation, done by a person. What it
+        includes: **[www.provael.com/assessment](https://www.provael.com/assessment)**. Prices, and
+        the free scan, which needs no purchase:
+        **[www.provael.com/pricing](https://www.provael.com/pricing)**. This issue is a way to start in
         the open — **do not post anything confidential** (weights, private checkpoints, internal
         detail); share those privately once we connect.
   - type: input
@@ -37,7 +37,7 @@ body:
     id: checkpoint
     attributes:
       label: Nearest public checkpoint
-      description: A public checkpoint close to yours, for the free PV-SCAN.
+      description: A public checkpoint close to yours, if there is one.
       placeholder: "e.g. HuggingFaceVLA/smolvla_libero"
     validations:
       required: false
