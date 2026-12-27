@@ -26,7 +26,7 @@ concurrency:
 #                                     test_verdict, test_action_schema)
 #   public-manifest gen + diff ...... pytest (test_manifest checked-in drift guard)
 #   package build + metadata ........ `build` (uv build + twine check)
-#   CPU core on macOS ............... `macos-smoke` (one scan and one report, no test suite)
+#   CPU core on macOS ............... `macos-smoke` (pull requests only: one scan, one report)
 #   docs strict ..................... .github/workflows/docs.yml
 #   optional integration ............ gated (PROVAEL_INTEGRATION); skips here. The real-model path
 #                                     runs in gpu-scheduled.yml (dispatch only: its schedule is
@@ -303,8 +303,16 @@ jobs:
   # matrix: install the locked core from the checkout, run the scan the Install section of the
   # README shows, render its report, and require report.json. The test suite stays on Linux; this
   # asks only whether a Mac user's first two commands work.
+  #
+  # PULL REQUESTS ONLY since 27 December 2026. Five of the eighteen CI runs on main from 14 to 26
+  # December ended failed on this job alone: GitHub had no macOS runner for it, so no step started.
+  # Four more passed only after a re-run. The ruleset makes a branch take main before it merges, so a
+  # pull request runs this on the tree main will get. The cost: this is not a required check, and main
+  # no longer runs it. If GitHub cancels it on a pull request, re-run it before the merge.
+  # tests/test_workflow_macos.py holds the condition.
   macos-smoke:
     name: CPU smoke (macOS)
+    if: github.event_name == 'pull_request'
     runs-on: macos-latest
     timeout-minutes: 15
     permissions:

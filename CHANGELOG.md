@@ -98,6 +98,16 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **The macOS smoke job runs on pull requests only.** From 14 to 26 December 2026, five of the
+  eighteen CI runs on main failed because GitHub had no macOS runner for that job, and the README's CI
+  badge read "failing". Every other job in those five runs passed or was skipped. A pull request
+  still runs it, on a branch that has to be up to date with main before it merges. Main itself no
+  longer checks macOS, and the job is not a required check, so one that GitHub cancels has to be
+  re-run by hand before the merge. `tests/test_workflow_macos.py` holds the condition.
+- **The free scan is described as free on its own.** `docs/open-core-promise.md` said it "comes with
+  any of the paid rungs", and the assessment issue form listed a leaderboard entry as part of the paid
+  work. Neither matches version 1.1 of the promise or the pricing page. `tests/test_offer_wording.py`
+  holds both files.
 - **The 14-day author notice was missed, and is now recorded run by run (E-2026-28).** No dated run on
   SmolVLA or π0.5 since the rule of 19 August 2026 reached its authors before it was published: four
   were sent late and nine not at all. `docs/leaderboard-disclosure.md` lists each run with its date, and

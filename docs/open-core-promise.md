@@ -91,8 +91,9 @@ The rungs and their prices are stated once, on the website, which computes its e
 the rungs rather than restating it: [provael.com/pricing](https://www.provael.com/pricing).
 [/pricing](https://www.provael.com/pricing) wins on any disagreement.
 
-A free PV-SCAN of your nearest public checkpoint comes with any of the paid rungs:
-[www.provael.com/assessment](https://www.provael.com/assessment). Provael is maintained by one
+The free scan is an offer of its own, and you do not have to buy anything to get one: you name the
+checkpoint you ship, and the maintainer runs the measurement with you
+([what it covers](https://www.provael.com/pricing)). Provael is maintained by one
 person, and every commercial page says so before you commit to anything.
 
 Run Provael? Add yourself to [docs/adopters.md](adopters.md) via PR — the self-reported
