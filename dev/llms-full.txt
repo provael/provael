@@ -4623,7 +4623,9 @@ white-box arm cannot again be recorded as a white-box null.
 
 **Status:** wording corrected in 0.42.0 across the README, the findings pages and the website
 mirror · **no published number moves**: 44/50 [72 %, 100 %] task-clustered stands, and a
-re-measurement on 0.41.2 returned 42/50 · no signed artifact is affected
+re-measurement on 0.41.2 returned 42/50 · no signed artifact is affected · posts in other
+projects' threads that carried the 44/50 or its old reading were given dated corrections on
+26 December 2026
 **Date raised:** 18 September 2026, from the control run of 14 September 2026
 (`results/smolvla_libero_object_control_2026-09-14`)
 **Affects:** every sentence that read the 88 % as the attacker *redirecting* or *steering* SmolVLA —
@@ -5124,8 +5126,8 @@ generated for a run without matched init states says its pairs share a scene.
 
 ## E-2026-20 — Figures and capabilities posted in other projects' threads that this repository does not support
 
-**Status:** recorded on 7 November 2026 · the posts are not yet corrected on their threads · **no
-figure in this repository, on the site or in a signed artifact moves**
+**Status:** recorded on 7 November 2026 · seven of the thirteen threads corrected by 26 December
+2026, six not · **no figure in this repository, on the site or in a signed artifact moves**
 **Date raised:** 7 November 2026, from a review of six months of this project's public comments
 **Window:** posts from 12 August to 21 September 2026
 **Affects:** the posts below, written by this project's author in other projects' issue trackers.
@@ -5159,8 +5161,16 @@ in simulation. E-2026-12 gives the reading and E-2026-19 what a pair is matched 
 ### What this does and does not affect
 
 **No published number moves.** Nothing in this repository, on the site or in a signed artifact
-carried these figures. The posts are what is wrong, and they stay wrong on their threads until each
-gets a correction that cites this ID.
+carried these figures. The posts are what is wrong.
+
+**Corrected on the thread.** Six opening posts carry a dated correction at the top since 26 December
+2026: inspect-robots#439, inspect_evals#2423, lerobot#4619, LIBERO#152, openvla#347 and
+robocasa#224. VLA-Arena#34 was corrected in this project's replies of 19 September and 21 December
+2026; its opening post is unchanged.
+
+**Not corrected.** Four are replies in other people's threads: garak#2062, lerobot#4152,
+lerobot#4548 and openvla#342. Two are this project's own closed threads: Awesome-Robot-Verifier#1
+and ManiSkill#1488. Those posts stay wrong where they are, and this entry is their correction.
 
 ### How to tell whether a figure you hold is affected
 
