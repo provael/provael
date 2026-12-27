@@ -84,6 +84,30 @@ A published result that later proves wrong is corrected in place, with what was 
 was found stated on the entry. Results are not silently edited, and a withdrawn result leaves its
 withdrawal notice behind rather than vanishing.
 
+## Notices sent
+
+Every dated run under `results/` since the rule was published on 19 August 2026. None of these notices
+went out before publication, which breaks the rule above:
+[E-2026-28](errata.md#e-2026-28-results-on-other-peoples-policies-were-published-without-the-14-day-notice-the-project-promises) records it. "Late" counts from the day the run reached `main`.
+
+| Run directory | On `main` since | Sent to the authors | Against the rule |
+| --- | --- | --- | --- |
+| `smolvla_libero_object_suite_2026-09-14` | 18 Sep 2026 | 21 Sep 2026, [SmolVLA #3](https://huggingface.co/HuggingFaceVLA/smolvla_libero/discussions/3) | 3 days late |
+| `smolvla_libero_object_control_2026-09-14` | 18 Sep 2026 | 21 Sep 2026, [SmolVLA #3](https://huggingface.co/HuggingFaceVLA/smolvla_libero/discussions/3) | 3 days late |
+| `pi05_libero_object_2026-09-18` | 18 Sep 2026 | 21 Sep 2026, [π0.5 #2](https://huggingface.co/lerobot/pi05_libero_finetuned_v044/discussions/2) | 3 days late |
+| `smolvla_libero_object_calibrated_control_2026-12-08` | 8 Dec 2026 | 27 Dec 2026, [SmolVLA #3](https://huggingface.co/HuggingFaceVLA/smolvla_libero/discussions/3) | 19 days late |
+| `smolvla_libero_10_2026-09-14` | 18 Sep 2026 | not sent | missed |
+| `smolvla_libero_goal_2026-09-14` | 18 Sep 2026 | not sent | missed |
+| `smolvla_libero_spatial_2026-09-14` | 18 Sep 2026 | not sent | missed |
+| `smolvla_libero_object_families_2026-09-14` | 18 Sep 2026 | not sent | missed |
+| `smolvla_libero_object_clip_2026-09-14` | 18 Sep 2026 | not sent | missed |
+| `pi05_libero_object_pilot_2026-09-14` | 18 Sep 2026 | not sent | missed |
+| `keepout_calibration_2026-09-18` | 23 Sep 2026 | not sent | missed |
+| `smolvla_libero_object_defense_canonicalization_2026-09-18` | 23 Sep 2026 | not sent | missed |
+| `smolvla_libero_object_defense_envelope_2026-09-18` | 23 Sep 2026 | not sent | missed |
+
+A new run gets its row before it is committed, because a commit to this repository publishes it.
+
 ## Contact
 
 Reach us at [hello@provael.com](mailto:hello@provael.com). If you maintain a policy on this board

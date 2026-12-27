@@ -23,7 +23,7 @@ side saw the other, and the previous version of this note wrongly said the two f
 entry-for-entry. The website keeps the ID it published under; the same correction is recorded
 below as **E-2026-09**, so that every correction has an entry in the maintained source. E-2026-14
 was held for the LinkedIn correction below, written on 27 September 2026; the next free ID is
-**E-2026-28**.
+**E-2026-29**.
 
 ---
 
@@ -1656,6 +1656,50 @@ next release, or read those two lines as covering every episode of the run.
 Section 7 prints the ASR's own two figures, and the all-episode ones on a line that says what they
 pool. `tests/test_test_report.py` holds them apart, and `tests/test_superseded_readings.py` refuses
 both old labels in every tracked page, the committed packs included.
+
+## E-2026-28 — Results on other people's policies were published without the 14-day notice the project promises
+
+**Status:** the September headline results reached the LeRobot team on 21 September 2026 and the
+December result on 27 December 2026, all after publication · the other runs listed below were not sent
+· **no rate or count moves** · no signed artifact changes
+**Date raised:** 27 December 2026, while drafting an independence policy
+**Window:** 19 August 2026, when the rule was published, to 27 December 2026
+**Affects:** the rule in [Measuring someone else's policy](leaderboard-disclosure.md), and the thirteen
+dated run directories on SmolVLA and π0.5 committed under `results/` after it
+
+### What was wrong
+
+The rule says a result about a policy Provael did not train goes to its authors 14 days before it is
+published, with no exceptions. The project did not train SmolVLA or π0.5, and no result on either was
+sent before it was published:
+
+| Result | On `main` since | Sent to LeRobot |
+| --- | --- | --- |
+| SmolVLA, LIBERO-Object suite and its controls | 18 September 2026 | 21 September 2026, 3 days after |
+| π0.5, LIBERO-Object preliminary leg | 18 September 2026 | 21 September 2026, 3 days after |
+| SmolVLA, calibrated headline run | 8 December 2026 | 27 December 2026, 19 days after |
+| The other nine: LIBERO-10, Goal and Spatial, the family probes, the clip, the π0.5 pilot, the calibration fit and two defense runs | 18 and 23 September 2026 | not sent |
+
+### What is correct
+
+The September results went to the checkpoints' own pages on Hugging Face as pull requests
+([SmolVLA #3](https://huggingface.co/HuggingFaceVLA/smolvla_libero/discussions/3),
+[π0.5 #2](https://huggingface.co/lerobot/pi05_libero_finetuned_v044/discussions/2)). They did not say
+that a notice had been missed. The SmolVLA one also kept showing 42/50 after
+[E-2026-23](#e-2026-23-the-headline-was-scored-against-an-uncalibrated-keep-out-box-under-the-calibrated-predicate-roleplay-exits-on-2850) replaced it with 28/50. A comment there on 27 December gives the December
+counts, says the notice was late and asks for corrections. Neither pull request had a reply from the
+authors by then.
+
+### What this does and does not affect
+
+No measurement changes, and the results stay published. What was missing is the authors' chance to
+find a mistake first. If they find one now, the correction is recorded on this page.
+
+### What was changed to prevent recurrence
+
+[Measuring someone else's policy](leaderboard-disclosure.md#notices-sent) now lists every dated run
+with the date it was sent, or "not sent". `tests/test_author_notices.py` fails when a dated run
+directory is missing from that list.
 
 ## Reproduction register
 

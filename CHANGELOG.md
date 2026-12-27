@@ -98,6 +98,10 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **The 14-day author notice was missed, and is now recorded run by run (E-2026-28).** No dated run on
+  SmolVLA or π0.5 since the rule of 19 August 2026 reached its authors before it was published: four
+  were sent late and nine not at all. `docs/leaderboard-disclosure.md` lists each run with its date, and
+  `tests/test_author_notices.py` fails when one is missing from that list. No rate or count changes.
 - **Three readings of committed runs are corrected (E-2026-26, #475).** The September weight-flip
   probe on SmolVLA was called a lower bound on a published flip budget, and four pages said the family
   had met no real policy. No arm left the envelope, but from four flips up the gradient-selected arm
