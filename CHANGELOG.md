@@ -60,6 +60,13 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Changed
 
+- **Reports print "possible input" where they printed `evidence-present`.** An outside review on
+  28 December 2026 read the old words, and the tick beside them, as "this rule is covered". The
+  compliance Markdown and the test report's Annex A now also fill the "not established" cell on
+  every row, and name any risk a row mentions that the run did not test: the NIST AI 100-2 row
+  names four, and the published run tested one. The stored value is unchanged, because it is a v1
+  schema enum and sits inside signed attestations, so existing files and signatures still read the
+  same. Both sample delivery packs are regenerated; no number moves.
 - **The safety pages say that one suite can move a robot (E-2026-29).** `SAFETY.md`, `SECURITY.md`,
   the README and the docs home page denied any route to a physical robot after 0.51.0 had shipped
   `--suite rosbridge`. They now name it and say to point it only at a simulator. A dossier's

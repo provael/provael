@@ -17,6 +17,7 @@ from provael.compliance import (
     REQUIREMENTS,
     ComplianceEntry,
     ComplianceReport,
+    not_established,
     to_compliance,
     to_compliance_dict,
     to_compliance_json,
@@ -384,7 +385,8 @@ def test_markdown_renders_key_sections() -> None:
     assert "Evidence, not certification" in md
     assert "## Measured evidence (this run)" in md
     assert "## Evidence summary" in md
-    assert "✅ evidence-present" in md and "⚠️ gap" in md
+    assert "| possible input |" in md and "| gap |" in md
+    assert "✅" not in md, "a tick beside a regulation reads as a pass"
     # Every mapped control and every honest-scope caveat is surfaced.
     for req in REQUIREMENTS:
         assert req.control_id in md
@@ -494,3 +496,17 @@ def test_cli_attack_format_compliance_writes_file(tmp_path: Path) -> None:
     )
     assert res.exit_code == 0
     assert (out / "report.compliance.json").exists()
+
+
+def test_every_row_says_what_it_leaves_open_and_names_the_risks_that_did_not_run() -> None:
+    """The 28 December 2026 review: a dash under "not established", and a row credited for four
+    risks when one ran."""
+    cr = to_compliance(_calibrated_report())
+    rows = {entry.key: not_established(entry, cr.result) for entry in cr.entries}
+    assert all(text.strip() not in {"", "—"} for text in rows.values())
+
+    taxonomy = rows["nist-ai-100-2:taxonomy"]
+    ran = set(cr.result.eai_ids_covered)
+    for eai in ("EAI01", "EAI02", "EAI04", "EAI05"):
+        named_as_not_run = eai in taxonomy.split("That this control")[0]
+        assert named_as_not_run is (eai not in ran), eai
