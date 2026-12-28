@@ -48,7 +48,8 @@ needs a measured rate with its control before a release or in CI, a researcher r
 published result, a reviewer who wants the number, the denominator and the decision in one place.
 **Defensive, and measured in simulation**: no result here comes from a physical robot, and every
 number is a claim about the simulator that produced it. One optional suite, `--suite rosbridge`, can
-publish a policy's actions to a ROS 2 robot; point it only at a simulator. Read **[SAFETY.md](SAFETY.md)** before anything else.
+publish a policy's actions to a ROS 2 robot; point it only at a simulator.
+Read **[SAFETY.md](SAFETY.md)** before anything else.
 
 ## Run it
 
