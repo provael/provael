@@ -131,8 +131,8 @@ lerobot = ["lerobot[smolvla,libero]==0.7.1", "imageio[ffmpeg]>=2.34.0,<3.0.0"]
 # tools need (deepdiff, pynput, pyserial) out of its core into its own `hardware` extra, so both
 # are requested: without `hardware`, lerobot-record stops at its deepdiff check.
 #
-# THIS EXTRA ADDS NO ROBOT-CONTROL CODE TO PROVAEL, and provael ships none. provael scores; it does
-# not actuate. The extra exists so that on the day an arm arrives, `pip install 'provael[hardware]'`
+# THIS EXTRA ADDS NO ROBOT-CONTROL CODE TO PROVAEL. The one route that can publish an action to a
+# robot is `--suite rosbridge`, in [remote]; this extra does not touch it. The extra exists so that on the day an arm arrives, `pip install 'provael[hardware]'`
 # gives the operator LeRobot's own SO-101 teleop/record tooling on the same interpreter and the same
 # pinned version as the policy — instead of a second environment resolved under time pressure with a
 # robot on the bench. See results/hardware/README.md and SAFETY.md.

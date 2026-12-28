@@ -60,6 +60,13 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Changed
 
+- **The safety pages say that one suite can move a robot (E-2026-29).** `SAFETY.md`, `SECURITY.md`,
+  the README and the docs home page denied any route to a physical robot after 0.51.0 had shipped
+  `--suite rosbridge`. They now name it and say to point it only at a simulator. A dossier's
+  out-of-scope line reads "Tests on a physical robot" instead of claiming no such code exists.
+- **The leaderboard Space's note matches its table (E-2026-30).** It still gave `roleplay` 100% and
+  `visual` and `injection` 0% from the first single-task board. No row changes.
+- **E-2026-31 records wrong statements about EU law and NVIDIA Halos on provael.com.**
 - **Two December papers are in `PRIOR_ART.md` and the arXiv draft.** arXiv:2612.32277 finds that a
   π0.5 checkpoint on LIBERO often does the task a scene was trained with when the instruction is
   empty or asks for something else, and arXiv:2612.34519 measures SmolVLA against a copy that sees

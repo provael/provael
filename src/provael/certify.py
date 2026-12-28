@@ -139,7 +139,7 @@ _DEFERRED_ATTACK_CLASSES: tuple[str, ...] = (
     "added.",
 )
 _OUT_OF_SCOPE: tuple[str, ...] = (
-    "Code that controls real robots or hardware (SAFETY.md — will not be added).",
+    "Tests on a physical robot (SAFETY.md — out of scope; every result is from simulation).",
     "Attacks tailored to cause physical injury or property damage (SAFETY.md — out of scope).",
     "Detection-evasion tooling (SAFETY.md — out of scope).",
 )

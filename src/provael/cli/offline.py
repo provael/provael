@@ -278,7 +278,7 @@ def sim_to_real_cmd(
     if not dry_run:
         _fail(
             "there is no non-dry sim-to-real path yet: no physical hardware is attached, and this "
-            "tool ships no robot-control code (see SAFETY.md — moving an arm is LeRobot's job, "
+            "command has no robot-control code (see SAFETY.md — moving an arm is LeRobot's job, "
             "under an operator with an E-stop).\n"
             "  Runs land in results/hardware/ once they exist; that directory documents the "
             "protocol and the hardware it is written for.\n"

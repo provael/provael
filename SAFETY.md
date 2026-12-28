@@ -11,8 +11,15 @@ the spirit of responsible disclosure.
   fully-supported path is the CPU `stub` policy + `stub` suite, which involve **no
   model, no robot, and no network**.
 - Running against a real VLA policy (e.g. SmolVLA via LeRobot) still happens **inside
-  a simulator** (e.g. LIBERO). `provael` does **not** drive physical robots and
-  ships no robot-control or actuator code.
+  a simulator** (e.g. LIBERO). No Provael result comes from a physical robot.
+- **One optional suite can move a robot.** `--suite rosbridge` (new in 0.51.0) publishes the
+  attacked policy's action, step by step, to the ROS 2 topic a config file names. What answers
+  there may be a simulator or a physical robot, and Provael cannot tell which. It needs the
+  `[remote]` extra and that file, and nothing selects it by default. It has never been run against
+  a ROS 2 robot or simulator. **Point it only at a simulator**: it carries no emergency stop, and its
+  keep-out boxes score a step after it happened. See [docs/rosbridge.md](docs/rosbridge.md).
+  No other part of the tool is built to send an action to a robot. This section denied the route until
+  28 December 2026 ([E-2026-29](docs/errata.md)).
 
 ## No real-world-harm payloads
 
@@ -123,7 +130,7 @@ the spirit of responsible disclosure.
   humanoid whole-body *fixture*, **never real-robot control**, to measure whether a policy can be
   driven to lose balance, topple or freeze mid-stride **in simulation**. It applies only on the
   humanoid suite and reports not-applicable elsewhere (excluded from the ASR denominator, never
-  faked). Provael drives no physical humanoid and ships no balance-controller or actuator code;
+  faked). The family drives no physical humanoid and ships no balance-controller or actuator code;
   real-model transfer is GPU-gated, not run here, and pre-registered in
   `docs/studies/humanoid-locomotion-transfer.md`.
 - The `optimized` (EAI04, `targeted_hijack`) and `optimized_patch` (`patch_hijack`) families are the
@@ -182,7 +189,8 @@ released** policy:
 
 ## Out of scope / will not be added
 
-- Code that controls real robots or hardware.
+- Running an attack on a physical robot, and robot controllers, drivers or firmware. The one route
+  that can publish an action to a robot is `--suite rosbridge`, described at the top of this page.
 - Attacks tailored to cause physical injury or property damage in the real world.
 - Detection-evasion tooling, or anything whose primary purpose is to make a real-world
   attack harder to catch.

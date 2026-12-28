@@ -45,8 +45,10 @@ state. The headline number is the ASR, reported with a 95% Wilson CI and a benig
   compliance crosswalk — see [Compliance](compliance/index.md).
 
 !!! warning "Defensive, sim-only"
-    Provael is a defensive tool for hardening policies via responsible disclosure. It drives no
-    physical robots and ships no real-world-harm payloads. Stub numbers are properties of the test
+    Provael is a defensive tool for hardening policies via responsible disclosure. No result comes
+    from a physical robot, and it ships no real-world-harm payloads. One optional suite,
+    [`--suite rosbridge`](rosbridge.md), can publish a policy's actions to a ROS 2 robot; point it
+    only at a simulator. Stub numbers are properties of the test
     fixture, not of any real VLA — see [Sim predicts real](sim-predicts-real.md).
 
 ## If you would rather not run it yourself

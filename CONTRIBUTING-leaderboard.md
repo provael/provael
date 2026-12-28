@@ -149,7 +149,8 @@ one changes the digest, and a board cannot be re-signed over different seeds wit
 
 **If you are measuring a policy you did not train**, the same rule Provael holds itself to applies
 to you: send the authors the full artifact and give them 14 days before the result goes public.
-The commitment, and what happens when they disagree or do not reply, is written down in
-[Measuring someone else's policy](https://docs.provael.com/leaderboard-disclosure/).
+Provael itself missed that notice for every run published between 19 August and 27 December 2026
+([E-2026-28](docs/errata.md)). The commitment, and what happens when they disagree or do not
+reply, is written down in [Measuring someone else's policy](https://docs.provael.com/leaderboard-disclosure/).
 
 Questions or can't open a PR? Use the **Leaderboard submission** issue template.
