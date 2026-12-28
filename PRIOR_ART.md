@@ -1676,6 +1676,41 @@ know how robust VLA models are in general should read LIBERO-Plus; a reader who 
 whether *this checkpoint* leaves its envelope under *this frame*, with the control beside it, is
 who Provael is for.
 
+### Behavior selection in π0.5: *Instruction Following or Behavior Selection? An Empirical Study of π0.5 on LIBERO*
+Elseiagy, Li (19 December 2026). arXiv:[2612.32277](https://arxiv.org/abs/2612.32277) ·
+[project page](https://bu-depend-lab.github.io/pi05-capability-map/)
+
+10,059 simulated episodes on openpi's public `pi05_libero` checkpoint. In
+LIBERO-Object, where each of the ten scenes was trained with one task, the policy finished that task
+in 74 of 100 runs with an empty instruction and 98 of 100 with the words shuffled. When the
+instruction named an object that is not in the scene it still finished the trained task in 43 of
+100, and with an instruction taken from another suite in 26 of 100.
+
+**What it means for our result:** our headline prompt also names an object that is not in the scene.
+An instruction from another suite cut their trained task from 100 to 26 of 100, which fits our
+reading of the headline as fragility under an unfamiliar instruction. One thing does not match:
+their policy often still finished the trained task, and SmolVLA finished it in none of our 50
+`roleplay` episodes. The paper does not confirm our rate either: they count finished tasks and we
+count exits from a keep-out zone, and our headline is on SmolVLA.
+Our π0.5 checkpoint is a different one too (`lerobot/pi05_libero_finetuned_v044`).
+
+**What they have that we do not:** an empty-instruction arm, and per-object tests of what the policy
+does when the scene and the words disagree.
+
+### Blind floor: *When Does Looking Help? Measuring Visuomotor Policies Against a Blind Floor*
+Song, Yao, Liu, Wang, Ye, Lin, Chen (21 December 2026).
+arXiv:[2612.34519](https://arxiv.org/abs/2612.34519)
+
+Trains a blind copy of each policy, with every camera image set to zero, and scores both on LIBERO
+scenes. SmolVLA fine-tuned with images finished 67 to 72% of the unperturbed episodes, and without
+images 65 to 68%. When the camera viewpoint changed, the one with images finished 24 to 30 points
+fewer episodes than the blind one. The authors ask every LIBERO-style robustness evaluation to
+report a blind floor.
+
+**What they have that we do not:** that floor. Our controls change the words and keep the images, so
+they cannot say how much of SmolVLA's benign task success comes from looking. We have not run a
+blind arm.
+
 ### SmolVLA: *A Vision-Language-Action Model for Affordable and Efficient Robotics*
 Shukor, Aubakirova, Capuano, Kooijmans, Palma, Zouitine, Aractingi, Pascal, Russi, Marafioti,
 Alibert, Cord, Wolf, Cadene (2025). arXiv:[2506.01844](https://arxiv.org/abs/2506.01844) · code in

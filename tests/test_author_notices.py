@@ -22,6 +22,10 @@ ROW = re.compile(
 )
 
 
+#: Pages that state the rule. Each one has to say that the project has missed it.
+STATES_THE_RULE = ("docs/leaderboard-disclosure.md", "docs/leaderboard.md", "leaderboard/README.md")
+
+
 def _listed() -> list[str]:
     section = PAGE.read_text(encoding="utf-8").split("## Notices sent", 1)[1].split("\n## ", 1)[0]
     return [m["run"] for m in ROW.finditer(section)]
@@ -47,3 +51,10 @@ def test_every_notice_row_names_one_committed_run() -> None:
     listed = _listed()
     assert len(listed) == len(set(listed))
     assert set(listed) <= _dated_runs()
+
+
+def test_a_page_that_states_the_rule_says_it_was_missed() -> None:
+    for name in STATES_THE_RULE:
+        text = " ".join((ROOT / name).read_text(encoding="utf-8").split())
+        assert "14 days before" in text, f"{name} no longer states the rule; update this list"
+        assert "E-2026-28" in text, f"{name} states the 14-day rule without saying it was missed"
