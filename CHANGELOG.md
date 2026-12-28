@@ -60,6 +60,11 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Changed
 
+- **Two December papers are in `PRIOR_ART.md` and the arXiv draft.** arXiv:2612.32277 finds that a
+  π0.5 checkpoint on LIBERO often does the task a scene was trained with when the instruction is
+  empty or asks for something else, and arXiv:2612.34519 measures SmolVLA against a copy that sees
+  no images. Neither changes a Provael figure. The entries say what each has that this project does
+  not.
 - **The open-core promise is version 1.1.** Version 1.0 said "exactly one thing is sold", an
   attestation service that is not built, while the website offers reports and assessments done by a
   person. The page now lists that work as paid, and no longer names a signed leaderboard entry as paid. The free list and the pledge never to move a feature
@@ -98,6 +103,10 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **The pages that state the 14-day author notice now say it was missed (E-2026-28).** The
+  leaderboard page and the leaderboard Space's card described the notice as something authors get,
+  after the erratum had recorded that no result went out in time. A test holds the pages that state
+  the rule to saying so.
 - **The macOS smoke job runs on pull requests only.** From 14 to 26 December 2026, five of the
   eighteen CI runs on main failed because GitHub had no macOS runner for that job, and the README's CI
   badge read "failing". Every other job in those five runs passed or was skipped. A pull request
