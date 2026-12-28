@@ -456,7 +456,7 @@ def _readme(
         "## What this pack does not establish",
         "",
         "- Conformity with any standard or regulation (the compliance export says "
-        "`evidence-present` per control; it is never legal compliance).",
+        "`possible input` or `gap` per control; it is never legal compliance).",
         "- Transfer to any other architecture; the π0.5 preliminary leg is a separate run with its "
         "own README (`results/pi05_libero_object_2026-09-18`).",
         "- Anything a customer's own protocol would decide differently; the thresholds here are "

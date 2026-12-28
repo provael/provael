@@ -34,7 +34,7 @@ from datetime import datetime
 from pathlib import Path
 
 from provael.calibration import anytime_ci, wilson_ci
-from provael.compliance import to_compliance
+from provael.compliance import not_established, status_label, to_compliance
 from provael.execution import ExecutionManifest, report_digest
 from provael.scoring.asr import adversarial_results, asr_std, benign_control, semantic_role
 from provael.types import RunReport
@@ -383,12 +383,16 @@ def _annex_clause_map(report: RunReport, decision: ReleaseDecision | None) -> li
         "|---|---|---|---|---|",
     ]
     for entry in compliance.entries:
-        gap = entry.gap_reason or "—"
+        open_points = not_established(entry, compliance.result)
         lines.append(
             f"| {entry.framework} | {entry.control_id} — {entry.control_title} | "
-            f"{entry.provael_signal} | {entry.status} | {gap} |"
+            f"{entry.provael_signal} | {status_label(entry.status)} | {open_points} |"
         )
     lines += [
+        "",
+        "`possible input` means this run produced something a reviewer could attach for that "
+        "control. It does not mean the control is met. The JSON export stores the same status as "
+        "`evidence-present`.",
         "",
         "For Regulation (EU) 2023/1230 Annex III §1.1.9 (protection against corruption) and "
         "§1.2.1 (safety and reliability of control systems) clause by clause, with the verbatim "

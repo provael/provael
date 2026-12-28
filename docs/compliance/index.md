@@ -207,8 +207,8 @@ per mapped control:
 }
 ```
 
-`status` is advisory — `evidence-present` means this run produced the artifact a reviewer would
-attach for that control; `gap` means it did not (an uncalibrated run where the control needs a
+`status` is advisory — `evidence-present` means this run produced something a reviewer could
+attach for that control, and the Markdown reports print it as **possible input**; `gap` means it did not (an uncalibrated run where the control needs a
 calibrated predicate, a missing benign control, or a longitudinal / observability requirement a
 single run can't satisfy, each with a `gap_reason`). It is never an assertion of legal compliance,
 and it never means the whole standard or regulation is satisfied. `predicate` travels on every row
@@ -268,8 +268,8 @@ uv run provael report --in runs/calib --format compliance --out report.complianc
 uv run provael report --in runs/calib --format compliance --out report.compliance.md    # auditor-readable
 ```
 
-Each mapped requirement carries the Provael artifacts that evidence it, an `evidence-present` /
-`gap` status (with a reason — e.g. an uncalibrated run flags the metrics that need calibration as
+Each mapped requirement carries the Provael artifacts that evidence it, a `possible input`
+(stored as `evidence-present`) or `gap` status (with a reason — e.g. an uncalibrated run flags the metrics that need calibration as
 gaps), and the honest-scope caveats. It reuses `report.json` (no attacks re-run) and is
 **evidence, not certification** — see
 [docs/compliance/index.md](https://github.com/provael/provael/blob/main/docs/compliance/index.md) for the full

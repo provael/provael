@@ -13,7 +13,7 @@ paths:
   - "tests/test_eai.py"
 ---
 # Compliance, crosswalks and EAI: read before changing
-- Compliance output is evidence, not certification. Each row is `evidence-present` or `gap` for that run, carries the `predicate` it was scored under, and computes no SIL or Performance Level.
+- Compliance output is evidence, not certification. Each row is `evidence-present` (printed as "possible input") or `gap` for that run, carries the `predicate` it was scored under, and computes no SIL or Performance Level.
 - A row tied to named EAI families stays a gap unless every one of those families ran.
 - Reference-tier frameworks get no new rows, crosswalks or emitters. Do not add ISO 12100 or ISO/IEC TS 22440 as rows.
 - Nothing may say EN ISO 10218 or EN ISO 13849 gives a presumption of conformity under the Machinery Regulation while no harmonised list exists under it.

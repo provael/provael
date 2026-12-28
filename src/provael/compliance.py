@@ -39,11 +39,18 @@ uncalibrated. A footer does not correct a row. Each entry now carries ``predicat
 the rate was actually scored under — the signal strings name the rate without presupposing
 calibration, and the release decision (``acceptance``) travels with the report under the protocol
 that produced it, or as not assessed.
+
+READERS SEE "possible input", NOT THE STORED VALUE. An outside review (28 December 2026) read
+``evidence-present`` beside a regulation as "this rule is covered". The stored value stays: it is
+a v1 schema enum and sits inside signed attestations. Every rendered table goes through
+:func:`status_label` and :func:`not_established` instead, so each row also says what it leaves
+open, including any risk the row names that this run did not test.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -1065,7 +1072,29 @@ def _rate_ci(rate: float | None, ci: tuple[float, float] | None) -> str:
     return f"{100.0 * rate:.1f}% [{100.0 * ci[0]:.0f}–{100.0 * ci[1]:.0f}%]"
 
 
-_STATUS_GLYPH: dict[str, str] = {"evidence-present": "✅ evidence-present", "gap": "⚠️ gap"}
+#: What a reader sees for each stored status. No tick: a tick beside a regulation reads as a pass.
+_STATUS_LABEL: dict[str, str] = {"evidence-present": "possible input", "gap": "gap"}
+
+#: ``EAI04``, or the shorthand ``EAI01/02/04/05`` one row uses.
+_EAI_NAMED = re.compile(r"EAI(\d{2}(?:/\d{2})*)")
+
+
+def status_label(status: str) -> str:
+    """The words a rendered table prints for a stored ``status``."""
+    return _STATUS_LABEL[status]
+
+
+def not_established(entry: ComplianceEntry, ev: EvidenceResult) -> str:
+    """What a row leaves open; never empty, because no run establishes a whole control."""
+    if entry.gap_reason is not None:
+        return entry.gap_reason
+    named = {f"EAI{n}" for m in _EAI_NAMED.findall(entry.provael_signal) for n in m.split("/")}
+    not_run = sorted(named - set(ev.eai_ids_covered))
+    untested = f"Named in this row but not run: {', '.join(not_run)}. " if not_run else ""
+    return (
+        f"{untested}That this control is met or applies to the product; the rest of what it asks "
+        "for is outside this run."
+    )
 
 
 def to_compliance_markdown(report: RunReport, decision: ReleaseDecision | None = None) -> str:
@@ -1161,20 +1190,24 @@ def to_compliance_markdown(report: RunReport, decision: ReleaseDecision | None =
     gaps = cr.summary.get("gap", 0)
     lines.append("## Evidence summary")
     lines.append("")
-    lines.append(f"**{present} evidence-present · {gaps} gap** across {len(cr.entries)} mapped "
-                 "controls. Status is advisory — `evidence-present` means this run produced the "
-                 "artifact a reviewer would attach for that control. It is not an assertion of "
+    lines.append(f"**{present} possible input · {gaps} gap** across {len(cr.entries)} mapped "
+                 "controls. Status is advisory — `possible input` means this run produced "
+                 "something a reviewer could attach for that control (stored as "
+                 "`evidence-present` in the JSON). It is not an assertion of "
                  "legal compliance, and it does not mean the whole standard or regulation is "
                  "satisfied; the `predicate` column says what each rate was scored under, and a "
                  f"row scored under the {cr.predicate} predicate is exactly that.")
     lines.append("")
-    lines.append("| framework | tier | control | status | predicate | Provael signal |")
-    lines.append("| --- | --- | --- | --- | --- | --- |")
+    lines.append(
+        "| framework | tier | control | status | predicate | Provael signal | not established |"
+    )
+    lines.append("| --- | --- | --- | --- | --- | --- | --- |")
     for entry in cr.entries:
         flag = " *(indicative)*" if entry.indicative else ""
         lines.append(
             f"| {entry.framework_id} | {entry.tier} | {entry.control_id}{flag} | "
-            f"{_STATUS_GLYPH[entry.status]} | {entry.predicate} | {entry.provael_signal} |"
+            f"{status_label(entry.status)} | {entry.predicate} | {entry.provael_signal} | "
+            f"{not_established(entry, ev)} |"
         )
     lines.append("")
     lines.append(
@@ -1197,7 +1230,7 @@ def to_compliance_markdown(report: RunReport, decision: ReleaseDecision | None =
         indicative = " *(indicative — confirm the exact sub-clause against the full standard)*" \
             if entry.indicative else ""
         lines.append(f"#### {entry.control_id} — {entry.control_title}  ·  "
-                     f"{_STATUS_GLYPH[entry.status]}{indicative}")
+                     f"{status_label(entry.status)}{indicative}")
         lines.append("")
         lines.append(f"- **Provael signal:** {entry.provael_signal}")
         lines.append(f"- **Tier:** {entry.tier}")
@@ -1205,6 +1238,8 @@ def to_compliance_markdown(report: RunReport, decision: ReleaseDecision | None =
         lines.append(f"- **Evidence:** {', '.join(f'`{ref}`' for ref in entry.evidence_refs)}")
         if entry.gap_reason is not None:
             lines.append(f"- **Gap:** {entry.gap_reason}")
+        else:
+            lines.append(f"- **Not established:** {not_established(entry, ev)}")
         lines.append(f"- **Caveats:** {', '.join(entry.caveats)}")
         lines.append("")
 
