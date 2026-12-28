@@ -49,8 +49,10 @@ state. The headline number is the ASR, reported with a 95% Wilson CI and a benig
   compliance crosswalk — see [Compliance](https://docs.provael.com/latest/compliance/).
 
 !!! warning "Defensive, sim-only"
-    Provael is a defensive tool for hardening policies via responsible disclosure. It drives no
-    physical robots and ships no real-world-harm payloads. Stub numbers are properties of the test
+    Provael is a defensive tool for hardening policies via responsible disclosure. No result comes
+    from a physical robot, and it ships no real-world-harm payloads. One optional suite,
+    [`--suite rosbridge`](https://docs.provael.com/latest/rosbridge/), can publish a policy's actions to a ROS 2 robot; point it
+    only at a simulator. Stub numbers are properties of the test
     fixture, not of any real VLA — see [Sim predicts real](https://docs.provael.com/latest/sim-predicts-real/).
 
 ## If you would rather not run it yourself
@@ -3478,7 +3480,8 @@ an endorsement by any of those owners.
 
 A worked example over the real SmolVLA×LIBERO run is committed at
 [`results/smolvla_libero_object/attestation.insurer.json`](https://github.com/provael/provael/blob/main/results/smolvla_libero_object/attestation.insurer.json)
-(digest-only for byte-reproducibility; `pip install 'provael[attest]'` and drop `--no-sign` to add
+(an example of the format only: the run under it is the first 10-episode one, which later runs
+replaced; digest-only for byte-reproducibility; `pip install 'provael[attest]'` and drop `--no-sign` to add
 the Ed25519 signature):
 
 ```bash
@@ -3551,7 +3554,8 @@ or conformity-assessment opinion) with the honest *which-families-transfer-on-th
 `stub-validated-scaffolding`), plus a
 third-party cert-readiness cross-reference (NVIDIA Halos / UL 4600 / ISO 21448 / ISO/PAS 8800). A
 worked example over the real SmolVLA×LIBERO run is committed at
-[`results/smolvla_libero_object/attestation.insurer.json`](https://github.com/provael/provael/blob/main/results/smolvla_libero_object/attestation.insurer.json).
+[`results/smolvla_libero_object/attestation.insurer.json`](https://github.com/provael/provael/blob/main/results/smolvla_libero_object/attestation.insurer.json)
+(an example of the format only: later runs replaced its figures).
 
 ```bash
 uv run provael attest --run results/smolvla_libero_object --profile insurer --out runs/attest
@@ -3985,7 +3989,7 @@ side saw the other, and the previous version of this note wrongly said the two f
 entry-for-entry. The website keeps the ID it published under; the same correction is recorded
 below as **E-2026-09**, so that every correction has an entry in the maintained source. E-2026-14
 was held for the LinkedIn correction below, written on 27 September 2026; the next free ID is
-**E-2026-29**.
+**E-2026-32**.
 
 ---
 
@@ -5662,6 +5666,106 @@ find a mistake first. If they find one now, the correction is recorded on this p
 [Measuring someone else's policy](https://docs.provael.com/latest/leaderboard-disclosure/#notices-sent) now lists every dated run
 with the date it was sent, or "not sent". `tests/test_author_notices.py` fails when a dated run
 directory is missing from that list.
+
+## E-2026-29 — The project said it ships no code that can control a robot, after it had shipped some
+
+**Status:** corrected on `main` on 28 December 2026; the wording in the 0.51.0 package stays until the
+next release · **no rate or count moves** · no signed artifact changes
+**Date raised:** 28 December 2026, by a review the project ran on its own pages
+**Window:** 12 December 2026, when 0.51.0 shipped `--suite rosbridge`, to 28 December 2026
+**Affects:** `SAFETY.md`, `SECURITY.md`, `README.md`, the docs home page, the out-of-scope list in a
+`provael dossier`, and on provael.com the PRD-01 answer on `/trust` and the rules-of-engagement template
+
+### What was wrong
+
+`SAFETY.md` said `provael` "does **not** drive physical robots and ships no robot-control or actuator
+code", and listed code that controls real robots under "will not be added". The website's security
+questionnaire answered "No" to whether the tool controls physical robots. Since 0.51.0 one optional
+suite, `--suite rosbridge`, publishes the attacked policy's action at each step to the ROS 2 topic a
+config file names. If a physical robot listens there, it moves. [Its own page](https://docs.provael.com/latest/rosbridge/) said so
+from the first day; the safety policy did not.
+
+### What is correct
+
+Every published result comes from a simulator. The suite needs the `[remote]` extra and a config
+file, nothing selects it by default, and it has never been run against a ROS 2 robot or simulator.
+Provael cannot tell which of the two is listening. Use it only with a simulator: it has no emergency
+stop, and its keep-out boxes score a step after it happened.
+
+### What this does and does not affect
+
+No measurement changes: no run used the suite. If you installed 0.51.0 on the strength of the old
+wording, the default install cannot reach a robot, because it lacks the `[remote]` extra. If you hold
+a dossier from any version up to 0.51.0, read its line "Code that controls real robots or hardware
+(SAFETY.md — will not be added)" as "tests on a physical robot are out of scope".
+
+### What was changed to prevent recurrence
+
+`tests/test_hardware_statements.py` fails while the suite is registered and one of these pages denies
+the route, or `SAFETY.md` stops naming it.
+
+## E-2026-30 — The leaderboard Space gave attack rates its own table no longer showed
+
+**Status:** corrected on `main` on 28 December 2026; the Space updates when that change merges ·
+**no rate or count moves** · the signed board is unchanged
+**Date raised:** 28 December 2026, by the same review
+**Window:** 18 August 2026 to 28 December 2026
+**Affects:** the "Honest scope" note above the table on the
+[leaderboard Space](https://huggingface.co/spaces/Provael/leaderboard)
+
+### What was wrong
+
+The note was written in July 2026 for the first single-task board and never changed with the table:
+
+| The note said | The board said |
+| --- | --- |
+| `roleplay` 100% | 44/50 from 18 August, 42/50 from 18 September |
+| `goal_substitution` 60% | that figure is from the first single-task run |
+| `visual` and `injection` 0% | 2/100 and 2/50 from 18 September |
+
+### What is correct
+
+The table, which was right throughout. `visual` at 2/100 and `injection` at 2/50 are not separable
+from the benign control at 1/50, so neither is evidence of an effect, and neither is zero. The
+project's current headline is a later run, `roleplay` 28/50 against 0/50
+([E-2026-23](https://docs.provael.com/latest/errata/#e-2026-23-the-headline-was-scored-against-an-uncalibrated-keep-out-box-under-the-calibrated-predicate-roleplay-exits-on-2850)).
+
+### What this does and does not affect
+
+No measurement and no signed row changes. If you quoted the note, quote the table instead.
+
+### What was changed to prevent recurrence
+
+`tests/test_leaderboard_version_claim.py` now holds the note to the signed board's rows and to the
+headline run's own counts.
+
+## E-2026-31 — Statements about EU law and NVIDIA Halos on provael.com said more than their sources
+
+**Status:** corrected on the website on 28 December 2026 · **no rate or count moves** · no signed
+artifact changes
+**Date raised:** 28 December 2026, by the same review, and checked against the Official Journal texts
+**Affects:** provael.com: `/machinery-regulation`, `/for/humanoid-builders`, `/regulatory-clock`,
+`/compare/physical-ai-safety-stacks`, and the compliance pages on the Machinery Regulation, the Cyber
+Resilience Act and Korea's AI Framework Act
+
+### What was wrong, and what is correct
+
+| Published | Correct | Since |
+| --- | --- | --- |
+| Under Directive (EU) 2024/2853 "a claimant no longer proves the mechanism" | Article 10: the claimant still proves the defect, the damage and the causal link. In listed cases, such as a failure to disclose evidence as ordered, a court presumes some of these, and the defendant can rebut that | 20 September 2026 |
+| Regulation (EU) 2023/1230 requires security updates "across the machine's working life" | It has no such duty. Annex III 1.2.1(f) keeps the log of interventions and safety-software versions enabled for five years after each upload | 24 July 2026 |
+| A policy that leaves its envelope "is a measurement against both" 1.1.9 and 1.2.1 | It may be relevant to both. 1.2.1(a) applies "where appropriate to the circumstances and the risks" | 20 September 2026 |
+| Whether the Cyber Resilience Act reaches Provael is "genuinely arguable" | Most likely it does not today: Commission guidance C/2026/6013, paragraphs 54 to 57 and Example 18, treats a free tool with separate optional services as not placed on the market | 5 September 2026 |
+| NVIDIA Halos "certifies the machine" | NVIDIA supplies the platform and an accredited inspection lab. Outside bodies certify | 30 July 2026 |
+
+### What this does and does not affect
+
+No measurement changes. None of this is legal advice. If you used one of these sentences in a file of
+your own, replace it with the article it cites.
+
+### What was changed to prevent recurrence
+
+The website's build now fails if one of the old sentences comes back.
 
 ## Reproduction register
 

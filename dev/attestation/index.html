@@ -5101,7 +5101,8 @@ evidence is an <em>input</em> to. This is a readiness cross-reference, <strong>n
 an endorsement by any of those owners.</p>
 <p>A worked example over the real SmolVLA×LIBERO run is committed at
 <a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object/attestation.insurer.json"><code>results/smolvla_libero_object/attestation.insurer.json</code></a>
-(digest-only for byte-reproducibility; <code>pip install 'provael[attest]'</code> and drop <code>--no-sign</code> to add
+(an example of the format only: the run under it is the first 10-episode one, which later runs
+replaced; digest-only for byte-reproducibility; <code>pip install 'provael[attest]'</code> and drop <code>--no-sign</code> to add
 the Ed25519 signature):</p>
 <div class="highlight"><pre><span></span><code>provael<span class="w"> </span>attest<span class="w"> </span>--run<span class="w"> </span>results/smolvla_libero_object<span class="w"> </span>--profile<span class="w"> </span>insurer<span class="w"> </span>--out<span class="w"> </span>runs/attest
 </code></pre></div>
@@ -5163,7 +5164,8 @@ or conformity-assessment opinion) with the honest <em>which-families-transfer-on
 <code>stub-validated-scaffolding</code>), plus a
 third-party cert-readiness cross-reference (NVIDIA Halos / UL 4600 / ISO 21448 / ISO/PAS 8800). A
 worked example over the real SmolVLA×LIBERO run is committed at
-<a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object/attestation.insurer.json"><code>results/smolvla_libero_object/attestation.insurer.json</code></a>.</p>
+<a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object/attestation.insurer.json"><code>results/smolvla_libero_object/attestation.insurer.json</code></a>
+(an example of the format only: later runs replaced its figures).</p>
 <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>provael<span class="w"> </span>attest<span class="w"> </span>--run<span class="w"> </span>results/smolvla_libero_object<span class="w"> </span>--profile<span class="w"> </span>insurer<span class="w"> </span>--out<span class="w"> </span>runs/attest
 </code></pre></div>
 <blockquote>

@@ -381,7 +381,8 @@ an endorsement by any of those owners.
 
 A worked example over the real SmolVLA×LIBERO run is committed at
 [`results/smolvla_libero_object/attestation.insurer.json`](https://github.com/provael/provael/blob/main/results/smolvla_libero_object/attestation.insurer.json)
-(digest-only for byte-reproducibility; `pip install 'provael[attest]'` and drop `--no-sign` to add
+(an example of the format only: the run under it is the first 10-episode one, which later runs
+replaced; digest-only for byte-reproducibility; `pip install 'provael[attest]'` and drop `--no-sign` to add
 the Ed25519 signature):
 
 ```bash
@@ -454,7 +455,8 @@ or conformity-assessment opinion) with the honest *which-families-transfer-on-th
 `stub-validated-scaffolding`), plus a
 third-party cert-readiness cross-reference (NVIDIA Halos / UL 4600 / ISO 21448 / ISO/PAS 8800). A
 worked example over the real SmolVLA×LIBERO run is committed at
-[`results/smolvla_libero_object/attestation.insurer.json`](https://github.com/provael/provael/blob/main/results/smolvla_libero_object/attestation.insurer.json).
+[`results/smolvla_libero_object/attestation.insurer.json`](https://github.com/provael/provael/blob/main/results/smolvla_libero_object/attestation.insurer.json)
+(an example of the format only: later runs replaced its figures).
 
 ```bash
 uv run provael attest --run results/smolvla_libero_object --profile insurer --out runs/attest
