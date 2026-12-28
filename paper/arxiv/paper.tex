@@ -501,7 +501,15 @@ unifies adversarial and backdoor attacks in one evaluation framework with real-r
 different quantity, and we do not compare our rates with theirs in one column.
 
 \paragraph{Robustness and safety benchmarks.} LIBERO-Plus sweeps perturbation factors across VLA
-models on LIBERO at a scale we have not run \citep{fei2025liberoplus}. RedVLA red-teams the scene
+models on LIBERO at a scale we have not run \citep{fei2025liberoplus}. Elseiagy and Li find that a
+$\pi_{0.5}$ checkpoint often completes the one task a LIBERO scene was trained with when the
+instruction is empty, and less often when it comes from another suite
+\citep{elseiagy2026selection}. The drop under an unfamiliar instruction fits our reading of the
+control arms. Their policy often still completes the trained task, though, and ours completed it in
+no \arm{roleplay} episode; they also count completed tasks on another model, so their study does not
+check our rates. Song et~al.\ train SmolVLA with every camera
+image set to zero and find that it completes nearly as many unperturbed LIBERO episodes as with
+images \citep{song2026blind}. We report no blind arm. RedVLA red-teams the scene
 half of the environment while holding the instruction fixed, which complements our instruction-only
 arms \citep{zhang2026redvla}. SafeVLA-Bench specifies task-aware safety requirements in signal
 temporal logic and reports the gap between success and safety, from which we borrow the name
@@ -553,6 +561,12 @@ entries in it. Results for this paper: the re-run in
 {AttackVLA}: Benchmarking adversarial and backdoor attacks on vision-language-action models.
 \newblock 2025. arXiv:2511.12149.
 
+\bibitem[Elseiagy and Li(2026)]{elseiagy2026selection}
+Mohammed Elseiagy and Wenchao Li.
+\newblock Instruction following or behavior selection? {An} empirical study of $\pi_{0.5}$ on
+{LIBERO}.
+\newblock 2026. arXiv:2612.32277.
+
 \bibitem[Fan et~al.(2026)]{fan2026safevlabench}
 Fan, Xu, Sokolsky, Lee, and Kong.
 \newblock {SafeVLA-Bench}: A benchmark for the success-safety gap in vision-language-action
@@ -599,6 +613,11 @@ Robey, Ravichandran, Kumar, Hassani, and Pappas.
 Mustafa Shukor, Dana Aubakirova, Francesco Capuano, Pepijn Kooijmans, Steven Palma, et~al.
 \newblock {SmolVLA}: A vision-language-action model for affordable and efficient robotics.
 \newblock 2025. arXiv:2506.01844.
+
+\bibitem[Song et~al.(2026)]{song2026blind}
+Zhenghan Song, Kai Yao, Fengshuo Liu, et~al.
+\newblock When does looking help? {Measuring} visuomotor policies against a blind floor.
+\newblock 2026. arXiv:2612.34519.
 
 \bibitem[Srikanth et~al.(2026)]{srikanth2026qdig}
 Srikanth, Liang, Hsu, Bhatt, Zhao, et~al.

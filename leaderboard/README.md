@@ -39,11 +39,13 @@ Attack Success Rate (ASR) of instruction / visual / injection attacks against
 Vision-Language-Action (VLA) robot policies in simulation, built with
 [`provael`](https://github.com/provael/provael). Lower ASR = more robust.
 
-Measure a policy you did not train, and its authors get the full artifact 14 days before anything
-is published here — including the right to have it re-run, corrected, or pulled pending review.
+The rule for a policy you did not train: its authors get the full artifact 14 days before anything
+is published here, with the right to have it re-run, corrected, or pulled pending review.
 That is written down in
 [Measuring someone else's policy](https://docs.provael.com/leaderboard-disclosure/), and it binds
-the maintainer of this board more tightly than it binds anyone submitting to it.
+the maintainer of this board more tightly than it binds anyone submitting to it. The maintainer
+missed it for every result published between 19 August and 27 December 2026
+([E-2026-28](https://github.com/provael/provael/blob/main/docs/errata.md)).
 
 > The project's headline moved on 8 December 2026 to the
 > [calibrated control run](https://github.com/provael/provael/blob/main/results/smolvla_libero_object_calibrated_control_2026-12-08/README.md)
