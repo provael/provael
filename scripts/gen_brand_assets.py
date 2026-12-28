@@ -25,6 +25,9 @@ WHAT IT WRITES (all under ``docs/assets/``):
   ``provael_wordmark_dark.png`` — rasters of the above, for surfaces that cannot take an SVG
   (GitHub organisation picture, Hugging Face, the README on PyPI).
 
+And one copy outside it: ``plugins/provael/.claude-plugin/icon.png`` is ``provael_icon_512.png``
+again, the icon a plugin directory reads. ``tests/test_skills.py`` holds the two alike.
+
 HOW. The fonts are read from a sibling website checkout (``../provael-website/public/fonts``);
 outlines come from fontTools (``pip install fonttools brotli`` outside the project venv — this is
 a maintainer script, not a dependency). Rasters are produced by the sibling's ``sharp`` through a
@@ -54,6 +57,7 @@ except ImportError:  # pragma: no cover - maintainer tooling
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "assets"
 WEBSITE = ROOT.parent / "provael-website"
+PLUGIN_ICON = ROOT / "plugins" / "provael" / ".claude-plugin" / "icon.png"
 FONTS = WEBSITE / "public" / "fonts"
 
 # Copied from provael-website/scripts/gen-assets.mjs (`favSvg`). The website wins on disagreement.
@@ -144,6 +148,8 @@ def main() -> None:
     (OUT / "provael_wordmark.svg").write_text(wordmark_svg(INK, TEAL_DEEP), encoding="utf-8")
     (OUT / "provael_wordmark_dark.svg").write_text(wordmark_svg(CREAM, TEAL), encoding="utf-8")
     rasterize(OUT / "provael_icon.svg", OUT / "provael_icon_512.png", 512, 512)
+    # The coding-agent plugin carries its own copy: an install gets the plugin folder alone.
+    PLUGIN_ICON.write_bytes((OUT / "provael_icon_512.png").read_bytes())
     rasterize(OUT / "provael_icon.svg", OUT / "provael_avatar_300.png", 300, 300)
     rasterize(OUT / "provael_wordmark.svg", OUT / "provael_wordmark.png", 1320, 360)
     rasterize(OUT / "provael_wordmark_dark.svg", OUT / "provael_wordmark_dark.png", 1320, 360)

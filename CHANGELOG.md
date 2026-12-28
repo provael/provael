@@ -58,6 +58,10 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   versions to `provael.__version__` and the job to its two permissions; `server.json` validates
   against the registry's 2025-12-11 schema.
 
+- **The coding-agent plugin carries the Provael icon.** `plugins/provael/.claude-plugin/icon.png` is
+  the 512 px brand icon, written by `scripts/gen_brand_assets.py` and held to
+  `docs/assets/provael_icon_512.png` by a test. Plugin directories read it from the plugin folder.
+
 ### Changed
 
 - **Reports print "possible input" where they printed `evidence-present`.** An outside review on
