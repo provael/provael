@@ -134,6 +134,17 @@ def test_the_manifests_carry_the_current_release() -> None:
     assert plugin["version"] == gemini["version"] == __version__
 
 
+def test_the_plugin_icon_is_the_brand_icon() -> None:
+    """A plugin directory may read the icon only once, at the first save, so a wrong one stays."""
+    icon = (PLUGIN / ".claude-plugin" / "icon.png").read_bytes()
+    assert icon == (REPO / "docs" / "assets" / "provael_icon_512.png").read_bytes(), (
+        "run scripts/gen_brand_assets.py; it writes both"
+    )
+    assert icon[:8] == b"\x89PNG\r\n\x1a\n"
+    width, height = (int.from_bytes(icon[i : i + 4], "big") for i in (16, 20))
+    assert width == height and 512 <= width <= 2048 and len(icon) < 2 * 1024 * 1024
+
+
 def test_the_marketplace_entry_points_at_the_plugin_it_names() -> None:
     market = json.loads((REPO / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
     plugin = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))

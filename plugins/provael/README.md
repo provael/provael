@@ -26,7 +26,7 @@ has each command.
 
 ## What the plugin contains
 
-Instructions only: the four `SKILL.md` files, one Codex settings file and the manifests. There is
+Instructions only: the four `SKILL.md` files, one Codex settings file, the manifests and an icon. There is
 no code in the plugin, and it sends nothing anywhere. The commands a skill suggests run the
 `provael` CLI on your machine, which you install separately (`pip install provael`).
 
