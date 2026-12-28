@@ -8,9 +8,10 @@ The [leaderboard](https://huggingface.co/spaces/Sattyam/provael-leaderboard) agg
 more robust.
 
 Not every row is submitted by the policy's own authors. Where Provael measures a policy it did not
-train, the authors get the full artifact **14 days before publication** — see
-[Measuring someone else's policy](https://docs.provael.com/latest/leaderboard-disclosure/). That rule binds this project, not
-just the people submitting to it.
+train, its rule is that the authors get the full artifact **14 days before publication** (see
+[Measuring someone else's policy](https://docs.provael.com/latest/leaderboard-disclosure/)). That rule binds this project, not
+just the people submitting to it. The project has not kept it so far: no result published between
+19 August and 27 December 2026 was sent in time ([E-2026-28](https://docs.provael.com/latest/errata/#e-2026-28-results-on-other-peoples-policies-were-published-without-the-14-day-notice-the-project-promises)).
 
 ## What each row carries
 

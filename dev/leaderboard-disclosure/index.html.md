@@ -16,6 +16,9 @@ is published.** No exceptions for convenience, deadline, or an unresponsive inbo
 
 The 14 days start when the notice is sent, not when it is read.
 
+This project broke the rule for every result it published between 19 August and 27 December 2026.
+[Notices sent](https://docs.provael.com/latest/leaderboard-disclosure/#notices-sent) lists each run.
+
 ## What the authors receive, up front
 
 Not a heads-up — the whole artifact, so the first thing they can do is check our work:
