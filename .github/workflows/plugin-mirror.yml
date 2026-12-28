@@ -1,0 +1,42 @@
+# Say when provael/provael-plugin, the plugin's separate repository, falls behind this one.
+#
+# The mirror exists because a plugin directory refuses a repository archive over 50 MiB and this
+# repository is close to that. Which copy wins, and how to bring the mirror up to date:
+# scripts/check_plugin_mirror.py, where the comparison lives so that it can be tested.
+#
+# Not run on pull requests: the mirror is updated after a plugin change merges, so there it would
+# be red on every correct one. After such a merge it is red until the copy is made, on purpose.
+# It reads two public repositories and writes nothing.
+name: Plugin mirror
+
+on:
+  schedule:
+    - cron: "41 7 * * *"  # 07:41 UTC daily, off the :00 mark and off the other schedules
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["plugins/provael/**", "LICENSE", "scripts/check_plugin_mirror.py", ".github/workflows/plugin-mirror.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-mirror
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    name: the plugin's own repository matches this one
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: provael/provael-plugin
+          path: plugin-mirror
+          persist-credentials: false
+      - name: Compare the two copies
+        run: python3 scripts/check_plugin_mirror.py --mirror plugin-mirror

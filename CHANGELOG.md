@@ -61,6 +61,9 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 - **The coding-agent plugin carries the Provael icon.** `plugins/provael/.claude-plugin/icon.png` is
   the 512 px brand icon, written by `scripts/gen_brand_assets.py` and held to
   `docs/assets/provael_icon_512.png` by a test. Plugin directories read it from the plugin folder.
+- **A daily check compares the plugin with its separate repository.** `provael/provael-plugin` holds
+  a copy of `plugins/provael/` for plugin directories, which refuse a repository archive over 50 MiB.
+  `scripts/check_plugin_mirror.py` fails when a file differs, is missing or exists only in the copy.
 
 ### Changed
 
