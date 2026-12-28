@@ -4946,8 +4946,8 @@ per mapped control:</p>
 <span class="w">  </span><span class="nt">&quot;predicate&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;default (uncalibrated)&quot;</span>
 <span class="p">}</span>
 </code></pre></div>
-<p><code>status</code> is advisory — <code>evidence-present</code> means this run produced the artifact a reviewer would
-attach for that control; <code>gap</code> means it did not (an uncalibrated run where the control needs a
+<p><code>status</code> is advisory — <code>evidence-present</code> means this run produced something a reviewer could
+attach for that control, and the Markdown reports print it as <strong>possible input</strong>; <code>gap</code> means it did not (an uncalibrated run where the control needs a
 calibrated predicate, a missing benign control, or a longitudinal / observability requirement a
 single run can't satisfy, each with a <code>gap_reason</code>). It is never an assertion of legal compliance,
 and it never means the whole standard or regulation is satisfied. <code>predicate</code> travels on every row
@@ -4997,8 +4997,8 @@ decision under its named protocol) onto <strong>EU AI Act</strong> (Art. 9 / 15 
 <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>provael<span class="w"> </span>report<span class="w"> </span>--in<span class="w"> </span>runs/calib<span class="w"> </span>--format<span class="w"> </span>compliance<span class="w"> </span>--out<span class="w"> </span>report.compliance.json<span class="w">  </span><span class="c1"># evidence JSON</span>
 uv<span class="w"> </span>run<span class="w"> </span>provael<span class="w"> </span>report<span class="w"> </span>--in<span class="w"> </span>runs/calib<span class="w"> </span>--format<span class="w"> </span>compliance<span class="w"> </span>--out<span class="w"> </span>report.compliance.md<span class="w">    </span><span class="c1"># auditor-readable</span>
 </code></pre></div>
-<p>Each mapped requirement carries the Provael artifacts that evidence it, an <code>evidence-present</code> /
-<code>gap</code> status (with a reason — e.g. an uncalibrated run flags the metrics that need calibration as
+<p>Each mapped requirement carries the Provael artifacts that evidence it, a <code>possible input</code>
+(stored as <code>evidence-present</code>) or <code>gap</code> status (with a reason — e.g. an uncalibrated run flags the metrics that need calibration as
 gaps), and the honest-scope caveats. It reuses <code>report.json</code> (no attacks re-run) and is
 <strong>evidence, not certification</strong> — see
 <a href="https://github.com/provael/provael/blob/main/docs/compliance/index.md">docs/compliance/index.md</a> for the full

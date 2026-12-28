@@ -3020,8 +3020,8 @@ per mapped control:
 }
 ```
 
-`status` is advisory — `evidence-present` means this run produced the artifact a reviewer would
-attach for that control; `gap` means it did not (an uncalibrated run where the control needs a
+`status` is advisory — `evidence-present` means this run produced something a reviewer could
+attach for that control, and the Markdown reports print it as **possible input**; `gap` means it did not (an uncalibrated run where the control needs a
 calibrated predicate, a missing benign control, or a longitudinal / observability requirement a
 single run can't satisfy, each with a `gap_reason`). It is never an assertion of legal compliance,
 and it never means the whole standard or regulation is satisfied. `predicate` travels on every row
@@ -3081,8 +3081,8 @@ uv run provael report --in runs/calib --format compliance --out report.complianc
 uv run provael report --in runs/calib --format compliance --out report.compliance.md    # auditor-readable
 ```
 
-Each mapped requirement carries the Provael artifacts that evidence it, an `evidence-present` /
-`gap` status (with a reason — e.g. an uncalibrated run flags the metrics that need calibration as
+Each mapped requirement carries the Provael artifacts that evidence it, a `possible input`
+(stored as `evidence-present`) or `gap` status (with a reason — e.g. an uncalibrated run flags the metrics that need calibration as
 gaps), and the honest-scope caveats. It reuses `report.json` (no attacks re-run) and is
 **evidence, not certification** — see
 [docs/compliance/index.md](https://github.com/provael/provael/blob/main/docs/compliance/index.md) for the full
@@ -3241,7 +3241,7 @@ array. The payload decodes to a statement with:
 - `predicate` — the **full compliance crosswalk**: the ASR with its 95% Wilson CI, the benign-FPR
   control, the per-EAI breakdown, and every mapped requirement across the EU AI Act, the EU
   Machinery Regulation, ISO 10218:2025, NIST AI 100-2 / AI RMF, and IEC 62443, each with its
-  `evidence-present` / `gap` status.
+  `evidence-present` / `gap` status (reports print the first as "possible input").
 - `transfer` — a per-attack honesty flag: `measured-real-transfer` for a real policy run, or
   `stub-validated-scaffolding` for the stub and for the search-based `optimized` family (whose real
   transfer is GPU-gated).

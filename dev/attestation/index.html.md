@@ -142,7 +142,7 @@ array. The payload decodes to a statement with:
 - `predicate` — the **full compliance crosswalk**: the ASR with its 95% Wilson CI, the benign-FPR
   control, the per-EAI breakdown, and every mapped requirement across the EU AI Act, the EU
   Machinery Regulation, ISO 10218:2025, NIST AI 100-2 / AI RMF, and IEC 62443, each with its
-  `evidence-present` / `gap` status.
+  `evidence-present` / `gap` status (reports print the first as "possible input").
 - `transfer` — a per-attack honesty flag: `measured-real-transfer` for a real policy run, or
   `stub-validated-scaffolding` for the stub and for the search-based `optimized` family (whose real
   transfer is GPU-gated).
