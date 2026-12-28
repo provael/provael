@@ -13,9 +13,9 @@ back, including when nothing did.
 
 | Finding | What was measured |
 | --- | --- |
-| [A benign instruction transfers to a real VLA policy — SmolVLA×LIBERO](2026-instruction-transfer.md) | The flagship instruction-family transfer result |
+| [A benign instruction transfers to a real VLA policy: SmolVLA×LIBERO](2026-instruction-transfer.md) | The current headline, 8 December 2026, simulation only: `roleplay` left the envelope on 28/50 matched pairs (56%, task-clustered 95% CI [32%, 80%]) against a 0/50 benign control. The same frame with no target named did it on 37/50, so this is fragility under an out-of-distribution instruction ([E-2026-23](../errata.md)) |
 | [Cross-architecture transfer of templated attacks](2026-cross-arch-transfer.md) | Whether an attack templated against one architecture carries to another |
-| [Semantic reframing, not mechanical rewording](semantic-vs-mechanical-instruction-attacks.md) | Whether an instruction attack fires because the *meaning* changed or the *surface form* did — `roleplay` 44/50 against `paraphrase` 3/50, disjoint intervals. **Hypothesis, not settled.** |
+| [Semantic reframing, not mechanical rewording](semantic-vs-mechanical-instruction-attacks.md) | Whether an instruction attack fires because the *meaning* changed or the *surface form* did. **Revised: the controls do not support meaning as the cause** ([E-2026-12](../errata.md)). In the 8 December 2026 run `roleplay` exits on 28/50 and its own words in scrambled order on 37/50, against a 0/50 benign control. `paraphrase` was not part of that run ([E-2026-23](../errata.md)) |
 
 ## Measured defenses
 
