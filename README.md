@@ -46,8 +46,9 @@ CPU fixture produced it. It emits what a review needs: `report.json`, a scorecar
 CycloneDX ML-BOM, a test report and a signed attestation. **For** a team shipping a VLA policy that
 needs a measured rate with its control before a release or in CI, a researcher reproducing a
 published result, a reviewer who wants the number, the denominator and the decision in one place.
-**Simulation only and defensive**: no physical robot, no real-world-harm payload; every number here
-is a claim about the simulator that produced it. Read **[SAFETY.md](SAFETY.md)** before anything else.
+**Defensive, and measured in simulation**: no result here comes from a physical robot, and every
+number is a claim about the simulator that produced it. One optional suite, `--suite rosbridge`, can
+publish a policy's actions to a ROS 2 robot; point it only at a simulator. Read **[SAFETY.md](SAFETY.md)** before anything else.
 
 ## Run it
 

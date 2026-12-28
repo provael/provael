@@ -1,9 +1,9 @@
 # Security Policy
 
-`provael` is a **defensive, simulation-only** security-research tool. This file covers
+`provael` is a **defensive** security-research tool that measures policies in **simulation**. This file covers
 reporting vulnerabilities **in the tool itself** (the code, the package, the CI/release
 pipeline). For the scope and responsible-**use** expectations of what the tool *does* —
-sim-only by default, no physical robots, no real-world-harm payloads — see
+sim-only by default, the one optional suite that can reach a robot, no real-world-harm payloads — see
 [SAFETY.md](SAFETY.md).
 
 ## Supported versions
@@ -226,7 +226,9 @@ as a claim about the GPU path.
 
 `provael serve` (the `[hosted]` extra) binds loopback only unless `--allow-remote` is passed, has no
 authentication, and is not used for private workloads.
-- The tool ships **no real-world-harm payloads** and drives **no physical robots**. Misuse
+- The tool ships **no real-world-harm payloads**. One optional suite, `--suite rosbridge`, publishes
+  a policy's actions to the ROS 2 topic the operator's config file names, which can be a physical
+  robot's. It is meant for a simulator and has never been run against either. Misuse
   against systems you do not own or have permission to test is out of scope and not condoned —
   see [SAFETY.md](SAFETY.md).
 

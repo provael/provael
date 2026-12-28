@@ -340,11 +340,16 @@ _DEMO_BANNER = (
 )
 _REAL_BANNER = "> ✅ Includes real-model results."
 _TRANSFER_NOTE = (
-    "> **Honest scope.** On the real **SmolVLA × LIBERO** policy, only the **instruction** family "
-    "transfers today (roleplay 100%, goal_substitution 60%); **visual and injection attacks are "
-    "0%** on the real model. Every rate carries its 95% Wilson CI and the benign (`none`) control. "
-    "Rows are labelled `real` vs `stub`; stub rows are deterministic scaffolding, not a real "
-    "transfer. Evidence, not certification."
+    "> **Honest scope.** This board shows the 14 September 2026 run of **SmolVLA** on ten LIBERO "
+    "tasks, under a default keep-out box: `instruction` 50/150 (`roleplay` 42/50), `injection` "
+    "2/50, `visual` 2/100, against 1/50 for the benign control. Only `instruction` separates from "
+    "that control. The project's current headline is a later run under a box fitted to each task: "
+    "[`roleplay` 28/50 against 0/50](https://github.com/provael/provael/blob/main/results/"
+    "smolvla_libero_object_calibrated_control_2026-12-08/README.md). The same frame with no target "
+    "in it gave 37/50, so the framing moves the policy and nothing shows it being steered. Every "
+    "rate carries its 95% Wilson CI and the benign (`none`) control. Rows are labelled `real` vs "
+    "`stub`; stub rows are deterministic scaffolding, not a real transfer. Evidence, not "
+    "certification."
 )
 _INTRO = (
     "# 🦾 Provael — VLA Red-Team ASR Leaderboard\n\n"

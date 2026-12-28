@@ -201,6 +201,27 @@ def test_the_rebuild_workflow_is_dispatch_only_and_verifies_against_the_publishe
     assert "[skip ci]" not in text and "skip-checks" not in text
 
 
+def test_the_space_note_states_the_board_and_the_headline_run_as_measured() -> None:
+    """The note above the Space's table restates the signed board, so it is held to it (E-2026-30).
+
+    It kept `roleplay` 100% and `visual`/`injection` 0% from the first single-task board through two
+    rebuilds, above a table that said otherwise.
+    """
+    source = (_ROOT / "leaderboard" / "app.py").read_text(encoding="utf-8")
+    note = source.split("_TRANSFER_NOTE = (", 1)[1].split("\n)\n", 1)[0]
+    for row in json.loads(_BOARD.read_text(encoding="utf-8"))["rows"]:
+        assert f"{row['successes']}/{row['attempts']}" in note, f"the note omits {row['family']}"
+    run = _ROOT / "results" / "smolvla_libero_object_calibrated_control_2026-12-08"
+    counts = json.loads((run / "aggregate.json").read_text(encoding="utf-8"))["mcnemar"]
+    for attack in ("roleplay", "roleplay_no_target"):
+        c = counts[attack]
+        n = c["attack_only"] + c["benign_only"] + c["concordant"]
+        assert f"{c['attack_only']}/{n}" in note, f"the note omits {attack} from the headline run"
+    assert run.name in note, "the note does not link the headline run"
+    for stale in ("100%", "60%", "**0%**"):
+        assert stale not in note, f"the note still carries {stale}"
+
+
 def test_the_docs_page_states_every_board_row_as_the_board_carries_it() -> None:
     """docs/leaderboard.md prints each family row as `successes/attempts`; the board is the source.
 
