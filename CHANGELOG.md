@@ -131,6 +131,12 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **Three compliance pages no longer say more than the Machinery Regulation does (E-2026-31).** They
+  called any model that chooses a robot's actions a safety component, put this project's own words
+  in quotation marks as the Regulation's, and read a run as Annex III 1.2.1(a) itself. `SECURITY.md`
+  now cites the Commission's Cyber Resilience Act guidance and the maintainer's reading of it (most
+  likely not in scope today), as the website does. No counsel has confirmed that, so it still claims
+  neither answer. `tests/test_eu_law_statements.py` holds the compliance pages. No figure changes.
 - **The pages that state the 14-day author notice now say it was missed (E-2026-28).** The
   leaderboard page and the leaderboard Space's card described the notice as something authors get,
   after the erratum had recorded that no result went out in time. A test holds the pages that state
