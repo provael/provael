@@ -4267,6 +4267,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-coding-agent-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The coding-agent plugin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#every-network-touchpoint" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4437,6 +4448,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-coding-agent-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The coding-agent plugin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#every-network-touchpoint" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4521,6 +4543,20 @@ and every <code>subprocess</code> call under <code>src/provael/</code>) on 6 Dec
 for the <code>remote</code> and <code>lerobot-server</code> policies, <code>check-server</code> and <code>vla-eval-proxy</code> on 11 December
 2026, and for <code>ros-audit</code> on 12 December 2026. Each row is something you start yourself, and each
 names the way to avoid it.</p>
+<h2 id="the-coding-agent-plugin">The coding-agent plugin</h2>
+<p>The <a href="../agents/">plugin for coding agents</a> is instructions: four skill files, their manifests and an
+icon. It has no code, no hooks and no server, so it collects nothing and sends nothing, to us or to
+anyone else. Three things around it do move data:</p>
+<ul>
+<li><strong>Your coding agent</strong> reads the skill files, and any Provael output you ask it to work on (a
+  <code>report.json</code>, for example), and handles them under its own provider's terms. We receive none
+  of it.</li>
+<li><strong>The <code>provael</code> commands</strong> a skill suggests run on your machine. The table below lists each one
+  that reaches the network; an agent that runs one for you makes the same connection.</li>
+<li><strong>Installing or updating the plugin</strong> fetches it from GitHub, or from the directory or installer
+  you use, under that service's terms. GitHub shows us total view and clone counts for the
+  repository, not who made them.</li>
+</ul>
 <h2 id="every-network-touchpoint">Every network touchpoint</h2>
 <table>
 <thead>
