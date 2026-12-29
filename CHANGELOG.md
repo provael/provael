@@ -64,9 +64,16 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 - **A daily check compares the plugin with its separate repository.** `provael/provael-plugin` holds
   a copy of `plugins/provael/` for plugin directories, which refuse a repository archive over 50 MiB.
   `scripts/check_plugin_mirror.py` fails when a file differs, is missing or exists only in the copy.
+- **The coding-agent plugin names its privacy page.** `docs/privacy.md` gains a section on the plugin
+  (instructions only; it sends nothing itself, and what your agent, the CLI and the installer do
+  move), and `plugin.json` links it as `privacyPolicyUrl`.
 
 ### Changed
 
+- **The plugin links to install pages instead of printing install commands.** Anthropic's plugin
+  directory warned about a download-and-run command in the `provael` skill and advises pointing to
+  the tool's own instructions. The plugin's README links to `docs/agents.md`, which
+  has each agent's steps. `tests/test_skills.py` now refuses an install command in either.
 - **Reports print "possible input" where they printed `evidence-present`.** An outside review on
   28 December 2026 read the old words, and the tick beside them, as "this rule is covered". The
   compliance Markdown and the test report's Annex A now also fill the "not established" cell on

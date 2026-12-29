@@ -145,6 +145,51 @@ def test_the_plugin_icon_is_the_brand_icon() -> None:
     assert width == height and 512 <= width <= 2048 and len(icon) < 2 * 1024 * 1024
 
 
+def test_the_plugin_is_instructions_only() -> None:
+    """`docs/privacy.md` tells readers the plugin has no code, no hooks and no server."""
+    files = {p.relative_to(PLUGIN).as_posix() for p in PLUGIN.rglob("*") if p.is_file()}
+    files -= {f"skills/{name}/SKILL.md" for name in EXPECTED}
+    assert files == {
+        ".claude-plugin/icon.png",
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "gemini-extension.json",
+        "skills/provael-attack/agents/openai.yaml",
+    }
+    for manifest in (".claude-plugin/plugin.json", "gemini-extension.json"):
+        keys = set(json.loads((PLUGIN / manifest).read_text(encoding="utf-8")))
+        assert not keys & {"hooks", "mcpServers", "lspServers", "channels", "commands", "agents"}
+
+
+def test_the_plugin_links_a_privacy_page_that_covers_it() -> None:
+    plugin = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    base = "https://github.com/provael/provael/blob/main/"
+    url = plugin["privacyPolicyUrl"]
+    assert url.startswith(base)
+    page = (REPO / url.removeprefix(base)).read_text(encoding="utf-8")
+    assert "\n## The coding-agent plugin\n" in page
+
+
+@pytest.mark.parametrize(
+    "path",
+    [*SKILLS, PLUGIN / "README.md"],
+    ids=lambda p: p.relative_to(PLUGIN).as_posix(),
+)
+def test_no_plugin_page_shows_an_install_command(path: Path) -> None:
+    """Anthropic's plugin directory flagged `pip install provael` (29 December 2026).
+
+    Its advice is to point to the tool's own install page, since a version can be refused for it.
+    The same goes for a README that has the reader install a plugin: `docs/agents.md` has those.
+    """
+    text = path.read_text(encoding="utf-8")
+    found = re.findall(
+        r"\b(?:pip3? install|pipx|uvx|uv (?:tool|pip|add)|npx|curl|wget)\b"
+        r"|/plugin (?:marketplace|install)|extensions install",
+        text,
+    )
+    assert not found, f"{path.name}: {found}; link the install page or docs/agents.md instead"
+
+
 def test_the_marketplace_entry_points_at_the_plugin_it_names() -> None:
     market = json.loads((REPO / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
     plugin = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))

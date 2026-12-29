@@ -6,8 +6,8 @@ description: >-
   when the user explicitly asks for a real-model Provael run.
 license: Apache-2.0
 compatibility: >-
-  Linux, an NVIDIA GPU, Python 3.12 or later and `pip install 'provael[lerobot]'`. LIBERO is
-  Linux-only.
+  Linux, an NVIDIA GPU, Python 3.12 or later, and Provael installed with its [lerobot] extra.
+  LIBERO is Linux-only.
 disable-model-invocation: true
 metadata:
   provael-version: "0.51.0"

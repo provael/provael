@@ -46,10 +46,13 @@ These hold in every Provael task, whatever the user's wording.
 
 ## Install
 
+Provael is a Python package that the user installs. If `provael --version` does not run, give the
+user the install page, https://docs.provael.com/latest/quickstart/, and let them choose where it goes.
+The CPU core needs no GPU and no model download.
+
 ```bash
-pip install provael            # CPU core: no GPU, no model download
-provael doctor --offline       # what is installed, what each backend needs
 provael --version
+provael doctor --offline       # what is installed, what each backend needs
 ```
 
 Extras: `provael[attest]` (signing), `provael[lerobot]` (SmolVLA / pi0 family on LIBERO, GPU),
