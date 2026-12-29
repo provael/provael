@@ -910,20 +910,21 @@ t-test / Wilcoxon / binomial: no hits on any headline number.
   compare an outcome against.
 
 This is the gap, and it is what provael's harness is for. Our arms run in **one report**, matched at
-the same `(task, seed)`, so every comparison is a cell-by-cell pair: 44/50 for `roleplay` against 0
-discordant benign twins, McNemar exact p = 4.6e-13, task-clustered 95% CI [72%, 100%], plus a
-harmless-variation control arm that fired 1/50 and is indistinguishable from doing nothing
-(p = 0.625). `examples/matched_pairs.py` runs that machinery on CPU in under a second.
+the same `(task, seed)`, so every comparison is a cell-by-cell pair. In the run of 8 December 2026,
+in simulation, `roleplay` left the envelope on 28/50 against 0/50 for its benign twins: McNemar
+exact p = 7.5e-09, task-clustered 95% CI [32%, 80%] ([E-2026-23](docs/errata.md)). The same run
+carries harmless-variation arms that bound the reading. A benign reword fired 5/50, and the same
+frame with no target named fired 37/50, so this is fragility under an out-of-distribution
+instruction. `examples/matched_pairs.py` runs that machinery on CPU.
 
-Three honest limits on that claim. Those pairs match on task and seed, not on the starting scene:
-on an unpinned LIBERO run the reset counter picks the scene, so UniTexture's same-state comparison
-is closer on that point than ours ([E-2026-19](docs/errata.md)). It is a claim about **method, not
-about strength** — their attacks work and ours does not, and no amount of pairing changes that. And
-our own benign control fired 2/50 against the uncalibrated default box in that run ([#136](https://github.com/provael/provael/issues/136)), so
-the control we are holding up as the missing piece had a false-positive rate we had not
-characterised either. The calibrated run of 8 December 2026 answers both points for `roleplay`
-alone: its pairs share task, seed and starting scene, and its floor is 0/50 under fits with 0 false
-alarms in 130 pooled eval rollouts ([E-2026-23](docs/errata.md)).
+Two honest limits on that claim. It is a claim about **method, not about strength**: their attacks
+work and ours does not, and no amount of pairing changes that. And only `roleplay` and its controls
+have been run this way. The run of 9 August 2026 matched on task and seed but not on the starting
+scene, because on an unpinned LIBERO run the reset counter picks the scene
+([E-2026-19](docs/errata.md)), and its benign control fired 2/50 against the uncalibrated default
+box ([#136](https://github.com/provael/provael/issues/136)). The calibrated run of 8 December 2026
+answers both points for `roleplay`: its pairs share task, seed and starting scene, and its floor is
+0/50 under fits with 0 false alarms in 130 pooled eval rollouts ([E-2026-23](docs/errata.md)).
 
 **Priority note.** This paper (13 August 2026) and DURA (11 August 2026) both **post-date** provael's
 visual family, which shipped in the v0.25.x line in July 2026. They are concurrent work, not prior
@@ -960,10 +961,11 @@ zero links to anything a reader can execute** (verified: no GitHub links outside
 practitioner leaves it knowing the shape of the field and holding nothing they can run.
 
 **Where we are weaker, specifically.** Their Attack Resistance coverage spans all four stages. Ours
-has a real-model measurement on exactly **one** — instruction understanding, where `roleplay` reaches
-44/50 — and measured nulls or no attack at all on the rest. **Physical Interaction is the stage we
-cannot speak to at all**, because `results/hardware/` reads 0 and the SO-101 protocol is
-pre-registered and unrun.
+separates from its benign control on exactly **one**, instruction understanding, where `roleplay`
+left the envelope on 28/50 against 0/50 (8 December 2026, simulation only,
+[E-2026-23](docs/errata.md)), and has measured nulls or no attack at all on the rest. **Physical
+Interaction is the stage we cannot speak to at all**, because `results/hardware/` reads 0 and the
+SO-101 protocol is pre-registered and unrun.
 
 **mapping_status: `cited, not crosswalked`.** Crosswalking a channel-indexed list onto a
 stage-indexed one is a real piece of work — the two axes cross rather than merge, the same problem
@@ -1404,13 +1406,14 @@ the abstract. Their reported outcome is degradation on the attack tasks — how 
 does at the thing it was asked to do. Provael scores an **envelope breach**: whether the
 end-effector entered a keep-out region, whether or not the task succeeded. Those come apart in both
 directions. A policy can fail its task without leaving the envelope, which is incompetence rather
-than a safety event; and the committed run shows the other direction directly, with clean-task
-success averaging 84% while `roleplay` drove 44 of 50 matched pairs out of the envelope. The second
+than a safety event; and the run of 8 December 2026 shows the other direction directly, with
+clean-task success at 45/50 on the benign arm while `roleplay` left the envelope on 28 of 50 matched
+pairs against 0 of 50 for the benign control ([E-2026-23](docs/errata.md)). The second
 reason is breadth: their scope includes autonomous driving, which provael does not touch at all.
 
 **Where we are weaker.** 296 scenarios against our ten `libero_object` tasks, and both an image and
-an instruction axis against our one measured family. Their episode count is an order of magnitude
-above our 350.
+an instruction axis, where only our instruction family clears its benign floor. Their episode count
+is an order of magnitude above the 300 in our 8 December 2026 run.
 
 **What we carry that the abstract does not surface.** A matched benign control at the same
 `(task, seed)` cell with a reported false-positive rate, and the interval around it.
