@@ -6,7 +6,7 @@ description: >-
   whether a policy passed, what a SARIF alert from Provael means, or how to summarise Provael
   evidence for someone else.
 license: Apache-2.0
-compatibility: Needs only the files; `pip install provael` adds `provael report` for re-rendering.
+compatibility: Needs only the files. With the Provael CLI installed, `provael report` can re-render them.
 metadata:
   provael-version: "0.51.0"
   source: https://github.com/provael/provael

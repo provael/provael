@@ -13,22 +13,19 @@ that out from the code.
 | `provael-ci` | Adding the GitHub Action or the pre-commit hook, and saying what each CI path gates. |
 | `provael-attack` | Real-policy GPU runs: check the machine, estimate the cost, ask, then run. Claude Code and Codex run it only when you name it. |
 
-## Install in Claude Code
+## Install
 
-```text
-/plugin marketplace add provael/provael
-/plugin install provael@provael
-```
-
-Other agents (Codex, Cursor, Gemini CLI, Antigravity) install the same skills with
-`npx skills add provael/provael`; [docs/agents.md](https://github.com/provael/provael/blob/main/docs/agents.md)
-has each command.
+[docs/agents.md](https://github.com/provael/provael/blob/main/docs/agents.md) has the steps for each
+agent: Claude Code, Codex, Cursor, Gemini CLI and Antigravity.
 
 ## What the plugin contains
 
 Instructions only: the four `SKILL.md` files, one Codex settings file, the manifests and an icon. There is
 no code in the plugin, and it sends nothing anywhere. The commands a skill suggests run the
-`provael` CLI on your machine, which you install separately (`pip install provael`).
+`provael` CLI on your machine, which you install separately
+([install page](https://docs.provael.com/latest/quickstart/)).
+[Privacy and network use](https://github.com/provael/provael/blob/main/docs/privacy.md)
+says what moves data around the plugin and the CLI.
 
 Every skill tells the agent never to set `PROVAEL_TRUST_CHECKPOINT_CODE=1` or
 `PROVAEL_OVERRIDE_PREFLIGHT=1`, never to pass `--allow-pickle`, never to run
