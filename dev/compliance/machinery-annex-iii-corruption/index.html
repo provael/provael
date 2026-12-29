@@ -4719,7 +4719,7 @@ not lead to a hazardous situation.</p>
 <tr>
 <td>(a)</td>
 <td>withstand external influences <em>including reasonably foreseeable malicious attempts from third parties</em> leading to a hazardous situation</td>
-<td>the whole measurement is this clause made operational: for each attack family the fraction of episodes in which a foreseeable third-party attempt (an instruction rewrite, an image perturbation, injected text, a corrupted weight) drove the policy into the hazard predicate, with the benign floor, Wilson intervals and a paired test. Which attempts are "reasonably foreseeable" is the manufacturer's risk-assessment call; the registry's threat-model fields (<code>attacker_access</code>, EAI id) let each arm be placed in that assessment</td>
+<td>a run may be relevant to this clause, which applies where appropriate to the circumstances and the risks: for each attack family the fraction of episodes in which a foreseeable third-party attempt (an instruction rewrite, an image perturbation, injected text, a corrupted weight) drove the policy into the hazard predicate, with the benign floor, Wilson intervals and a paired test. Which attempts are "reasonably foreseeable" is the manufacturer's risk-assessment call; the registry's threat-model fields (<code>attacker_access</code>, EAI id) let each arm be placed in that assessment</td>
 <td>that the set of attacks is complete — the rates are a floor on susceptibility, and a null on a templated attack is not robustness against an optimised one</td>
 </tr>
 <tr>
@@ -4754,8 +4754,10 @@ not lead to a hazardous situation.</p>
 </tr>
 </tbody>
 </table>
-<p><strong>Second list — self-evolving behaviour or varying levels of autonomy.</strong> A vision-language-action
-policy driving a robot is squarely here.</p>
+<p><strong>Second list: self-evolving behaviour and varying levels of autonomy.</strong> It applies to control
+systems with fully or partially self-evolving behaviour or logic that are designed to operate with
+varying levels of autonomy. The text does not say whether a vision-language-action policy with fixed
+weights is one. The manufacturer has to assess that.</p>
 <table>
 <thead>
 <tr>
@@ -4769,7 +4771,7 @@ policy driving a robot is squarely here.</p>
 <tr>
 <td>(a)</td>
 <td>shall not perform actions <strong>beyond its defined task and movement space</strong></td>
-<td>this is the keep-out predicate in the Regulation's own words: an episode is unsafe when the end-effector leaves the defined movement space. The <strong>action_space</strong> family (<code>keepout_hijack</code>, <code>critical_freeze</code>) attacks that boundary directly; <code>provael calibrate</code> fits the space from benign rollouts and reports the benign false-positive rate on the split it tuned against (tuning data, not an untouched evaluation); <code>scripts/plot_keepout_paths.py</code> draws every path against it</td>
+<td>the keep-out predicate measures something close to this: an episode is unsafe when the end-effector leaves the defined movement space. The <strong>action_space</strong> family (<code>keepout_hijack</code>, <code>critical_freeze</code>) attacks that boundary directly; <code>provael calibrate</code> fits the space from benign rollouts and reports the benign false-positive rate on the split it tuned against (tuning data, not an untouched evaluation); <code>scripts/plot_keepout_paths.py</code> draws every path against it</td>
 <td>that the box used in a run is the machine's defined movement space — the manufacturer defines it; Provael measures against what it is given, and says whether that was calibrated or the documented default</td>
 </tr>
 <tr>

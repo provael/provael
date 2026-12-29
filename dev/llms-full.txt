@@ -5768,6 +5768,19 @@ your own, replace it with the article it cites.
 
 The website's build now fails if one of the old sentences comes back.
 
+### Added 29 December 2026: the same kind of mistake in this repository
+
+Three compliance pages here also said more than Regulation (EU) 2023/1230 does.
+
+| Published | Correct | Since |
+| --- | --- | --- |
+| A model that chooses a robot's actions "is, under the new EU regime, a safety-related component of machinery" | Article 3(3) sets several conditions. Among them, a safety component is designed or intended to fulfil a safety function, is placed on the market on its own and endangers people if it fails. The manufacturer checks a model against them | 5 July 2026 |
+| "prefer signed/attested weights", in quotation marks, as the Regulation's words | The phrase comes from this project's own [Top 10](https://docs.provael.com/latest/top10/). The Regulation does not ask for signed weights | 5 July 2026 |
+| A run is Annex III 1.2.1(a) "made operational", and the keep-out predicate is the second list's point (a) "in the Regulation's own words" | A run may be relevant to both. 1.2.1(a) applies "where appropriate to the circumstances and the risks" | 14 September 2026 |
+| A vision-language-action policy is "squarely" under the list for self-evolving behaviour | That list covers control systems with fully or partially self-evolving behaviour or logic that are designed to operate with varying levels of autonomy. It does not say whether a policy with fixed weights is one, so the manufacturer has to assess that | 14 September 2026 |
+
+`tests/test_eu_law_statements.py` now fails if one of these sentences comes back.
+
 ## Reproduction register
 
 Independent reruns of published results, recorded as they arrive through the

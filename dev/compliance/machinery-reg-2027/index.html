@@ -4525,8 +4525,11 @@ against the primary text. Provael is an independent project, not affiliated with
 NIST, IEC, OWASP, or MITRE.</p>
 </blockquote>
 <h2 id="why-this-matters-now">Why this matters now</h2>
-<p>An AI model that chooses a robot's actions is, under the new EU regime, a <strong>safety-related
-component of machinery</strong>. Two clocks are running:</p>
+<p>Whether an AI model that chooses a robot's actions is a <strong>safety component</strong> depends on the job it
+does in the machine. Article 3(3) covers a component, software included, that is designed or intended
+to fulfil a safety function, is placed on the market on its own, and endangers people if it fails. It
+also has to be one the machine can work without, or one that normal components can replace. The
+manufacturer checks a model against that definition; Provael does not. Two clocks are running:</p>
 <ul>
 <li><strong>EU Machinery Regulation (EU) 2023/1230</strong> — <strong>applies 20 January 2027</strong>. It brings AI-enabled
   safety functions and "self-evolving behaviour" in scope, requires protection against corruption of
@@ -4593,8 +4596,8 @@ how a policy behaved under red-team, with every rate carrying its 95% Wilson CI 
 </tr>
 <tr>
 <td><strong>Ed25519 signature</strong> (optional; project-key on the operated hosted tier)</td>
-<td>Machinery Reg — "prefer signed/attested weights"</td>
-<td>An authoritative, offline-verifiable signer for a Notified Body / insurer</td>
+<td>None: the Machinery Regulation does not ask for signed weights or a signed test report</td>
+<td>Lets a reader check offline that the bundle has not changed since it was signed</td>
 </tr>
 </tbody>
 </table>
