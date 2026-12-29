@@ -19,9 +19,12 @@ Provael.
 
 ## Why this matters, and when
 
-An ML model that chooses a robot's actions is, under the new EU regime, a **safety-related component
-of machinery**. Regulation (EU) 2023/1230 (the Machinery Regulation) **applies from 20 January
-2027** (EUR-Lex **CELEX 32023R1230**, **Article 54** — entry into force and application). Machinery
+An ML model that chooses a robot's actions is a **safety component** only if it meets the whole
+definition in Article 3(3): among other conditions, it is designed or intended to fulfil a safety
+function and is placed on the market on its own. The manufacturer checks that.
+
+Regulation (EU) 2023/1230 (the Machinery Regulation) **applies from 20 January 2027**
+(EUR-Lex **CELEX 32023R1230**, **Article 54** — entry into force and application). Machinery
 and safety components with fully or partially **self-evolving behaviour** using machine-learning
 approaches that ensure safety functions are listed in **Annex I Part A**, and Annex I Part A
 categories are subject to the **third-party conformity-assessment procedure of Article 25(2)** (via

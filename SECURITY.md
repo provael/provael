@@ -122,9 +122,17 @@ As of **19 September 2026**:
 - **No legal advice has been taken** on whether the EU Cyber Resilience Act (Regulation (EU)
   2024/2847) places manufacturer obligations on this project. The test is whether a product with
   digital elements is made available on the EU market *in the course of a commercial activity*;
-  whether offering paid services beside freely-licensed software meets it is the open question, and
-  it is counsel's to settle, not this file's. Until it is settled this project claims **neither**
-  that it is in scope **nor** that it is exempt.
+  whether offering paid services beside freely-licensed software meets it is counsel's to settle, not
+  this file's. Added 29 December 2026: Commission guidance
+  [C/2026/6013](http://publications.europa.eu/resource/celex/52026XC06013),
+  published on 17 November 2026, has a similar case (paragraphs 55 and 56, Example 18): a free and
+  open-source command-line tool whose publisher separately offers optional professional services is
+  not considered placed on the market. The services it names are consultancy, training and
+  professional services for using, documenting, configuring and deploying the software. It does not
+  name paid assessments. The maintainer reads the answer as most likely no today, as
+  [provael.com](https://www.provael.com/compliance/eu-cyber-resilience-act/) says. A paid edition of
+  the tool would be placed on the market (paragraph 57). Until counsel confirms this reading,
+  this project claims **neither** that it is in scope **nor** that it is exempt.
 - The Act's **open-source software steward** route (Article 3(14)) is available only to a *legal
   person*. There is no entity here, so the project is **not** a steward and does not claim the
   steward obligations or their later reporting date. If an entity is incorporated, this section
@@ -340,7 +348,7 @@ Two different questions get asked here, and they have different answers.
 
 The facts are the dated statement under *Regulatory context* above, and they are not repeated here
 so that the two sections cannot drift apart: no entity, no counsel taken, the steward route
-unavailable to a natural person, the manufacturer question open. This project does not settle that
+unavailable to a natural person, the manufacturer question unconfirmed. This project does not settle that
 question by asserting an answer in its own security policy.
 
 ### Does the CRA place obligations on you, if you integrate Provael?

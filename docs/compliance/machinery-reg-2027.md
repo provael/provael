@@ -12,8 +12,11 @@ AI-enabled robots and machinery in the EU. It is a companion to
 
 ## Why this matters now
 
-An AI model that chooses a robot's actions is, under the new EU regime, a **safety-related
-component of machinery**. Two clocks are running:
+Whether an AI model that chooses a robot's actions is a **safety component** depends on the job it
+does in the machine. Article 3(3) covers a component, software included, that is designed or intended
+to fulfil a safety function, is placed on the market on its own, and endangers people if it fails. It
+also has to be one the machine can work without, or one that normal components can replace. The
+manufacturer checks a model against that definition; Provael does not. Two clocks are running:
 
 - **EU Machinery Regulation (EU) 2023/1230** — **applies 20 January 2027**. It brings AI-enabled
   safety functions and "self-evolving behaviour" in scope, requires protection against corruption of
@@ -49,7 +52,7 @@ how a policy behaved under red-team, with every rate carrying its 95% Wilson CI 
 | **EAI04 action-integrity + EAI03 backdoor-screen** evidence | ISO 10218-1/-2:2025 (monitored stop / cyber) · **2025** | Action sanity-bounds + supply-chain / backdoor screening inputs |
 | **EAI08 authorization / excessive-agency** evidence (self-authorization + scope-escalation rate vs a benign control) | ISO 10218-1/-2:2025 (monitored standstill / least-agency) · **2025** · OWASP **ASI03** | Evidence that guarded actions require an operator token; input to least-privilege / human-in-the-loop controls |
 | **Regulatory clock** (factual application dates, stamped in the statement) | all of the above | Names the instrument + date each artifact is measured against — no conformity claimed |
-| **Ed25519 signature** (optional; project-key on the operated hosted tier) | Machinery Reg — "prefer signed/attested weights" | An authoritative, offline-verifiable signer for a Notified Body / insurer |
+| **Ed25519 signature** (optional; project-key on the operated hosted tier) | None: the Machinery Regulation does not ask for signed weights or a signed test report | Lets a reader check offline that the bundle has not changed since it was signed |
 
 ## The two EHSRs, verbatim and mapped
 
