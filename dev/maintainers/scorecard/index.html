@@ -4818,7 +4818,7 @@ allow-list entry: a reason that says what was found in the code, a reachability 
 the version that reason was written against, and a review date at most 60 days out. Each ignore
 names that package and version, summarises the reason and points at the allow-list for the rest.
 An ignore is not a fix: torch 2.10.0 still carries both advisories, and installing <code>[lerobot]</code>
-still installs them. Each ignore expires on its entry's review date, 5 January 2027 for all three
+still installs them. Each ignore expires on its entry's review date, 26 February 2027 for all five
 today. osv-scanner reads a bare date as the start of that day, so the ignore lapses a day before
 CI's allow-list check fails, and an overdue review puts the advisory back in Scorecard's count
 rather than hiding it. An advisory nobody has reviewed is not in the file and counts from the
