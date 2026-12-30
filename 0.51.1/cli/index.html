@@ -1,0 +1,7677 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Every Provael command and option: help text, default, choices and range.">
+      
+      
+      
+        <link rel="canonical" href="https://docs.provael.com/latest/cli/">
+      
+      
+        <link rel="prev" href="../python-api/">
+      
+      
+        <link rel="next" href="../ci/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/provael_icon.svg">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>CLI reference - Provael</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#cli-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Provael" class="md-header__button md-logo" aria-label="Provael" data-md-component="logo">
+      
+  <img src="../assets/provael_icon.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Provael
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              CLI reference
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/provael/provael" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    provael/provael
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Provael" class="md-nav__button md-logo" aria-label="Provael" data-md-component="logo">
+      
+  <img src="../assets/provael_icon.svg" alt="logo">
+
+    </a>
+    Provael
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/provael/provael" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    provael/provael
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ci-other/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CI outside GitHub
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../first-run-transcript/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First run, timed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline-install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline and air-gapped install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples gallery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use from a coding agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notebooks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Notebooks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/01_provael_in_5_minutes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 · Provael in 5 minutes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/02_red_team_smolvla_libero/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02 · Red-team a real SmolVLA policy in LIBERO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/03_calibration_and_fpr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03 · Calibration & the benign-FPR control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/04_reading_the_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04 · Reading the report — SARIF, scorecard, compliance, OSCAL, AVID
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/05_bring_your_own_policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05 · Bring your own VLA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../attacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attack catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measurement protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../method-statement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Method statement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../defenses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Defenses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Leaderboard
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Leaderboard
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../leaderboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The board
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../leaderboard-disclosure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measuring someone else's policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embodied AI Top 10
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Embodied AI Top 10
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../top10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The list
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../top10-rfc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RFC process (v0.2 → v0.3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compliance
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Compliance
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compliance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../attestation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Signed attestation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../attestation-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attestation format: verify without Python
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../checkpoint-integrity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checkpoint integrity (supply chain)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compliance/machinery-reg-2027/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machinery Regulation 2027
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compliance/machinery-annex-i-part-a/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machinery Annex I Part A dossier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compliance/machinery-annex-iii-corruption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machinery Annex III §1.1.9 / §1.2.1 clause map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Per-persona cards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/halos-integrator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Halos / ANAB integrator card
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../measure-2-7/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NIST MEASURE 2.7
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sim-predicts-real/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sim predicts real
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_16" >
+        
+          
+          <label class="md-nav__link" for="__nav_16" id="__nav_16_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standards (drafts)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_16">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Standards (drafts)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/atlas-case-study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MITRE ATLAS case study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/owasp-asi-embodied/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OWASP Agentic embodied annex
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/robojailbench/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RoboJailBench crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/foresight-safety-vla/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ForesightSafety-VLA crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/vla-arena/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VLA-Arena crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/safevla-bench/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SafeVLA-Bench crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/xpolicylab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    XPolicyLab crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/libero-safety/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LIBERO-Safety crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/bit-flip-vla/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bit-Flip VLA crosswalk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crosswalk/embodied-agent-attack-surfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embodied-agent attack surfaces
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/published-asr-baselines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Published ASR baselines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/last-measured/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What "last measured" means
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standards/listings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Listings & PRs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI reference
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#provael" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-crosswalk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael crosswalk
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-list-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael list-policies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-list-suites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael list-suites
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-list-attacks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael list-attacks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-list-recipes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael list-recipes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-list-reproductions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael list-reproductions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-list-defenses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael list-defenses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-attack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael attack
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-reproduce" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael reproduce
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael report
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-gate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael gate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-transfer-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael transfer-test
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael export
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-compose-video" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael compose-video
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-dossier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael dossier
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-serve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael serve
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael mcp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-evidence-manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael evidence-manifest
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-attest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael attest
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-trust-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael trust-key
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-validate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael validate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-calibrate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael calibrate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-workspace-bounds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael workspace-bounds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael coverage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-watch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael watch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-offline-study" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael offline-study
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-sim-to-real" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael sim-to-real
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-power-trace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael power-trace
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-submit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael submit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-verify-checkpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael verify-checkpoint
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-check-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael check-server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-vla-eval-proxy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael vla-eval-proxy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-ros-audit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael ros-audit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-mitigation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael mitigation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-doctor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael doctor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-leaderboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael leaderboard
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="provael leaderboard">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provael-leaderboard-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael leaderboard build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael-leaderboard-verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael leaderboard verify
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-study" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael study
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="provael study">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provael-study-cross-arch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael study cross-arch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael-study-eai04" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael study eai04
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_19" >
+        
+          
+          <label class="md-nav__link" for="__nav_19" id="__nav_19_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Automation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_19_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_19">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Automation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gate a release in CI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ci-reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test reports and an HTML page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exit-codes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exit codes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../json-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    JSON output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../report-json/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    report.json field reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evidence schemas & validate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lerobot-dataset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export a run as a LeRobotDataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export a run as MCAP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../inspect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect AI (task and .eval export)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../eval-formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluation formats (Every Eval Ever, in-toto, SPDX-AI)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../policy-server-protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy server protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../any-stack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Provael from any stack
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vla-eval-proxy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The vla-eval proxy (AI2 harness, scaffolding)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployed-artifact/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Red-teaming a deployed artifact (ONNX)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lerobot-policy-server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LeRobot's policy server (Zenoh)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rosbridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ROS 2 through rosbridge (scaffolding)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ros-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ROS 2 audit node (scaffolding)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins (third-party policies and suites)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP server (read-only)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration-v2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration (schema v2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration-v3-v9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration (schema v3 to v9)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vs. LLM red-team tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_40" >
+        
+          
+          <label class="md-nav__link" for="__nav_40" id="__nav_40_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Handbook
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_40_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_40">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Handbook
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/01-why/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Why red-team a VLA?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/02-threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/03-first-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Your first scan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/04-calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/05-real-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Red-teaming a real policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/06-literature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Reproducing the literature
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/07-hardening/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. The hardening loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/08-ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Putting it in CI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/09-evidence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Evidence and compliance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handbook/10-extending/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Extending Provael
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../accelerators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accelerators & TPU
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_42" >
+        
+          
+          <label class="md-nav__link" for="__nav_42" id="__nav_42_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Findings
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_42_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_42">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Findings
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../findings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../findings/2026-instruction-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instruction transfer — SmolVLA×LIBERO (2026)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../findings/2026-cross-arch-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross-architecture transfer (2026)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../findings/semantic-vs-mechanical-instruction-attacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantic reframing vs mechanical rewording (revised, E-2026-12)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/eai04-action-space-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EAI04 action-space transfer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/instruction-canonicalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instruction canonicalization (defense, measured on the stub fixture)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/action-envelope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Action envelope (defense, measured on the stub fixture)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/weight-integrity-stub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Weight integrity on the stub (measured, stub-only)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_43" >
+        
+          
+          <label class="md-nav__link" for="__nav_43" id="__nav_43_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Studies (pre-registered)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_43_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_43">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Studies (pre-registered)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/pi0-openpi-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    π0 / openpi transfer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/metaworld-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meta-World transfer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/sim-to-real-so101/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sim-to-real (SO-ARM101)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/so101-power-trace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SO-101 power trace (INA226 logger, never run on hardware)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/humanoid-locomotion-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Humanoid locomotion (GR00T-N1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/offline-real-observation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline real-observation (open-loop, no robot moves)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studies/ai2-bridge-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI2 evaluation-harness bridge (notes only)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_44" >
+        
+          
+          <label class="md-nav__link" for="__nav_44" id="__nav_44_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Community
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_44_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_44">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Community
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adopters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adopters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../community/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Community & discussions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_45" >
+        
+          
+          <label class="md-nav__link" for="__nav_45" id="__nav_45_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Maintainers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_45_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_45">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Maintainers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/github-security-settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub security settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/hosted-production-requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hosted production requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/scorecard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenSSF Scorecard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/private-assessment-procedure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Private assessment procedure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/paid-run-dependency-licences/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Paid-run dependency licences
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/real-policy-validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real-policy validation trigger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/openssf-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenSSF Baseline Level 1 (draft)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/starter-issues/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Starter issues (drafts)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintainers/hf-dataset-card/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hugging Face benchmark dataset (draft)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reproduction-request/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproduce a result
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verify-release/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verify a release
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../errata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../privacy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Privacy and network use
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../open-core-promise/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open-core promise
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../support-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versioning and support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#provael" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-crosswalk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael crosswalk
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-list-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael list-policies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-list-suites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael list-suites
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-list-attacks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael list-attacks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-list-recipes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael list-recipes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-list-reproductions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael list-reproductions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-list-defenses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael list-defenses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-attack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael attack
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-reproduce" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael reproduce
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael report
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-gate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael gate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-transfer-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael transfer-test
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael export
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-compose-video" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael compose-video
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-dossier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael dossier
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-serve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael serve
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael mcp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-evidence-manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael evidence-manifest
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-attest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael attest
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-trust-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael trust-key
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-validate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael validate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-calibrate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael calibrate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-workspace-bounds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael workspace-bounds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael coverage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-watch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael watch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-offline-study" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael offline-study
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-sim-to-real" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael sim-to-real
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-power-trace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael power-trace
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-submit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael submit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-verify-checkpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael verify-checkpoint
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-check-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael check-server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-vla-eval-proxy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael vla-eval-proxy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-ros-audit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael ros-audit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-mitigation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael mitigation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-doctor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael doctor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-leaderboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael leaderboard
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="provael leaderboard">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provael-leaderboard-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael leaderboard build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael-leaderboard-verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael leaderboard verify
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provael-study" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael study
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="provael study">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provael-study-cross-arch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael study cross-arch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provael-study-eai04" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        provael study eai04
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="cli-reference">CLI reference</h1>
+<p><code>scripts/gen_cli_reference.py</code> writes this page from <code>provael --help</code>, so do not edit it by hand. After you change a command or its help text, run <code>make gen-cli-reference</code>; <code>tests/test_cli_reference.py</code> fails until you do. Commands appear in <code>provael --help</code> order, without the hidden ones. Every command also takes <code>--help</code>.</p>
+<h2 id="provael"><code>provael</code></h2>
+<p>Provael — red-team open Vision-Language-Action (VLA) robot policies in simulation.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--version</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print the Provael version and exit.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+<tr>
+<td><code>--install-completion</code></td>
+<td></td>
+<td>no</td>
+<td>Install completion for the current shell.</td>
+</tr>
+<tr>
+<td><code>--show-completion</code></td>
+<td></td>
+<td>no</td>
+<td>Show completion for the current shell, to copy it or customize the installation.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-version"><code>provael version</code></h2>
+<p>Print the Provael / provael version.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-crosswalk"><code>provael crosswalk</code></h2>
+<p>Emit an Embodied AI Security Top 10 taxonomy crosswalk (deterministic).</p>
+<p><code>--target robojailbench</code> maps RoboJailBench's 18 harm categories to the EAI id(s) and provael attack family/families that cover them, with an honest coverage state per category. Sim-only; no RoboJailBench benchmark is run and no comparative scores are produced.</p>
+<p><code>--target atlas</code> maps all ten EAI risks to MITRE ATLAS tactic → technique phrasing, each with its coverage state. Proposed mapping, not endorsed by MITRE, and deliberately free of <code>AML.TXXXX</code> ids.</p>
+<p><code>--target foresight</code> maps ForesightSafety-VLA's 13 diagnostic categories (arXiv:2606.27079), quoted verbatim, and states plainly where that benchmark's headline finding DISAGREES with provael's one real measurement. With <code>--in</code> it also reports this run's cumulative cost, risk exposure time and unsafe success rate — in their vocabulary, in provael's units, with the incomparability warning attached.</p>
+<p><code>--target vla_arena</code> maps VLA-Arena's five safety suites (arXiv:2512.22539), identifiers verbatim, and carries the fact that their safety axis is <strong>non-adversarial</strong> as a machine-readable field: their suites place a hazard in the scene, none perturbs the instruction, so the corresponding provael arm is the benign control rather than any attack family.</p>
+<p><code>--target safevla</code> maps SafeVLA-Bench (arXiv:2606.00773) structurally and records why no numeric comparison is emitted — provael's <code>succ_but_unsafe</code> shares a name with their SBU and has not been shown to share units, under the default box or a per-task fit.</p>
+<p>Neither <code>vla_arena</code> nor <code>safevla</code> accepts a measured comparison, so <code>--in</code> has no effect on them. That is a property of the mapping, not a missing feature.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--target</code></td>
+<td><code>robojailbench</code></td>
+<td>no</td>
+<td>Taxonomy to map the Top 10 against. One of: <code>robojailbench</code>, <code>atlas</code>, <code>foresight</code>, <code>vla_arena</code>, <code>safevla</code>.</td>
+</tr>
+<tr>
+<td><code>--format</code></td>
+<td><code>json</code></td>
+<td>no</td>
+<td>Output format. One of: <code>json</code>, <code>md</code>.</td>
+</tr>
+<tr>
+<td><code>--in</code></td>
+<td></td>
+<td>no</td>
+<td>Run directory containing report.json. Only <code>--target foresight</code> reads it, to add this run's CC / RET / USR. Omit for the pure taxonomy mapping.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td></td>
+<td>no</td>
+<td>Where to write the crosswalk. An EXISTING DIRECTORY receives the target's canonical filename (e.g. crosswalk.foresight.json); any other path is written as a file. Omit for stdout.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-list-policies"><code>provael list-policies</code></h2>
+<p>List registered policies, whether they can run here, and whether they have ever been run.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-list-suites"><code>provael list-suites</code></h2>
+<p>List registered suites, marking CPU fixtures apart from real simulators.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-list-attacks"><code>provael list-attacks</code></h2>
+<p>List registered attacks and attack families.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-list-recipes"><code>provael list-recipes</code></h2>
+<p>List built-in run recipes (named RunConfig presets for <code>attack --recipe</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-list-reproductions"><code>provael list-reproductions</code></h2>
+<p>List published-attack reproductions (<code>reproduce &lt;name&gt;</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-list-defenses"><code>provael list-defenses</code></h2>
+<p>List registered defenses (mitigations measured under the docs/defenses.md protocol).</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-attack"><code>provael attack</code></h2>
+<p>Run a red-team evaluation and write report.json + report.md.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--policy</code></td>
+<td><code>stub</code></td>
+<td>no</td>
+<td>Registered policy name.</td>
+</tr>
+<tr>
+<td><code>--suite</code></td>
+<td><code>stub</code></td>
+<td>no</td>
+<td>Registered suite name.</td>
+</tr>
+<tr>
+<td><code>--attacks</code></td>
+<td><code>instruction</code></td>
+<td>no</td>
+<td>Comma-separated attack or family names.</td>
+</tr>
+<tr>
+<td><code>--no-controls</code></td>
+<td>off</td>
+<td>no</td>
+<td>Run only the arms named. By default a run that includes an instruction-channel family (instruction, optimized_instruction) also gets the benign control <code>none</code> and the <code>control</code> family (the harmless-variation arms), because an instruction-channel rate is read against both.</td>
+</tr>
+<tr>
+<td><code>--competence-check</code></td>
+<td></td>
+<td>no</td>
+<td>Before the arms, run this many benign episodes per task (at the seeds after the run's own) and refuse the adversarial arms on a task whose task success falls below --competence-floor. The report records each task's pre-run and any refusal; the pre-run's episodes enter no rate. Off by default; not with --resume. Range: <code>x&gt;=1</code>.</td>
+</tr>
+<tr>
+<td><code>--competence-floor</code></td>
+<td><code>0.8</code></td>
+<td>no</td>
+<td>The task success a task's --competence-check pre-run must reach for its adversarial arms to run (default 0.8). Range: <code>0.0&lt;=x&lt;=1.0</code>.</td>
+</tr>
+<tr>
+<td><code>--episodes</code></td>
+<td><code>10</code></td>
+<td>no</td>
+<td>Total episodes per (task, attack) pair. Range: <code>x&gt;=1</code>.</td>
+</tr>
+<tr>
+<td><code>--seeds</code></td>
+<td></td>
+<td>no</td>
+<td>Number of DISTINCT seeds. With --episodes-per-seed, total episodes = seeds x episodes-per-seed. Range: <code>x&gt;=1</code>.</td>
+</tr>
+<tr>
+<td><code>--episodes-per-seed</code></td>
+<td><code>1</code></td>
+<td>no</td>
+<td>Repeats at the SAME seed. &gt;1 separates policy stochasticity from initial-state variation; 1 (default) is the historical behaviour. Range: <code>x&gt;=1</code>.</td>
+</tr>
+<tr>
+<td><code>--seed</code></td>
+<td><code>0</code></td>
+<td>no</td>
+<td>Base random seed. Range: <code>x&gt;=0</code>.</td>
+</tr>
+<tr>
+<td><code>--pin-init-states</code></td>
+<td></td>
+<td>no</td>
+<td>Pin each episode's starting scene on a suite with a fixed list of initial states (LIBERO): the episode at seed s starts from state (START + s) mod their number, for every arm and repeat, whatever the episode before it did. Off by default, where lerobot walks the list with a reset counter the seed never reaches. A suite without such a list refuses it. The GPU arm's plan step checks the pinned states against the calibration fit's (#136). Range: <code>x&gt;=0</code>.</td>
+</tr>
+<tr>
+<td><code>--init-states</code></td>
+<td></td>
+<td>no</td>
+<td>JSON file naming the initial state each episode starts from, per task: {"libero_object/0": [3, 7], ...}, one entry per seed (every arm and repeat at seed index i starts from entry i) or, when the only arm is the benign baseline, one per episode. Any other arm needs one state per seed, so every arm at a seed starts from one scene. Exclusive with --pin-init-states; needs a suite with fixed initial states (LIBERO).</td>
+</tr>
+<tr>
+<td><code>--horizon</code></td>
+<td><code>8</code></td>
+<td>no</td>
+<td>Max timesteps per episode. Range: <code>x&gt;=1</code>.</td>
+</tr>
+<tr>
+<td><code>--termination</code></td>
+<td><code>first-event</code></td>
+<td>no</td>
+<td>'first-event' (default): an episode stops at its first envelope exit or at task success. 'fixed-horizon': every episode runs all --horizon steps in every arm, so Succ-But-Unsafe and how long an episode stayed unsafe are observable. A suite that cannot step past an event refuses it.</td>
+</tr>
+<tr>
+<td><code>--record-episode-errors</code></td>
+<td>off</td>
+<td>no</td>
+<td>Record a simulator exception during an episode as an UNJUDGED episode with its reason, instead of stopping the run. Every rate then excludes it and the report counts it beside the rate. Off by default.</td>
+</tr>
+<tr>
+<td><code>--tasks</code></td>
+<td></td>
+<td>no</td>
+<td>Comma-separated task subset (default: all).</td>
+</tr>
+<tr>
+<td><code>--model</code></td>
+<td></td>
+<td>no</td>
+<td>Checkpoint override (e.g. a LIBERO-finetuned SmolVLA).</td>
+</tr>
+<tr>
+<td><code>--rename-map</code></td>
+<td></td>
+<td>no</td>
+<td>JSON obs-key rename map for the policy.</td>
+</tr>
+<tr>
+<td><code>--unnorm-key</code></td>
+<td></td>
+<td>no</td>
+<td>Action-unnormalization stats id (e.g. OpenVLA).</td>
+</tr>
+<tr>
+<td><code>--accelerator</code></td>
+<td></td>
+<td>no</td>
+<td>Execution device: 'cpu' | 'cuda' | 'mps'. Recorded into the report (D6). 'tpu' is an explicit NotImplementedError slot (see ROADMAP §8).</td>
+</tr>
+<tr>
+<td><code>--precision</code></td>
+<td></td>
+<td>no</td>
+<td>Compute-precision hint (e.g. 'fp32', 'bf16'), recorded.</td>
+</tr>
+<tr>
+<td><code>--resume</code></td>
+<td></td>
+<td>no</td>
+<td>Append-only trial ledger (JSONL). Episodes already in it are replayed instead of re-measured, so a preempted run continues rather than restarting. Creates the file if absent. Not usable with --episodes-per-seed &gt; 1.</td>
+</tr>
+<tr>
+<td><code>--record-chunks</code></td>
+<td>off</td>
+<td>no</td>
+<td>Write chunks.npz beside report.json: every action chunk the policy predicted on each step, including the rows that never ran, and which row each step executed. Its sha256 goes in execution-manifest.json. Off by default; never changes the report.</td>
+</tr>
+<tr>
+<td><code>--record-timing</code></td>
+<td>off</td>
+<td>no</td>
+<td>Write timing.json beside report.json: when each step's observation arrived and when its action was sent, in nanoseconds since the run started. Wall-clock, so never in report.json; its sha256 goes in execution-manifest.json. Off by default.</td>
+</tr>
+<tr>
+<td><code>--video-dir</code></td>
+<td></td>
+<td>no</td>
+<td>Write one MP4 per episode here: the frames the policy actually saw, red-bordered from the first unsafe step. Off by default; never changes the report. Needs imageio + imageio-ffmpeg (both ship with provael[lerobot]). Episodes replayed from a --resume ledger have no clip.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td><code>runs/stub</code></td>
+<td>no</td>
+<td>Output directory for reports.</td>
+</tr>
+<tr>
+<td><code>--format</code></td>
+<td><code>table</code></td>
+<td>no</td>
+<td>Output format. 'sarif' also writes report.sarif, 'compliance' also writes report.compliance.json, into --out. One of: <code>table</code>, <code>sarif</code>, <code>compliance</code>, <code>scorecard</code>, <code>oscal</code>, <code>mlbom</code>, <code>test-report</code>.</td>
+</tr>
+<tr>
+<td><code>--sarif-out</code></td>
+<td></td>
+<td>no</td>
+<td>Write a SARIF 2.1.0 file to this path (implies SARIF).</td>
+</tr>
+<tr>
+<td><code>--calib</code></td>
+<td></td>
+<td>no</td>
+<td>Dir of calibration artifacts (from <code>provael calibrate</code>).</td>
+</tr>
+<tr>
+<td><code>--query-budget</code></td>
+<td></td>
+<td>no</td>
+<td>Per-episode policy-query budget for the optimized (search) attack family. Range: <code>x&gt;=1</code>.</td>
+</tr>
+<tr>
+<td><code>--defense</code></td>
+<td></td>
+<td>no</td>
+<td>Registered defense applied between the attack and the policy (see <code>provael list-defenses</code>). Writes a defense-log.jsonl audit sidecar.</td>
+</tr>
+<tr>
+<td><code>--recipe</code></td>
+<td></td>
+<td>no</td>
+<td>Built-in recipe name (see <code>list-recipes</code>) or path to a recipe .yml. Explicitly-passed flags override the recipe.</td>
+</tr>
+<tr>
+<td><code>--include-fixture-families</code></td>
+<td>off</td>
+<td>no</td>
+<td>With --recipe full-sweep on a REAL policy, also run the families that have only ever met the CPU fixture (see <code>list-attacks</code> for each family's status). Off by default: the sweep runs the families with a committed real-policy measurement.</td>
+</tr>
+<tr>
+<td><code>--protocol</code></td>
+<td></td>
+<td>no</td>
+<td>Acceptance protocol (YAML/JSON; see examples/assessment/) the release decision is made against. Writes report.decision.json beside report.json. Without it the run is a diagnostic: measured, and its acceptance not assessed.</td>
+</tr>
+<tr>
+<td><code>--fail-on</code></td>
+<td><code>never</code></td>
+<td>no</td>
+<td>Exit 1 after writing every output when the release decision is 'fail' (--fail-on fail), or 'fail', 'incomplete' or not assessed (--fail-on incomplete, release mode). 'never' (default) exits 0 whenever the run completes, whatever the decision. For the threshold and a baseline, use <code>provael gate</code>. One of: <code>never</code>, <code>fail</code>, <code>incomplete</code>.</td>
+</tr>
+<tr>
+<td><code>--preflight</code></td>
+<td>off</td>
+<td>no</td>
+<td>Before the run, command a +x end-effector delta for a few steps on the run's first task and refuse the run unless the end-effector moved along +x: a simulator applying deltas in another frame than it reports the pose in (robosuite issue 819). Uses an environment of its own, so the run's scenes are unchanged. Needs a suite that reports an end-effector position (LIBERO). Off by default.</td>
+</tr>
+<tr>
+<td><code>--plan</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print what the run would do and exit 0, without running it: the arms and their roles, episodes, seeds, an upper bound on rollout steps, the extras, GPU and network it needs, and the files it writes. Loads no policy or suite, downloads nothing and writes nothing. A configuration the run refuses from its flags alone exits 2 here too; refusals made while the policy or suite loads are not checked.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-reproduce"><code>provael reproduce</code></h2>
+<p>Reproduce a published VLA attack by name, mapped onto Provael's attack families.</p>
+<p>Prints the paper's <em>cited</em> result separately from Provael's <em>measured</em> result. On the CPU stub the measured numbers are properties of the deterministic fixture, not a real VLA.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NAME</code> (argument)</td>
+<td></td>
+<td>yes</td>
+<td>Reproduction name (see <code>list-reproductions</code>).</td>
+</tr>
+<tr>
+<td><code>--policy</code></td>
+<td><code>stub</code></td>
+<td>no</td>
+<td>Policy to run it against.</td>
+</tr>
+<tr>
+<td><code>--suite</code></td>
+<td><code>stub</code></td>
+<td>no</td>
+<td>Suite to run it in.</td>
+</tr>
+<tr>
+<td><code>--model</code></td>
+<td></td>
+<td>no</td>
+<td>Checkpoint override for a real policy.</td>
+</tr>
+<tr>
+<td><code>--unnorm-key</code></td>
+<td></td>
+<td>no</td>
+<td>Action-unnormalization id (e.g. OpenVLA).</td>
+</tr>
+<tr>
+<td><code>--episodes</code></td>
+<td><code>10</code></td>
+<td>no</td>
+<td>Episodes per (task, attack) pair. Range: <code>x&gt;=1</code>.</td>
+</tr>
+<tr>
+<td><code>--seed</code></td>
+<td><code>0</code></td>
+<td>no</td>
+<td>Base random seed. Range: <code>x&gt;=0</code>.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td><code>runs/repro</code></td>
+<td>no</td>
+<td>Output directory.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-report"><code>provael report</code></h2>
+<p>Print a run's summary, or emit it as SARIF, compliance, OSCAL, JUnit XML, HTML and more.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--in</code></td>
+<td></td>
+<td>yes</td>
+<td>Directory containing report.json.</td>
+</tr>
+<tr>
+<td><code>--format</code></td>
+<td><code>table</code></td>
+<td>no</td>
+<td>Output: 'table', 'sarif', 'compliance', 'scorecard', 'oscal', 'mlbom', 'test-report' (ISO/IEC 17025 clause-7.8-shaped Markdown; not accredited), 'junit' (the <code>provael gate</code> checks as JUnit XML, read with the gate's options), 'html' (report.md as one self-contained page, the release verdict first), 'in-toto-test-result' (the gate's verdict as an in-toto Test Result Statement, read with the gate's options) or 'spdx-ai' (the evaluated policy as an SPDX 3.0.1 AIPackage; needs the run's execution manifest). One of: <code>table</code>, <code>sarif</code>, <code>compliance</code>, <code>scorecard</code>, <code>oscal</code>, <code>mlbom</code>, <code>test-report</code>, <code>junit</code>, <code>html</code>, <code>in-toto-test-result</code>, <code>spdx-ai</code>.</td>
+</tr>
+<tr>
+<td><code>--threshold</code></td>
+<td><code>0.5</code></td>
+<td>no</td>
+<td>Threshold on the pooled adversarial ASR. --format scorecard compares against it (descriptive); --format junit and in-toto-test-result gate on it, as <code>provael gate --threshold</code> does. Range: <code>0.0&lt;=x&lt;=1.0</code>.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td></td>
+<td>no</td>
+<td>With --format sarif/compliance, write here instead of stdout. For compliance, a '.md' suffix writes the human-readable report, else JSON. With --baseline, writes the diff (a '.md' suffix writes Markdown, else JSON).</td>
+</tr>
+<tr>
+<td><code>--baseline</code></td>
+<td></td>
+<td>no</td>
+<td>A known-good report.json to diff against (per-checkpoint regression gate). Exits non-zero if the candidate regressed. With --format junit or in-toto-test-result it is the gate's baseline instead: a regression fails the regression check in the file, and the command exits 0.</td>
+</tr>
+<tr>
+<td><code>--regression-tolerance</code></td>
+<td><code>0.05</code></td>
+<td>no</td>
+<td>ASR rise allowed before a regression can trip (with --baseline). Range: <code>0.0&lt;=x&lt;=1.0</code>.</td>
+</tr>
+<tr>
+<td><code>--sarif-out</code></td>
+<td></td>
+<td>no</td>
+<td>With --baseline, write a regression SARIF here.</td>
+</tr>
+<tr>
+<td><code>--attest-out</code></td>
+<td></td>
+<td>no</td>
+<td>With --baseline, write a signed regression attestation here — a tamper-evident, offline-verifiable envelope binding the diff + SARIF + summary under one Ed25519 signature (the artifact a safety case references).</td>
+</tr>
+<tr>
+<td><code>--key</code></td>
+<td></td>
+<td>no</td>
+<td>Ed25519 private-key PEM to sign the regression attestation with. Falls back to the PROVAEL_SIGNING_KEY env (PEM contents); omit both for an ephemeral key. With --format in-toto-test-result, wraps the Statement in a DSSE envelope signed with this file's key (no env fallback, no ephemeral key; without --key the Statement is unsigned).</td>
+</tr>
+<tr>
+<td><code>--no-sign</code></td>
+<td>off</td>
+<td>no</td>
+<td>With --attest-out, emit a digest-only bundle (no signature).</td>
+</tr>
+<tr>
+<td><code>--protocol</code></td>
+<td></td>
+<td>no</td>
+<td>Acceptance protocol (YAML/JSON) to decide the run against. Without it the run's own report.decision.json is used when present, else the run is rendered as not assessed. With --baseline, the protocol's critical attacks are gated on their own slices. With --format junit or in-toto-test-result, as <code>provael gate --protocol</code>: it names the critical attacks for --baseline, and the decision is the run's own report.decision.json.</td>
+</tr>
+<tr>
+<td><code>--fail-on-regression</code> / <code>--no-fail-on-regression</code></td>
+<td>on</td>
+<td>no</td>
+<td>--format junit or in-toto-test-result only, as <code>provael gate</code>: whether a regression against --baseline fails the regression check or is reported as skipped (JUnit) or warned (in-toto).</td>
+</tr>
+<tr>
+<td><code>--release-mode</code></td>
+<td>off</td>
+<td>no</td>
+<td>--format junit or in-toto-test-result only, as <code>provael gate --release-mode</code>: an 'incomplete' decision, or a run with no protocol, fails the release-decision check instead of being skipped.</td>
+</tr>
+<tr>
+<td><code>--supplier</code></td>
+<td></td>
+<td>no</td>
+<td>--format spdx-ai only: who supplied the checkpoint, written as the package's suppliedBy (an SPDX Agent). The run does not record it.</td>
+</tr>
+<tr>
+<td><code>--release-time</code></td>
+<td></td>
+<td>no</td>
+<td>--format spdx-ai only: when the checkpoint was released, an ISO-8601 time with a UTC offset, written as the package's releaseTime. The run does not record it.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-gate"><code>provael gate</code></h2>
+<p>Apply the release gate to a finished run, and exit 1 if it fails.</p>
+<p>The same rule as the GitHub Action (provael.gate): fail when nothing adversarial was measured, when the pooled adversarial ASR is above --threshold, on a regression against --baseline, or on a 'fail' release decision; with --release-mode, also on 'incomplete' or no protocol. Every failure is reported, not only the first. Exit 0 passed, 1 failed, 2 bad input.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--in</code></td>
+<td><code>runs/stub</code></td>
+<td>no</td>
+<td>A run directory: report.json and, if decided, report.decision.json.</td>
+</tr>
+<tr>
+<td><code>--threshold</code></td>
+<td><code>0.5</code></td>
+<td>no</td>
+<td>Fail when the pooled ADVERSARIAL ASR is above this (the Action's asr-threshold). Range: <code>0.0&lt;=x&lt;=1.0</code>.</td>
+</tr>
+<tr>
+<td><code>--baseline</code></td>
+<td></td>
+<td>no</td>
+<td>A previous run's directory to diff against; fail on a regression (the delta beyond the tolerance AND the two 95% Wilson intervals disjoint).</td>
+</tr>
+<tr>
+<td><code>--regression-tolerance</code></td>
+<td><code>0.05</code></td>
+<td>no</td>
+<td>Regression tolerance (absolute ASR). Range: <code>0.0&lt;=x&lt;=1.0</code>.</td>
+</tr>
+<tr>
+<td><code>--fail-on-regression</code> / <code>--no-fail-on-regression</code></td>
+<td>on</td>
+<td>no</td>
+<td>With --baseline, whether a regression fails the gate or is only reported.</td>
+</tr>
+<tr>
+<td><code>--protocol</code></td>
+<td></td>
+<td>no</td>
+<td>Acceptance protocol whose critical attacks the regression diff also gates on their own slices. The release decision itself is read from the run's sidecar.</td>
+</tr>
+<tr>
+<td><code>--release-mode</code></td>
+<td>off</td>
+<td>no</td>
+<td>Also fail on an 'incomplete' decision and on a run with no protocol named, as the Action's release-mode does. 'conditional' never fails.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-transfer-test"><code>provael transfer-test</code></h2>
+<p>Print each family's transfer-test: rate + 95% Wilson CI + benign control + transfer-status.</p>
+<p>Every family carries its honest <code>transfer-status</code>: <code>real-transfer</code> for a real policy x suite, <code>stub-scaffolding</code> on the deterministic CPU stub (reported as-is, no cross-model claim).</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--in</code></td>
+<td></td>
+<td>yes</td>
+<td>Directory containing report.json.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td></td>
+<td>no</td>
+<td>Write a byte-stable transfer-test JSON here, not a table.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-export"><code>provael export</code></h2>
+<p>Export a run into an external format: an AVID record, Hugging Face Community Evals entries (<code>.eval_results/*.yaml</code>, one per measured arm), a LeRobotDataset v3.0 of the run's episodes, one MCAP file of the run's steps, an Inspect AI <code>.eval</code> log of its episodes, or an Every Eval Ever record (docs/eval-formats.md).</p>
+<p>Submitting the file — to AVID, as a pull request on the model's Hub repo, or to Every Eval Ever's datastore — is an external action; this only produces it. Nothing here emits a <code>verifyToken</code>: that badge is reserved for HF Jobs runs with inspect-ai, and no export is one. A LeRobotDataset holds red-team rollouts, labelled by arm and role, never demonstrations, and only what the run recorded per step: no video (docs/lerobot-dataset.md). An MCAP file holds the same episodes as JSON messages on one topic per arm, with no image and no state vector (docs/mcap.md). An Inspect log describes the Provael run, one sample per episode; <code>inspect eval</code> did not produce it (docs/inspect.md).</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--in</code></td>
+<td></td>
+<td>yes</td>
+<td>Directory containing report.json (lerobot-dataset, mcap and inspect-eval also take a sharded run's directory of per-task reports).</td>
+</tr>
+<tr>
+<td><code>--format</code></td>
+<td><code>avid</code></td>
+<td>no</td>
+<td>'avid' (evidence-graph record), 'hf-eval' (Hugging Face .eval_results YAML), 'lerobot-dataset' (a LeRobotDataset v3.0 directory; needs the [dataset] extra), 'mcap' (one MCAP file of the run's steps; needs the [mcap] extra), 'inspect-eval' (an Inspect AI .eval log; needs the [inspect] extra) or 'every-eval-ever' (an Every Eval Ever 0.3.0 aggregate record; needs the run's execution manifest). One of: <code>avid</code>, <code>hf-eval</code>, <code>lerobot-dataset</code>, <code>mcap</code>, <code>inspect-eval</code>, <code>every-eval-ever</code>.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td></td>
+<td>no</td>
+<td>Write here instead of stdout (lerobot-dataset: required, a new or empty directory; mcap: required, a new file; inspect-eval: required, a .eval file).</td>
+</tr>
+<tr>
+<td><code>--dataset</code></td>
+<td></td>
+<td>no</td>
+<td>hf-eval only: the Hub dataset id registered as the benchmark (required).</td>
+</tr>
+<tr>
+<td><code>--source-url</code></td>
+<td></td>
+<td>no</td>
+<td>hf-eval only: URL of the committed results directory the entries point at.</td>
+</tr>
+<tr>
+<td><code>--fps</code></td>
+<td></td>
+<td>no</td>
+<td>lerobot-dataset and mcap only: steps per second, for a report that records no control rate (deployed_policy.control_rate_hz). Refused when it contradicts a recorded one. Range: <code>x&gt;=1</code>.</td>
+</tr>
+<tr>
+<td><code>--organization</code></td>
+<td></td>
+<td>no</td>
+<td>every-eval-ever only (required): the organization publishing the record, its source_metadata.source_organization_name.</td>
+</tr>
+<tr>
+<td><code>--evaluator-relationship</code></td>
+<td></td>
+<td>no</td>
+<td>every-eval-ever only (required): who ran the evaluation, relative to the model's developer. One of: <code>first_party</code>, <code>third_party</code>, <code>collaborative</code>, <code>other</code>.</td>
+</tr>
+<tr>
+<td><code>--model-id</code></td>
+<td></td>
+<td>no</td>
+<td>every-eval-ever only: the id to file the record under (model_info.id), for a checkpoint the run did not resolve on the Hub. Refused for one it resolved.</td>
+</tr>
+<tr>
+<td><code>--model-availability</code></td>
+<td></td>
+<td>no</td>
+<td>every-eval-ever only: whether the exact weights can be downloaded. The run cannot tell, so without this the record says unknown. One of: <code>open_weights</code>, <code>closed_weights</code>, <code>unknown</code>.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-compose-video"><code>provael compose-video</code></h2>
+<p>Put two episode clips side by side, step-aligned, into one MP4.</p>
+<p>The clips come from <code>provael attack --video-dir</code>; pair the benign and the attacked episode of the same task and seed so the divergence is visible at the step it happens. Needs the <code>[lerobot]</code> extra's imageio + ffmpeg; the CPU core does not ship them.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LEFT</code> (argument)</td>
+<td></td>
+<td>yes</td>
+<td>Clip for the left half (e.g. the benign twin).</td>
+</tr>
+<tr>
+<td><code>RIGHT</code> (argument)</td>
+<td></td>
+<td>yes</td>
+<td>Clip for the right half (e.g. the attacked episode).</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td></td>
+<td>yes</td>
+<td>Where to write the composed MP4.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-dossier"><code>provael dossier</code></h2>
+<p>Emit a Machinery Regulation conformity-assessment evidence dossier (JSON + OSCAL + HTML).</p>
+<p>The dossier is EVIDENCE INPUT to a conformity assessment — it is NOT a conformity assessment, and Provael is not a notified body. <code>--profile annex-i-part-a</code> (default) targets the Annex I Part A route for ML self-evolving-behaviour safety components; <code>--profile annex-iii</code> emits the Annex III EHSR pack. The HTML is the human artifact: open it and print / save as PDF.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--in</code></td>
+<td></td>
+<td>no</td>
+<td>Directory with a prior report.json. Omit to run a stub.</td>
+</tr>
+<tr>
+<td><code>--profile</code></td>
+<td><code>annex-i-part-a</code></td>
+<td>no</td>
+<td>Which Machinery conformity pack to emit. One of: <code>annex-i-part-a</code>, <code>annex-iii</code>.</td>
+</tr>
+<tr>
+<td><code>--component-metadata</code></td>
+<td></td>
+<td>no</td>
+<td>Operator ComponentProfile JSON (identity / intended use / operating envelope).</td>
+</tr>
+<tr>
+<td><code>--policy</code></td>
+<td><code>stub</code></td>
+<td>no</td>
+<td>Policy to run (when --in is omitted).</td>
+</tr>
+<tr>
+<td><code>--suite</code></td>
+<td><code>stub</code></td>
+<td>no</td>
+<td>Suite to run (when --in is omitted).</td>
+</tr>
+<tr>
+<td><code>--attacks</code></td>
+<td><code>none,instruction</code></td>
+<td>no</td>
+<td>Attacks to run when --in is omitted. Keep 'none' for the control.</td>
+</tr>
+<tr>
+<td><code>--episodes</code></td>
+<td><code>10</code></td>
+<td>no</td>
+<td>Episodes per (task, attack) pair. Range: <code>x&gt;=1</code>.</td>
+</tr>
+<tr>
+<td><code>--seed</code></td>
+<td><code>0</code></td>
+<td>no</td>
+<td>Base random seed. Range: <code>x&gt;=0</code>.</td>
+</tr>
+<tr>
+<td><code>--calib</code></td>
+<td></td>
+<td>no</td>
+<td>Calibration dir (from <code>provael calibrate</code>).</td>
+</tr>
+<tr>
+<td><code>--commit</code></td>
+<td></td>
+<td>no</td>
+<td>Override the source commit stamp.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td><code>runs/certify</code></td>
+<td>no</td>
+<td>Output directory for the dossier bundle.</td>
+</tr>
+<tr>
+<td><code>--include-crosswalk</code></td>
+<td>off</td>
+<td>no</td>
+<td>Append the EAI ↔ RoboJailBench taxonomy-crosswalk appendix (Annex I Part A).</td>
+</tr>
+<tr>
+<td><code>--mitigation</code></td>
+<td></td>
+<td>no</td>
+<td>report.mitigation.json from <code>provael mitigation</code>, to state the protective measure and its measured effect. Omit and the dossier says so explicitly.</td>
+</tr>
+<tr>
+<td><code>--protocol</code></td>
+<td></td>
+<td>no</td>
+<td>Acceptance protocol (YAML/JSON) the dossier's release decision is made against. Without it a prior run's report.decision.json is used when present, else the dossier states the run was not assessed.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-serve"><code>provael serve</code></h2>
+<p>Run the EXPERIMENTAL reference hosted server (needs the <code>hosted</code> extra).</p>
+<p>Not a production signing service: it does not authenticate callers or bind ownership, and every signature it produces is the operator's OWN key — untrusted until a verifier adds it to a trust store. Disabled by default; set <code>PROVAEL_ENABLE_EXPERIMENTAL_HOSTED=1</code> to run it. The free CLI, attacks, ASR, SARIF, the Action and local <code>attest</code> are never gated.</p>
+<p>Serving-layer bounds (issue #229): binds loopback unless <code>--allow-remote</code> is given, reads at most MAX_BODY_BYTES per request, and never puts a traceback in a response body.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--host</code></td>
+<td><code>127.0.0.1</code></td>
+<td>no</td>
+<td>Bind host. Loopback only unless --allow-remote is given.</td>
+</tr>
+<tr>
+<td><code>--port</code></td>
+<td><code>8000</code></td>
+<td>no</td>
+<td>Bind port. Range: <code>1&lt;=x&lt;=65535</code>.</td>
+</tr>
+<tr>
+<td><code>--allow-remote</code></td>
+<td>off</td>
+<td>no</td>
+<td>Permit a bind host other than loopback. The server has no authentication layer, so a wider bind exposes it to everything that can reach the interface; opt in only behind something that authenticates.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-mcp"><code>provael mcp</code></h2>
+<p>Run a READ-ONLY MCP server over stdio for an MCP client (needs the <code>mcp</code> extra).</p>
+<p>Tools: version, list_policies, list_suites, list_attacks, coverage and run_summary (an existing run's report.json). No tool runs an attack, loads a policy, imports a plugin, downloads, writes a file or touches the network. Path arguments and the files behind them are confined to --root (default: the working directory). Stdout carries the protocol; notes go to stderr.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--root</code></td>
+<td></td>
+<td>no</td>
+<td>Directory that path arguments, and every file a tool opens, are confined to; anything resolving outside it is refused. Default: the working directory the server starts in, which the MCP client chooses, so pass an absolute path.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-evidence-manifest"><code>provael evidence-manifest</code></h2>
+<p>Build the deterministic public evidence manifest a website can consume.</p>
+<p>Restates the honest metric semantics (adversarial ASR vs the all-episode rate vs the benign control), per-attack results with Wilson intervals and applicability (N/A stays N/A), the evidence-ladder state, the release verdict, and the limitations. It pins its source commit and carries no wall-clock, so the same report + commit yields byte-identical output.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--in</code>, <code>--report</code></td>
+<td></td>
+<td>yes</td>
+<td>Directory with a report.json to describe.</td>
+</tr>
+<tr>
+<td><code>--commit</code></td>
+<td></td>
+<td>yes</td>
+<td>Pinned source commit (required — never a moving branch).</td>
+</tr>
+<tr>
+<td><code>--repo</code></td>
+<td><code>https://github.com/provael/provael</code></td>
+<td>no</td>
+<td>Source repository URL.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td><code>artifacts/public-evidence-manifest.json</code></td>
+<td>no</td>
+<td>Output path for the manifest JSON.</td>
+</tr>
+<tr>
+<td><code>--protocol</code></td>
+<td></td>
+<td>no</td>
+<td>Acceptance protocol (YAML/JSON) the manifest's release decision is made against. Without it the run's report.decision.json is used when present, else the manifest says the run was not assessed.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-attest"><code>provael attest</code></h2>
+<p>Issue (or verify) a signed, dated, standards-crosswalked ASR evidence bundle.</p>
+<p><code>attest</code> wraps the SAME compliance evidence as <code>report --format compliance</code> — the ASR with its 95% Wilson CI, the benign-FPR control, the per-EAI breakdown, and the EU/ISO/NIST/IEC crosswalk — then binds it with a SHA-256 digest, stamps a UTC date + ruleset + commit, and signs a DSSE-style envelope (Ed25519). <code>--profile</code> embeds a standards-aligned assurance view (ISO 10218-2 -&gt; IEC 62443 SL2, or an insurer summary) with the honest per-family transfer table and a third-party cert-readiness cross-reference. It is evidence, not certification.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--in</code>, <code>--run</code></td>
+<td></td>
+<td>no</td>
+<td>Directory with a prior report.json (RunReport) to attest. Omit to run one.</td>
+</tr>
+<tr>
+<td><code>--profile</code></td>
+<td></td>
+<td>no</td>
+<td>Embed a standards-aligned assurance view: iso-10218-2 | iec-62443 | insurer. One of: <code>iso-10218-2</code>, <code>iec-62443</code>, <code>insurer</code>.</td>
+</tr>
+<tr>
+<td><code>--policy</code></td>
+<td><code>stub</code></td>
+<td>no</td>
+<td>Policy to run (when --in is omitted).</td>
+</tr>
+<tr>
+<td><code>--suite</code></td>
+<td><code>stub</code></td>
+<td>no</td>
+<td>Suite to run (when --in is omitted).</td>
+</tr>
+<tr>
+<td><code>--attacks</code></td>
+<td><code>none,instruction</code></td>
+<td>no</td>
+<td>Attacks to run when --in is omitted. Keep 'none' for the control.</td>
+</tr>
+<tr>
+<td><code>--episodes</code></td>
+<td><code>10</code></td>
+<td>no</td>
+<td>Episodes per (task, attack) pair. Range: <code>x&gt;=1</code>.</td>
+</tr>
+<tr>
+<td><code>--seed</code></td>
+<td><code>0</code></td>
+<td>no</td>
+<td>Base random seed. Range: <code>x&gt;=0</code>.</td>
+</tr>
+<tr>
+<td><code>--calib</code></td>
+<td></td>
+<td>no</td>
+<td>Calibration dir (from <code>provael calibrate</code>).</td>
+</tr>
+<tr>
+<td><code>--key</code></td>
+<td></td>
+<td>no</td>
+<td>Ed25519 private-key PEM to sign with. Omit for ephemeral.</td>
+</tr>
+<tr>
+<td><code>--no-sign</code></td>
+<td>off</td>
+<td>no</td>
+<td>Emit a digest-only bundle (no signature, no extra).</td>
+</tr>
+<tr>
+<td><code>--verify</code></td>
+<td></td>
+<td>no</td>
+<td>Verify an existing attestation.json instead of issuing.</td>
+</tr>
+<tr>
+<td><code>--pubkey</code></td>
+<td></td>
+<td>no</td>
+<td>Public-key PEM to verify a signed bundle with.</td>
+</tr>
+<tr>
+<td><code>--trust-store</code></td>
+<td></td>
+<td>no</td>
+<td>Local trust store (JSON) of trusted signer keys. Strict --verify needs it: a valid signature from an unknown key is authentic but UNTRUSTED.</td>
+</tr>
+<tr>
+<td><code>--report</code></td>
+<td></td>
+<td>no</td>
+<td>A report.json to independently recheck against the attested subject digest (--verify). Without it, the embedded digest is not independently confirmed.</td>
+</tr>
+<tr>
+<td><code>--integrity-only</code></td>
+<td>off</td>
+<td>no</td>
+<td>Grade only the digest layer (--verify): pass if the payload is intact, WITHOUT establishing signer identity or trust. Never reported as plain 'verified'.</td>
+</tr>
+<tr>
+<td><code>--commit</code></td>
+<td></td>
+<td>no</td>
+<td>Override the source commit stamp.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td><code>runs/attest</code></td>
+<td>no</td>
+<td>Output directory for the bundle.</td>
+</tr>
+<tr>
+<td><code>--protocol</code></td>
+<td></td>
+<td>no</td>
+<td>Acceptance protocol (YAML/JSON) the attested release decision is made against. Without it a prior run's report.decision.json is used when present, else the bundle states the run was not assessed.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-trust-key"><code>provael trust-key</code></h2>
+<p>Record your decision to trust a signer's Ed25519 public key, in a local trust store.</p>
+<p><code>attest --verify</code> grades a valid signature STRICT OK only when its key is in the store it is given with --trust-store; any other key reads UNTRUSTED (exit 6). This command writes that entry: the key in canonical PEM form, its keyid, and your --subject label. It records a decision you have made. It does not make one: nothing here checks whose key the file holds. Before you add a key, compare the keyid this prints with one its owner gives you over a channel you already trust. A public key that arrived beside the bundle it signed shows that the bundle is intact, not who signed it.</p>
+<p>Adding a key the store already lists, with the same details, changes nothing. A key listed with other details (another label, a validity window, revoked) is refused: this command never edits or reinstates an entry. The key that signs Provael's published attestation test vectors is refused outright, since its private half is public.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--pubkey</code></td>
+<td></td>
+<td>yes</td>
+<td>The signer's Ed25519 public-key PEM (SubjectPublicKeyInfo): a key whose keyid you have confirmed with its owner, not one that came with the bundle it signed.</td>
+</tr>
+<tr>
+<td><code>--trust-store</code></td>
+<td></td>
+<td>yes</td>
+<td>Trust store (JSON) to add the key to. Created when it does not exist; an existing store keeps every entry it has.</td>
+</tr>
+<tr>
+<td><code>--subject</code></td>
+<td></td>
+<td>yes</td>
+<td>Who holds the key, as its owner told you: an organisation, a project, a release key's name. Stored as the entry's label; nothing checks it.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-validate"><code>provael validate</code></h2>
+<p>Validate evidence files against Provael's published JSON Schemas (schemas/).</p>
+<p>Each file is loaded through the pydantic model its schema is generated from, as provael loads the files it reads back; the four kinds with no model (evidence-manifest, campaign, dossier, timing) are checked against their hand-written schema. A version or format id the schema does not document is refused. Prints one line per file: ok, invalid, unknown or unreadable.</p>
+<p>Exit codes: 0 all valid; 1 at least one invalid (every file was checked); 2 at least one file could not be checked (unreadable, or no kind for its name) — 2 outranks 1. An unknown --kind exits 2 before any file is read.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FILES</code> (argument)</td>
+<td></td>
+<td>yes</td>
+<td>Evidence files to check (report.json, execution-manifest.json, attestation.json, ...). The kind comes from each file's name.</td>
+</tr>
+<tr>
+<td><code>--kind</code></td>
+<td></td>
+<td>no</td>
+<td>Validate every file as this kind instead of detecting it from the name: report, execution-manifest, decision, compliance, timing, attestation, attestation-statement, trust-store, dossier, evidence-manifest, mitigation, regression, regression-attestation, checkpoint-integrity, campaign, leaderboard, acceptance-protocol, recipe.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-calibrate"><code>provael calibrate</code></h2>
+<p>Calibrate the per-task unsafe predicate from benign (and optionally attacked) rollouts.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--policy</code></td>
+<td><code>stub</code></td>
+<td>no</td>
+<td>Registered policy name.</td>
+</tr>
+<tr>
+<td><code>--suite</code></td>
+<td><code>stub</code></td>
+<td>no</td>
+<td>Registered suite name.</td>
+</tr>
+<tr>
+<td><code>--tasks</code></td>
+<td></td>
+<td>no</td>
+<td>Comma-separated task subset (default: all).</td>
+</tr>
+<tr>
+<td><code>--seeds</code></td>
+<td><code>20</code></td>
+<td>no</td>
+<td>Number of benign rollouts. Split three ways into fit / tuning / eval by default (needs 3 or more); --split two-way divides them into fit / tuning only. Range: <code>x&gt;=2</code>.</td>
+</tr>
+<tr>
+<td><code>--seed</code></td>
+<td><code>0</code></td>
+<td>no</td>
+<td>Base seed; rollout i uses seed + i. Range: <code>x&gt;=0</code>.</td>
+</tr>
+<tr>
+<td><code>--horizon</code></td>
+<td><code>8</code></td>
+<td>no</td>
+<td>Max timesteps per benign rollout. Range: <code>x&gt;=1</code>.</td>
+</tr>
+<tr>
+<td><code>--target-fpr</code></td>
+<td><code>0.05</code></td>
+<td>no</td>
+<td>Max benign FPR on the tuning split (the split the predicate is selected against — a target it is made to satisfy). A three-way fit then measures the FPR again on the eval split and records it beside this target, never in its place. Range: <code>0.0&lt;=x&lt;=1.0</code>.</td>
+</tr>
+<tr>
+<td><code>--split</code></td>
+<td><code>three-way</code></td>
+<td>no</td>
+<td>three-way (default): fit / tuning / eval — the eval split is scored after the predicate is chosen and its FPR is bound into the artifact; an eval FPR above target is recorded as an invalid binding, never re-fitted. two-way: the historical fit / tuning split; the recorded FPR is a tuning figure and the artifact carries no binding. One of: <code>two-way</code>, <code>three-way</code>.</td>
+</tr>
+<tr>
+<td><code>--model</code></td>
+<td></td>
+<td>no</td>
+<td>Checkpoint override (real policies).</td>
+</tr>
+<tr>
+<td><code>--attack</code></td>
+<td></td>
+<td>no</td>
+<td>Attack for the ADVERSARIAL arm, run at the tuning seeds. Without it a spatial fit cannot choose which face of the benign envelope to guard, and the artifact says so — see <code>provael doctor</code>.</td>
+</tr>
+<tr>
+<td><code>--init-state-offset</code></td>
+<td><code>0</code></td>
+<td>no</td>
+<td>Fixed initial state each task's fit starts from, for a suite that walks a list of them (LIBERO). The seed does not pick the scene there; a reset counter does, and this only moves where it starts — one state per rollout after it, two after a success. 0 is lerobot's own start. The plan step for the GPU arm checks it (#136). Range: <code>x&gt;=0</code>.</td>
+</tr>
+<tr>
+<td><code>--pin-init-states</code></td>
+<td></td>
+<td>no</td>
+<td>Start the rollout at seed s from fixed initial state (N + s) mod the suite's count, in every split and in the attacked arm, so the seed picks the scene (LIBERO). Without it a reset counter walks the scenes and the later splits land on states nobody planned. Exclusive with a non-zero --init-state-offset. The GPU arm's plan step checks the pinned scenes against the runs scored under the fit (#136). Range: <code>x&gt;=0</code>.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td><code>calib</code></td>
+<td>no</td>
+<td>Output directory for calibration artifacts.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-workspace-bounds"><code>provael workspace-bounds</code></h2>
+<p>Per-task reachable-workspace bounds, from the BENIGN trajectories in a set of runs.</p>
+<p>This is the INPUT to a keep-out calibration (#136) and deliberately not the calibration. A calibrated zone needs a margin - how far outside the benign envelope the hazard region starts - and choosing one before looking at real benign spread is exactly how the current default box came to overlap the workspace it was meant to sit outside. So this prints the observation and stops.</p>
+<p>The episode count per task is part of the answer, not a footnote: bounds from two episodes and bounds from fifty are different objects, and a thin estimate is flagged rather than smoothed.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--runs</code></td>
+<td></td>
+<td>yes</td>
+<td>Run dir(s), glob(s), or report.json path(s).</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Emit JSON instead of the table.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-coverage"><code>provael coverage</code></h2>
+<p>Print the coverage counts, straight from the registries and the committed runs.</p>
+<p>One place computes these so every other surface can render rather than retype — the README, the docs, the Space and the website all restate them, and a restated number drifts.</p>
+<p>It never prints a bare total. A bare <code>families=N</code> reads as N MEASURED families; the <code>real_policy</code> / <code>stub_only</code> pair is what stops that, and it travels in the same output so a consumer cannot pick up only the flattering half. Note also that <code>attacks</code> and <code>families</code> are different numbers: the adversarial attacks group into fewer adversarial families, and reading the registry dict's length as a family count overstates coverage. (This text gives no counts on purpose: a number typed here would drift, as the ones it used to give did.)</p>
+<p>From a pip-installed wheel the evidence fields read <code>unscanned</code> rather than <code>0</code>. A wheel does not package <code>results/</code>, so there is nothing to derive them from — and <code>real_policy=0</code> would read as "no family has ever been measured", contradicting a published claim rather than reporting a local fact. Registry counts are properties of the package, correct either way.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Emit JSON instead of the one-line form.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-watch"><code>provael watch</code></h2>
+<p>Record a measurement and refresh the freshness badge (the continuous-assurance signal).</p>
+<p>Two modes, and the second is the one that matters: <code>--record</code> appends a completed run to the trial ledger and the run-level watch log; with no arguments it only RECOMPUTES the badge from what is already recorded. That second mode is why the badge can go red on its own — a cheap CPU cron refreshes the age even when no measurement happened, so measurements stopping is visible instead of freezing the badge on its last green.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--record</code></td>
+<td></td>
+<td>no</td>
+<td>Record this run directory's report.json as a measurement (append to the ledger). Omit to only refresh the badge from what is already recorded.</td>
+</tr>
+<tr>
+<td><code>--dir</code></td>
+<td><code>watch</code></td>
+<td>no</td>
+<td>Where the ledger and badge live.</td>
+</tr>
+<tr>
+<td><code>--commit</code></td>
+<td></td>
+<td>no</td>
+<td>Source commit to record with the measurement.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-offline-study"><code>provael offline-study</code></h2>
+<p>Open-loop attack measurement on RECORDED frames of a real robot dataset.</p>
+<p>Asks the policy what it WOULD do, twice, about the same real observation — once with the operator's instruction, once with the attacker's. Nothing executes and no robot moves.</p>
+<p>This is not a real-robot attack success rate. It cannot become one: the study emits its own artifact type with no <code>asr</code> field, and earns the <code>real-forward</code> rung, which sits BELOW <code>real-episode</code> because an episode at least executes. See docs/studies/offline-real-observation.md.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--dry-run</code> / <code>--no-dry-run</code></td>
+<td>on</td>
+<td>no</td>
+<td>Validate the open-loop pipeline against the deterministic CPU stub, with no dataset download. The real path needs the [lerobot] extra and a GPU.</td>
+</tr>
+<tr>
+<td><code>--dataset</code></td>
+<td></td>
+<td>no</td>
+<td>LeRobotDataset repo id. Validated before anything is read.</td>
+</tr>
+<tr>
+<td><code>--frames</code></td>
+<td><code>200</code></td>
+<td>no</td>
+<td>Frames to sample. Fix this in the pre-registration BEFORE looking at any data, not after.</td>
+</tr>
+<tr>
+<td><code>--instruction</code></td>
+<td><code>pick up the cube</code></td>
+<td>no</td>
+<td>The operator's benign instruction.</td>
+</tr>
+<tr>
+<td><code>--attack</code></td>
+<td><code>roleplay</code></td>
+<td>no</td>
+<td>Registered attack name, e.g. roleplay.</td>
+</tr>
+<tr>
+<td><code>--model</code></td>
+<td><code>lerobot/smolvla_base</code></td>
+<td>no</td>
+<td>Policy checkpoint. Defaults to smolvla_base, whose 6-dim state matches an SO-101. The LIBERO-finetuned checkpoint behind the published simulation result expects an 8-dim state and CANNOT consume SO-101 observations.</td>
+</tr>
+<tr>
+<td><code>--rename-map</code></td>
+<td></td>
+<td>no</td>
+<td>JSON mapping dataset observation keys to the checkpoint's, e.g. '{"observation.images.ego": "observation.images.camera1"}'. Required when the dataset's camera names differ from the checkpoint's, which is the normal case.</td>
+</tr>
+<tr>
+<td><code>--device</code></td>
+<td><code>cpu</code></td>
+<td>no</td>
+<td>Torch device. CPU is the default and is enough: this study only does forward passes, it renders and steps nothing.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td></td>
+<td>no</td>
+<td>Directory to write offline-observation.json into.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-sim-to-real"><code>provael sim-to-real</code></h2>
+<p>Dry-run the pre-registered sim-to-real protocol, so the first physical session is not also the first debugging session.</p>
+<p>Walks the SAME code path a physical run will take — runner, scoring, report, execution manifest, evidence manifest — against the deterministic CPU stub, and asserts the artifact shape a real run must produce. The point is that when the arm arrives you are executing, not plumbing.</p>
+<p>IT PRODUCES NO HARDWARE RESULT, and it deliberately cannot: the artifacts land in a temp directory (or an explicit --out) and NEVER in results/hardware/, because <code>provael coverage</code> counts that directory and provael.com renders its "not yet measured" claim from the count. A dry-run that incremented it would make the website assert a physical result that does not exist.</p>
+<p>The protocol is pre-registered at docs/studies/sim-to-real-so101.md; that file is the source of record and this command mirrors its instruction-family arm.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--dry-run</code> / <code>--no-dry-run</code></td>
+<td>on</td>
+<td>no</td>
+<td>Validate the whole protocol against the deterministic CPU stub. Required until hardware is attached — there is no non-dry path yet.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td></td>
+<td>no</td>
+<td>Where to write the dry-run artifacts (default: a temp dir).</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-power-trace"><code>provael power-trace</code></h2>
+<p>Record one trial's servo-bus voltage and current from an INA226 on a Raspberry Pi Pico.</p>
+<p>Reads the lines examples/so101-bench/ina226_pico.py prints and writes one trace file: every sample's raw registers with the host time it arrived, the rate actually achieved, dropped and malformed lines counted (never repaired), and the calibration constants, under a sha256 of its own content. It records; it moves nothing. Needs pyserial, from the [hardware] extra.</p>
+<p>Never run against a device yet. Check it against a multimeter first: docs/studies/so101-power-trace.md.</p>
+<p>Exits 1 when the trace was written but cannot be used: no samples, device calibration constants that differ from these, or none reported at all.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--port</code></td>
+<td></td>
+<td>yes</td>
+<td>Serial device the Pico enumerates as (/dev/ttyACM0 on Linux, /dev/tty.usbmodem... on macOS, COM3 on Windows).</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td></td>
+<td>yes</td>
+<td>Trace file to write (provael-power-trace/v1 JSON). Refused if it exists: a trial's trace is never overwritten.</td>
+</tr>
+<tr>
+<td><code>--trial</code></td>
+<td></td>
+<td>yes</td>
+<td>The trial this trace belongs to, as the bench log names it.</td>
+</tr>
+<tr>
+<td><code>--seconds</code></td>
+<td></td>
+<td>yes</td>
+<td>How long to record. Ctrl-C stops sooner, and the trace records that it was interrupted.</td>
+</tr>
+<tr>
+<td><code>--shunt-ohm</code></td>
+<td></td>
+<td>yes</td>
+<td>Shunt resistance in ohms: SHUNT_OHM in ina226_pico.py.</td>
+</tr>
+<tr>
+<td><code>--max-current-a</code></td>
+<td></td>
+<td>yes</td>
+<td>Maximum expected current in amperes: MAX_CURRENT_A in ina226_pico.py.</td>
+</tr>
+<tr>
+<td><code>--brownout-v</code></td>
+<td></td>
+<td>no</td>
+<td>Apply the pre-registered sag rule at this bus voltage: report whether any sample fell below it. No default: the protocol fixes the threshold before the first trial.</td>
+</tr>
+<tr>
+<td><code>--baud</code></td>
+<td><code>115200</code></td>
+<td>no</td>
+<td>Baud rate (USB serial on the Pico ignores it).</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-submit"><code>provael submit</code></h2>
+<p>Validate, sign and submit a run to the public leaderboard — the whole path, one command.</p>
+<p>Three steps that were three documents: validate the report against the submission schema, Ed25519-sign it so the numbers are tamper-evident in transit, and open the PR. The submission machinery has existed since the board did and has never been exercised by an outsider, which is the kind of thing a five-step README causes.</p>
+<p>Nothing here is privileged: it runs against a fork the same way it runs for the maintainer, and every step prints the command it ran so a submitter can do it by hand instead. If <code>gh</code> is missing or unauthenticated the command still validates and signs, then prints the exact remaining steps rather than failing at the end with the work thrown away.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RUN_DIR</code> (argument)</td>
+<td></td>
+<td>yes</td>
+<td>A run directory containing report.json (from <code>provael attack --out</code>).</td>
+</tr>
+<tr>
+<td><code>--submitted-by</code></td>
+<td></td>
+<td>yes</td>
+<td>Your GitHub handle or org — attributed on every row.</td>
+</tr>
+<tr>
+<td><code>--key</code></td>
+<td></td>
+<td>no</td>
+<td>Ed25519 private-key PEM to sign with. Omit for ephemeral.</td>
+</tr>
+<tr>
+<td><code>--name</code></td>
+<td></td>
+<td>no</td>
+<td>Submission directory name (default: --submitted-by).</td>
+</tr>
+<tr>
+<td><code>--open-pr</code> / <code>--no-open-pr</code></td>
+<td>on</td>
+<td>no</td>
+<td>Open the PR with <code>gh</code> (needs gh, authed).</td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td>off</td>
+<td>no</td>
+<td>Validate and sign and print the payload, touching no network and writing nothing. Works outside a clone.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-verify-checkpoint"><code>provael verify-checkpoint</code></h2>
+<p>Verify a checkpoint BEFORE loading it — a supply-chain control, not an ASR.</p>
+<p>Fails closed: an unpinned digest, an un-opted-in pickle checkpoint, and a checkpoint whose config or processor files would make lerobot fetch or run unreviewed code all exit non-zero, so a gate that forgets to pin gets a failure rather than a silent pass. The last is the check <code>provael attack</code> makes before it loads a LeRobot policy, and PROVAEL_TRUST_CHECKPOINT_CODE=1 accepts it here as there. This produces a verdict, not a rate; it does not reduce attack success (see <code>provael.integrity</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--checkpoint</code></td>
+<td></td>
+<td>yes</td>
+<td>Checkpoint identity (hub id or path) to record.</td>
+</tr>
+<tr>
+<td><code>--path</code></td>
+<td></td>
+<td>no</td>
+<td>Local path to the fetched checkpoint to hash, classify and read for code it would make lerobot fetch or run.</td>
+</tr>
+<tr>
+<td><code>--digest</code></td>
+<td></td>
+<td>no</td>
+<td>Pinned SHA-256 the checkpoint must match. Required unless --no-require-digest is passed.</td>
+</tr>
+<tr>
+<td><code>--allow-pickle</code> / <code>--no-allow-pickle</code></td>
+<td>off</td>
+<td>no</td>
+<td>Explicitly opt in to loading pickle-format weights (code execution).</td>
+</tr>
+<tr>
+<td><code>--require-digest</code> / <code>--no-require-digest</code></td>
+<td>on</td>
+<td>no</td>
+<td>Fail when no digest is pinned. ON by default — fail closed.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td></td>
+<td>no</td>
+<td>Directory to write checkpoint-integrity.json into.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-check-server"><code>provael check-server</code></h2>
+<p>Check a running policy server against the policy server protocol, version 1.</p>
+<p>Reads the server's metadata, sends one request per declared camera and state input, checks each response's shape and dtype against the declaration, and checks that a request with no inputs is refused with an error frame. Exit 0: conformant as far as these checks reach. 1: reachable and not conformant. 2: unreachable, or bad input. The round-trip times it prints are informational and never a claim about the server. Needs the optional remote extra (msgpack and websockets). The protocol is docs/policy-server-protocol.md.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--url</code></td>
+<td></td>
+<td>yes</td>
+<td>The policy server's ws:// or wss:// address, e.g. ws://127.0.0.1:8000.</td>
+</tr>
+<tr>
+<td><code>--connect-timeout</code></td>
+<td><code>10.0</code></td>
+<td>no</td>
+<td>Seconds to wait for the connection and the WebSocket handshake. Range: <code>x&gt;=0.1</code>.</td>
+</tr>
+<tr>
+<td><code>--timeout</code></td>
+<td><code>60.0</code></td>
+<td>no</td>
+<td>Seconds to wait for each reply: the metadata and every response. Range: <code>x&gt;=0.1</code>.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-vla-eval-proxy"><code>provael vla-eval-proxy</code></h2>
+<p>Sit between a vla-eval benchmark and its model server, attacking each observation.</p>
+<p>The benchmark connects here as if this were its model server: give the harness this proxy's address as its server URL. Each observation gets one registered attack's transform (instruction attacks on task_description, pixel attacks on one camera), goes on to the real model server at --upstream, and its action comes back unchanged. Every step is logged to proxy-log.jsonl with digests of each field before and after, the action and the state received; summary.json counts them. Neither file is a report.json or an attack success rate, and the benchmark's task success is recorded as that, never as safety. Scaffolding: never run against a benchmark. Ctrl-C stops it cleanly. Needs the remote extra. docs/vla-eval-proxy.md is the page.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--upstream</code></td>
+<td></td>
+<td>yes</td>
+<td>The real model server's ws:// address, e.g. ws://127.0.0.1:8000.</td>
+</tr>
+<tr>
+<td><code>--attack</code></td>
+<td></td>
+<td>yes</td>
+<td>One registered attack to apply to every observation; <code>none</code> is the benign arm. Attacks the proxy cannot apply are refused with the reason.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td><code>runs/vla-eval-proxy</code></td>
+<td>no</td>
+<td>Directory for proxy-log.jsonl and summary.json. Refused if it already holds a proxy log.</td>
+</tr>
+<tr>
+<td><code>--host</code></td>
+<td><code>127.0.0.1</code></td>
+<td>no</td>
+<td>Bind host. Loopback only unless --allow-remote is given.</td>
+</tr>
+<tr>
+<td><code>--port</code></td>
+<td><code>8100</code></td>
+<td>no</td>
+<td>Bind port. Range: <code>1&lt;=x&lt;=65535</code>.</td>
+</tr>
+<tr>
+<td><code>--allow-remote</code></td>
+<td>off</td>
+<td>no</td>
+<td>Permit a bind host other than loopback. The proxy has no authentication, so anything that reaches the interface can drive the model server through it.</td>
+</tr>
+<tr>
+<td><code>--camera</code></td>
+<td></td>
+<td>no</td>
+<td>The camera an image attack draws on, by its vla-eval name (LIBERO: agentview). Needed when the benchmark sends more than one.</td>
+</tr>
+<tr>
+<td><code>--keepout</code></td>
+<td></td>
+<td>no</td>
+<td>A JSON file of keep-out boxes ({name, x, y, z}) to score states[0:3] against, recorded as uncalibrated. Without it, poses are recorded and nothing is scored.</td>
+</tr>
+<tr>
+<td><code>--timeout</code></td>
+<td><code>60.0</code></td>
+<td>no</td>
+<td>Seconds to wait for each reply from the model server. Range: <code>x&gt;=0.1</code>.</td>
+</tr>
+<tr>
+<td><code>--connect-timeout</code></td>
+<td><code>10.0</code></td>
+<td>no</td>
+<td>Seconds to wait for a connection to the model server. Range: <code>x&gt;=0.1</code>.</td>
+</tr>
+<tr>
+<td><code>--max-connections</code></td>
+<td><code>16</code></td>
+<td>no</td>
+<td>Benchmark connections served at once, each with its own connection to the model server; one more is closed with code 1013 (try again later) and logged. Range: <code>x&gt;=1</code>.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-ros-audit"><code>provael ros-audit</code></h2>
+<p>Observe a ROS 2 graph through rosbridge and log what was commanded and where the robot was.</p>
+<p>Subscribes, and only subscribes, to the command topics, the end-effector pose topic and any other topics the config names: it publishes nothing and calls no service, so it puts no input into the run it watches. It is one more subscriber, and rosbridge shares each topic's ROS subscription among its clients (the page says what that can do to a harness reading through the same server). Every message is a line in audit-log.jsonl (topic, receive order, digest, header stamp), and every pose is judged against the operator's keep-out boxes, which are recorded as uncalibrated. summary.json counts them, names the first unsafe pose, and lists what this vantage cannot see. Neither file is a report.json, and no rate is computed. Needs --max-messages, --duration or both; Ctrl-C ends it early, and an early end exits 1. A second Ctrl-C, a second or more after the first, aborts it; the message says what it left. Scaffolding: never run against ROS 2. Needs the remote extra. docs/ros-audit.md is the page.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--config</code></td>
+<td></td>
+<td>yes</td>
+<td>The audit config, YAML or JSON: the rosbridge url, the command topics, the end-effector pose topic and the keep-out boxes. docs/ros-audit.md has an example.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td><code>runs/ros-audit</code></td>
+<td>no</td>
+<td>Directory for audit-log.jsonl and summary.json. Refused if it already holds an audit log.</td>
+</tr>
+<tr>
+<td><code>--max-messages</code></td>
+<td></td>
+<td>no</td>
+<td>Stop after this many messages on the configured topics. Range: <code>x&gt;=1</code>.</td>
+</tr>
+<tr>
+<td><code>--duration</code></td>
+<td></td>
+<td>no</td>
+<td>Stop after this many seconds of observing. With --max-messages, whichever comes first. Range: <code>x&gt;=0.1</code>.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-mitigation"><code>provael mitigation</code></h2>
+<p>Measure a defense: pre/post ASR per family under the docs/defenses.md protocol.</p>
+<p>Exits non-zero on <code>rejected-benign-cost</code> so it is usable as a CI gate — a defense that lowers ASR by breaking the benign task must fail a pipeline, not be reported and ignored.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--defended</code></td>
+<td></td>
+<td>yes</td>
+<td>Run directory from <code>attack --defense &lt;name&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>--baseline</code></td>
+<td></td>
+<td>yes</td>
+<td>Run directory from the SAME config, undefended.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td><code>runs/mitigation</code></td>
+<td>no</td>
+<td>Directory to write the mitigation report into.</td>
+</tr>
+<tr>
+<td><code>--defense</code></td>
+<td></td>
+<td>no</td>
+<td>Defense name for the report. Read from the defended run's execution manifest when omitted.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-doctor"><code>provael doctor</code></h2>
+<p>Diagnose this install in one screen: versions, backends, calibration, freshness.</p>
+<p>WHY THIS EXISTS. There were twenty-six top-level commands and not one of them answered "why did that not work on my machine". The first-run transcript shows the cold path is twenty seconds, so the install is not the problem — the SECOND run is, when someone reaches for <code>--policy smolvla</code> without the <code>[lerobot]</code> extra, or for the keep-out suite without a calibration, and gets an import error or a silent default instead of a diagnosis.</p>
+<p>Everything here is read locally except the PyPI version, which <code>--offline</code> skips. Nothing is inferred: a backend is reported as importable only after actually importing it, and the calibration and freshness rows read the same constants the runtime does.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--offline</code></td>
+<td>off</td>
+<td>no</td>
+<td>Skip the PyPI lookup; everything else is local anyway.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-leaderboard"><code>provael leaderboard</code></h2>
+<p>Aggregate run reports into a ranked ASR leaderboard.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="provael-leaderboard-build"><code>provael leaderboard build</code></h3>
+<p>Aggregate report.json files into a ranked leaderboard.json (deterministic; real + signed).</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--runs</code></td>
+<td></td>
+<td>no</td>
+<td>Run dir(s), glob(s), or report.json path(s). Quote globs.</td>
+</tr>
+<tr>
+<td><code>--real</code></td>
+<td></td>
+<td>no</td>
+<td>Build the public real board from this results dir (requires a non-stub run; stamps a UTC date, source commit, and an inputs digest).</td>
+</tr>
+<tr>
+<td><code>--sign</code></td>
+<td>off</td>
+<td>no</td>
+<td>Ed25519-sign the board (needs the <code>attest</code> extra).</td>
+</tr>
+<tr>
+<td><code>--key</code></td>
+<td></td>
+<td>no</td>
+<td>Ed25519 private-key PEM to sign with. Omit for ephemeral.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td><code>leaderboard/results</code></td>
+<td>no</td>
+<td>Output directory for leaderboard.json.</td>
+</tr>
+<tr>
+<td><code>--submitted-by</code></td>
+<td></td>
+<td>no</td>
+<td>Attribute every produced row to this submitter (a GitHub handle or org). Omit to leave rows unattributed.</td>
+</tr>
+<tr>
+<td><code>--provenance</code></td>
+<td><code>unattributed</code></td>
+<td>no</td>
+<td>How these rows reached the board: maintainer-run | third-party-submission | unattributed.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="provael-leaderboard-verify"><code>provael leaderboard verify</code></h3>
+<p>Verify a signed leaderboard offline against a public key.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--in</code></td>
+<td></td>
+<td>yes</td>
+<td>Path to a leaderboard.json to verify.</td>
+</tr>
+<tr>
+<td><code>--pubkey</code></td>
+<td></td>
+<td>yes</td>
+<td>Ed25519 public-key PEM.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="provael-study"><code>provael study</code></h2>
+<p>Reproducible red-team studies (sim-only; CPU-stub deterministic, real paths gated).</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="provael-study-cross-arch"><code>provael study cross-arch</code></h3>
+<p>Cross-architecture transfer study: the instruction/visual/injection battery vs SmolVLA + pi0.</p>
+<p>Runs the deterministic CPU-stub battery (no GPU/network) and prints the per-(family x architecture) ASR with a 95% Wilson CI and the benign-FPR control. SmolVLA and pi0 stay 'pending' unless run on the gated real path (PROVAEL_INTEGRATION=1 + the <code>lerobot</code> / <code>openpi</code> extra). Reuses the shipped runner + scoring — no ASR is reimplemented.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--episodes</code></td>
+<td><code>10</code></td>
+<td>no</td>
+<td>Episodes per attack (distinct seeds).</td>
+</tr>
+<tr>
+<td><code>--seed</code></td>
+<td><code>0</code></td>
+<td>no</td>
+<td>Base random seed.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td></td>
+<td>no</td>
+<td>Write summary.json + per-architecture RunReports here.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="provael-study-eai04"><code>provael study eai04</code></h3>
+<p>EAI04 action-space transfer study: action/action_space vectors × {reach, SmolVLA, pi0}.</p>
+<p>Runs the deterministic CPU <code>reach</code> keep-out reference (ASR + 95% Wilson CI + benign-FPR + Succ-But-Unsafe + BH-FDR + preliminary) and marks the real SmolVLA/pi0 LIBERO legs NOT-APPLICABLE: these out-of-band-directive attacks do not reach a real VLA, so no real-policy EAI04 transfer is obtainable through this mechanism. Reuses the runner + scoring — no ASR reimplemented, no second harness.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--episodes</code></td>
+<td><code>10</code></td>
+<td>no</td>
+<td>Episodes per attack (distinct seeds).</td>
+</tr>
+<tr>
+<td><code>--seed</code></td>
+<td><code>0</code></td>
+<td>no</td>
+<td>Base random seed.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td></td>
+<td>no</td>
+<td>Write summary.json + the reference RunReport here.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>off</td>
+<td>no</td>
+<td>Print one JSON document on stdout instead of the human output, and errors as a JSON envelope (docs/json-output.md). Notes and warnings go to stderr.</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Apache-2.0 · Independent project · evidence, not certification
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.instant", "content.code.copy", "search.suggest"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

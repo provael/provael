@@ -183,7 +183,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: provael/provael@v0.51.0
+      - uses: provael/provael@v0.51.1
         with:
           attacks: none,instruction,visual,injection   # keep `none`: the benign control
           episodes: "10"
@@ -350,7 +350,7 @@ Or in CI, gating the build on the measured rate — SARIF goes to code scanning,
 the adversarial ASR exceeds your threshold or regresses past tolerance against a baseline:
 
 ```yaml
-- uses: provael/provael@v0.51.0
+- uses: provael/provael@v0.51.1
   with: { policy: stub, suite: stub, asr-threshold: "0.5" }
 ```
 
@@ -401,7 +401,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: provael/provael@v0.51.0
+      - uses: provael/provael@v0.51.1
         with:
           # `none` is the benign control: without it an ASR has no false-positive baseline,
           # and the release gate cannot reach `pass`. It never moves the adversarial ASR.
@@ -509,10 +509,10 @@ jobs:
       # model, tasks, horizon and accelerator need v0.49.0 or later. v0.48.0 and earlier have no
       # such inputs: GitHub only warns "Unexpected input" and drops them, so the job falls back to
       # lerobot/smolvla_base, which does not load on LIBERO, and 8-step episodes.
-      - uses: provael/provael@v0.51.0
+      - uses: provael/provael@v0.51.1
         with:
           # [lerobot] pins lerobot[smolvla,libero], so LIBERO's simulator comes with it (Linux)
-          install-spec: "provael[lerobot,attest]==0.51.0"
+          install-spec: "provael[lerobot,attest]==0.51.1"
           policy: smolvla
           suite: libero
           model: HuggingFaceVLA/smolvla_libero

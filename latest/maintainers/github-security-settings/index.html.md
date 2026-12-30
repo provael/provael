@@ -87,8 +87,10 @@ was just rebuilt or re-stamped. The comment beside each `git commit` says which 
       whose own commits are unsigned, so every commit on a PR branch must be signed, a contributor's
       included (found 10 December, when all six open PRs showed BLOCKED). Tags are not required to be
       signed
-- [ ] PyPI environment protection: `pypi` environment restricted to the release workflow, with
-      required reviewers; Trusted Publishing (OIDC) configured, no long-lived PyPI token
+- [x] PyPI environment protection (verified sattyamjjain 2026-12-13 — environment `pypi` accepts
+      deployments from `v*` tags only and requires sattyamjjain's review; `release.yml` is the one
+      workflow that names it and publishes by Trusted Publishing (OIDC), with no PyPI token. 0.51.0
+      waited for that approval on 12 December 2026)
 
 ## Scanning & alerts
 
@@ -126,6 +128,27 @@ topics and labels are set by API in the same pass, the two items below cannot be
       2026-09-20, `gh label list`)
 - [x] Merged head branches are deleted automatically (`delete_branch_on_merge`, verified sattyamjjain
       2026-09-20); the 22 merged branches that predated it were deleted the same day
+
+## Repository secrets
+
+Any workflow that runs in this repository can read a repository secret, including one pushed to a
+new branch by an account with write access, so the list holds only what a workflow reads.
+`tests/test_workflow_secrets.py` fails when this table and the workflows disagree. The test cannot
+see the secrets themselves, so re-read the live list after changing one:
+`gh api repos/provael/provael/actions/secrets --jq '.secrets[].name'`
+
+| secret | read by |
+|---|---|
+| `HF_TOKEN` | `leaderboard-submission.yml` (`sync-space`) |
+| `MODAL_TOKEN_ID` | `gpu-arm.yml` (`arm`), `gpu-scheduled.yml` (`gpu-redteam`) |
+| `MODAL_TOKEN_SECRET` | `gpu-arm.yml` (`arm`), `gpu-scheduled.yml` (`gpu-redteam`) |
+| `PROVAEL_BOT_APP_ID` | `coverage-badge.yml` (`badge`), `freshness.yml` (`refresh`), `gpu-arm.yml` (`arm`), `gpu-scheduled.yml` (`gpu-redteam`), `leaderboard-rebuild.yml` (`rebuild`), `leaderboard-restamp.yml` (`restamp`) |
+| `PROVAEL_BOT_PRIVATE_KEY` | `coverage-badge.yml` (`badge`), `freshness.yml` (`refresh`), `gpu-arm.yml` (`arm`), `gpu-scheduled.yml` (`gpu-redteam`), `leaderboard-rebuild.yml` (`rebuild`), `leaderboard-restamp.yml` (`restamp`) |
+| `PROVAEL_SIGNING_KEY` | `checkpoint-security-gate.yml` (`gate`), `leaderboard-rebuild.yml` (`rebuild`), `leaderboard-restamp.yml` (`restamp`) |
+
+- [x] Live list = this table, plus `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` (set 6 September 2026
+      for the retired Docker Hub mirror, read by nothing; the maintainer deletes both) (verified
+      sattyamjjain 2026-12-17 via the secrets API)
 
 ## Access & apps
 

@@ -2,8 +2,9 @@
 
 Provael ships four official [Agent Skills](https://agentskills.io): instructions a coding agent
 loads when a task needs them, so it can run Provael correctly without reading the code. They are
-published from this repository only (`plugins/provael/`). A skill named "provael" from anywhere
-else is not ours.
+written in this repository (`plugins/provael/`), and
+[provael/provael-plugin](https://github.com/provael/provael-plugin) holds an identical copy for
+plugin directories. A skill named "provael" from anywhere else is not ours.
 
 | Skill | What the agent uses it for |
 | --- | --- |

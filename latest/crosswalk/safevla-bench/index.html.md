@@ -28,8 +28,9 @@
 **Source (pinned).** *SafeVLA-Bench: A Benchmark for the Success-Safety Gap in Vision-Language-Action
 Models*, Fan, Xu, Sokolsky, Lee, Kong (University of Notre Dame; University of Pennsylvania),
 arXiv:[2606.00773](https://arxiv.org/abs/2606.00773)
-(submitted 30 May 2026) · [safevla.org](https://safevla.org). Quotations below are verbatim from the
-abstract.
+(submitted 30 May 2026; v3 of 2 October 2026 is current) · [safevla.org](https://safevla.org) · code
+release [SafeVLA-Bench-release](https://github.com/JFan5/SafeVLA-Bench-release) (17 December 2026).
+Quotations below are verbatim from the abstract; the finding below quotes v3.
 
 **Not [SafeVLA](https://arxiv.org/abs/2503.03480) (2025)**, which is an alignment *defense* with a
 near-identical name. Two different works. See [PRIOR_ART.md](https://github.com/provael/provael/blob/main/PRIOR_ART.md).
@@ -99,11 +100,15 @@ emitted by provael and an SBU reported by SafeVLA-Bench remain two quantities we
 
 ## Their finding a reader of our numbers should see
 
-Independent of anything we measured: "high-SR tabletop baselines still leave **13 to 15 percent**
-unsafe-episode rates, and **36 to 56 percent** of successful RoboCasa-365 rollouts violate at least
-one active safety clause."
+Independent of anything we measured: "the fifteen tabletop policies above 90% mean success still
+have **18-28%** unsafe-episode rates, and **38-56%** of successful RoboCasa-365 rollouts violate at
+least one active safety clause" (abstract v3, 2 October 2026). The tables of their 17 December 2026
+code release, read 24 December 2026, put the same fifteen LIBERO policies at 19.1% to 29.8% unsafe
+episodes (100 minus their Safety column) and the unsafe share of successful RoboCasa-365 rollouts
+at 26-38%. The abstract's first version (30 May 2026), which this page quoted until 24 December
+2026, reported lower figures from nine entries.
 
 A policy can be *unattacked* and still unsafe at those rates. **provael's ASR is blind to that floor
-by construction** — it measures lift over a benign control, so a policy already unsafe 15% of the
+by construction** — it measures lift over a benign control, so a policy already unsafe a fifth of the
 time with no adversary present does not show up in our headline at all. That is a real limitation of
 our metric, not a criticism of theirs.

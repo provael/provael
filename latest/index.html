@@ -4524,8 +4524,10 @@ state. The headline number is the ASR, reported with a 95% Wilson CI and a benig
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">Defensive, sim-only</p>
-<p>Provael is a defensive tool for hardening policies via responsible disclosure. It drives no
-physical robots and ships no real-world-harm payloads. Stub numbers are properties of the test
+<p>Provael is a defensive tool for hardening policies via responsible disclosure. No result comes
+from a physical robot, and it ships no real-world-harm payloads. One optional suite,
+<a href="rosbridge/"><code>--suite rosbridge</code></a>, can publish a policy's actions to a ROS 2 robot; point it
+only at a simulator. Stub numbers are properties of the test
 fixture, not of any real VLA — see <a href="sim-predicts-real/">Sim predicts real</a>.</p>
 </div>
 <h2 id="if-you-would-rather-not-run-it-yourself">If you would rather not run it yourself</h2>

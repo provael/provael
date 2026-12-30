@@ -11,6 +11,21 @@ for the `remote` and `lerobot-server` policies, `check-server` and `vla-eval-pro
 2026, and for `ros-audit` on 12 December 2026. Each row is something you start yourself, and each
 names the way to avoid it.
 
+## The coding-agent plugin
+
+The [plugin for coding agents](https://docs.provael.com/latest/agents/) is instructions: four skill files, their manifests and an
+icon. It has no code, no hooks and no server, so it collects nothing and sends nothing, to us or to
+anyone else. Three things around it do move data:
+
+- **Your coding agent** reads the skill files, and any Provael output you ask it to work on (a
+  `report.json`, for example), and handles them under its own provider's terms. We receive none
+  of it.
+- **The `provael` commands** a skill suggests run on your machine. The table below lists each one
+  that reaches the network; an agent that runs one for you makes the same connection.
+- **Installing or updating the plugin** fetches it from GitHub, or from the directory or installer
+  you use, under that service's terms. GitHub shows us total view and clone counts for the
+  repository, not who made them.
+
 ## Every network touchpoint
 
 | You run | What connects where | What leaves the machine | To avoid it | Code |

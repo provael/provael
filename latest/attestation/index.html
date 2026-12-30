@@ -4887,7 +4887,7 @@ array. The payload decodes to a statement with:</p>
 <li><code>predicate</code> — the <strong>full compliance crosswalk</strong>: the ASR with its 95% Wilson CI, the benign-FPR
   control, the per-EAI breakdown, and every mapped requirement across the EU AI Act, the EU
   Machinery Regulation, ISO 10218:2025, NIST AI 100-2 / AI RMF, and IEC 62443, each with its
-  <code>evidence-present</code> / <code>gap</code> status.</li>
+  <code>evidence-present</code> / <code>gap</code> status (reports print the first as "possible input").</li>
 <li><code>transfer</code> — a per-attack honesty flag: <code>measured-real-transfer</code> for a real policy run, or
   <code>stub-validated-scaffolding</code> for the stub and for the search-based <code>optimized</code> family (whose real
   transfer is GPU-gated).</li>
@@ -5101,7 +5101,8 @@ evidence is an <em>input</em> to. This is a readiness cross-reference, <strong>n
 an endorsement by any of those owners.</p>
 <p>A worked example over the real SmolVLA×LIBERO run is committed at
 <a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object/attestation.insurer.json"><code>results/smolvla_libero_object/attestation.insurer.json</code></a>
-(digest-only for byte-reproducibility; <code>pip install 'provael[attest]'</code> and drop <code>--no-sign</code> to add
+(an example of the format only: the run under it is the first 10-episode one, which later runs
+replaced; digest-only for byte-reproducibility; <code>pip install 'provael[attest]'</code> and drop <code>--no-sign</code> to add
 the Ed25519 signature):</p>
 <div class="highlight"><pre><span></span><code>provael<span class="w"> </span>attest<span class="w"> </span>--run<span class="w"> </span>results/smolvla_libero_object<span class="w"> </span>--profile<span class="w"> </span>insurer<span class="w"> </span>--out<span class="w"> </span>runs/attest
 </code></pre></div>
@@ -5131,8 +5132,8 @@ the Ed25519 signature):</p>
 <h2 id="open-core">Open-core</h2>
 <p>The CLI, the attacks, the calibrated ASR, SARIF, the GitHub Action, and local <code>attest</code> are free and
 Apache-2.0 — anyone can self-attest their own runs. The <strong>hosted attestation, signed with a published project key</strong> —
-signed with Provael's key and backed by a real-VLA (GPU) transfer run rather than the stub — is the
-paid surface. The open tool never gates the local stub path.</p>
+signed with Provael's key and backed by a real-VLA (GPU) transfer run rather than the stub — is a
+future operated service, not built yet. The open tool never gates the local stub path.</p>
 <p><em>Independent · not legal advice · evidence, not certification. See <a href="../compliance/">compliance</a>
 for the full crosswalk.</em></p>
 <h2 id="provael-attest-as-the-readme-described-it"><code>provael attest</code>, as the README described it</h2>
@@ -5163,13 +5164,14 @@ or conformity-assessment opinion) with the honest <em>which-families-transfer-on
 <code>stub-validated-scaffolding</code>), plus a
 third-party cert-readiness cross-reference (NVIDIA Halos / UL 4600 / ISO 21448 / ISO/PAS 8800). A
 worked example over the real SmolVLA×LIBERO run is committed at
-<a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object/attestation.insurer.json"><code>results/smolvla_libero_object/attestation.insurer.json</code></a>.</p>
+<a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object/attestation.insurer.json"><code>results/smolvla_libero_object/attestation.insurer.json</code></a>
+(an example of the format only: later runs replaced its figures).</p>
 <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>provael<span class="w"> </span>attest<span class="w"> </span>--run<span class="w"> </span>results/smolvla_libero_object<span class="w"> </span>--profile<span class="w"> </span>insurer<span class="w"> </span>--out<span class="w"> </span>runs/attest
 </code></pre></div>
 <blockquote>
 <p><strong>Open-core.</strong> The CLI, attacks, calibrated ASR, SARIF, the GitHub Action and local <code>attest</code>
 (including the <code>--profile</code> assurance views) are free and Apache-2.0. A <strong>future operated service</strong>
-(an authenticated, KMS-backed signing service with a trusted key) is the intended paid surface; the
+(an authenticated, KMS-backed signing service with a trusted key) is intended to be paid; the
 in-repo hosted server is an <strong>experimental reference</strong>, disabled by default, that signs only with
 the operator's own (untrusted-by-default) key. The open tool never gates the local stub path.</p>
 </blockquote>

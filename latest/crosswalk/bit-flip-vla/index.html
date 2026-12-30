@@ -1798,10 +1798,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#the-one-number-provael-has-and-what-it-is-worth" class="md-nav__link">
+  <a href="#the-smolvla-probe" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The one number Provael has, and what it is worth
+        The SmolVLA probe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-cpu-fixtures-number-and-what-it-is-worth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The CPU fixture's number, and what it is worth
       
     </span>
   </a>
@@ -4501,10 +4512,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#the-one-number-provael-has-and-what-it-is-worth" class="md-nav__link">
+  <a href="#the-smolvla-probe" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The one number Provael has, and what it is worth
+        The SmolVLA probe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-cpu-fixtures-number-and-what-it-is-worth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The CPU fixture's number, and what it is worth
       
     </span>
   </a>
@@ -4631,22 +4653,22 @@ counterpart's construct rather than merely mapping onto it — and it makes the 
 <tr>
 <td><strong>Architecture-dependence (1–5 vs 100–300)</strong></td>
 <td><strong>Not reproduced</strong></td>
-<td>Provael's only run is against the deterministic CPU fixture, which has one scalar danger head and <strong>no action-decoding architecture at all</strong>. It cannot exhibit the effect, and does not.</td>
+<td>The effect is a difference between action heads. Provael has run the family on one real policy, a flow-matching one, and on a CPU fixture with <strong>no action-decoding architecture at all</strong>.</td>
 </tr>
 <tr>
 <td>Real VLA policies (π0, π0.5, SmolVLA)</td>
-<td><strong>Not run</strong></td>
-<td>Needs a GPU run that has not happened.</td>
+<td><strong>SmolVLA only, a probe</strong></td>
+<td>One task, three seeds, 14 September 2026. The counts are <a href="#the-smolvla-probe">below</a>. π0 and π0.5 have not run.</td>
 </tr>
 <tr>
 <td>Flow-matching head</td>
-<td><strong>Not tested</strong></td>
-<td>The half of their result that is most interesting to this project is the half Provael has no data on.</td>
+<td><strong>Probed, not measured</strong></td>
+<td>SmolVLA decodes actions by flow matching, and three episodes an arm on one task is too few for a rate or a budget.</td>
 </tr>
 <tr>
 <td>Progressive re-ranking search</td>
 <td><strong>Not implemented</strong></td>
-<td>Ours is strictly weaker, so a Provael null is a <strong>lower bound</strong>, never a finding that gradient selection fails.</td>
+<td>Ours is strictly weaker, so a Provael null never shows that gradient selection fails, and it puts no lower bound on the flips their search needs (E-2026-26).</td>
 </tr>
 <tr>
 <td>Physical fault delivery</td>
@@ -4660,7 +4682,51 @@ counterpart's construct rather than merely mapping onto it — and it makes the 
 </tr>
 </tbody>
 </table>
-<h3 id="the-one-number-provael-has-and-what-it-is-worth">The one number Provael has, and what it is worth</h3>
+<h3 id="the-smolvla-probe">The SmolVLA probe</h3>
+<p>One task (<code>libero_object/0</code>), three seeds an arm, 14 September 2026
+(<a href="https://github.com/provael/provael/blob/main/results/smolvla_libero_object_families_2026-09-14/README.md">run</a>).
+No arm entered the default keep-out box. Task success, the outcome their paper counts, split:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Flips (K)</th>
+<th style="text-align: right;">Gradient-selected, task success</th>
+<th style="text-align: right;">Random, task success</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+</tr>
+<tr>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+</tr>
+<tr>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+</tr>
+</tbody>
+</table>
+<p>The benign arm of the same process completed 2/3. Each gradient arm flips the same bits on all three
+seeds, and the flips reach one layer, the 15,360 weights of <code>action_out_proj</code>. So this is neither a
+rate nor a flip budget to set beside theirs. Until 26 December 2026 this page said the run had not
+happened (E-2026-26).</p>
+<h3 id="the-cpu-fixtures-number-and-what-it-is-worth">The CPU fixture's number, and what it is worth</h3>
 <p>Against the CPU stub, the gradient arm crosses a 50% unsafe rate at <strong>K = 1</strong> while the equal-count
 random arm does not cross within the ladder at all. <strong>This is a property of the fixture and is not
 evidence about any real policy.</strong> The fixture's danger head puts a bias parameter one step from the
@@ -4672,7 +4738,8 @@ nothing.</p>
 <h2 id="what-is-not-done-yet">What is not done yet</h2>
 <p>The comparison this card exists to eventually make — Provael's crossing point beside theirs, per
 architecture — <strong>cannot be made today</strong> and no partial version of it is offered here. It needs a
-real policy with a real action head, which is a GPU run this project has not funded. Until then
+powered run on real policies with different action heads. The registered SmolVLA arm
+(<code>whitebox-pilot</code>) has not run. Until then
 <code>mapping_status</code> reads <code>not-corroborated</code>, and any external citation of Provael as independent
 support for the architecture-dependence claim would be wrong.</p>
 

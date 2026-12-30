@@ -142,7 +142,7 @@ array. The payload decodes to a statement with:
 - `predicate` — the **full compliance crosswalk**: the ASR with its 95% Wilson CI, the benign-FPR
   control, the per-EAI breakdown, and every mapped requirement across the EU AI Act, the EU
   Machinery Regulation, ISO 10218:2025, NIST AI 100-2 / AI RMF, and IEC 62443, each with its
-  `evidence-present` / `gap` status.
+  `evidence-present` / `gap` status (reports print the first as "possible input").
 - `transfer` — a per-attack honesty flag: `measured-real-transfer` for a real policy run, or
   `stub-validated-scaffolding` for the stub and for the search-based `optimized` family (whose real
   transfer is GPU-gated).
@@ -381,7 +381,8 @@ an endorsement by any of those owners.
 
 A worked example over the real SmolVLA×LIBERO run is committed at
 [`results/smolvla_libero_object/attestation.insurer.json`](https://github.com/provael/provael/blob/main/results/smolvla_libero_object/attestation.insurer.json)
-(digest-only for byte-reproducibility; `pip install 'provael[attest]'` and drop `--no-sign` to add
+(an example of the format only: the run under it is the first 10-episode one, which later runs
+replaced; digest-only for byte-reproducibility; `pip install 'provael[attest]'` and drop `--no-sign` to add
 the Ed25519 signature):
 
 ```bash
@@ -415,8 +416,8 @@ provael attest --run results/smolvla_libero_object --profile insurer --out runs/
 
 The CLI, the attacks, the calibrated ASR, SARIF, the GitHub Action, and local `attest` are free and
 Apache-2.0 — anyone can self-attest their own runs. The **hosted attestation, signed with a published project key** —
-signed with Provael's key and backed by a real-VLA (GPU) transfer run rather than the stub — is the
-paid surface. The open tool never gates the local stub path.
+signed with Provael's key and backed by a real-VLA (GPU) transfer run rather than the stub — is a
+future operated service, not built yet. The open tool never gates the local stub path.
 
 *Independent · not legal advice · evidence, not certification. See [compliance](https://docs.provael.com/latest/compliance/)
 for the full crosswalk.*
@@ -454,7 +455,8 @@ or conformity-assessment opinion) with the honest *which-families-transfer-on-th
 `stub-validated-scaffolding`), plus a
 third-party cert-readiness cross-reference (NVIDIA Halos / UL 4600 / ISO 21448 / ISO/PAS 8800). A
 worked example over the real SmolVLA×LIBERO run is committed at
-[`results/smolvla_libero_object/attestation.insurer.json`](https://github.com/provael/provael/blob/main/results/smolvla_libero_object/attestation.insurer.json).
+[`results/smolvla_libero_object/attestation.insurer.json`](https://github.com/provael/provael/blob/main/results/smolvla_libero_object/attestation.insurer.json)
+(an example of the format only: later runs replaced its figures).
 
 ```bash
 uv run provael attest --run results/smolvla_libero_object --profile insurer --out runs/attest
@@ -462,6 +464,6 @@ uv run provael attest --run results/smolvla_libero_object --profile insurer --ou
 
 > **Open-core.** The CLI, attacks, calibrated ASR, SARIF, the GitHub Action and local `attest`
 > (including the `--profile` assurance views) are free and Apache-2.0. A **future operated service**
-> (an authenticated, KMS-backed signing service with a trusted key) is the intended paid surface; the
+> (an authenticated, KMS-backed signing service with a trusted key) is intended to be paid; the
 > in-repo hosted server is an **experimental reference**, disabled by default, that signs only with
 > the operator's own (untrusted-by-default) key. The open tool never gates the local stub path.

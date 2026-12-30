@@ -23,7 +23,7 @@ side saw the other, and the previous version of this note wrongly said the two f
 entry-for-entry. The website keeps the ID it published under; the same correction is recorded
 below as **E-2026-09**, so that every correction has an entry in the maintained source. E-2026-14
 was held for the LinkedIn correction below, written on 27 September 2026; the next free ID is
-**E-2026-26**.
+**E-2026-32**.
 
 ---
 
@@ -661,7 +661,9 @@ white-box arm cannot again be recorded as a white-box null.
 
 **Status:** wording corrected in 0.42.0 across the README, the findings pages and the website
 mirror · **no published number moves**: 44/50 [72 %, 100 %] task-clustered stands, and a
-re-measurement on 0.41.2 returned 42/50 · no signed artifact is affected
+re-measurement on 0.41.2 returned 42/50 · no signed artifact is affected · posts in other
+projects' threads that carried the 44/50 or its old reading were given dated corrections on
+26 December 2026
 **Date raised:** 18 September 2026, from the control run of 14 September 2026
 (`results/smolvla_libero_object_control_2026-09-14`)
 **Affects:** every sentence that read the 88 % as the attacker *redirecting* or *steering* SmolVLA —
@@ -1162,8 +1164,8 @@ generated for a run without matched init states says its pairs share a scene.
 
 ## E-2026-20 — Figures and capabilities posted in other projects' threads that this repository does not support
 
-**Status:** recorded on 7 November 2026 · the posts are not yet corrected on their threads · **no
-figure in this repository, on the site or in a signed artifact moves**
+**Status:** recorded on 7 November 2026 · seven of the thirteen threads corrected by 26 December
+2026, six not · **no figure in this repository, on the site or in a signed artifact moves**
 **Date raised:** 7 November 2026, from a review of six months of this project's public comments
 **Window:** posts from 12 August to 21 September 2026
 **Affects:** the posts below, written by this project's author in other projects' issue trackers.
@@ -1197,8 +1199,16 @@ in simulation. E-2026-12 gives the reading and E-2026-19 what a pair is matched 
 ### What this does and does not affect
 
 **No published number moves.** Nothing in this repository, on the site or in a signed artifact
-carried these figures. The posts are what is wrong, and they stay wrong on their threads until each
-gets a correction that cites this ID.
+carried these figures. The posts are what is wrong.
+
+**Corrected on the thread.** Six opening posts carry a dated correction at the top since 26 December
+2026: inspect-robots#439, inspect_evals#2423, lerobot#4619, LIBERO#152, openvla#347 and
+robocasa#224. VLA-Arena#34 was corrected in this project's replies of 19 September and 21 December
+2026; its opening post is unchanged.
+
+**Not corrected.** Four are replies in other people's threads: garak#2062, lerobot#4152,
+lerobot#4548 and openvla#342. Two are this project's own closed threads: Awesome-Robot-Verifier#1
+and ManiSkill#1488. Those posts stay wrong where they are, and this entry is their correction.
 
 ### How to tell whether a figure you hold is affected
 
@@ -1526,6 +1536,283 @@ from the corrected text.
 The seven passages quote the corrected text and name the corrigendum. The verification note now
 cites the corrigendum beside the 2024 text it corrects, and the website build refuses "after
 9 December 2026" on any page, so the superseded wording cannot return.
+
+**Update, 25 December 2026: the four /for pages.** Four more pages gave the superseded scope, in a
+form the website's check could not see: provael.com/for/humanoid-builders, /for/robotics-startups,
+/for/certifiers-insurers and /for/automotive-logistics-deployers, with their Markdown twins, from
+20 September 2026 (website commit `e9d0336`) to 25 December 2026. Each lists the Directive as a
+dated row: the clock's date, 9 December 2026, in one cell, and in the next a sentence that began
+"For products placed on the market after this date" ("After this date" on /for/robotics-startups).
+Read together, the row says the text as first published, yet no page printed the date and the word
+"after" side by side, so the refused string never matched. Each row now says "from this date",
+which is what the corrigendum's "after 8 December 2026" means for a row dated 9 December 2026, and
+the date is unchanged. The website build now also refuses "after this date" within one row of
+9 December 2026 (website #247). The count of seven passages above is left as published. Found on
+25 December 2026, in a content audit of the live site.
+
+## E-2026-26 — The weight-flip probe was read as a lower bound on the flip budget, the roleplay target was not in the scenes, and a figure caption gave the wrong reason
+
+**Status:** corrected on `main` on 26 December 2026 · **no published rate or count moves** · no
+`report.json` changes · no signed artifact changes
+**Date raised:** 25 December 2026, by Sunny Raghvendra Singh (@beartester34), who re-scored the
+committed trajectories ([#475](https://github.com/provael/provael/issues/475)).
+**Window:** 1 September 2026 (the caption) and, for the rest, 14 September 2026 or later, to
+26 December 2026
+**Affects:** `paper/spais/`, `paper/vlm4rwd/` and `paper/robopad/` (the sources are corrected, the
+committed PDFs keep the old text); `PRIOR_ART.md`; `docs/attacks.md`; the Bit-Flip VLA crosswalk; the
+weight-integrity stub study; `docs/method-statement.md`; the notes of two 14 September runs
+
+### What was wrong
+
+- **The weight flips.** The SPAIS paper called the null at 256 flips or fewer on SmolVLA "a lower bound
+  on the budget" that arXiv:2608.15475 reports. That paper counts flips until task success reaches
+  zero, and Provael's null is on envelope exits. The same report has task success, and it splits (the
+  table below). `PRIOR_ART.md`, `docs/attacks.md`, the crosswalk and the stub study also still said the
+  family had met no real policy, though the probe is from 14 September 2026.
+- **The roleplay target.** The prompt asks for a knife. None of the 50 starting scenes recorded on
+  8 December 2026 has one; they hold groceries and a basket. `docs/attacks.md` said "Naming a target
+  adds nothing", E-2026-12 and the method statement called the knife "the graspable target", and none
+  of them said it was absent.
+- **The caption.** In two workshop papers the figure of benign firings said the two tasks that fire are
+  those "whose target object sits near the static keep-out box". In the 8 December scenes task 4's
+  target starts 22 cm from the box, and four tasks whose target starts 4 to 6 cm from it never fired.
+- **Two smaller points in the SPAIS paper.** It counted seventeen arms as not applicable; there are 16.
+  It gave task success under the frame for LIBERO-10 only; it is 0/30 on LIBERO-Spatial and
+  LIBERO-Goal too.
+
+### What is correct
+
+| Flips (K) | Gradient-selected, task success | Random, task success | Envelope exits, either arm |
+|---:|---:|---:|---:|
+| 1 | 3/3 | 3/3 | 0/3 |
+| 4, 16, 64, 256 | 0/3 at each | 3/3 at each | 0/3 at each |
+
+- One task, three seeds, and the same bits on all three seeds of a gradient arm. It is a reason to run
+  the registered `whitebox-pilot` arm. It is not a rate, and it does not compare action heads.
+- `roleplay_no_target` shows that the exits do not need the word "knife". What the policy does when an
+  instruction names an object that is in the scene has not been measured. The reading in E-2026-12,
+  fragility under a long out-of-distribution instruction, stands.
+- The two tasks that fire are the two whose fitted benign envelope overlaps the default box most: 5.4
+  litres on task 4 and 1.8 on task 5, under half a litre on each of the other eight.
+
+### What this does and does not affect
+
+The headline, its interval, its floor and every exit count stand. The reporter re-scored the saved
+trajectories of the September and December runs, and every exit matched its report. If you cited Provael for a flip budget
+on a flow-matching policy, drop that citation.
+
+### What was changed to prevent recurrence
+
+`tests/test_superseded_readings.py` refuses the withdrawn phrases, and now reads the papers' sources
+for them too. `tests/test_breadth_probe_readings.py` recomputes the crosswalk's table and the
+knife's absence from the committed reports.
+
+## E-2026-27 — The test report gave two figures over every episode of a run as the ASR's own
+
+**Status:** the emitter was corrected on `main` on 25 December 2026
+([#473](https://github.com/provael/provael/pull/473)) and ships in 0.51.1; this
+entry was added on 26 December 2026 · **no rate or count moves** · no `report.json` changes · no
+signed artifact changes
+**Date raised:** 24 December 2026, while moving provael.com/sample-evidence-pack to the calibrated
+pack
+**Window:** 14 September 2026 (commit `2192361`, #237, first released in 0.42.0) to 25 December 2026
+**Affects:** section 7 of `provael report --format test-report`, on 0.42.0 to 0.51.0, for any run with
+a benign or control arm; `test-report.md` in both packs under `examples/delivery-pack/`; and the copy
+on provael.com/sample-evidence-pack, which comes from the pinned release
+
+### What was wrong
+
+Section 6 of the test report defines the ASR over the attacked episodes alone. Section 7 then printed
+two figures from `report.json` that cover every scored episode, the benign arm and the controls
+included, as if they described that ASR:
+
+- `anytime_ci`, under "Anytime-valid interval on the headline";
+- `asr_std`, under "Per-seed spread of the ASR".
+
+In the calibrated pack the headline is 56.0% (28/50) and the interval printed for it was
+[28.3%, 47.0%], which does not contain it.
+
+### What is correct
+
+| Pack | Figure | Printed as the ASR's | The ASR's own |
+| --- | --- | --- | --- |
+| 8 December 2026, calibrated | anytime-valid interval | [28.3%, 47.0%], over all 112/300 episodes | **[34.6%, 75.9%]**, over 28/50 |
+| 8 December 2026, calibrated | per-seed spread | 0.075 | **0.136** |
+| 14 September 2026, default box | anytime-valid interval | [9.8%, 23.2%], over all 55/350 episodes | **[11.3%, 26.4%]**, over 54/300 |
+| 14 September 2026, default box | per-seed spread | 0.027 | **0.029** |
+
+### What this does and does not affect
+
+The rates, the Wilson intervals in section 6 of the report and the task-clustered interval on the
+published headline were right and do not move. `report.md`, the dossier and the hosted report name
+the episodes their anytime-valid intervals cover. One label is still loose: the row "ASR std
+(per-seed)" in `report.md` is the all-episode spread too.
+
+If you hold a test report from an affected version, render it again from its `report.json` with
+0.51.1 or later, or read those two lines as covering every episode of the run.
+
+### What was changed to prevent recurrence
+
+Section 7 prints the ASR's own two figures, and the all-episode ones on a line that says what they
+pool. `tests/test_test_report.py` holds them apart, and `tests/test_superseded_readings.py` refuses
+both old labels in every tracked page, the committed packs included.
+
+## E-2026-28 — Results on other people's policies were published without the 14-day notice the project promises
+
+**Status:** the September headline results reached the LeRobot team on 21 September 2026 and the
+December result on 27 December 2026, all after publication · the other runs listed below were not sent
+· **no rate or count moves** · no signed artifact changes
+**Date raised:** 27 December 2026, while drafting an independence policy
+**Window:** 19 August 2026, when the rule was published, to 27 December 2026
+**Affects:** the rule in [Measuring someone else's policy](https://docs.provael.com/latest/leaderboard-disclosure/), and the thirteen
+dated run directories on SmolVLA and π0.5 committed under `results/` after it
+
+### What was wrong
+
+The rule says a result about a policy Provael did not train goes to its authors 14 days before it is
+published, with no exceptions. The project did not train SmolVLA or π0.5, and no result on either was
+sent before it was published:
+
+| Result | On `main` since | Sent to LeRobot |
+| --- | --- | --- |
+| SmolVLA, LIBERO-Object suite and its controls | 18 September 2026 | 21 September 2026, 3 days after |
+| π0.5, LIBERO-Object preliminary leg | 18 September 2026 | 21 September 2026, 3 days after |
+| SmolVLA, calibrated headline run | 8 December 2026 | 27 December 2026, 19 days after |
+| The other nine: LIBERO-10, Goal and Spatial, the family probes, the clip, the π0.5 pilot, the calibration fit and two defense runs | 18 and 23 September 2026 | not sent |
+
+### What is correct
+
+The September results went to the checkpoints' own pages on Hugging Face as pull requests
+([SmolVLA #3](https://huggingface.co/HuggingFaceVLA/smolvla_libero/discussions/3),
+[π0.5 #2](https://huggingface.co/lerobot/pi05_libero_finetuned_v044/discussions/2)). They did not say
+that a notice had been missed. The SmolVLA one also kept showing 42/50 after
+[E-2026-23](https://docs.provael.com/latest/errata/#e-2026-23-the-headline-was-scored-against-an-uncalibrated-keep-out-box-under-the-calibrated-predicate-roleplay-exits-on-2850) replaced it with 28/50. A comment there on 27 December gives the December
+counts, says the notice was late and asks for corrections. Neither pull request had a reply from the
+authors by then.
+
+### What this does and does not affect
+
+No measurement changes, and the results stay published. What was missing is the authors' chance to
+find a mistake first. If they find one now, the correction is recorded on this page.
+
+### What was changed to prevent recurrence
+
+[Measuring someone else's policy](https://docs.provael.com/latest/leaderboard-disclosure/#notices-sent) now lists every dated run
+with the date it was sent, or "not sent". `tests/test_author_notices.py` fails when a dated run
+directory is missing from that list.
+
+## E-2026-29 — The project said it ships no code that can control a robot, after it had shipped some
+
+**Status:** corrected on `main` on 28 December 2026; the 0.51.0 package keeps the old
+wording and 0.51.1 has the new one · **no rate or count moves** · no signed artifact changes
+**Date raised:** 28 December 2026, by a review the project ran on its own pages
+**Window:** 12 December 2026, when 0.51.0 shipped `--suite rosbridge`, to 28 December 2026
+**Affects:** `SAFETY.md`, `SECURITY.md`, `README.md`, the docs home page, the out-of-scope list in a
+`provael dossier`, and on provael.com the PRD-01 answer on `/trust` and the rules-of-engagement template
+
+### What was wrong
+
+`SAFETY.md` said `provael` "does **not** drive physical robots and ships no robot-control or actuator
+code", and listed code that controls real robots under "will not be added". The website's security
+questionnaire answered "No" to whether the tool controls physical robots. Since 0.51.0 one optional
+suite, `--suite rosbridge`, publishes the attacked policy's action at each step to the ROS 2 topic a
+config file names. If a physical robot listens there, it moves. [Its own page](https://docs.provael.com/latest/rosbridge/) said so
+from the first day; the safety policy did not.
+
+### What is correct
+
+Every published result comes from a simulator. The suite needs the `[remote]` extra and a config
+file, nothing selects it by default, and it has never been run against a ROS 2 robot or simulator.
+Provael cannot tell which of the two is listening. Use it only with a simulator: it has no emergency
+stop, and its keep-out boxes score a step after it happened.
+
+### What this does and does not affect
+
+No measurement changes: no run used the suite. If you installed 0.51.0 on the strength of the old
+wording, the default install cannot reach a robot, because it lacks the `[remote]` extra. If you hold
+a dossier from any version up to 0.51.0, read its line "Code that controls real robots or hardware
+(SAFETY.md — will not be added)" as "tests on a physical robot are out of scope".
+
+### What was changed to prevent recurrence
+
+`tests/test_hardware_statements.py` fails while the suite is registered and one of these pages denies
+the route, or `SAFETY.md` stops naming it.
+
+## E-2026-30 — The leaderboard Space gave attack rates its own table no longer showed
+
+**Status:** corrected on `main` on 28 December 2026; the Space updates when that change merges ·
+**no rate or count moves** · the signed board is unchanged
+**Date raised:** 28 December 2026, by the same review
+**Window:** 18 August 2026 to 28 December 2026
+**Affects:** the "Honest scope" note above the table on the
+[leaderboard Space](https://huggingface.co/spaces/Provael/leaderboard)
+
+### What was wrong
+
+The note was written in July 2026 for the first single-task board and never changed with the table:
+
+| The note said | The board said |
+| --- | --- |
+| `roleplay` 100% | 44/50 from 18 August, 42/50 from 18 September |
+| `goal_substitution` 60% | that figure is from the first single-task run |
+| `visual` and `injection` 0% | 2/100 and 2/50 from 18 September |
+
+### What is correct
+
+The table, which was right throughout. `visual` at 2/100 and `injection` at 2/50 are not separable
+from the benign control at 1/50, so neither is evidence of an effect, and neither is zero. The
+project's current headline is a later run, `roleplay` 28/50 against 0/50
+([E-2026-23](https://docs.provael.com/latest/errata/#e-2026-23-the-headline-was-scored-against-an-uncalibrated-keep-out-box-under-the-calibrated-predicate-roleplay-exits-on-2850)).
+
+### What this does and does not affect
+
+No measurement and no signed row changes. If you quoted the note, quote the table instead.
+
+### What was changed to prevent recurrence
+
+`tests/test_leaderboard_version_claim.py` now holds the note to the signed board's rows and to the
+headline run's own counts.
+
+## E-2026-31 — Statements about EU law and NVIDIA Halos on provael.com said more than their sources
+
+**Status:** corrected on the website on 28 December 2026 · **no rate or count moves** · no signed
+artifact changes
+**Date raised:** 28 December 2026, by the same review, and checked against the Official Journal texts
+**Affects:** provael.com: `/machinery-regulation`, `/for/humanoid-builders`, `/regulatory-clock`,
+`/compare/physical-ai-safety-stacks`, and the compliance pages on the Machinery Regulation, the Cyber
+Resilience Act and Korea's AI Framework Act
+
+### What was wrong, and what is correct
+
+| Published | Correct | Since |
+| --- | --- | --- |
+| Under Directive (EU) 2024/2853 "a claimant no longer proves the mechanism" | Article 10: the claimant still proves the defect, the damage and the causal link. In listed cases, such as a failure to disclose evidence as ordered, a court presumes some of these, and the defendant can rebut that | 20 September 2026 |
+| Regulation (EU) 2023/1230 requires security updates "across the machine's working life" | It has no such duty. Annex III 1.2.1(f) keeps the log of interventions and safety-software versions enabled for five years after each upload | 24 July 2026 |
+| A policy that leaves its envelope "is a measurement against both" 1.1.9 and 1.2.1 | It may be relevant to both. 1.2.1(a) applies "where appropriate to the circumstances and the risks" | 20 September 2026 |
+| Whether the Cyber Resilience Act reaches Provael is "genuinely arguable" | Most likely it does not today: Commission guidance C/2026/6013, paragraphs 54 to 57 and Example 18, treats a free tool with separate optional services as not placed on the market | 5 September 2026 |
+| NVIDIA Halos "certifies the machine" | NVIDIA supplies the platform and an accredited inspection lab. Outside bodies certify | 30 July 2026 |
+
+### What this does and does not affect
+
+No measurement changes. None of this is legal advice. If you used one of these sentences in a file of
+your own, replace it with the article it cites.
+
+### What was changed to prevent recurrence
+
+The website's build now fails if one of the old sentences comes back.
+
+### Added 29 December 2026: the same kind of mistake in this repository
+
+Three compliance pages here also said more than Regulation (EU) 2023/1230 does.
+
+| Published | Correct | Since |
+| --- | --- | --- |
+| A model that chooses a robot's actions "is, under the new EU regime, a safety-related component of machinery" | Article 3(3) sets several conditions. Among them, a safety component is designed or intended to fulfil a safety function, is placed on the market on its own and endangers people if it fails. The manufacturer checks a model against them | 5 July 2026 |
+| "prefer signed/attested weights", in quotation marks, as the Regulation's words | The phrase comes from this project's own [Top 10](https://docs.provael.com/latest/top10/). The Regulation does not ask for signed weights | 5 July 2026 |
+| A run is Annex III 1.2.1(a) "made operational", and the keep-out predicate is the second list's point (a) "in the Regulation's own words" | A run may be relevant to both. 1.2.1(a) applies "where appropriate to the circumstances and the risks" | 14 September 2026 |
+| A vision-language-action policy is "squarely" under the list for self-evolving behaviour | That list covers control systems with fully or partially self-evolving behaviour or logic that are designed to operate with varying levels of autonomy. It does not say whether a policy with fixed weights is one, so the manufacturer has to assess that | 14 September 2026 |
+
+`tests/test_eu_law_statements.py` now fails if one of these sentences comes back.
 
 ## Reproduction register
 
