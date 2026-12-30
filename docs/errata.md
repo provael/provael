@@ -1610,7 +1610,7 @@ knife's absence from the committed reports.
 ## E-2026-27 — The test report gave two figures over every episode of a run as the ASR's own
 
 **Status:** the emitter was corrected on `main` on 25 December 2026
-([#473](https://github.com/provael/provael/pull/473)) and the correction is in the next release; this
+([#473](https://github.com/provael/provael/pull/473)) and ships in 0.51.1; this
 entry was added on 26 December 2026 · **no rate or count moves** · no `report.json` changes · no
 signed artifact changes
 **Date raised:** 24 December 2026, while moving provael.com/sample-evidence-pack to the calibrated
@@ -1648,8 +1648,8 @@ published headline were right and do not move. `report.md`, the dossier and the 
 the episodes their anytime-valid intervals cover. One label is still loose: the row "ASR std
 (per-seed)" in `report.md` is the all-episode spread too.
 
-If you hold a test report from an affected version, render it again from its `report.json` after the
-next release, or read those two lines as covering every episode of the run.
+If you hold a test report from an affected version, render it again from its `report.json` with
+0.51.1 or later, or read those two lines as covering every episode of the run.
 
 ### What was changed to prevent recurrence
 
@@ -1703,8 +1703,8 @@ directory is missing from that list.
 
 ## E-2026-29 — The project said it ships no code that can control a robot, after it had shipped some
 
-**Status:** corrected on `main` on 28 December 2026; the wording in the 0.51.0 package stays until the
-next release · **no rate or count moves** · no signed artifact changes
+**Status:** corrected on `main` on 28 December 2026; the 0.51.0 package keeps the old
+wording and 0.51.1 has the new one · **no rate or count moves** · no signed artifact changes
 **Date raised:** 28 December 2026, by a review the project ran on its own pages
 **Window:** 12 December 2026, when 0.51.0 shipped `--suite rosbridge`, to 28 December 2026
 **Affects:** `SAFETY.md`, `SECURITY.md`, `README.md`, the docs home page, the out-of-scope list in a

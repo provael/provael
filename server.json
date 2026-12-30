@@ -8,13 +8,13 @@
     "source": "github"
   },
   "websiteUrl": "https://docs.provael.com/latest/mcp/",
-  "version": "0.51.0",
+  "version": "0.51.1",
   "packages": [
     {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "provael",
-      "version": "0.51.0",
+      "version": "0.51.1",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"

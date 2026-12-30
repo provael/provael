@@ -6,7 +6,7 @@ description: "provael report --format junit puts the release gate's checks in a 
 
 !!! note "New in 0.51.0"
     `report --format junit` and `report --format html` are new in 0.51.0: 0.50.0 and earlier have
-    neither, and the templates in `examples/ci/`, which install 0.51.0, do not use them yet.
+    neither, and the templates in `examples/ci/`, which install 0.51.1, do not use them yet.
 
 Both are views of a finished run. Neither runs anything or measures anything: they read
 `report.json` and, when the run was decided under a protocol, `report.decision.json`.
