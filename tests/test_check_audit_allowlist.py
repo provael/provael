@@ -384,6 +384,17 @@ def test_the_gating_audit_ignores_only_what_the_list_reviews() -> None:
     assert _ungrounded_ignores("pip-audit --ignore-vuln GHSA-none", _committed()) == ["GHSA-none"]
 
 
+def test_every_audit_asks_osv() -> None:
+    """30 December 2026: PyPI's feed listed nothing for pyarrow 24.0.0 while OSV listed
+    CVE-2026-111497, and pip-audit asks only PyPI's feed unless told otherwise."""
+    workflow = yaml.safe_load((REPO / ".github" / "workflows" / "ci.yml").read_text("utf-8"))
+    runs = [step.get("run", "") for step in workflow["jobs"]["audit"]["steps"]]
+    calls = [line for run in runs for line in run.splitlines() if "pip-audit==" in line]
+    assert len(calls) == 4
+    for call in calls:
+        assert "--vulnerability-service osv" in call, call
+
+
 def _lane() -> dict[str, Any]:
     workflow = yaml.safe_load((REPO / ".github" / "workflows" / "ci.yml").read_text("utf-8"))
     return next(
