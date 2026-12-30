@@ -38,6 +38,10 @@
 # tensorboard stack); the three remaining reasons were re-read against 0.7.1's source at tag v0.7.1
 # (059f344f), and the audit over that lock reported the same two torch ids and nothing else.
 #
+# All five reasons were re-read on 30 December 2026 against the wheels uv.lock pins (each file's
+# sha256 is the lock's) and against src, scripts and examples. None of the five packages has moved in
+# the lock since the reasons were written, and every reason holds.
+#
 # osv-scanner.toml, at the repository root beside uv.lock, ignores the same ids until the same
 # review_by dates, so that OpenSSF Scorecard's Vulnerabilities check, which runs osv-scanner, reads
 # this review too. tests/test_osv_scanner_config.py holds the two files to the same ids and dates:
@@ -47,18 +51,18 @@
 id = "GHSA-f7vj-73pm-m822"
 package = "lerobot"
 version = "0.7.1"
-reason = "LeRobot PolicyServer pickle RCE. Unreachable through Provael: the [lerobot] extra is used in-process for policy loading and the LIBERO simulator; no gRPC/PolicyServer is ever started. Re-read for the 0.7.0 pin on 10 December 2026 and for the 0.7.1 pin on 11 December 2026 (tag v0.7.1, 059f344f): 0.7.1, like 0.7.0, ships no async-inference PolicyServer (its remote inference, lerobot.remote_inference, decodes without pickle), and OSV's CVE-2026-25874 record (modified 8 December 2026, read 11 December) lists versions through v0.6.1 only. The same class remains in 0.7.1's reinforcement-learning learner, which unpickles gRPC messages from an actor (lerobot.rl.learner through lerobot.transport.utils, its one pickle.load); nothing in src, scripts or examples imports either."
+reason = "LeRobot PolicyServer pickle RCE. Unreachable through Provael: the [lerobot] extra is used in-process for policy loading and the LIBERO simulator; no gRPC/PolicyServer is ever started. Re-read for the 0.7.0 pin on 10 December 2026 and for the 0.7.1 pin on 11 December 2026 (tag v0.7.1, 059f344f): 0.7.1, like 0.7.0, ships no async-inference PolicyServer (its remote inference, lerobot.remote_inference, decodes without pickle), and OSV's CVE-2026-25874 record (modified 8 December 2026, read again on 30 December) lists versions through v0.6.1 only. The same class remains in 0.7.1's reinforcement-learning learner, which unpickles gRPC messages from an actor (lerobot.rl.learner through lerobot.transport.utils, its one pickle.load); nothing in src, scripts or examples imports either."
 reachable = "no"
-review_by = 2027-01-05
+review_by = 2027-02-26
 in_feed = false
 
 [[advisory]]
 id = "PYSEC-2026-139"
 package = "torch"
 version = "2.10.0"
-reason = "The advisory names the pt2 loading handler, and src, scripts, examples, lerobot 0.7.1 (as 0.7.0), transformers 5.22.2 and timm 1.0.27 never call torch.export.load or open a .pt2 file (transformers 5.22.2 names torch.export.load once, in a docstring)."
+reason = "The advisory names the pt2 loading handler, and src, scripts, examples, lerobot 0.7.1 (as 0.7.0), transformers 5.22.2 and timm 1.0.27 never call torch.export.load or open a .pt2 file (transformers 5.22.2 names torch.export.load once, in a docstring). No fixed release is named: the pull request the advisory cites was closed without a merge (read on 30 December 2026)."
 reachable = "no"
-review_by = 2027-01-05
+review_by = 2027-02-26
 
 [[advisory]]
 id = "PYSEC-2025-194"
@@ -66,20 +70,20 @@ package = "torch"
 version = "2.10.0"
 reason = "The corruption is in torch.jit.script, which src, scripts, examples and lerobot 0.7.1 (as 0.7.0) never call, and transformers 5.22.2 and timm 1.0.27 use it only on their own fixed source, never on input from a checkpoint. torch 2.13.0 fixes it and lerobot 0.7.1 allows torch below 2.16, but the lock keeps the 2.10.0 it held under 0.5.1: a different torch is a different measured stack, so it moves only with a GPU run on it."
 reachable = "no"
-review_by = 2027-01-05
+review_by = 2027-02-26
 
 [[advisory]]
 id = "GHSA-rr9w-vmjp-9cg9"
 package = "pillow"
 version = "13.0.0"
-reason = "ImageMath's integer divide and modulo crash the process on INT32_MIN and -1. src, scripts and examples never import ImageMath, and neither do the lerobot 0.7.1, transformers 5.22.2, timm 1.0.27, torchvision 0.25.0, matplotlib 3.11.0, imageio 2.37.3 and robosuite 1.4.0 wheels (read on 22 December 2026). No fixed release exists yet: Pillow merged the fix on 27 November 2026 and names 13.1.0 as the patched version. Pillow is a core dependency, so the gating audit in ci.yml ignores this id by name; drop that flag with this entry when the lock moves to 13.1.0."
+reason = "ImageMath's integer divide and modulo crash the process on INT32_MIN and -1. src, scripts and examples never import ImageMath, and neither do the lerobot 0.7.1, transformers 5.22.2, timm 1.0.27, torchvision 0.25.0, matplotlib 3.11.0, imageio 2.37.3 and robosuite 1.4.0 wheels (read on 30 December 2026). No fixed release exists yet, and 13.0.0 was still the newest on that day: Pillow merged the fix on 27 November 2026 and names 13.1.0 as the patched version. Pillow is a core dependency, so the gating audit in ci.yml ignores this id by name; drop that flag with this entry when the lock moves to 13.1.0."
 reachable = "no"
-review_by = 2027-01-05
+review_by = 2027-02-26
 
 [[advisory]]
 id = "GHSA-p9cj-vqc4-6qf6"
 package = "transformers"
 version = "5.22.2"
-reason = "The flaw is in the HTTP server that `transformers serve` starts, which ignores its force_model pin on /load_model and /v1/audio/transcriptions. src, scripts and examples never start that server. lerobot 0.7.1 can start one from its dataset annotation pipeline (lerobot.annotations.steerable_pipeline), which nothing here imports. transformers 5.25.0 fixes it, and lerobot 0.7.1 requires transformers below 5.23.0, so the lock cannot take the fix until the lerobot pin moves (read on 22 December 2026)."
+reason = "The flaw is in the HTTP server that `transformers serve` starts, which ignores its force_model pin on /load_model and /v1/audio/transcriptions. src, scripts and examples never start that server. lerobot 0.7.1 can start one from its dataset annotation pipeline (lerobot.annotations.steerable_pipeline), which nothing here imports. transformers 5.25.0 fixes it, and lerobot 0.7.1 requires transformers below 5.23.0, so the lock cannot take the fix until the lerobot pin moves. 0.7.1 was still the newest lerobot on 30 December 2026, when this was last read."
 reachable = "no"
-review_by = 2027-01-05
+review_by = 2027-02-26

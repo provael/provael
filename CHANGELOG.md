@@ -52,6 +52,13 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   said `provael calibrate` had never been run on LIBERO. A dated note now gives 28/50 against 0/50
   and links that run. No figure changes.
 
+### Changed
+
+- **The five accepted advisories were reviewed again, and all five stay accepted until 26 February
+  2027.** They are two in torch and one each in lerobot, pillow and transformers. The reasons were
+  re-read on 30 December 2026 against the packages the lock pins; Provael's own code reaches none of
+  them. The OpenVEX document and `osv-scanner.toml` carry the new date.
+
 ## [0.51.1] — 2026-12-30
 
 ### Added
