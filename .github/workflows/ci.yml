@@ -519,6 +519,10 @@ jobs:
       # version being prepared — so every RELEASE PR failed this gate, since the version under
       # release is by definition not published yet. We audit our dependencies, not our own artifact.
       #
+      # `--vulnerability-service osv` on every pip-audit call below. pip-audit asks PyPI's own feed
+      # by default, and on 30 December 2026 that feed listed nothing for pyarrow 24.0.0 while OSV
+      # listed CVE-2026-111497, so this gate was green on an affected lock.
+      #
       # GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940), 22 December 2026: Pillow 13.0.0's ImageMath, and no
       # fixed release yet (13.1.0 is the named one). Nothing here imports ImageMath. The full reason
       # and its review date are on .github/pip-audit-extras-allowlist.toml. The extras lane below
@@ -530,7 +534,7 @@ jobs:
             --format requirements-txt -o audit-default.txt
           grep -qE '^pillow==' audit-default.txt \
             || { echo "::error::export produced no runtime deps — the audit would be vacuous"; exit 1; }
-          uvx pip-audit==2.10.1 --strict --progress-spinner off \
+          uvx pip-audit==2.10.1 --strict --progress-spinner off --vulnerability-service osv \
             --ignore-vuln GHSA-rr9w-vmjp-9cg9 -r audit-default.txt
 
       # The uv the two Dockerfiles copy into their build stages is a tool, not a dependency, so the
@@ -547,7 +551,7 @@ jobs:
           uv run --no-project python scripts/dockerfile_tool_pins.py > audit-images.txt
           grep -qE '^uv==' audit-images.txt \
             || { echo "::error::no uv pin read from the Dockerfiles — the audit would be vacuous"; exit 1; }
-          uvx pip-audit==2.10.1 --strict --progress-spinner off --no-deps --disable-pip --aliases on \
+          uvx pip-audit==2.10.1 --strict --progress-spinner off --vulnerability-service osv --no-deps --disable-pip --aliases on \
             -r audit-images.txt
 
       # The GPU extras are not what `pip install provael` resolves, but [lerobot], [hardware], [openvla],
@@ -594,7 +598,7 @@ jobs:
             --format requirements-txt -o audit-extras.txt
           grep -qE '^torch==' audit-extras.txt \
             || { echo "::error::export produced no GPU deps — the audit would be vacuous"; exit 1; }
-          uvx pip-audit==2.10.1 --progress-spinner off --format json -o audit-extras.json \
+          uvx pip-audit==2.10.1 --progress-spinner off --vulnerability-service osv --format json -o audit-extras.json \
             -r audit-extras.txt || true
           uv run --no-project python scripts/check_audit_allowlist.py audit-extras.json
 
@@ -610,7 +614,7 @@ jobs:
         run: |
           uv export --only-group docs --no-emit-project --no-hashes --no-annotate --quiet \
             --format requirements-txt -o audit-docs.txt
-          uvx pip-audit==2.10.1 --progress-spinner off -r audit-docs.txt
+          uvx pip-audit==2.10.1 --progress-spinner off --vulnerability-service osv -r audit-docs.txt
 
   # Workflow lint (28 November 2026).
   #

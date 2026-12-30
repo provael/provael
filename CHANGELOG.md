@@ -265,6 +265,13 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Security
 
+- **pyarrow moves to 26.0.1, for CVE-2026-111497.** PyPI's older pyarrow wheels bundle a Brotli
+  decoder with an out-of-bounds write. The lock held 24.0.0, and `[dataset]` accepted it. The lock
+  now holds 26.0.1, and `[dataset]`, `[lerobot]` and `[hardware]` require at least that. The core
+  install has no pyarrow. A dataset exported again can have different bytes, because they depend
+  on the pyarrow version.
+- **The dependency audits in CI ask OSV.** They asked PyPI's own feed, which listed nothing for
+  pyarrow 24.0.0 on 30 December 2026 while OSV listed the CVE.
 - **The GPU-extras audit exports every extra it says it audits.** Its comment in `ci.yml` named
   `[inspect]` while the export carried no `--extra inspect`, and `[hardware]` was in neither.
   inspect-ai still reached the audit through the dev group, which `uv export` includes by default,

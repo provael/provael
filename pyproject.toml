@@ -122,7 +122,7 @@ provael = "provael.inspect_eval.task"
 [project.optional-dependencies]
 # smolvla -> the policy (transformers); libero -> the simulator (Part 2 above). Both ride this one
 # GPU extra so a single `pip install 'provael[lerobot]'` gives the full real SmolVLA x LIBERO path.
-lerobot = ["lerobot[smolvla,libero]==0.7.1", "imageio[ffmpeg]>=2.34.0,<3.0.0"]
+lerobot = ["lerobot[smolvla,libero]==0.7.1", "imageio[ffmpeg]>=2.34.0,<3.0.0", "pyarrow>=26.0.1"]
 # SO-ARM101 (SO-101) hardware, for the pre-registered sim-to-real study. DELIBERATELY SEPARATE from
 # [lerobot] rather than folded into it: `feetech` is the STS3215 servo-bus driver, and the sim path
 # must never pull motor drivers it has no use for — someone installing provael to red-team a policy
@@ -136,7 +136,7 @@ lerobot = ["lerobot[smolvla,libero]==0.7.1", "imageio[ffmpeg]>=2.34.0,<3.0.0"]
 # gives the operator LeRobot's own SO-101 teleop/record tooling on the same interpreter and the same
 # pinned version as the policy — instead of a second environment resolved under time pressure with a
 # robot on the bench. See results/hardware/README.md and SAFETY.md.
-hardware = ["lerobot[smolvla,libero,feetech,hardware]==0.7.1", "imageio[ffmpeg]>=2.34.0,<3.0.0"]
+hardware = ["lerobot[smolvla,libero,feetech,hardware]==0.7.1", "imageio[ffmpeg]>=2.34.0,<3.0.0", "pyarrow>=26.0.1"]
 # OpenVLA / OpenVLA-OFT via Hugging Face transformers (the non-LeRobot, model-agnostic path).
 # GPU-only; pulled in explicitly by the user, never by the default install or CPU CI.
 openvla = ["transformers>=4.40", "torch", "timm", "accelerate", "pillow>=13.0"]
@@ -190,10 +190,10 @@ hosted = ["fastapi>=0.110", "uvicorn>=0.27", "cryptography>=50"]
 mcp = ["mcp>=2.3"]
 # `provael export --format lerobot-dataset` (docs/lerobot-dataset.md): a run written as a
 # LeRobotDataset v3.0, whose tables are Parquet. pyarrow (Apache-2.0) writes them, imported lazily;
-# the free core stays 6 light deps. The floor is the version the export was tested on (and the one
-# lerobot 0.7.0 and 0.7.1 resolve to in this lock), not a known minimum: the output's bytes are
-# pinned per pyarrow version, which meta/provael_manifest.json records.
-dataset = ["pyarrow>=24.0"]
+# the free core stays 6 light deps. The floor is a security floor: PyPI's pyarrow wheels before
+# 26.0.1 bundle a Brotli decoder with CVE-2026-111497. The output's bytes are pinned per pyarrow
+# version, which meta/provael_manifest.json records.
+dataset = ["pyarrow>=26.0.1"]
 # `provael export --format mcap` (docs/mcap.md): a run's steps written as one MCAP file, the
 # container rosbag2 records to by default and Foxglove opens. Foxglove's mcap library (MIT) writes
 # it, imported lazily, and brings lz4 (BSD) and zstandard (BSD-3-Clause), which compresses the
@@ -237,7 +237,7 @@ dev = [
     # The same arrangement for the `dataset` extra: CI writes a LeRobotDataset from stub runs and a
     # committed run and reads the Parquet back, instead of skipping. End users get it via
     # `provael[dataset]`.
-    "pyarrow>=24.0",
+    "pyarrow>=26.0.1",
     # The same arrangement for the `lerobot-server` extra: CI runs `--policy lerobot-server` against
     # the fake LeRobot server behind a real Zenoh session on loopback, instead of skipping.
     # End users get it via `provael[lerobot-server]`; its msgpack is the one above.
