@@ -246,6 +246,17 @@ These are advisories in Provael's **dependencies**, tracked here for transparenc
 vulnerabilities in Provael**. The Pillow entry is about a core dependency; the others are about
 optional extras, and the core install (6 deps, no GPU/ML stack) does not pull those in.
 
+- **[CVE-2026-111497](https://nvd.nist.gov/vuln/detail/CVE-2026-111497): PyPI's pyarrow wheels
+  before 26.0.1 bundle a Brotli decoder with an out-of-bounds write.** A crafted file can corrupt
+  memory and may run code
+  ([GHSA-9v8h-qqgm-4m35](https://github.com/advisories/GHSA-9v8h-qqgm-4m35)). CISA lists it as
+  exploited. One Provael command can reach it: `provael offline-study --no-dry-run --dataset <repo>`,
+  in 0.33.0 and later, reads that dataset's Parquet files through LeRobot and pyarrow. If you ran it
+  with an affected pyarrow on a dataset you do not trust, treat that machine as exposed.
+  `provael attack` reads no Parquet, and the `lerobot-dataset` export only writes it. The core
+  install has no pyarrow. From 0.51.1, `[dataset]`, `[lerobot]` and `[hardware]` require 26.0.1.
+  The GPU images 0.49.0-gpu to 0.51.0-gpu hold 24.0.0, so use 0.51.1-gpu. On an older release, run
+  `pip install 'pyarrow>=26.0.1'`.
 - **[CVE-2026-137940](https://nvd.nist.gov/vuln/detail/CVE-2026-137940): Pillow through 13.0.0 can
   crash in `ImageMath`.** An integer divide or modulo of the lowest 32-bit value by -1 stops the
   process ([GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)). Provael needs
