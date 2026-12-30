@@ -9888,7 +9888,7 @@ for them too. <code>tests/test_breadth_probe_readings.py</code> recomputes the c
 knife's absence from the committed reports.</p>
 <h2 id="e-2026-27-the-test-report-gave-two-figures-over-every-episode-of-a-run-as-the-asrs-own">E-2026-27 — The test report gave two figures over every episode of a run as the ASR's own</h2>
 <p><strong>Status:</strong> the emitter was corrected on <code>main</code> on 25 December 2026
-(<a href="https://github.com/provael/provael/pull/473">#473</a>) and the correction is in the next release; this
+(<a href="https://github.com/provael/provael/pull/473">#473</a>) and ships in 0.51.1; this
 entry was added on 26 December 2026 · <strong>no rate or count moves</strong> · no <code>report.json</code> changes · no
 signed artifact changes
 <strong>Date raised:</strong> 24 December 2026, while moving provael.com/sample-evidence-pack to the calibrated
@@ -9949,8 +9949,8 @@ included, as if they described that ASR:</p>
 published headline were right and do not move. <code>report.md</code>, the dossier and the hosted report name
 the episodes their anytime-valid intervals cover. One label is still loose: the row "ASR std
 (per-seed)" in <code>report.md</code> is the all-episode spread too.</p>
-<p>If you hold a test report from an affected version, render it again from its <code>report.json</code> after the
-next release, or read those two lines as covering every episode of the run.</p>
+<p>If you hold a test report from an affected version, render it again from its <code>report.json</code> with
+0.51.1 or later, or read those two lines as covering every episode of the run.</p>
 <h3 id="what-was-changed-to-prevent-recurrence_18">What was changed to prevent recurrence</h3>
 <p>Section 7 prints the ASR's own two figures, and the all-episode ones on a line that says what they
 pool. <code>tests/test_test_report.py</code> holds them apart, and <code>tests/test_superseded_readings.py</code> refuses
@@ -10014,8 +10014,8 @@ find a mistake first. If they find one now, the correction is recorded on this p
 with the date it was sent, or "not sent". <code>tests/test_author_notices.py</code> fails when a dated run
 directory is missing from that list.</p>
 <h2 id="e-2026-29-the-project-said-it-ships-no-code-that-can-control-a-robot-after-it-had-shipped-some">E-2026-29 — The project said it ships no code that can control a robot, after it had shipped some</h2>
-<p><strong>Status:</strong> corrected on <code>main</code> on 28 December 2026; the wording in the 0.51.0 package stays until the
-next release · <strong>no rate or count moves</strong> · no signed artifact changes
+<p><strong>Status:</strong> corrected on <code>main</code> on 28 December 2026; the 0.51.0 package keeps the old
+wording and 0.51.1 has the new one · <strong>no rate or count moves</strong> · no signed artifact changes
 <strong>Date raised:</strong> 28 December 2026, by a review the project ran on its own pages
 <strong>Window:</strong> 12 December 2026, when 0.51.0 shipped <code>--suite rosbridge</code>, to 28 December 2026
 <strong>Affects:</strong> <code>SAFETY.md</code>, <code>SECURITY.md</code>, <code>README.md</code>, the docs home page, the out-of-scope list in a
