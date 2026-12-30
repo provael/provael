@@ -1,6 +1,6 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://openvex.dev/docs/provael/provael-0.51.0-78fa0cbf110aaf1b",
+  "@id": "https://openvex.dev/docs/provael/provael-0.51.1-9534f7ec7526d792",
   "author": "Provael (https://github.com/provael/provael)",
   "statements": [
     {
@@ -8,7 +8,7 @@
       "justification": "vulnerable_code_not_in_execute_path",
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.51.0",
+          "@id": "pkg:pypi/provael@0.51.1",
           "subcomponents": [
             {
               "@id": "pkg:pypi/lerobot@0.7.1"
@@ -31,7 +31,7 @@
       "justification": "vulnerable_code_not_in_execute_path",
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.51.0",
+          "@id": "pkg:pypi/provael@0.51.1",
           "subcomponents": [
             {
               "@id": "pkg:pypi/torch@2.10.0"
@@ -54,7 +54,7 @@
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.51.0",
+          "@id": "pkg:pypi/provael@0.51.1",
           "subcomponents": [
             {
               "@id": "pkg:pypi/torch@2.10.0"
@@ -78,7 +78,7 @@
       "justification": "vulnerable_code_not_in_execute_path",
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.51.0",
+          "@id": "pkg:pypi/provael@0.51.1",
           "subcomponents": [
             {
               "@id": "pkg:pypi/pillow@13.0.0"
@@ -101,7 +101,7 @@
       "justification": "vulnerable_code_not_in_execute_path",
       "products": [
         {
-          "@id": "pkg:pypi/provael@0.51.0",
+          "@id": "pkg:pypi/provael@0.51.1",
           "subcomponents": [
             {
               "@id": "pkg:pypi/transformers@5.22.2"
@@ -120,7 +120,7 @@
       }
     }
   ],
-  "timestamp": "2026-12-22T04:46:15Z",
+  "timestamp": "2026-12-30T08:49:47Z",
   "tooling": "scripts/gen_vex.py, from .github/pip-audit-extras-allowlist.toml",
-  "version": 8
+  "version": 9
 }

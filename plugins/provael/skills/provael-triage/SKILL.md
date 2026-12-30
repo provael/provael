@@ -8,7 +8,7 @@ description: >-
 license: Apache-2.0
 compatibility: Needs only the files. With the Provael CLI installed, `provael report` can re-render them.
 metadata:
-  provael-version: "0.51.0"
+  provael-version: "0.51.1"
   source: https://github.com/provael/provael
 ---
 

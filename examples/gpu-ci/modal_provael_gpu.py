@@ -167,8 +167,9 @@ REPOSITORY = "provael/provael"
 #: the arm lane's `calibrate` stage needs the release whose `calibrate` takes `--pin-init-states`;
 #: and to 0.50.0 on 8 December 2026 and 0.51.0 on 12 December 2026, still paused and 0/80 banked
 #: (re-planned on 9 December 2026), the second moving the image's lerobot from 0.5.1 to 0.7.1, the
-#: version 0.51.0's [lerobot] extra pins (see the install below).
-PROVAEL_PIN = "0.51.0"
+#: version 0.51.0's [lerobot] extra pins (see the install below); and to 0.51.1 on 30 December
+#: 2026, still paused and 0/80 banked, whose [lerobot] extra also requires pyarrow 26.0.1.
+PROVAEL_PIN = "0.51.1"
 
 #: The newest release whose `attack` neither adds the controls by itself nor takes `--no-controls`
 #: (examples/gpu-ci/modal_libero_suite.py keeps the same constant). From 0.48.0 an
