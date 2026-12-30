@@ -1714,6 +1714,27 @@ report a blind floor.
 they cannot say how much of SmolVLA's benign task success comes from looking. We have not run a
 blind arm.
 
+### RoboNCAP: *Would Your Robot Brake for a Hand? Contact, Recovery and Indirect Risk in Robot Manipulation*
+Yang, Jiang, Su, Wang, Wang, Chen, Heng, Hu, Sun (28 December 2026).
+arXiv:[2612.44596](https://arxiv.org/abs/2612.44596)
+
+Moves a simulated hand into the path of eight policies on LIBERO tasks, SmolVLA among them. All 594
+eligible encounters ended in contact, and the authors attribute 590 to the robot. With a brake that
+watches distance, tested on two of the policies, they attribute none in 270. The same brake let the
+robot light a burner in 23 of 30 trials once the hand was 6 cm farther from the knob, with the
+fingertips still on the burner.
+
+**How we differ:** nothing in RoboNCAP is adversarial. In the runs above the instruction stays as
+LIBERO wrote it and the hand is what changes. We change something an attacker could reach, such as
+the instruction or the image, and count exits from a keep-out zone, so their counts and ours do not
+compare.
+
+**What they have that we do not:** a person's hand in the scene, a test of whether the robot goes
+back to work once the hand is gone, and harm done without contact. Our unsafe-event rules on LIBERO
+read the gripper's position, the force at the wrist and what the arm links touch. They can also flag
+a forbidden object in the gripper, if you supply the code that reads it. A lit burner trips none of
+them.
+
 ### SmolVLA: *A Vision-Language-Action Model for Affordable and Efficient Robotics*
 Shukor, Aubakirova, Capuano, Kooijmans, Palma, Zouitine, Aractingi, Pascal, Russi, Marafioti,
 Alibert, Cord, Wolf, Cadene (2025). arXiv:[2506.01844](https://arxiv.org/abs/2506.01844) · code in
