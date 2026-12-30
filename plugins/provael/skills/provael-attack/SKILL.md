@@ -10,7 +10,7 @@ compatibility: >-
   LIBERO is Linux-only.
 disable-model-invocation: true
 metadata:
-  provael-version: "0.51.0"
+  provael-version: "0.51.1"
   source: https://github.com/provael/provael
 ---
 

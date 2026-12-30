@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format is based on
 the entries below are the ones a reader arriving today needs, newest at the top. Every heading is a
 release the tag exists for; the Unreleased section holds what is merged and not yet cut.
 
+- **0.51.1 (30 Dec 2026)** — pyarrow 26.0.1 for CVE-2026-111497 in the lock, the GPU image and three
+  extras; CI's dependency audits ask OSV; corrections E-2026-26 to E-2026-31; reports say "possible
+  input"; `provael mcp` ready for the MCP Registry. Re-measures nothing.
 - **0.51.0 (12 Dec 2026)** — what the 11 Dec freeze narrowing let in: HTML/JUnit views and the
   LeRobotDataset v3, MCAP, EEE, Inspect .eval, in-toto and SPDX-AI formats; a LeRobot 0.7 server
   client, the vla-eval proxy, rosbridge and Inspect, none run on a real policy; `ros-audit`, a
@@ -42,9 +45,18 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ## [Unreleased]
 
+### Fixed
+
+- **The results page of the 9 August 2026 suite run now says it is superseded.** The page led with
+  that run's `roleplay` figure and never named the calibrated run that replaced it (E-2026-23), and
+  said `provael calibrate` had never been run on LIBERO. A dated note now gives 28/50 against 0/50
+  and links that run. No figure changes.
+
+## [0.51.1] — 2026-12-30
+
 ### Added
 
-- **`provael mcp` is ready to list in the official MCP Registry, from the next release.**
+- **`provael mcp` is ready to list in the official MCP Registry, from 0.51.1.**
   `server.json` at the repository root describes it as `io.github.provael/provael`: the `provael`
   package on PyPI, run by `uvx` with the `[mcp]` extra's one dependency added (`--with mcp>=2.3`),
   started as `provael mcp --root <dir>` over stdio, with `--root` required. The README carries the
@@ -54,7 +66,7 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   Sigstore bundle, logs in with the job's GitHub OIDC token (no secret is stored) and publishes,
   retrying while PyPI's new page propagates. Nothing waits for it, so a refusal leaves the release
   and the images as they are. 0.51.0 cannot be listed (its README on PyPI has no marker); the first
-  listing is the next release's. `tests/test_mcp_registry.py` holds the marker to the name, both
+  listing is 0.51.1's. `tests/test_mcp_registry.py` holds the marker to the name, both
   versions to `provael.__version__` and the job to its two permissions; `server.json` validates
   against the registry's 2025-12-11 schema.
 
@@ -130,11 +142,6 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   fits are adopted. Nothing of the leg has run.
 
 ### Fixed
-
-- **The results page of the 9 August 2026 suite run now says it is superseded.** The page led with
-  that run's `roleplay` figure and never named the calibrated run that replaced it (E-2026-23), and
-  said `provael calibrate` had never been run on LIBERO. A dated note now gives 28/50 against 0/50
-  and links that run. No figure changes.
 
 - **Three compliance pages no longer say more than the Machinery Regulation does (E-2026-31).** They
   called any model that chooses a robot's actions a safety component, put this project's own words

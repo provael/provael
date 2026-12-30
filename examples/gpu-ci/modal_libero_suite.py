@@ -212,7 +212,7 @@ ATTACKS = "none,instruction,visual,injection"
 #: pushed registry, because the image was rebuilt from a layer that had resolved `@main` weeks
 #: earlier. That failure was loud. The same staleness on a code path that still RUNS is silent,
 #: and is exactly what happened to `calibrate`.
-PROVAEL_PIN = "0.51.0"
+PROVAEL_PIN = "0.51.1"
 PROVAEL = f"provael[lerobot]=={PROVAEL_PIN}"
 
 #: The newest provael RELEASE whose `attack` neither adds controls by itself nor takes
@@ -238,7 +238,7 @@ CALIB_IN_CONTAINER = "/calib"
 #:
 #: WHY π0.5 HAS A SET OF ITS OWN, OUTSIDE src/. The packaged set is keyed by task alone
 #: (``keepout_zones.CALIBRATED_ZONES``) and every LIBERO run reads it, so a π0.5 fit adopted there
-#: would replace SmolVLA's for its task. Passed with ``--calib`` instead, on the 0.51.0 image: the
+#: would replace SmolVLA's for its task. Passed with ``--calib`` instead, on the 0.51.1 image: the
 #: run loads only fits whose policy and suite are its own (``calibration.load_calibrations``), and
 #: an installed fit comes before the packaged one in the hazard predicate, the contact column and
 #: the predicate record (``LiberoSuiteAdapter._active_rules``, ``SuiteAdapter.evaluate_step``,
@@ -707,7 +707,7 @@ STAGES: dict[str, dict[str, str]] = {
     # episode answers, before anything larger bills, whether the image loads π0.5 (its checkpoint,
     # and the gated tokenizer behind HF_SECRET), what a step costs on an L4, and what a first π0.5
     # container's setup costs, since it also downloads the checkpoint into the cache Volume. It is a
-    # timing probe, not a measurement: it names no `calib`, so on the 0.51.0 image its episode is
+    # timing probe, not a measurement: it names no `calib`, so on the 0.51.1 image its episode is
     # scored against SmolVLA's packaged fit for libero_object/0, and its report says so (calibrated,
     # with a binding that is not valid for pi05). One task cannot displace any ten-task body.
     #
@@ -745,7 +745,7 @@ STAGES: dict[str, dict[str, str]] = {
     #     `scripts/adopt_calibrations.py --stage pi05-calibrate`.
     #
     # IT READS NO ZONE WHILE IT FITS, so SmolVLA's adopted boxes cannot reach its face selection, on
-    # the 0.51.0 image as on main: a calibration rollout calls the suite's reset, step and
+    # the 0.51.1 image as on main: a calibration rollout calls the suite's reset, step and
     # calibration_signal and nothing else (calibration.collect_benign_signals), none of them reads a
     # zone, an episode ends on LIBERO's own termination, and the face is chosen from π0.5's own
     # end-effector trajectories (calibration.fit_spatial_zone). For the same reason strict mode,
