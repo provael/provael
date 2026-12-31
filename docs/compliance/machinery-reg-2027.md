@@ -29,7 +29,10 @@ manufacturer checks a model against that definition; Provael does not. Two clock
   add AI-specific health and safety requirements to **Annex III** by delegated act, reflecting AI
   Act Chapter III Section 2 and Arts 17, 19, 72 and 73, **applying by 2 August 2028**; the new
   **Art. 20(10)** presumes conformity through the AI Act's harmonised standards and common
-  specifications until Machinery-specific ones exist (consolidated text CELEX 02023R1230-20260727).
+  specifications until ones "as regards high-risk AI systems" are referenced or adopted under the
+  Machinery Regulation (consolidated text CELEX 02023R1230-20260727). The list published on
+  31 December 2026, Implementing Decision (EU) 2026/2813, does not mention AI systems; its recital
+  6 speaks of self-evolving behaviour based on machine learning.
   The statutory 2 August 2027 is superseded. Two instruments an assessor will also name: the
   **Product Liability Directive (EU) 2024/2853** (transposition by 9 December 2026) makes software
   and AI systems products for defect liability, which is what an evidence trail is kept against;

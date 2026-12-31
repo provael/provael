@@ -34,6 +34,7 @@ paths:
 - `watch/release.json`, `watch/publish-freshness.json`, `watch/campaign.json` and the VEX come from their generator scripts, never hand edits.
 - A released CHANGELOG section is never rewritten; a later fix goes under `[Unreleased]`. Release dates live in the `## [x.y.z] — YYYY-MM-DD` headings, which the website reads. Changes under `src/`, `results/` or `README.md` need a line or the `no-changelog` label.
 - The board-stamp and citation-date tests skip until the tag exists, then fire inside the Release job. Run them against a temporary local tag and delete it. A stale stamp means dispatching `leaderboard-restamp.yml` and tagging the restamp commit.
+- A release changes the plugin's version, so `provael/provael-plugin` needs the copy `scripts/check_plugin_mirror.py` describes. Until then the Plugin mirror job is red on `main`.
 - No feature merge lands between the release PR's merge and its tag. `v*` tags and published releases are immutable: a failed release is fixed by a follow-up release, never by re-tagging.
 - Every commit on a PR is cryptographically signed and DCO signed-off. The bot App is the only ruleset bypass actor; never add another. Never rewrite `main`'s history: attestations bind commit SHAs.
 - A restamp re-signs without re-measuring and must not change `measured_with` or the stale verdict; never put a skip-CI marker in its reason. A rebuild from a newer run is the maintainer's call. After a `leaderboard/` change, compare the Space's served board with the repo.

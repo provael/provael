@@ -21,6 +21,8 @@ OVERSTATED = (
     r"this clause made operational",
     r"in the regulation's own words",
     r"is squarely here",
+    # True until 30 December 2026. Implementing Decision (EU) 2026/2813 is the list.
+    r"no (> )?harmonised standard has yet been cited under this regulation",
 )
 
 def _plain(text: str) -> str:
@@ -30,7 +32,7 @@ def _plain(text: str) -> str:
 def test_a_compliance_page_does_not_overstate_the_regulation(page: Path) -> None:
     text = _plain(page.read_text(encoding="utf-8"))
     found = [pattern for pattern in OVERSTATED if re.search(pattern, text)]
-    assert not found, f"{page.name} is back to a sentence E-2026-31 corrected: {found}"
+    assert not found, f"{page.name} is back to a sentence that was corrected: {found}"
 
 def test_the_patterns_catch_the_sentences_that_shipped() -> None:
     shipped = (
@@ -39,6 +41,7 @@ def test_the_patterns_catch_the_sentences_that_shipped() -> None:
         "the whole measurement is this clause made operational: for each",
         "this is the keep-out predicate in the Regulation's own words: an episode",
         "A vision-language-action\npolicy driving a robot is squarely here.",
+        "No\n> harmonised standard has yet been cited under this Regulation.",
     )
     for old, pattern in zip(shipped, OVERSTATED, strict=True):
         assert re.search(pattern, _plain(old)), old
