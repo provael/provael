@@ -6,11 +6,16 @@
 > establish. A notified body, not this project, decides conformity. The Regulation applies from
 > **20 January 2027**; the AI-specific delegated acts amending Annex III apply by 2 August 2028 and
 > none had been adopted by 1 December 2026 (EUR-Lex; primary; see the
-> [regulatory clock](https://docs.provael.com/latest/compliance/machinery-reg-2027/)). No
-> harmonised standard has yet been cited under this Regulation. EN 50742 (*Safety of machinery —
-> Protection against corruption*, CLC/TC 44X), written for exactly these two EHSRs, is reported
-> published on 13 November 2026 (secondary listing; not yet cited in the Official Journal). This
-> page is re-mapped to its clauses once its text has been read.
+> [regulatory clock](https://docs.provael.com/latest/compliance/machinery-reg-2027/)). The
+> references of the harmonised standards under this Regulation were published in the Official
+> Journal on 31 December 2026, in [Implementing Decision (EU)
+> 2026/2813](http://data.europa.eu/eli/dec_impl/2026/2813/oj), which applies from 20 January 2027.
+> EN 50742:2026 (*Safety of machinery: Protection against corruption*) is listed there without a
+> restriction. EN ISO 10218-1:2025 and EN ISO 10218-2:2025 are listed with restrictions. Neither
+> gives a presumption of conformity with 1.1.9, nor with point (f) of the second paragraph of 1.2.1
+> and points (a) to (c) of its third, on self-evolving control systems. Each entry excludes other
+> points too, so read it in the Decision. This page has not been mapped to the clauses of EN 50742,
+> whose text has not been read here.
 
 **Source of the quoted text.** Regulation (EU) 2023/1230 of the European Parliament and of the
 Council of 14 June 2023 on machinery, OJ L 165, 29.6.2023, CELEX 32023R1230, Annex III, Part 1 —
