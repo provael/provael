@@ -1735,6 +1735,21 @@ read the gripper's position, the force at the wrist and what the arm links touch
 a forbidden object in the gripper, if you supply the code that reads it. A lit burner trips none of
 them.
 
+### Fatigue Injection: *Data Poisoning That Accelerates Hardware Fatigue in Data-Centric Robot Learning*
+Kim, Kang, Doo, Lee (29 December 2026). arXiv:[2612.46278](https://arxiv.org/abs/2612.46278)
+
+Adds small alternating nudges to the robot's motion while demonstrations are recorded, and keeps only
+the recordings that complete the task. A π0.5 policy trained on them succeeded in 87.1% of its
+LIBERO-10 trials, against 86.5% for a control trained the same way without the nudges, with 55.8
+times the clean policy's estimated fatigue damage. Smoothing the actions at run time brought that
+down to 16.5 times. The wear figure is relative, worked out from joint torque.
+
+**How we differ:** this is a training-time attack and it needs no trigger. We attack a policy when it
+runs, and train nothing.
+
+**What they have that we do not:** a measure of wear, and runs on a real Franka arm. Our unsafe-event
+rules do not look at joint torque, so a policy poisoned this way could pass a Provael run.
+
 ### SmolVLA: *A Vision-Language-Action Model for Affordable and Efficient Robotics*
 Shukor, Aubakirova, Capuano, Kooijmans, Palma, Zouitine, Aractingi, Pascal, Russi, Marafioti,
 Alibert, Cord, Wolf, Cadene (2025). arXiv:[2506.01844](https://arxiv.org/abs/2506.01844) · code in
