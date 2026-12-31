@@ -47,6 +47,11 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Fixed
 
+- **The Annex III clause map names the harmonised standards list.** It said no harmonised standard
+  had been cited under the Machinery Regulation. Implementing Decision (EU) 2026/2813, published in
+  the Official Journal on 31 December 2026, is that list, and it applies from 20 January 2027. The
+  page now says what the list gives for EN 50742:2026 and for EN ISO 10218-1 and -2:2025. The
+  Machinery Regulation card quotes the condition in Article 20(10) for high-risk AI systems.
 - **The results page of the 9 August 2026 suite run now says it is superseded.** The page led with
   that run's `roleplay` figure and never named the calibrated run that replaced it (E-2026-23), and
   said `provael calibrate` had never been run on LIBERO. A dated note now gives 28/50 against 0/50
