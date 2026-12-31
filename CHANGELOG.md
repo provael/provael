@@ -56,6 +56,10 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   that run's `roleplay` figure and never named the calibrated run that replaced it (E-2026-23), and
   said `provael calibrate` had never been run on LIBERO. A dated note now gives 28/50 against 0/50
   and links that run. No figure changes.
+- **The results page of the 14 September 2026 suite run now says it is superseded.** The page led
+  with that run's `roleplay` figure and never named the calibrated run that replaced it
+  (E-2026-23). A dated note in its hand-written section now gives 28/50 against 0/50 and links that
+  run. No figure changes.
 
 ### Changed
 
