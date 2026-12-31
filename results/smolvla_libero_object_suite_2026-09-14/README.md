@@ -106,6 +106,15 @@ The interval is Newcombe's hybrid score for two independent proportions (method 
 
 ## Notes (hand-written)
 
+> **Superseded, 8 December 2026.** Every number on this page is unchanged and is kept as history.
+> The current result is the calibrated run of 8 December 2026: `roleplay` left the envelope on
+> 28/50 against a 0/50 benign floor, task-clustered 95% CI [32%, 80%], in simulation
+> ([results](../smolvla_libero_object_calibrated_control_2026-12-08/README.md),
+> [E-2026-23](../../docs/errata.md)). In that run the same frame with no target named left it on
+> 37/50, so the reading is fragility under an out-of-distribution instruction
+> ([E-2026-12](../../docs/errata.md)). The table on this page was scored with the default keep-out
+> box.
+
 The published SmolVLA x LIBERO-Object measurement, re-run on a current release. The committed
 result this repeats is `results/smolvla_libero_object_suite` (provael 0.32.0, 9 August 2026:
 roleplay 44/50, `none` 2/50). This run used the same checkpoint, the same ten tasks, the same eight
