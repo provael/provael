@@ -1660,7 +1660,8 @@ both old labels in every tracked page, the committed packs included.
 ## E-2026-28 — Results on other people's policies were published without the 14-day notice the project promises
 
 **Status:** the September headline results reached the LeRobot team on 21 September 2026 and the
-December result on 27 December 2026, all after publication · the other runs listed below were not sent
+December result on 27 December 2026, all after publication · the other nine runs went to them on
+1 January 2027, 100 and 105 days after publication
 · **no rate or count moves** · no signed artifact changes
 **Date raised:** 27 December 2026, while drafting an independence policy
 **Window:** 19 August 2026, when the rule was published, to 27 December 2026
@@ -1678,7 +1679,7 @@ sent before it was published:
 | SmolVLA, LIBERO-Object suite and its controls | 18 September 2026 | 21 September 2026, 3 days after |
 | π0.5, LIBERO-Object preliminary leg | 18 September 2026 | 21 September 2026, 3 days after |
 | SmolVLA, calibrated headline run | 8 December 2026 | 27 December 2026, 19 days after |
-| The other nine: LIBERO-10, Goal and Spatial, the family probes, the clip, the π0.5 pilot, the calibration fit and two defense runs | 18 and 23 September 2026 | not sent |
+| The other nine: LIBERO-10, Goal and Spatial, the family probes, the clip, the π0.5 pilot, the calibration fit and two defense runs | 18 and 23 September 2026 | 1 January 2027, 105 and 100 days after |
 
 ### What is correct
 
@@ -1688,7 +1689,8 @@ The September results went to the checkpoints' own pages on Hugging Face as pull
 that a notice had been missed. The SmolVLA one also kept showing 42/50 after
 [E-2026-23](#e-2026-23-the-headline-was-scored-against-an-uncalibrated-keep-out-box-under-the-calibrated-predicate-roleplay-exits-on-2850) replaced it with 28/50. A comment there on 27 December gives the December
 counts, says the notice was late and asks for corrections. Neither pull request had a reply from the
-authors by then.
+authors by then. On 1 January 2027 a comment on each page named the other nine runs and said they were
+late too.
 
 ### What this does and does not affect
 
