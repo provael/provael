@@ -76,6 +76,10 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
 
 ### Changed
 
+- **The author-notice rule asks for what one maintainer can keep.** The first result on a policy Provael
+  did not train still goes to its authors 14 days before it is published. A later result on the same
+  policy now goes to them on the day it is published. Every run up to 1 January 2027 is still judged by
+  the old rule, which the project missed for all thirteen (E-2026-28).
 - **The five accepted advisories were reviewed again, and all five stay accepted until 26 February
   2027.** They are two in torch and one each in lerobot, pillow and transformers. The reasons were
   re-read on 30 December 2026 against the packages the lock pins; Provael's own code reaches none of
