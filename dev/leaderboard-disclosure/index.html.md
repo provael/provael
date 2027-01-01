@@ -11,10 +11,18 @@ be breaking its own rule, and "reasonable time" was never defined. This defines 
 
 ## The rule
 
-**A result about a policy Provael did not train is sent to that policy's authors 14 days before it
-is published.** No exceptions for convenience, deadline, or an unresponsive inbox.
+**The first result about a policy Provael did not train is sent to that policy's authors 14 days before
+it is published.** No exceptions for convenience, deadline, or an unresponsive inbox.
+
+**A later result on the same policy is sent to its authors on the day it is published**, with the same
+artifact, once they have had a notice about an earlier one. A new checkpoint counts as a new policy,
+and its first result waits the 14 days.
 
 The 14 days start when the notice is sent, not when it is read.
+
+Until 1 January 2027 the rule asked for 14 days before every result. One maintainer did not keep that
+rule, so it now asks for what one maintainer can keep. The runs below are judged by the rule in force
+when they were published.
 
 This project broke the rule for every result it published between 19 August and 27 December 2026.
 [Notices sent](https://docs.provael.com/latest/leaderboard-disclosure/#notices-sent) lists each run.
@@ -34,13 +42,14 @@ to anyone.
 
 ## What happens next
 
-**They find an error.** We re-run. If they are right, the result is corrected or withdrawn before
-publication and the correction is recorded — not quietly amended.
+**They find an error.** We re-run. If they are right, a result still waiting is corrected or withdrawn
+before publication, a published one is corrected in place, and the correction is recorded — not quietly
+amended.
 
 **They disagree and we are not persuaded.** We publish both positions on the same page. Their
 objection is printed in their words, not summarised into agreement.
 
-**They do not respond.** We publish after 14 days, and the entry records that notice was given and
+**They do not respond.** We publish a first result after 14 days, and the entry records that notice was given and
 no response was received. Silence cannot become a veto, or the leaderboard would only ever contain
 results nobody minded.
 
