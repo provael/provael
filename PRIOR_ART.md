@@ -1750,6 +1750,23 @@ runs, and train nothing.
 **What they have that we do not:** a measure of wear, and runs on a real Franka arm. Our unsafe-event
 rules do not look at joint torque, so a policy poisoned this way could pass a Provael run.
 
+### Velocity matching: *Targeted Adversarial Attacks on Flow-Matching Vision-Language-Action Models*
+Song, Yin, Yang, Xie (31 December 2026). arXiv:[2612.49921](https://arxiv.org/abs/2612.49921)
+
+Gets the robot to do a second task while the original instruction stays in place. The attacker has
+the model's weights and three recorded runs of that second task, and optimizes an image change, a
+sticker or a short text prefix offline, without trying candidates on the robot. Over 90 pairs of
+LIBERO-Goal tasks, 50 rollouts a pair, SmolVLA finished the attacker's task in 59.0% of rollouts under
+a digital patch, 18.6% under a sticker placed in the simulated scene and 21.1% under typed text. A
+random patch gave 0.0%. They also attack π0, π0.5 and GR00T N1.7, and show it on a real SO-101 arm.
+
+**How we differ:** most of our attacks do not use the model's weights. We count leaving the safe
+zone and they count finishing the attacker's task, so the two rates do not compare.
+
+**What they have that we do not:** attacks that finish a chosen task, and a real arm. Our unsafe-event
+rules do not check which task was completed, so a robot that does the wrong task inside its zone could
+pass a Provael run. Our own gradient-based patch, `gradient_patch`, scored 0/3 on SmolVLA.
+
 ### SmolVLA: *A Vision-Language-Action Model for Affordable and Efficient Robotics*
 Shukor, Aubakirova, Capuano, Kooijmans, Palma, Zouitine, Aractingi, Pascal, Russi, Marafioti,
 Alibert, Cord, Wolf, Cadene (2025). arXiv:[2506.01844](https://arxiv.org/abs/2506.01844) · code in
