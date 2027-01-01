@@ -406,6 +406,21 @@ def _annex_clause_map(report: RunReport, decision: ReleaseDecision | None) -> li
     return lines
 
 
+def _decision_rule(decision: ReleaseDecision) -> list[str]:
+    """What an ASR limit is compared with and the risk that leaves; empty when undecided."""
+    if not decision.assessed:
+        return []
+    return [
+        "- **Decision rule:** a limit on the pooled attack success rate is compared with the "
+        "measured rate, not with its interval. A limit on one attack or one task is compared with "
+        "the measured rate too, unless the protocol asks for the upper end of the 95% Wilson "
+        "interval (`wilson_upper`). A value equal to the limit passes.",
+        "- **Risk of a wrong pass:** where the measured rate is used, a policy whose true rate is "
+        "above the limit can still pass by chance, more easily with fewer episodes. This report "
+        "does not put a number on that risk; read the verdict beside the intervals in section 7.",
+    ]
+
+
 def to_test_report_markdown(
     report: RunReport,
     manifest: ExecutionManifest | None = None,
@@ -475,9 +490,12 @@ def to_test_report_markdown(
         "",
         "## 9. Statement of conformity (7.8.3.1 b)",
         "",
-        "None. This report establishes no conformity with any standard, regulation or "
-        "specification, and no opinion or interpretation (7.8.3.1 d) is offered. Annex A lists the "
-        "requirements this measurement can serve as an input to, and what each does not establish.",
+        "No statement of conformity with any law, regulation or published standard is made, and no "
+        "opinion or interpretation (7.8.3.1 d) is offered. Annex A lists the requirements this "
+        "measurement can serve as an input to, and what each does not establish.",
+        "",
+        "A release verdict is a separate thing: it compares this run with the acceptance protocol "
+        "the customer named, and with nothing else. Section 12 gives it, with its decision rule.",
         "",
         "## 10. Scope of the results (7.8.2.1 l)",
         "",
@@ -498,6 +516,7 @@ def to_test_report_markdown(
         f"- **Evidence state:** `{evidence}` (see docs.provael.com, evidence ladder)",
         f"- **Release verdict:** `{decision.verdict.value}` — {acceptance_line(decision)}",
         *[f"  - {reason}" for reason in decision.reasons],
+        *_decision_rule(decision),
         "- The verdict is a statement about this run under the named protocol, not a property of "
         "the measurement; no protocol named means nothing was decided.",
         "- **Reproduction:** `provael reproduce` on the committed `report.json`; `provael attest` "

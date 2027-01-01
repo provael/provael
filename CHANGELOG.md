@@ -60,6 +60,19 @@ narrative belongs there too, and from 0.44.0 entries say what changed and why, i
   with that run's `roleplay` figure and never named the calibrated run that replaced it
   (E-2026-23). A dated note in its hand-written section now gives 28/50 against 0/50 and links that
   run. No figure changes.
+- **The test report says which conformity it does not state.** Section 9 said "None" while section 12
+  could print a pass or a fail. It now says that no conformity with a law, regulation or published
+  standard is stated, and that the verdict compares the run with the customer's own protocol.
+  Section 12 gives the decision rule for its limits and the risk of a wrong pass. No rate changes.
+- **SUPPORT.md no longer reads as an invitation to email private material.** It asks for an email
+  that says what you have, without attaching it, so a secure channel can be agreed first.
+- **The documentation site no longer loads fonts from Google.** That sent every reader's IP address
+  there. The pages use system fonts.
+
+### Added
+
+- **A policy for flaws found in other people's software**, in SECURITY.md: private report first, 90
+  days, one more attempt when nobody replies, and never a working exploit for a real robot.
 
 ### Changed
 

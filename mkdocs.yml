@@ -10,6 +10,9 @@ copyright: Apache-2.0 · Independent project · evidence, not certification
 
 theme:
   name: material
+  # No web fonts: the theme's default loads them from Google, which sends every reader's IP
+  # address there. The pages use the reader's system fonts.
+  font: false
   logo: assets/provael_icon.svg
   favicon: assets/provael_icon.svg
   features:
