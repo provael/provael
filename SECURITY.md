@@ -110,6 +110,28 @@ the sections above, and this list shrinks.
 - **When the window runs out:** if no fix has shipped by day 90, the advisory is published anyway,
   with whatever mitigation exists, and the reporter is free to publish too.
 
+## Flaws we find in other people's software
+
+Testing a robot policy sometimes turns up a security flaw in a library, simulator or model server
+that Provael did not write. This is what happens then, from 1 January 2027:
+
+1. **Private first.** We report it through the project's own private security channel, or by email to
+   its maintainers if it has none. No public issue, pull request, commit or page here describes it
+   before that.
+2. **90 days.** The details stay private until a fix ships or 90 days pass, whichever comes first.
+   If the maintainers give a reason to wait longer, we agree a new date once.
+3. **No reply.** We try once more, through a second route if there is one. After 90 days we may
+   publish what users need to protect themselves, and say that there was no reply.
+4. **Already public, or already being used in attacks.** The wait does not apply. We still tell the
+   maintainers, and any page here says that the details were public first.
+5. **What gets published.** The affected versions, the effect and the workaround or fix. Never a
+   working exploit for a real robot.
+
+The maintainer decides each step. An attack success rate measured on someone else's policy is a
+test result, not a software flaw, and follows
+[Measuring someone else's policy](docs/leaderboard-disclosure.md) instead. If we break this policy,
+the [errata page](docs/errata.md) says so.
+
 ## Regulatory context, stated so you know what we are and are not
 
 One dated statement of the facts, and no scope conclusion this project is not in a position to draw.

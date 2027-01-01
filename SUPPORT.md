@@ -14,7 +14,9 @@ open-source tool.
 | A number that looks over-claimed or computed wrong | the [evidence-defect form](https://github.com/provael/provael/issues/new?template=evidence-defect.yml) |
 | A rerun of a published result, whichever way it came out | the [reproduction result form](https://github.com/provael/provael/issues/new?template=reproduction-result.yml) |
 | A security vulnerability in the tool | [SECURITY.md](SECURITY.md). Never a public issue |
-| A private checkpoint, customer traces or a confidential finding | hello@provael.com, never a public issue, pull request or gist |
+| A private checkpoint, customer traces or a confidential finding | Do not send the material. Email hello@provael.com to say what you have, without attaching it, and we agree a secure channel first. Never a public issue, pull request or gist |
+
+If private material arrives without that agreement, we do not open it. We delete it and tell you so.
 
 Before you ask, run `provael doctor --offline`. It prints your Python and platform, which policy
 backends and suites can run on this install, whether the keep-out predicate is calibrated, and how

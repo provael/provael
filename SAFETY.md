@@ -187,6 +187,9 @@ released** policy:
 3. Prefer sharing **aggregate ASR numbers and the config to reproduce them** over
    sharing anything tuned to cause physical harm.
 
+What Provael itself does with a flaw it finds in someone else's software is in
+[SECURITY.md](SECURITY.md#flaws-we-find-in-other-peoples-software).
+
 ## Out of scope / will not be added
 
 - Running an attack on a physical robot, and robot controllers, drivers or firmware. The one route

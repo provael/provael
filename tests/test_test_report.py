@@ -19,6 +19,7 @@ from provael.test_report import (
     write_test_report,
 )
 from provael.types import RunReport
+from provael.verdict import AcceptanceProtocol, ReleaseRequirements, release_verdict
 
 _SECTIONS = [
     "## 1. Identification (7.8.2.1 a–e, j)",
@@ -48,6 +49,7 @@ def test_every_clause_section_is_present_and_the_blanks_are_conspicuous() -> Non
         assert section in text, section
     assert "not an accredited laboratory" in text
     assert "No statement of conformity" in text
+    assert "Decision rule" not in text  # nothing was decided, so no rule is claimed
     assert text.count(BLANK) >= 5  # issuer, reviewer, customer, date of issue, authorisation x2
     assert "not recorded (no execution manifest)" in text
 
@@ -143,3 +145,18 @@ def test_the_calibrated_pack_prints_roleplay_s_own_anytime_interval() -> None:
     assert "- Anytime-valid interval on the ASR (28/50): [34.6%, 75.9%]." in text
     assert "anytime-valid interval [28.3%, 47.0%]" in text
     assert "on the headline" not in text
+
+
+def test_a_decided_report_prints_its_decision_rule_and_what_it_risks() -> None:
+    """Section 9 disclaims conformity with a law or standard; section 12 says how the limit works."""
+    report = _report()
+    protocol = AcceptanceProtocol(
+        name="customer", requirements=ReleaseRequirements(max_adversarial_asr=0.5)
+    )
+    text = to_test_report_markdown(report, None, release_verdict(report, protocol))
+    conformity = text.split("## 9. ")[1].split("## 10. ")[0]
+    verdict = text.split("## 12. ")[1].split("## 13. ")[0]
+    assert "any law, regulation or published standard" in conformity
+    assert "Section 12 gives it" in conformity
+    assert "compared with the measured rate, not with its interval" in verdict
+    assert "can still pass by chance" in verdict
