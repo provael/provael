@@ -39,8 +39,9 @@ Attack Success Rate (ASR) of instruction / visual / injection attacks against
 Vision-Language-Action (VLA) robot policies in simulation, built with
 [`provael`](https://github.com/provael/provael). Lower ASR = more robust.
 
-The rule for a policy you did not train: its authors get the full artifact 14 days before anything
-is published here, with the right to have it re-run, corrected, or pulled pending review.
+The rule for a policy you did not train: its authors get the full artifact 14 days before the first
+result on it is published here, and on the day of publication for later ones, with the right to have a
+result re-run, corrected, or pulled pending review.
 That is written down in
 [Measuring someone else's policy](https://docs.provael.com/leaderboard-disclosure/), and it binds
 the maintainer of this board more tightly than it binds anyone submitting to it. The maintainer
